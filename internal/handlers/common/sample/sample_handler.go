@@ -531,6 +531,14 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 		}
 		if err != nil {
 			cleanup()
+			if c.Request.Context().Err() != nil {
+				validations.SetAuditEvent(c, failedEvent,
+					map[string]string{
+						"sample_id":  rawID,
+						"error_type": "client_disconnected",
+					})
+				return
+			}
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
 			c.JSON(http.StatusInternalServerError, responses.APIResponse{
 				Error: responses.GetResponse(localizer,
@@ -596,6 +604,14 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 
 		if err != nil {
 			cleanup()
+			if c.Request.Context().Err() != nil {
+				validations.SetAuditEvent(c, failedEvent,
+					map[string]string{
+						"sample_id":  rawID,
+						"error_type": "client_disconnected",
+					})
+				return
+			}
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
 			c.JSON(http.StatusInternalServerError, responses.APIResponse{
 				Error: responses.GetResponse(localizer,

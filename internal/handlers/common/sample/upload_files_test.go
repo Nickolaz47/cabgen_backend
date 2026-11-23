@@ -182,6 +182,50 @@ func TestUploadFiles(t *testing.T) {
 		assert.Equal(t, expected, w.Body.String())
 	})
 
+	t.Run("Skip - Client disconnected during upload", func(t *testing.T) {
+		buf := bytes.NewBuffer(nil)
+		mw := multipart.NewWriter(buf)
+		part, _ := mw.CreateFormFile("fastq1", "reads_R1.fastq")
+		part.Write([]byte("dummy")) // no mw.Close(): body never completes
+		contentType := mw.FormDataContentType()
+
+		dir := t.TempDir()
+		svc := &mocks.MockSampleService{
+			GetSampleForUploadFunc: func(_ context.Context,
+				_ uuid.UUID) (*models.Sample, error) {
+				sample := testmodels.CreateMockSample()
+				sample.UserID = mockUserID
+				return &sample, nil
+			},
+			PrepareSampleFolderFunc: func(_ context.Context, userID,
+				sampleID uuid.UUID) (string, error) {
+				return dir, nil
+			},
+		}
+		handler := sample.NewSampleHandler(svc, nil)
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut,
+			"/api/sample",
+			buf,
+			contentType,
+			nil,
+			gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		ctx, cancel := context.WithCancel(c.Request.Context())
+		cancel()
+		c.Request = c.Request.WithContext(ctx)
+
+		handler.UploadFiles(c)
+
+		assert.Empty(t, w.Body.String())
+
+		entries, err := os.ReadDir(dir)
+		assert.NoError(t, err)
+		assert.Empty(t, entries, "partial file must be cleaned up")
+	})
+
 	t.Run("Error - Invalid ID", func(t *testing.T) {
 		buf, mw := createFormFile("fastq1", "reads_R1.fastq")
 		svc := &mocks.MockSampleService{}
