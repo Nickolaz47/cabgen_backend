@@ -55,6 +55,8 @@ func main() {
 	mux.Handle(tasks.TaskTypePasswordResetEmail, emailHandler)
 	mux.Handle(tasks.TaskTypeUserDeletedEmail, emailHandler)
 	mux.Handle(tasks.TaskTypeEmailUpdateConfirmation, emailHandler)
+	mux.Handle(tasks.TaskTypeCustomEmail, emailHandler)
+	mux.Handle(tasks.TaskTypeDirectEmail, emailHandler)
 
 	// Redis
 	redisOpt := asynq.RedisClientOpt{Addr: config.RedisURL}

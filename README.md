@@ -574,6 +574,16 @@ Os endpoints administrativos seguem o padrão CRUD completo para **Usuários**, 
 | PUT | `/api/admin/tickets/:ticketId/resolve` | Resolve um ticket |
 | DELETE | `/api/admin/tickets/:ticketId` | Deleta um ticket |
 
+#### E-mails
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| POST | `/api/admin/emails` | Envia um e-mail para um endereço arbitrário (payload: `email`, `subject`, `body`) |
+| POST | `/api/admin/emails/users/:userId` | Enfileira um e-mail customizado para um usuário (payload: `subject`, `body`) |
+| POST | `/api/admin/emails/broadcast` | Enfileira um e-mail customizado para todos os usuários ativos (payload: `subject`, `body`) |
+
+> Os e-mails são enviados de forma assíncrona pelo worker de e-mail. O assunto e o corpo são tratados como texto simples e renderizados no template padrão do site, no idioma do usuário destinatário (para endereços arbitrários, o idioma da requisição).
+
 #### Métricas
 
 | Método | Endpoint | Descrição |

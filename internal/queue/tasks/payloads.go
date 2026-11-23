@@ -21,6 +21,8 @@ const (
 	TaskTypePasswordResetEmail      = "email:password_reset"
 	TaskTypeUserDeletedEmail        = "email:user_deleted"
 	TaskTypeEmailUpdateConfirmation = "email:update_confirmation"
+	TaskTypeCustomEmail             = "email:custom"
+	TaskTypeDirectEmail             = "email:direct"
 )
 
 type AnalysisProcessPayload struct {
@@ -64,6 +66,19 @@ type EmailUpdateConfirmationPayload struct {
 	OldEmail string `json:"old_email"`
 	NewEmail string `json:"new_email"`
 	Token    string `json:"token"`
+}
+
+type CustomEmailPayload struct {
+	UserID  uuid.UUID `json:"user_id"`
+	Subject string    `json:"subject"`
+	Body    string    `json:"body"`
+}
+
+type DirectEmailPayload struct {
+	Email    string `json:"email"`
+	Language string `json:"language"`
+	Subject  string `json:"subject"`
+	Body     string `json:"body"`
 }
 
 func NewAnalysisProcessTask(analysisID uuid.UUID) (
@@ -187,4 +202,35 @@ func NewEmailUpdateConfirmationTask(email, name, oldEmail, newEmail,
 		asynq.Unique(time.Until(expiresAt)),
 		asynq.Deadline(expiresAt),
 	), nil
+}
+
+func NewCustomEmailTask(userID uuid.UUID, subject, body string) (
+	*asynq.Task, error) {
+	payload, err := json.Marshal(CustomEmailPayload{
+		UserID:  userID,
+		Subject: subject,
+		Body:    body,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(TaskTypeCustomEmail, payload, asynq.MaxRetry(5)),
+		nil
+}
+
+func NewDirectEmailTask(email, language, subject, body string) (
+	*asynq.Task, error) {
+	payload, err := json.Marshal(DirectEmailPayload{
+		Email:    email,
+		Language: language,
+		Subject:  subject,
+		Body:     body,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(TaskTypeDirectEmail, payload, asynq.MaxRetry(5)),
+		nil
 }

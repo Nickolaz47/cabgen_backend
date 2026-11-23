@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"strings"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/email"
@@ -29,6 +30,10 @@ type EmailService interface {
 	SendUserDeletedEmail(ctx context.Context, userEmail, userName string) error
 	SendEmailUpdateConfirmation(ctx context.Context, userEmail, userName,
 		oldEmail, newEmail, token string) error
+	SendCustomEmail(ctx context.Context, userID uuid.UUID,
+		subject, body string) error
+	SendDirectEmail(ctx context.Context, recipientEmail, language,
+		subject, body string) error
 }
 
 type emailService struct {
@@ -578,6 +583,78 @@ func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 		"EmailService", "SendEmailUpdateConfirmation", logging.EmailSentSuccess,
 		zap.String("recipient", newEmail),
 		zap.String("old_email", oldEmail),
+	)...)
+
+	return nil
+}
+
+func (s *emailService) SendCustomEmail(ctx context.Context, userID uuid.UUID,
+	subject, body string) error {
+	user, err := s.UserRepo.GetUserByID(ctx, userID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
+			"EmailService", "SendCustomEmail", logging.OrphanTaskSkip,
+			fmt.Errorf("user %s no longer exists", userID),
+			zap.String("user_id", userID.String()),
+		)...)
+		return nil
+	}
+	if err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", "SendCustomEmail", logging.DatabaseError, err,
+			zap.String("user_id", userID.String()),
+		)...)
+		return fmt.Errorf("Failed to fetch user: %v", err)
+	}
+
+	return s.sendAdminComposedEmail(ctx, "SendCustomEmail", user.Email,
+		user.Language, subject, body, zap.String("user_id",
+			userID.String()))
+}
+
+func (s *emailService) SendDirectEmail(ctx context.Context,
+	recipientEmail, language, subject, body string) error {
+	return s.sendAdminComposedEmail(ctx, "SendDirectEmail", recipientEmail,
+		language, subject, body)
+}
+
+// sendAdminComposedEmail sends an email whose subject and body were written
+// by an admin. The subject is flattened to prevent header injection; the
+// body is rendered as plain text inside the email.custom.body template.
+func (s *emailService) sendAdminComposedEmail(ctx context.Context,
+	funcName, recipientEmail, language, subject, body string,
+	extraFields ...zap.Field) error {
+	safeSubject := strings.ReplaceAll(subject, "\n", " ")
+
+	localizer := s.getLocalizer(language)
+	emailBody := s.localizeBody(localizer, "email.custom.body",
+		map[string]any{
+			"Subject": safeSubject,
+			"Body":    body,
+		})
+
+	cfg := email.EmailConfig{
+		Sender:    config.SenderEmail,
+		Recipient: recipientEmail,
+		Subject:   safeSubject,
+		Body:      emailBody,
+	}
+
+	fields := append([]zap.Field{zap.String("recipient", recipientEmail)},
+		extraFields...)
+
+	if err := email.SendEmail(cfg, s.EmailSender); err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.SendEmailError,
+			fmt.Errorf("Failed to send email to %s: %v", recipientEmail, err),
+		)...)
+		return fmt.Errorf("Failed to send email to %s: %v", recipientEmail,
+			err)
+	}
+
+	s.Logger.Info("Email sent", logging.ServiceInfoLogging(ctx,
+		"EmailService", funcName, logging.EmailSentSuccess,
+		fields...,
 	)...)
 
 	return nil

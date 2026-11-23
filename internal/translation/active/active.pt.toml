@@ -97,6 +97,30 @@ other = "O campo de papel deve ter no máximo {{.Param}} caracteres."
 [validation.Institution.max]
 other = "O campo de instituição deve ter no máximo {{.Param}} caracteres."
 
+[validation.AdminSendEmailInput.Subject.required]
+other = "O assunto é obrigatório."
+
+[validation.AdminSendEmailInput.Subject.max]
+other = "O assunto deve ter no máximo {{.Param}} caracteres."
+
+[validation.AdminSendEmailInput.Body.required]
+other = "O corpo do e-mail é obrigatório."
+
+[validation.AdminSendEmailInput.Body.max]
+other = "O corpo do e-mail deve ter no máximo {{.Param}} caracteres."
+
+[validation.AdminDirectEmailInput.Subject.required]
+other = "O assunto é obrigatório."
+
+[validation.AdminDirectEmailInput.Subject.max]
+other = "O assunto deve ter no máximo {{.Param}} caracteres."
+
+[validation.AdminDirectEmailInput.Body.required]
+other = "O corpo do e-mail é obrigatório."
+
+[validation.AdminDirectEmailInput.Body.max]
+other = "O corpo do e-mail deve ter no máximo {{.Param}} caracteres."
+
 [validation.Abbreviation.required]
 other = "Abreviação é obrigatória."
 
@@ -219,6 +243,12 @@ other = "Usuário ativado com sucesso."
 
 [admin.user.deactivate.success]
 other = "Usuário desativado com sucesso."
+
+[admin.email.send.success]
+other = "E-mail enfileirado com sucesso."
+
+[admin.email.broadcast.success]
+other = "E-mail enfileirado para todos os usuários ativos."
 
 [admin.origin.create.success]
 other = "Origem criada com sucesso."
@@ -717,6 +747,15 @@ other = """
 <p>Sua conta no sistema CABGen foi excluída com sucesso.</p>
 <p>Todos os seus dados, incluindo amostras e análises, foram removidos permanentemente.</p>
 <p>Se esta não foi uma ação sua, entre em contato com o suporte imediatamente.</p>
+<hr>
+<p>Atenciosamente,<br><strong>Equipe CABGen</strong></p>
+</div>"""
+
+[email.custom.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>{{.Subject}}</h2>
+<p>{{.Body}}</p>
 <hr>
 <p>Atenciosamente,<br><strong>Equipe CABGen</strong></p>
 </div>"""

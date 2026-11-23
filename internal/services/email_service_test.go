@@ -566,3 +566,101 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		assert.Equal(t, 1, logs.Len())
 	})
 }
+
+func TestSendCustomEmail(t *testing.T) {
+	ctx := context.Background()
+	userID := uuid.New()
+	activeUser := models.User{
+		Name:     "Nick",
+		Username: "nick",
+		Email:    "nick@mail.com",
+		Language: "en",
+	}
+	subject := "Maintenance"
+	body := "The system will be down tonight."
+
+	t.Run("Success", func(t *testing.T) {
+		userRepo := &mocks.MockUserRepository{
+			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
+				*models.User, error) {
+				return &activeUser, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
+			sender, mockLogger)
+		err := svc.SendCustomEmail(ctx, userID, subject, body)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Skip - User Not Found", func(t *testing.T) {
+		userRepo := &mocks.MockUserRepository{
+			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
+				*models.User, error) {
+				return nil, gorm.ErrRecordNotFound
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
+			sender, mockLogger)
+		err := svc.SendCustomEmail(ctx, userID, subject, body)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Error - Send Failure", func(t *testing.T) {
+		userRepo := &mocks.MockUserRepository{
+			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
+				*models.User, error) {
+				return &activeUser, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{ShouldFail: true}
+		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
+
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
+			sender, mockLogger)
+		err := svc.SendCustomEmail(ctx, userID, subject, body)
+
+		assert.Error(t, err)
+		assert.ErrorContains(t, err, "Failed to send email to")
+		assert.Equal(t, 1, logs.Len())
+	})
+}
+
+func TestSendDirectEmail(t *testing.T) {
+	ctx := context.Background()
+	recipient := "someone@example.com"
+
+	t.Run("Success", func(t *testing.T) {
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(nil, nil, nil, nil, nil,
+			sender, mockLogger)
+		err := svc.SendDirectEmail(ctx, recipient, "en", "Hello", "Message.")
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Error - Send Failure", func(t *testing.T) {
+		sender := &mocks.MockEmailSender{ShouldFail: true}
+		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
+
+		svc := services.NewEmailService(nil, nil, nil, nil, nil,
+			sender, mockLogger)
+		err := svc.SendDirectEmail(ctx, recipient, "en", "Hello", "Message.")
+
+		assert.Error(t, err)
+		assert.ErrorContains(t, err, "Failed to send email to")
+		assert.Equal(t, 1, logs.Len())
+	})
+}

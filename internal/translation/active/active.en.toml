@@ -97,6 +97,30 @@ other = "Role must be at most {{.Param}} characters long."
 [validation.Institution.max]
 other = "Institution must be at most {{.Param}} characters long."
 
+[validation.AdminSendEmailInput.Subject.required]
+other = "The subject is required."
+
+[validation.AdminSendEmailInput.Subject.max]
+other = "The subject must be at most {{.Param}} characters long."
+
+[validation.AdminSendEmailInput.Body.required]
+other = "The body is required."
+
+[validation.AdminSendEmailInput.Body.max]
+other = "The body must be at most {{.Param}} characters long."
+
+[validation.AdminDirectEmailInput.Subject.required]
+other = "The subject is required."
+
+[validation.AdminDirectEmailInput.Subject.max]
+other = "The subject must be at most {{.Param}} characters long."
+
+[validation.AdminDirectEmailInput.Body.required]
+other = "The body is required."
+
+[validation.AdminDirectEmailInput.Body.max]
+other = "The body must be at most {{.Param}} characters long."
+
 [validation.Abbreviation.required]
 other = "Abbreviation is required."
 
@@ -219,6 +243,12 @@ other = "User activated successfully."
 
 [admin.user.deactivate.success]
 other = "User deactivated successfully."
+
+[admin.email.send.success]
+other = "Email queued successfully."
+
+[admin.email.broadcast.success]
+other = "Email queued for all active users."
 
 [admin.origin.create.success]
 other = "Origin created successfully."
@@ -717,6 +747,15 @@ other = """
 <p>Your account on the CABGen system has been successfully deleted.</p>
 <p>All your data, including samples and analyses, has been permanently removed.</p>
 <p>If this was not your action, please contact support immediately.</p>
+<hr>
+<p>Best regards,<br><strong>CABGen Team</strong></p>
+</div>"""
+
+[email.custom.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>{{.Subject}}</h2>
+<p>{{.Body}}</p>
 <hr>
 <p>Best regards,<br><strong>CABGen Team</strong></p>
 </div>"""

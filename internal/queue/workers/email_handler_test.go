@@ -474,4 +474,128 @@ func TestEmailTaskHandlerProcessTask(t *testing.T) {
 		assert.Error(t, err)
 		assert.EqualError(t, err, "smtp timeout")
 	})
+
+	t.Run("Success - Custom Email", func(t *testing.T) {
+		userID := uuid.New()
+		mockService := &mocks.MockEmailService{
+			SendCustomEmailFunc: func(ctx context.Context, id uuid.UUID,
+				subject, body string) error {
+				assert.Equal(t, userID, id)
+				assert.Equal(t, "Maintenance", subject)
+				assert.Equal(t, "Down tonight.", body)
+				return nil
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.CustomEmailPayload{
+			UserID:  userID,
+			Subject: "Maintenance",
+			Body:    "Down tonight.",
+		})
+		task := asynq.NewTask(tasks.TaskTypeCustomEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.NoError(t, err)
+	})
+
+	t.Run("Error - Custom Email JSON Unmarshal", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		task := asynq.NewTask(tasks.TaskTypeCustomEmail, []byte(
+			`{"user_id": "invalid-uuid"`))
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.Error(t, err)
+		assert.ErrorIs(t, err, asynq.SkipRetry)
+		assert.ErrorContains(t, err, "json unmarshal failed:")
+	})
+
+	t.Run("Error - Custom Email Service Failure", func(t *testing.T) {
+		userID := uuid.New()
+		mockService := &mocks.MockEmailService{
+			SendCustomEmailFunc: func(ctx context.Context, id uuid.UUID,
+				subject, body string) error {
+				return errors.New("smtp timeout")
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.CustomEmailPayload{
+			UserID:  userID,
+			Subject: "Maintenance",
+			Body:    "Down tonight.",
+		})
+		task := asynq.NewTask(tasks.TaskTypeCustomEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.Error(t, err)
+		assert.EqualError(t, err, "smtp timeout")
+	})
+
+	t.Run("Success - Direct Email", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{
+			SendDirectEmailFunc: func(ctx context.Context, recipientEmail,
+				language, subject, body string) error {
+				assert.Equal(t, "someone@example.com", recipientEmail)
+				assert.Equal(t, "en", language)
+				assert.Equal(t, "Hello", subject)
+				assert.Equal(t, "Message.", body)
+				return nil
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.DirectEmailPayload{
+			Email:    "someone@example.com",
+			Language: "en",
+			Subject:  "Hello",
+			Body:     "Message.",
+		})
+		task := asynq.NewTask(tasks.TaskTypeDirectEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.NoError(t, err)
+	})
+
+	t.Run("Error - Direct Email JSON Unmarshal", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		task := asynq.NewTask(tasks.TaskTypeDirectEmail, []byte(`{"email":`))
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.Error(t, err)
+		assert.ErrorIs(t, err, asynq.SkipRetry)
+		assert.ErrorContains(t, err, "json unmarshal failed:")
+	})
+
+	t.Run("Error - Direct Email Service Failure", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{
+			SendDirectEmailFunc: func(ctx context.Context, recipientEmail,
+				language, subject, body string) error {
+				return errors.New("smtp timeout")
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.DirectEmailPayload{
+			Email:    "someone@example.com",
+			Language: "en",
+			Subject:  "Hello",
+			Body:     "Message.",
+		})
+		task := asynq.NewTask(tasks.TaskTypeDirectEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.Error(t, err)
+		assert.EqualError(t, err, "smtp timeout")
+	})
 }

@@ -32,7 +32,8 @@ type Model interface {
 		models.AnalysisCreateBatchInput | models.AdminAnalysisCreateBatchInput |
 		models.CreateTicketInput | models.ForgotPasswordInput |
 		models.ResetPasswordInput | models.UpdatePasswordInput |
-		models.RequestEmailUpdateInput | models.ConfirmEmailUpdateInput
+		models.RequestEmailUpdateInput | models.ConfirmEmailUpdateInput |
+		models.AdminSendEmailInput | models.AdminDirectEmailInput
 }
 
 func Validate[T Model](
@@ -158,6 +159,13 @@ func SanitizeInput(model any) {
 		m.Institution = strings.TrimSpace(m.Institution)
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
 		m.Message = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Message)))
+	case *models.AdminSendEmailInput:
+		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
+		m.Body = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Body)))
+	case *models.AdminDirectEmailInput:
+		m.Email = sanitize.Email(m.Email, false)
+		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
+		m.Body = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Body)))
 	case *models.AdminSampleCreateInput:
 		m.OriginCode = strings.TrimSpace(m.OriginCode)
 		m.RunNumber = strings.TrimSpace(m.RunNumber)

@@ -213,6 +213,12 @@ const (
 	AuditEventAdminUsersDeleteFailed               = "admin.users.delete_failed"
 	AuditEventAdminUsersGetUsernames               = "admin.users.getUsernames"
 	AuditEventAdminUsersGetUsernamesFailed         = "admin.users.getUsernames_failed"
+	AuditEventAdminUsersSendEmail                  = "admin.users.sendEmail"
+	AuditEventAdminUsersSendEmailFailed            = "admin.users.sendEmail_failed"
+	AuditEventAdminUsersBroadcastEmail             = "admin.users.broadcastEmail"
+	AuditEventAdminUsersBroadcastEmailFailed       = "admin.users.broadcastEmail_failed"
+	AuditEventAdminEmailsSend                      = "admin.emails.send"
+	AuditEventAdminEmailsSendFailed                = "admin.emails.send_failed"
 	AuditEventAdminAnalysesDownloadDashboard       = "admin.analyses.downloadDashboard"
 	AuditEventAdminAnalysesDownloadDashboardFailed = "admin.analyses.downloadDashboard_failed"
 )
@@ -426,6 +432,12 @@ var AuditEvents = []string{
 	AuditEventAdminUsersDeleteFailed,
 	AuditEventAdminUsersGetUsernames,
 	AuditEventAdminUsersGetUsernamesFailed,
+	AuditEventAdminUsersSendEmail,
+	AuditEventAdminUsersSendEmailFailed,
+	AuditEventAdminUsersBroadcastEmail,
+	AuditEventAdminUsersBroadcastEmailFailed,
+	AuditEventAdminEmailsSend,
+	AuditEventAdminEmailsSendFailed,
 }
 
 func AuditEventSelectOptions() []SelectOption {

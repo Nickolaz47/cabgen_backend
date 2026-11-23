@@ -573,6 +573,16 @@ Administrative endpoints follow the full CRUD pattern for **Users**, **Origins**
 | PUT | `/api/admin/tickets/:ticketId/resolve` | Resolves a ticket |
 | DELETE | `/api/admin/tickets/:ticketId` | Deletes a ticket |
 
+#### Emails
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/admin/emails` | Sends an email to an arbitrary address (payload: `email`, `subject`, `body`) |
+| POST | `/api/admin/emails/users/:userId` | Queues a custom email for a user (payload: `subject`, `body`) |
+| POST | `/api/admin/emails/broadcast` | Queues a custom email for all active users (payload: `subject`, `body`) |
+
+> Emails are sent asynchronously by the email worker. Subject and body are treated as plain text and rendered in the site's standard template, in the recipient user's language (for arbitrary addresses, the request language).
+
 #### Metrics
 
 | Method | Endpoint | Description |

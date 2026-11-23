@@ -134,6 +134,8 @@ const (
 	EmailUpdateTokenExpiredError              = "user.emailUpdateToken.expired.error"
 	EmailSameError                            = "user.emailSame.error"
 	DuplicateTaskError                        = "generic.duplicateTask.error"
+	AdminSendEmailSuccess                     = "admin.email.send.success"
+	AdminBroadcastEmailSuccess                = "admin.email.broadcast.success"
 )
 
 type APIResponse struct {

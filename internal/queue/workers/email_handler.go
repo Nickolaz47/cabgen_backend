@@ -105,6 +105,24 @@ func (h *EmailTaskHandler) ProcessTask(ctx context.Context,
 		return h.execute(ctx, t, h.EmailService.SendEmailUpdateConfirmation(
 			ctx, p.Email, p.Name, p.OldEmail, p.NewEmail, p.Token))
 
+	case tasks.TaskTypeCustomEmail:
+		var p tasks.CustomEmailPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("json unmarshal failed: %w", asynq.SkipRetry)
+		}
+		h.logTaskStart(ctx, t, zap.String("user_id", p.UserID.String()))
+		return h.execute(ctx, t, h.EmailService.SendCustomEmail(ctx,
+			p.UserID, p.Subject, p.Body))
+
+	case tasks.TaskTypeDirectEmail:
+		var p tasks.DirectEmailPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("json unmarshal failed: %w", asynq.SkipRetry)
+		}
+		h.logTaskStart(ctx, t, zap.String("email", p.Email))
+		return h.execute(ctx, t, h.EmailService.SendDirectEmail(ctx,
+			p.Email, p.Language, p.Subject, p.Body))
+
 	default:
 		return fmt.Errorf("unknown task type: %s", t.Type())
 	}

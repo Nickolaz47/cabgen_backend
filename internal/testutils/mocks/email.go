@@ -28,6 +28,8 @@ type MockEmailService struct {
 	SendPasswordResetEmailFunc      func(ctx context.Context, userEmail, userName, token string) error
 	SendUserDeletedEmailFunc        func(ctx context.Context, userEmail, userName string) error
 	SendEmailUpdateConfirmationFunc func(ctx context.Context, userEmail, userName, oldEmail, newEmail, token string) error
+	SendCustomEmailFunc             func(ctx context.Context, userID uuid.UUID, subject, body string) error
+	SendDirectEmailFunc             func(ctx context.Context, recipientEmail, language, subject, body string) error
 }
 
 func (m *MockEmailService) SendAdminAlertEmail(ctx context.Context,
@@ -91,6 +93,23 @@ func (m *MockEmailService) SendEmailUpdateConfirmation(ctx context.Context,
 	if m.SendEmailUpdateConfirmationFunc != nil {
 		return m.SendEmailUpdateConfirmationFunc(ctx, userEmail, userName,
 			oldEmail, newEmail, token)
+	}
+	return nil
+}
+
+func (m *MockEmailService) SendCustomEmail(ctx context.Context,
+	userID uuid.UUID, subject, body string) error {
+	if m.SendCustomEmailFunc != nil {
+		return m.SendCustomEmailFunc(ctx, userID, subject, body)
+	}
+	return nil
+}
+
+func (m *MockEmailService) SendDirectEmail(ctx context.Context,
+	recipientEmail, language, subject, body string) error {
+	if m.SendDirectEmailFunc != nil {
+		return m.SendDirectEmailFunc(ctx, recipientEmail, language, subject,
+			body)
 	}
 	return nil
 }

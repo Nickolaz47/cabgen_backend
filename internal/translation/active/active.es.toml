@@ -97,6 +97,30 @@ other = "El campo de rol debe tener como máximo {{.Param}} caracteres."
 [validation.Institution.max]
 other = "El campo de institución debe tener como máximo {{.Param}} caracteres."
 
+[validation.AdminSendEmailInput.Subject.required]
+other = "El asunto es obligatorio."
+
+[validation.AdminSendEmailInput.Subject.max]
+other = "El asunto debe tener como máximo {{.Param}} caracteres."
+
+[validation.AdminSendEmailInput.Body.required]
+other = "El cuerpo del correo es obligatorio."
+
+[validation.AdminSendEmailInput.Body.max]
+other = "El cuerpo del correo debe tener como máximo {{.Param}} caracteres."
+
+[validation.AdminDirectEmailInput.Subject.required]
+other = "El asunto es obligatorio."
+
+[validation.AdminDirectEmailInput.Subject.max]
+other = "El asunto debe tener como máximo {{.Param}} caracteres."
+
+[validation.AdminDirectEmailInput.Body.required]
+other = "El cuerpo del correo es obligatorio."
+
+[validation.AdminDirectEmailInput.Body.max]
+other = "El cuerpo del correo debe tener como máximo {{.Param}} caracteres."
+
 [validation.Abbreviation.required]
 other = "Abreviatura es obligatoria."
 
@@ -219,6 +243,12 @@ other = "Usuario activado con éxito."
 
 [admin.user.deactivate.success]
 other = "Usuario desactivado con éxito."
+
+[admin.email.send.success]
+other = "Correo electrónico en cola con éxito."
+
+[admin.email.broadcast.success]
+other = "Correo electrónico en cola para todos los usuarios activos."
 
 [admin.origin.create.success]
 other = "Origen creado correctamente."
@@ -673,6 +703,15 @@ other = """
 <p>Su cuenta en el sistema CABGen ha sido eliminada exitosamente.</p>
 <p>Todos sus datos, incluyendo muestras y análisis, han sido eliminados permanentemente.</p>
 <p>Si esta no fue su acción, por favor contacte al soporte inmediatamente.</p>
+<hr>
+<p>Atentamente,<br><strong>Equipo CABGen</strong></p>
+</div>"""
+
+[email.custom.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>{{.Subject}}</h2>
+<p>{{.Body}}</p>
 <hr>
 <p>Atentamente,<br><strong>Equipo CABGen</strong></p>
 </div>"""
