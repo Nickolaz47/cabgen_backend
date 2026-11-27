@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-const originsMigrationsDir = "../db/migrations"
+const originsMigrationsDir = "../migrations"
 
 func newOriginTestDB(t *testing.T) db.Database {
 	t.Helper()

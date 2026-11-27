@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-const laboratoriesMigrationsDir = "../db/migrations"
+const laboratoriesMigrationsDir = "../migrations"
 
 func newLaboratoryTestDB(t *testing.T) db.Database {
 	t.Helper()

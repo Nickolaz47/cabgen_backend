@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
-	"github.com/CABGenOrg/cabgen_backend/internal/db/sqlc"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
 )
 

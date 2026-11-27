@@ -50,14 +50,17 @@ This project is a rewrite of the original backend for the [CABGen](https://cabge
 │   ├── handlers/            # Controllers (Gin)
 │   ├── logging/             # Logging configuration and control
 │   ├── middlewares/         # Application middlewares
+│   ├── migrations/          # SQL migrations (Goose)
 │   ├── models/              # Models and database mapping
 │   ├── pipeline/            # Sample processing
+│   ├── queries/             # SQL input queries for sqlc
 │   ├── queue/               # Task definitions and async workers (Redis/asynq)
 │   ├── repositories/        # Database access and queries
 │   ├── responses/           # HTTP response standardization
 │   ├── routes/              # Routes/endpoints definition
 │   ├── security/            # Password encryption and hashing
 │   ├── services/            # Business logic
+│   ├── sqlc/                # sqlc generated code
 │   ├── testutils/           # Testing utilities
 │   ├── translation/         # Internationalization (i18n)
 │   ├── utils/               # Utility functions

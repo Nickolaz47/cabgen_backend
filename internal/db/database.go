@@ -7,7 +7,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/db/sqlc"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/glebarez/sqlite"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
