@@ -1,6 +1,6 @@
 -- +goose Up
 -- +goose StatementBegin
-CREATE TABLE origins (
+CREATE TABLE IF NOT EXISTS origins (
     id UUID PRIMARY KEY DEFAULT uuidv7(),
     names JSONB NOT NULL DEFAULT '{}'::jsonb,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,

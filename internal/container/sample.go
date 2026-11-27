@@ -13,7 +13,7 @@ func BuildSampleService(db db.Database, rootDir string,
 	sampleRepo := repositories.NewSampleRepo(db.DB())
 	countryRepo := repositories.NewCountryRepo(db.DB())
 	userRepo := repositories.NewUserRepo(db.DB())
-	originRepo := repositories.NewOriginRepo(db.DB())
+	originRepo := repositories.NewOriginRepo(db)
 	sampleSourceRepo := repositories.NewSampleSourceRepo(db.DB())
 	microRepo := repositories.NewMicroorganismRepository(db.DB())
 	sequencerRepo := repositories.NewSequencerRepo(db.DB())
@@ -35,7 +35,7 @@ func BuildTemplateService(db db.Database,
 	laboratoryRepo := repositories.NewLaboratoryRepo(db)
 	sequencerRepo := repositories.NewSequencerRepo(db.DB())
 	healthServiceRepo := repositories.NewHealthServiceRepo(db.DB())
-	originRepo := repositories.NewOriginRepo(db.DB())
+	originRepo := repositories.NewOriginRepo(db)
 	microRepo := repositories.NewMicroorganismRepository(db.DB())
 	sampleSourceRepo := repositories.NewSampleSourceRepo(db.DB())
 	selectOptionsSvc := services.NewSelectOptionsService(

@@ -2,104 +2,193 @@ package repositories
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/db/sqlc"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type OriginRepository interface {
 	GetOrigins(ctx context.Context) ([]models.Origin, error)
 	GetActiveOrigins(ctx context.Context) ([]models.Origin, error)
 	GetOriginByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
-	GetOriginsByName(ctx context.Context, name, lang string) ([]models.Origin, error)
-	GetOriginDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error)
+	GetOriginsByName(ctx context.Context, name, lang string) ([]models.Origin,
+		error)
+	GetOriginDuplicate(ctx context.Context, names map[string]string,
+		ID uuid.UUID) (*models.Origin, error)
 	CreateOrigin(ctx context.Context, origin *models.Origin) error
 	UpdateOrigin(ctx context.Context, origin *models.Origin) error
 	DeleteOrigin(ctx context.Context, origin *models.Origin) error
 }
 
 type originRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewOriginRepo(db *gorm.DB) OriginRepository {
+func NewOriginRepo(db db.Database) OriginRepository {
 	return &originRepo{DB: db}
 }
 
+func (r *originRepo) toDomain(sqlcOrigin sqlc.Origin) (models.Origin, error) {
+	names := map[string]string{}
+	if len(sqlcOrigin.Names) > 0 {
+		if err := json.Unmarshal(sqlcOrigin.Names, &names); err != nil {
+			return models.Origin{}, err
+		}
+	}
+
+	return models.Origin{
+		ID:       sqlcOrigin.ID,
+		Names:    names,
+		IsActive: sqlcOrigin.IsActive,
+	}, nil
+}
+
+func (r *originRepo) toDomainSlice(sqlcOrigins []sqlc.Origin) (
+	[]models.Origin, error) {
+	origins := make([]models.Origin, len(sqlcOrigins))
+	for i, sqlcOrigin := range sqlcOrigins {
+		origin, err := r.toDomain(sqlcOrigin)
+		if err != nil {
+			return nil, err
+		}
+		origins[i] = origin
+	}
+
+	return origins, nil
+}
+
 func (r *originRepo) GetOrigins(ctx context.Context) ([]models.Origin, error) {
-	var origins []models.Origin
-	if err := r.DB.WithContext(ctx).Find(&origins).Error; err != nil {
+	queries := r.DB.Queries()
+
+	sqlcOrigins, err := queries.GetOrigins(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return origins, nil
+	return r.toDomainSlice(sqlcOrigins)
 }
 
-func (r *originRepo) GetActiveOrigins(ctx context.Context) ([]models.Origin, error) {
-	var origins []models.Origin
-	if err := r.DB.WithContext(ctx).Where("is_active = true").Find(&origins).Error; err != nil {
+func (r *originRepo) GetActiveOrigins(ctx context.Context) (
+	[]models.Origin, error) {
+	queries := r.DB.Queries()
+
+	sqlcOrigins, err := queries.GetActiveOrigins(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return origins, nil
+	return r.toDomainSlice(sqlcOrigins)
 }
 
-func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-	var origin models.Origin
-	if err := r.DB.WithContext(ctx).Where("id = ?", ID).First(&origin).Error; err != nil {
+func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (
+	*models.Origin, error) {
+	queries := r.DB.Queries()
+
+	sqlcOrigin, err := queries.GetOriginByID(ctx, ID)
+	if err != nil {
 		return nil, err
 	}
 
-	return &origin, nil
-}
-
-func (r *originRepo) GetOriginsByName(ctx context.Context, name, lang string) ([]models.Origin, error) {
-	var origins []models.Origin
-	query := "LOWER(names->>'" + lang + "') LIKE LOWER(?)"
-	if err := r.DB.WithContext(ctx).Where(query, "%"+name+"%").Find(&origins).Error; err != nil {
-		return nil, err
-	}
-
-	return origins, nil
-}
-
-func (r *originRepo) GetOriginDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
-	var origin models.Origin
-
-	conditions := r.DB.WithContext(ctx)
-	for lang, value := range names {
-		conditions = conditions.Or(
-			fmt.Sprintf(
-				"LOWER(names->>'%s') = LOWER(?)",
-				lang,
-			),
-			value,
-		)
-	}
-
-	query := r.DB.WithContext(ctx).Where(conditions)
-
-	if ID != uuid.Nil {
-		query = query.Where("id != ?", ID)
-	}
-
-	if err := query.First(&origin).Error; err != nil {
+	origin, err := r.toDomain(sqlcOrigin)
+	if err != nil {
 		return nil, err
 	}
 
 	return &origin, nil
 }
 
-func (r *originRepo) CreateOrigin(ctx context.Context, origin *models.Origin) error {
-	return r.DB.WithContext(ctx).Create(origin).Error
+func (r *originRepo) GetOriginsByName(ctx context.Context, name, lang string) (
+	[]models.Origin, error) {
+	queries := r.DB.Queries()
+
+	sqlcOrigins, err := queries.GetOriginByName(ctx,
+		sqlc.GetOriginByNameParams{Lang: lang, Name: name})
+	if err != nil {
+		return nil, err
+	}
+
+	return r.toDomainSlice(sqlcOrigins)
 }
 
-func (r *originRepo) UpdateOrigin(ctx context.Context, origin *models.Origin) error {
-	return r.DB.WithContext(ctx).Save(origin).Error
+func (r *originRepo) GetOriginDuplicate(ctx context.Context,
+	names map[string]string, ID uuid.UUID) (*models.Origin, error) {
+	queries := r.DB.Queries()
+
+	sqlcOrigin, err := queries.GetOriginDuplicate(ctx,
+		sqlc.GetOriginDuplicateParams{
+			ExcludeID: ID,
+			Pt:        names["pt"],
+			En:        names["en"],
+			Es:        names["es"],
+		})
+	if err != nil {
+		return nil, err
+	}
+
+	origin, err := r.toDomain(sqlcOrigin)
+	if err != nil {
+		return nil, err
+	}
+
+	return &origin, nil
 }
 
-func (r *originRepo) DeleteOrigin(ctx context.Context, origin *models.Origin) error {
-	return r.DB.WithContext(ctx).Delete(origin).Error
+func (r *originRepo) CreateOrigin(ctx context.Context,
+	origin *models.Origin) error {
+	queries := r.DB.Queries()
+
+	names, err := namesToJSON(origin.Names)
+	if err != nil {
+		return err
+	}
+
+	created, err := queries.CreateOrigin(ctx, sqlc.CreateOriginParams{
+		Names:    names,
+		IsActive: origin.IsActive,
+	})
+	if err != nil {
+		return err
+	}
+
+	origin.ID = created.ID
+
+	return nil
+}
+
+func (r *originRepo) UpdateOrigin(ctx context.Context,
+	origin *models.Origin) error {
+	queries := r.DB.Queries()
+
+	names, err := namesToJSON(origin.Names)
+	if err != nil {
+		return err
+	}
+
+	_, err = queries.UpdateOrigin(ctx, sqlc.UpdateOriginParams{
+		ID:       origin.ID,
+		Names:    names,
+		IsActive: origin.IsActive,
+	})
+
+	return err
+}
+
+func (r *originRepo) DeleteOrigin(ctx context.Context,
+	origin *models.Origin) error {
+	queries := r.DB.Queries()
+
+	return queries.DeleteOrigin(ctx, origin.ID)
+}
+
+func namesToJSON(names map[string]string) (json.RawMessage, error) {
+	if names == nil {
+		return json.RawMessage("{}"), nil
+	}
+
+	raw, err := json.Marshal(names)
+
+	return json.RawMessage(raw), err
 }

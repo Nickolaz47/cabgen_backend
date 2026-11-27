@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -80,7 +81,7 @@ func TestOriginFindByID(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 
@@ -157,14 +158,14 @@ func TestOriginFindByName(t *testing.T) {
 
 func TestOriginCreate(t *testing.T) {
 	input := models.OriginCreateInput{
-		Names:    models.JSONMap{"pt": "Humano"},
+		Names:    map[string]string{"pt": "Humano"},
 		IsActive: true,
 	}
 
 	t.Run("Success", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
+				return nil, pgx.ErrNoRows
 			},
 			CreateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return nil
@@ -180,7 +181,7 @@ func TestOriginCreate(t *testing.T) {
 
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
 				return nil, gorm.ErrInvalidTransaction
 			},
 		}
@@ -198,7 +199,7 @@ func TestOriginCreate(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
 				return &models.Origin{}, nil
 			},
 		}
@@ -216,8 +217,8 @@ func TestOriginCreate(t *testing.T) {
 
 	t.Run("Error - Create", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
+				return nil, pgx.ErrNoRows
 			},
 			CreateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return gorm.ErrInvalidTransaction
@@ -265,7 +266,7 @@ func TestOriginUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 
@@ -285,7 +286,7 @@ func TestOriginUpdate(t *testing.T) {
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
 				return &models.Origin{ID: id}, nil
 			},
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
 				return &models.Origin{}, nil
 			},
 		}
@@ -306,8 +307,8 @@ func TestOriginUpdate(t *testing.T) {
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
 				return &models.Origin{ID: id}, nil
 			},
-			GetOriginDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
+				return nil, pgx.ErrNoRows
 			},
 			UpdateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return gorm.ErrInvalidTransaction
@@ -346,7 +347,7 @@ func TestOriginDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 

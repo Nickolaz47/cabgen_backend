@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
@@ -76,7 +77,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 
@@ -263,7 +264,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 
@@ -341,7 +342,7 @@ func TestLaboratoryDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, pgx.ErrNoRows
 			},
 		}
 

@@ -2,7 +2,10 @@ package repositories
 
 import (
 	"context"
+	"encoding/json"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/db/sqlc"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"gorm.io/gorm"
 )
@@ -46,23 +49,36 @@ func (r *MicroorganismSeedRepository) Count(ctx context.Context) (int64, error) 
 }
 
 type OriginSeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewOriginSeedRepository(db *gorm.DB) *OriginSeedRepository {
+func NewOriginSeedRepository(db db.Database) *OriginSeedRepository {
 	return &OriginSeedRepository{DB: db}
 }
 
 func (r *OriginSeedRepository) BulkInsert(ctx context.Context,
 	origins []models.Origin) error {
-	return r.DB.WithContext(ctx).Create(&origins).Error
+	q := r.DB.Queries()
+
+	for _, origin := range origins {
+		names, err := json.Marshal(origin.Names)
+		if err != nil {
+			return err
+		}
+
+		if _, err := q.CreateOrigin(ctx, sqlc.CreateOriginParams{
+			Names:    names,
+			IsActive: origin.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *OriginSeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Origin{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountOrigins(ctx)
 }
 
 type SequencerSeedRepository struct {
@@ -86,23 +102,32 @@ func (r *SequencerSeedRepository) Count(ctx context.Context) (int64, error) {
 }
 
 type LaboratorySeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewLaboratorySeedRepository(db *gorm.DB) *LaboratorySeedRepository {
+func NewLaboratorySeedRepository(db db.Database) *LaboratorySeedRepository {
 	return &LaboratorySeedRepository{DB: db}
 }
 
 func (r *LaboratorySeedRepository) BulkInsert(ctx context.Context,
 	laboratories []models.Laboratory) error {
-	return r.DB.WithContext(ctx).Create(&laboratories).Error
+	q := r.DB.Queries()
+
+	for _, lab := range laboratories {
+		if _, err := q.CreateLaboratory(ctx, sqlc.CreateLaboratoryParams{
+			Name:         lab.Name,
+			Abbreviation: lab.Abbreviation,
+			IsActive:     lab.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *LaboratorySeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Laboratory{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountLaboratories(ctx)
 }
 
 type SampleSourceSeedRepository struct {

@@ -128,7 +128,7 @@ type Sample struct {
 	Country         Country       `gorm:"foreignKey:CountryID;references:ID"`
 	UserID          uuid.UUID     `gorm:"not null"`
 	User            User          `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:CASCADE"`
-	OriginID        uuid.UUID     `gorm:"not null"`
+	OriginID        uuid.UUID     `gorm:"type:uuid;not null"`
 	Origin          Origin        `gorm:"foreignKey:OriginID;references:ID"`
 	SampleSourceID  uuid.UUID     `gorm:"not null"`
 	SampleSource    SampleSource  `gorm:"foreignKey:SampleSourceID;references:ID"`
@@ -136,7 +136,7 @@ type Sample struct {
 	Microorganism   Microorganism `gorm:"foreignKey:MicroorganismID;references:ID"`
 	SequencerID     uuid.UUID     `gorm:"not null"`
 	Sequencer       Sequencer     `gorm:"foreignKey:SequencerID;references:ID"`
-	LaboratoryID    uuid.UUID     `gorm:"not null"`
+	LaboratoryID    uuid.UUID     `gorm:"type:uuid;not null"`
 	Laboratory      Laboratory    `gorm:"foreignKey:LaboratoryID;references:ID"`
 	HealthServiceID uuid.UUID     `gorm:"not null"`
 	HealthService   HealthService `gorm:"foreignKey:HealthServiceID;references:ID"`

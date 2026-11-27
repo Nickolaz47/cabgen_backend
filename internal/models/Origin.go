@@ -5,9 +5,9 @@ import (
 )
 
 type Origin struct {
-	ID       uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Names    JSONMap   `gorm:"type:jsonb;not null"`
-	IsActive bool      `gorm:"not null" json:"is_active"`
+	ID       uuid.UUID `json:"id"`
+	Names    JSONMap   `json:"names"`
+	IsActive bool      `json:"is_active"`
 }
 
 type OriginAdminDetailResponse struct {

@@ -28,6 +28,25 @@ func NewLaboratoryRepo(db db.Database) LaboratoryRepository {
 	return &laboratoryRepo{DB: db}
 }
 
+func (r *laboratoryRepo) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
+	return models.Laboratory{
+		ID:           sqlcModel.ID,
+		Name:         sqlcModel.Name,
+		Abbreviation: sqlcModel.Abbreviation,
+		IsActive:     sqlcModel.IsActive,
+	}
+}
+
+func (r *laboratoryRepo) toDomainSlice(
+	sqlcModels []sqlc.Laboratory) []models.Laboratory {
+	labs := make([]models.Laboratory, len(sqlcModels))
+	for i, model := range sqlcModels {
+		labs[i] = r.toDomain(model)
+	}
+
+	return labs
+}
+
 func (r *laboratoryRepo) GetLaboratories(
 	ctx context.Context) ([]models.Laboratory, error) {
 	queries := r.DB.Queries()
@@ -37,11 +56,7 @@ func (r *laboratoryRepo) GetLaboratories(
 		return nil, err
 	}
 
-	labs := make([]models.Laboratory, len(sqlcLabs))
-	for i, sl := range sqlcLabs {
-		labs[i] = r.toDomain(sl)
-	}
-
+	labs := r.toDomainSlice(sqlcLabs)
 	return labs, nil
 }
 
@@ -54,11 +69,7 @@ func (r *laboratoryRepo) GetActiveLaboratories(
 		return nil, err
 	}
 
-	labs := make([]models.Laboratory, len(sqlcLabs))
-	for i, sl := range sqlcLabs {
-		labs[i] = r.toDomain(sl)
-	}
-
+	labs := r.toDomainSlice(sqlcLabs)
 	return labs, nil
 }
 
@@ -84,11 +95,7 @@ func (r *laboratoryRepo) GetLaboratoriesByNameOrAbbreviation(
 		return nil, err
 	}
 
-	labs := make([]models.Laboratory, len(sqlcLabs))
-	for i, sl := range sqlcLabs {
-		labs[i] = r.toDomain(sl)
-	}
-
+	labs := r.toDomainSlice(sqlcLabs)
 	return labs, nil
 }
 
@@ -134,13 +141,4 @@ func (r *laboratoryRepo) DeleteLaboratory(ctx context.Context,
 	queries := r.DB.Queries()
 
 	return queries.DeleteLaboratory(ctx, lab.ID)
-}
-
-func (r *laboratoryRepo) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
-	return models.Laboratory{
-		ID:           sqlcModel.ID,
-		Name:         sqlcModel.Name,
-		Abbreviation: sqlcModel.Abbreviation,
-		IsActive:     sqlcModel.IsActive,
-	}
 }

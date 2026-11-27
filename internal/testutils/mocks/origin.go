@@ -12,7 +12,7 @@ type MockOriginRepository struct {
 	GetActiveOriginsFunc   func(ctx context.Context) ([]models.Origin, error)
 	GetOriginByIDFunc      func(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
 	GetOriginsByNameFunc   func(ctx context.Context, name, lang string) ([]models.Origin, error)
-	GetOriginDuplicateFunc func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error)
+	GetOriginDuplicateFunc func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error)
 	CreateOriginFunc       func(ctx context.Context, origin *models.Origin) error
 	UpdateOriginFunc       func(ctx context.Context, origin *models.Origin) error
 	DeleteOriginFunc       func(ctx context.Context, origin *models.Origin) error
@@ -46,7 +46,7 @@ func (r *MockOriginRepository) GetOriginsByName(ctx context.Context, name, lang 
 	return nil, nil
 }
 
-func (r *MockOriginRepository) GetOriginDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.Origin, error) {
+func (r *MockOriginRepository) GetOriginDuplicate(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
 	if r.GetOriginDuplicateFunc != nil {
 		return r.GetOriginDuplicateFunc(ctx, names, ID)
 	}

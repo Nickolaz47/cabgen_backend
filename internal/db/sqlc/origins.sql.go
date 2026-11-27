@@ -12,6 +12,17 @@ import (
 	"github.com/google/uuid"
 )
 
+const countOrigins = `-- name: CountOrigins :one
+SELECT COUNT(*) FROM origins
+`
+
+func (q *Queries) CountOrigins(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrigins)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createOrigin = `-- name: CreateOrigin :one
 INSERT INTO origins (
     names,

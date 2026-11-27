@@ -9,8 +9,8 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type LaboratoryService interface {
@@ -52,7 +52,7 @@ func (s *laboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdm
 func (s *laboratoryService) FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error) {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
 
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"LaboratoryService", "FindByID", logging.DatabaseNotFoundError, err,
 		)...)
@@ -100,7 +100,7 @@ func (s *laboratoryService) Create(
 	}
 
 	existingLab, err := s.Repo.GetLaboratoryDuplicate(ctx, lab.Name, uuid.UUID{})
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Create",
 			logging.DatabaseError, err,
@@ -133,7 +133,7 @@ func (s *laboratoryService) Update(
 	ID uuid.UUID,
 	input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error) {
 	existingLab, err := s.Repo.GetLaboratoryByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -153,7 +153,7 @@ func (s *laboratoryService) Update(
 
 	if input.Name != nil {
 		duplicate, err := s.Repo.GetLaboratoryDuplicate(ctx, *input.Name, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"LaboratoryService", "Update",
 				logging.DatabaseError, err,
@@ -184,7 +184,7 @@ func (s *laboratoryService) Update(
 
 func (s *laboratoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Delete",
 			logging.DatabaseNotFoundError, err,

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
@@ -160,7 +161,7 @@ func seedHealthServices(ctx context.Context, db *gorm.DB,
 	return nil
 }
 
-func Setup(db *gorm.DB) error {
+func Setup(database db.Database) error {
 	ctx := context.Background()
 
 	rootDir, err := GetProjectRoot()
@@ -168,53 +169,55 @@ func Setup(db *gorm.DB) error {
 		return err
 	}
 
+	gormDB := database.DB()
+
 	countriesJSON := filepath.Join(rootDir, "jsons/countries.json")
 	if err := seedFromJSON(ctx, "countries",
-		repositories.NewCountrySeedRepository(db), countriesJSON); err != nil {
+		repositories.NewCountrySeedRepository(gormDB), countriesJSON); err != nil {
 		return err
 	}
 
 	microJSON := filepath.Join(rootDir, "jsons/microorganisms.json")
 	if err := seedFromJSON(ctx, "microorganisms",
-		repositories.NewMicroorganismSeedRepository(db),
+		repositories.NewMicroorganismSeedRepository(gormDB),
 		microJSON); err != nil {
 		return err
 	}
 
 	originsJSON := filepath.Join(rootDir, "jsons/origins.json")
 	if err := seedFromJSON(ctx, "origins",
-		repositories.NewOriginSeedRepository(db),
+		repositories.NewOriginSeedRepository(database),
 		originsJSON); err != nil {
 		return err
 	}
 
 	sequencersJSON := filepath.Join(rootDir, "jsons/sequencers.json")
 	if err := seedFromJSON(ctx, "sequencers",
-		repositories.NewSequencerSeedRepository(db),
+		repositories.NewSequencerSeedRepository(gormDB),
 		sequencersJSON); err != nil {
 		return err
 	}
 
 	laboratoriesJSON := filepath.Join(rootDir, "jsons/laboratories.json")
 	if err := seedFromJSON(ctx, "laboratories",
-		repositories.NewLaboratorySeedRepository(db),
+		repositories.NewLaboratorySeedRepository(database),
 		laboratoriesJSON); err != nil {
 		return err
 	}
 
 	sampleSourcesJSON := filepath.Join(rootDir, "jsons/sample_sources.json")
 	if err := seedFromJSON(ctx, "sample_sources",
-		repositories.NewSampleSourceSeedRepository(db),
+		repositories.NewSampleSourceSeedRepository(gormDB),
 		sampleSourcesJSON); err != nil {
 		return err
 	}
 
 	healthServicesJSON := filepath.Join(rootDir, "jsons/health_services.json")
-	if err := seedHealthServices(ctx, db, healthServicesJSON); err != nil {
+	if err := seedHealthServices(ctx, gormDB, healthServicesJSON); err != nil {
 		return err
 	}
 
-	if err := createAdminUser(ctx, db); err != nil {
+	if err := createAdminUser(ctx, gormDB); err != nil {
 		return err
 	}
 

@@ -13,6 +13,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/container"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/db/migrations"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -25,6 +26,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/pressly/goose/v3"
 	"go.uber.org/zap"
 )
 
@@ -50,10 +52,8 @@ func main() {
 	modelsToMigrate := []any{
 		&models.User{},
 		&models.Country{},
-		&models.Origin{},
 		&models.Sequencer{},
 		&models.SampleSource{},
-		&models.Laboratory{},
 		&models.Microorganism{},
 		&models.HealthService{},
 		&models.Sample{},
@@ -66,6 +66,14 @@ func main() {
 
 	mainDB, err := db.NewDatabase(ctx, mainDriver, mainDSN)
 	if err != nil {
+		log.Fatal(err)
+	}
+
+	if err := goose.SetDialect("postgres"); err != nil {
+		log.Fatal(err)
+	}
+	goose.SetBaseFS(migrations.FS)
+	if err := goose.Up(mainDB.SQLDB(), "."); err != nil {
 		log.Fatal(err)
 	}
 
@@ -92,7 +100,7 @@ func main() {
 	translation.LoadTranslation()
 
 	// Seeder
-	if err := utils.Setup(mainDB.DB()); err != nil {
+	if err := utils.Setup(mainDB); err != nil {
 		log.Fatal(err)
 	}
 
@@ -156,7 +164,7 @@ func main() {
 	labSvc := container.BuildLaboratoryService(mainDB, logging.FileLogger)
 	sequencerSvc := container.BuildSequencerService(mainDB.DB(),
 		logging.FileLogger)
-	originSvc := container.BuildOriginService(mainDB.DB(), logging.FileLogger)
+	originSvc := container.BuildOriginService(mainDB, logging.FileLogger)
 	sampleSourceSvc := container.BuildSampleSourceService(mainDB.DB(),
 		logging.FileLogger)
 	countrySvc := container.BuildCountryService(mainDB.DB(), logging.FileLogger)
@@ -192,7 +200,7 @@ func main() {
 	labRepo := repositories.NewLaboratoryRepo(mainDB)
 	seqRepo := repositories.NewSequencerRepo(mainDB.DB())
 	hsRepo := repositories.NewHealthServiceRepo(mainDB.DB())
-	originRepo := repositories.NewOriginRepo(mainDB.DB())
+	originRepo := repositories.NewOriginRepo(mainDB)
 	microRepo := repositories.NewMicroorganismRepository(mainDB.DB())
 	ssRepo := repositories.NewSampleSourceRepo(mainDB.DB())
 	selectOptionHandler := container.BuildSelectOptionHandler(

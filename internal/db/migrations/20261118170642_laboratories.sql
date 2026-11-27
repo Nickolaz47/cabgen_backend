@@ -1,6 +1,6 @@
 -- +goose Up
 -- +goose StatementBegin
-CREATE TABLE laboratories (
+CREATE TABLE IF NOT EXISTS laboratories (
     id UUID PRIMARY KEY DEFAULT uuidv7(),
     name VARCHAR(255) NOT NULL,
     abbreviation VARCHAR(255) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE laboratories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_laboratories_lower_name ON laboratories (LOWER(name)); 
+CREATE INDEX IF NOT EXISTS idx_laboratories_lower_name ON laboratories (LOWER(name));
 -- +goose StatementEnd
 
 -- +goose Down

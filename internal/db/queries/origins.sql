@@ -24,6 +24,9 @@ AND (
 )
 LIMIT 1;
 
+-- name: CountOrigins :one
+SELECT COUNT(*) FROM origins;
+
 -- name: CreateOrigin :one
 INSERT INTO origins (
     names,

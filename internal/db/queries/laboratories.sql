@@ -23,6 +23,9 @@ WHERE LOWER(name) = LOWER(sqlc.arg(name))
 AND id != sqlc.arg(exclude_id)
 LIMIT 1;
 
+-- name: CountLaboratories :one
+SELECT COUNT(*) FROM laboratories;
+
 -- name: CreateLaboratory :one
 INSERT INTO laboratories (
     name,

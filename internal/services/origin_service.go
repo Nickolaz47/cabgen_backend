@@ -9,8 +9,8 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type OriginService interface {
@@ -53,7 +53,7 @@ func (s *originService) FindAll(ctx context.Context, language string) ([]models.
 
 func (s *originService) FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "FindByID",
 			logging.DatabaseNotFoundError, err,
@@ -98,7 +98,7 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 	}
 
 	existingOrigin, err := s.Repo.GetOriginDuplicate(ctx, origin.Names, uuid.UUID{})
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Create",
 			logging.DatabaseError, err,
@@ -128,7 +128,7 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 
 func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
 	existingOrigin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -148,7 +148,7 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetOriginDuplicate(ctx, input.Names, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"OriginService", "Update",
 				logging.DatabaseError, err,
@@ -179,7 +179,7 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 
 func (s *originService) Delete(ctx context.Context, ID uuid.UUID) error {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, pgx.ErrNoRows) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Delete",
 			logging.DatabaseNotFoundError, err,

@@ -155,7 +155,7 @@ func TestMicroorganismCount(t *testing.T) {
 }
 
 func TestOriginBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newOriginTestDB(t)
 
 	origin1 := testmodels.NewOrigin(uuid.NewString(), map[string]string{
 		"pt": "Humano", "en": "Human", "es": "Humano",
@@ -174,18 +174,17 @@ func TestOriginBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, db)
 
-		repo := repositories.NewOriginSeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), origins)
+		repo := repositories.NewOriginSeedRepository(db)
+		err := repo.BulkInsert(context.Background(), origins)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestOriginCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newOriginTestDB(t)
 	repo := repositories.NewOriginSeedRepository(db)
 
 	origin1 := testmodels.NewOrigin(uuid.NewString(), map[string]string{
@@ -194,8 +193,9 @@ func TestOriginCount(t *testing.T) {
 	origin2 := testmodels.NewOrigin(uuid.NewString(), map[string]string{
 		"pt": "Animal", "en": "Animal", "es": "Animal",
 	}, true)
-	db.Create(&origin1)
-	db.Create(&origin2)
+	if err := repo.BulkInsert(context.Background(), []models.Origin{origin1, origin2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -207,11 +207,9 @@ func TestOriginCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, db)
 
-		mockRepo := repositories.NewOriginSeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)
@@ -275,7 +273,7 @@ func TestSequencerCount(t *testing.T) {
 }
 
 func TestLaboratoryBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newLaboratoryTestDB(t)
 
 	lab1 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/RJ", "RJ", true)
 	lab2 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/MG", "MG", true)
@@ -290,24 +288,24 @@ func TestLaboratoryBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropLaboratoriesTable(t, db)
 
-		repo := repositories.NewLaboratorySeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), laboratories)
+		repo := repositories.NewLaboratorySeedRepository(db)
+		err := repo.BulkInsert(context.Background(), laboratories)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestLaboratoryCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newLaboratoryTestDB(t)
 	repo := repositories.NewLaboratorySeedRepository(db)
 
 	lab1 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/RJ", "RJ", true)
 	lab2 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/MG", "MG", true)
-	db.Create(&lab1)
-	db.Create(&lab2)
+	if err := repo.BulkInsert(context.Background(), []models.Laboratory{lab1, lab2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -319,11 +317,9 @@ func TestLaboratoryCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropLaboratoriesTable(t, db)
 
-		mockRepo := repositories.NewLaboratorySeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)
