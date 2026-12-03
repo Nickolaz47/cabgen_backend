@@ -27,3 +27,12 @@ type Origin struct {
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
 }
+
+type Sequencer struct {
+	ID        uuid.UUID
+	Model     string
+	Brand     string
+	IsActive  bool
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}

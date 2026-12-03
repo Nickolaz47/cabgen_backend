@@ -146,7 +146,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "no rows in result set")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -237,7 +237,7 @@ func TestGetLaboratoryDuplicate(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "no rows in result set")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
@@ -246,7 +246,7 @@ func TestGetLaboratoryDuplicate(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "no rows in result set")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -347,7 +347,7 @@ func TestDeleteLaboratory(t *testing.T) {
 
 		assert.Nil(t, result)
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "no rows in result set")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {

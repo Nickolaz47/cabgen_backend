@@ -162,7 +162,7 @@ func main() {
 	admUserSvc := container.BuildAdminUserService(mainDB.DB(), taskQueue,
 		logging.FileLogger, rootDir)
 	labSvc := container.BuildLaboratoryService(mainDB, logging.FileLogger)
-	sequencerSvc := container.BuildSequencerService(mainDB.DB(),
+	sequencerSvc := container.BuildSequencerService(mainDB,
 		logging.FileLogger)
 	originSvc := container.BuildOriginService(mainDB, logging.FileLogger)
 	sampleSourceSvc := container.BuildSampleSourceService(mainDB.DB(),
@@ -198,7 +198,7 @@ func main() {
 	analysisHandler := container.BuildAnalysisHandler(analysisSvc)
 
 	labRepo := repositories.NewLaboratoryRepo(mainDB)
-	seqRepo := repositories.NewSequencerRepo(mainDB.DB())
+	seqRepo := repositories.NewSequencerRepo(mainDB)
 	hsRepo := repositories.NewHealthServiceRepo(mainDB.DB())
 	originRepo := repositories.NewOriginRepo(mainDB)
 	microRepo := repositories.NewMicroorganismRepository(mainDB.DB())

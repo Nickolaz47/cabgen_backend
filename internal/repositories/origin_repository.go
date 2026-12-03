@@ -89,7 +89,7 @@ func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (
 
 	sqlcOrigin, err := queries.GetOriginByID(ctx, ID)
 	if err != nil {
-		return nil, err
+		return nil, mapErrNotFound(err)
 	}
 
 	origin, err := r.toDomain(sqlcOrigin)
@@ -125,7 +125,7 @@ func (r *originRepo) GetOriginDuplicate(ctx context.Context,
 			Es:        names["es"],
 		})
 	if err != nil {
-		return nil, err
+		return nil, mapErrNotFound(err)
 	}
 
 	origin, err := r.toDomain(sqlcOrigin)
@@ -173,7 +173,7 @@ func (r *originRepo) UpdateOrigin(ctx context.Context,
 		IsActive: origin.IsActive,
 	})
 
-	return err
+	return mapErrNotFound(err)
 }
 
 func (r *originRepo) DeleteOrigin(ctx context.Context,

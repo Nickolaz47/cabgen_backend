@@ -3,9 +3,10 @@ package repositories
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type SequencerRepository interface {
@@ -20,74 +21,135 @@ type SequencerRepository interface {
 }
 
 type sequencerRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewSequencerRepo(db *gorm.DB) SequencerRepository {
+func NewSequencerRepo(db db.Database) SequencerRepository {
 	return &sequencerRepo{DB: db}
 }
 
-func (r *sequencerRepo) GetSequencers(ctx context.Context) ([]models.Sequencer, error) {
-	var sequencers []models.Sequencer
-	if err := r.DB.WithContext(ctx).Find(&sequencers).Error; err != nil {
+func (r *sequencerRepo) toDomain(sqlcModel sqlc.Sequencer) models.Sequencer {
+	return models.Sequencer{
+		ID:       sqlcModel.ID,
+		Brand:    sqlcModel.Brand,
+		Model:    sqlcModel.Model,
+		IsActive: sqlcModel.IsActive,
+	}
+}
+
+func (r *sequencerRepo) toDomainSlice(
+	sqlcModels []sqlc.Sequencer) []models.Sequencer {
+	sequencers := make([]models.Sequencer, len(sqlcModels))
+	for i, model := range sqlcModels {
+		sequencers[i] = r.toDomain(model)
+	}
+
+	return sequencers
+}
+
+func (r *sequencerRepo) GetSequencers(ctx context.Context) (
+	[]models.Sequencer, error) {
+	queries := r.DB.Queries()
+
+	sqlcSequencers, err := queries.GetSequencers(ctx)
+	if err != nil {
 		return nil, err
 	}
 
+	sequencers := r.toDomainSlice(sqlcSequencers)
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetActiveSequencers(ctx context.Context) ([]models.Sequencer, error) {
-	var sequencers []models.Sequencer
-	if err := r.DB.WithContext(ctx).Where("is_active = true").Find(&sequencers).Error; err != nil {
+func (r *sequencerRepo) GetActiveSequencers(ctx context.Context) (
+	[]models.Sequencer, error) {
+	queries := r.DB.Queries()
+
+	sqlcSequencers, err := queries.GetActiveSequencers(ctx)
+	if err != nil {
 		return nil, err
 	}
 
+	sequencers := r.toDomainSlice(sqlcSequencers)
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetSequencerByID(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error) {
-	var sequencer models.Sequencer
-	if err := r.DB.WithContext(ctx).Where("id = ?", ID).First(&sequencer).Error; err != nil {
-		return nil, err
+func (r *sequencerRepo) GetSequencerByID(ctx context.Context,
+	ID uuid.UUID) (*models.Sequencer, error) {
+	queries := r.DB.Queries()
+
+	sqlcSequencer, err := queries.GetSequencerByID(ctx, ID)
+	if err != nil {
+		return nil, mapErrNotFound(err)
 	}
 
+	sequencer := r.toDomain(sqlcSequencer)
 	return &sequencer, nil
 }
 
-func (r *sequencerRepo) GetSequencersByBrandOrModel(ctx context.Context, input string) ([]models.Sequencer, error) {
-	var sequencers []models.Sequencer
-	inputQuery := "%" + input + "%"
-	if err := r.DB.WithContext(ctx).Where("LOWER(model) LIKE LOWER(?) OR LOWER(brand) LIKE LOWER(?)", inputQuery, inputQuery).Find(&sequencers).Error; err != nil {
+func (r *sequencerRepo) GetSequencersByBrandOrModel(ctx context.Context,
+	input string) ([]models.Sequencer, error) {
+	queries := r.DB.Queries()
+
+	sqlcSequencers, err := queries.GetSequencersByBrandOrModel(ctx, input)
+	if err != nil {
 		return nil, err
 	}
 
+	sequencers := r.toDomainSlice(sqlcSequencers)
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetSequencerDuplicate(ctx context.Context, model string, ID uuid.UUID) (*models.Sequencer, error) {
-	var sequencer models.Sequencer
+func (r *sequencerRepo) GetSequencerDuplicate(ctx context.Context,
+	model string, ID uuid.UUID) (*models.Sequencer, error) {
+	queries := r.DB.Queries()
 
-	query := r.DB.WithContext(ctx).Where("LOWER(model) = LOWER(?)", model)
-
-	if ID != uuid.Nil {
-		query = query.Where("id != ?", ID)
+	sqlcSequencer, err := queries.GetSequencerDuplicate(ctx,
+		sqlc.GetSequencerDuplicateParams{
+			Model: model, ExcludeID: ID,
+		})
+	if err != nil {
+		return nil, mapErrNotFound(err)
 	}
 
-	if err := query.First(&sequencer).Error; err != nil {
-		return nil, err
-	}
-
+	sequencer := r.toDomain(sqlcSequencer)
 	return &sequencer, nil
 }
 
-func (r *sequencerRepo) CreateSequencer(ctx context.Context, sequencer *models.Sequencer) error {
-	return r.DB.WithContext(ctx).Create(sequencer).Error
+func (r *sequencerRepo) CreateSequencer(ctx context.Context,
+	sequencer *models.Sequencer) error {
+	queries := r.DB.Queries()
+
+	created, err := queries.CreateSequencer(ctx, sqlc.CreateSequencerParams{
+		Brand:    sequencer.Brand,
+		Model:    sequencer.Model,
+		IsActive: sequencer.IsActive,
+	})
+	if err != nil {
+		return err
+	}
+
+	sequencer.ID = created.ID
+
+	return nil
 }
 
-func (r *sequencerRepo) UpdateSequencer(ctx context.Context, sequencer *models.Sequencer) error {
-	return r.DB.WithContext(ctx).Save(sequencer).Error
+func (r *sequencerRepo) UpdateSequencer(ctx context.Context,
+	sequencer *models.Sequencer) error {
+	queries := r.DB.Queries()
+
+	_, err := queries.UpdateSequencer(ctx, sqlc.UpdateSequencerParams{
+		ID:       sequencer.ID,
+		Brand:    sequencer.Brand,
+		Model:    sequencer.Model,
+		IsActive: sequencer.IsActive,
+	})
+
+	return mapErrNotFound(err)
 }
 
-func (r *sequencerRepo) DeleteSequencer(ctx context.Context, sequencer *models.Sequencer) error {
-	return r.DB.WithContext(ctx).Delete(sequencer).Error
+func (r *sequencerRepo) DeleteSequencer(ctx context.Context,
+	sequencer *models.Sequencer) error {
+	queries := r.DB.Queries()
+
+	return queries.DeleteSequencer(ctx, sequencer.ID)
 }

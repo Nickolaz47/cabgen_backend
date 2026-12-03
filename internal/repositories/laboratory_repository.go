@@ -79,7 +79,7 @@ func (r *laboratoryRepo) GetLaboratoryByID(
 
 	sqlcLab, err := queries.GetLaboratoryByID(ctx, ID)
 	if err != nil {
-		return nil, err
+		return nil, mapErrNotFound(err)
 	}
 
 	lab := r.toDomain(sqlcLab)
@@ -106,7 +106,7 @@ func (r *laboratoryRepo) GetLaboratoryDuplicate(ctx context.Context,
 	sqlcLab, err := queries.GetLaboratoryDuplicate(ctx,
 		sqlc.GetLaboratoryDuplicateParams{Name: name, ExcludeID: ID})
 	if err != nil {
-		return nil, err
+		return nil, mapErrNotFound(err)
 	}
 
 	lab := r.toDomain(sqlcLab)
@@ -117,11 +117,16 @@ func (r *laboratoryRepo) CreateLaboratory(ctx context.Context,
 	lab *models.Laboratory) error {
 	queries := r.DB.Queries()
 
-	_, err := queries.CreateLaboratory(ctx, sqlc.CreateLaboratoryParams{
+	created, err := queries.CreateLaboratory(ctx, sqlc.CreateLaboratoryParams{
 		Name: lab.Name, Abbreviation: lab.Abbreviation, IsActive: lab.IsActive,
 	})
+	if err != nil {
+		return err
+	}
 
-	return err
+	lab.ID = created.ID
+
+	return nil
 }
 
 func (r *laboratoryRepo) UpdateLaboratory(ctx context.Context,
@@ -133,7 +138,7 @@ func (r *laboratoryRepo) UpdateLaboratory(ctx context.Context,
 		Name: lab.Name, Abbreviation: lab.Abbreviation, IsActive: lab.IsActive,
 	})
 
-	return err
+	return mapErrNotFound(err)
 }
 
 func (r *laboratoryRepo) DeleteLaboratory(ctx context.Context,
