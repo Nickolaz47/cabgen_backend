@@ -9,7 +9,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type CountryService interface {
@@ -51,7 +50,7 @@ func (s *countryService) FindAll(ctx context.Context, language string) (
 func (s *countryService) FindByCode(ctx context.Context, code string) (
 	*models.CountryAdminDetailResponse, error) {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "FindByCode", logging.DatabaseNotFoundError, err,
 		)...)
@@ -93,7 +92,7 @@ func (s *countryService) Create(ctx context.Context, input models.CountryCreateI
 	}
 
 	existingCountry, err := s.Repo.GetCountryDuplicate(ctx, input.Names, "")
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Create", logging.DatabaseError, err,
 		)...)
@@ -121,7 +120,7 @@ func (s *countryService) Create(ctx context.Context, input models.CountryCreateI
 func (s *countryService) Update(ctx context.Context, code string,
 	input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 	existingCountry, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "Update", logging.DatabaseNotFoundError, err,
 		)...)
@@ -139,7 +138,7 @@ func (s *countryService) Update(ctx context.Context, code string,
 
 	if input.Code != nil && *input.Code != existingCountry.Code {
 		_, err := s.Repo.GetCountryByCode(ctx, *input.Code)
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
+		if !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseError, err,
 			)...)
@@ -156,7 +155,7 @@ func (s *countryService) Update(ctx context.Context, code string,
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetCountryDuplicate(ctx, input.Names, code)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseError, err,
 			)...)
@@ -184,7 +183,7 @@ func (s *countryService) Update(ctx context.Context, code string,
 
 func (s *countryService) Delete(ctx context.Context, code string) error {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "Delete", logging.DatabaseNotFoundError, err,
 		)...)

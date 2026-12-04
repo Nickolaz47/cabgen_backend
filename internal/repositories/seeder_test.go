@@ -15,7 +15,7 @@ import (
 )
 
 func TestCountryBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newCountryTestDB(t)
 
 	country1 := testmodels.NewCountry("BRA", map[string]string{
 		"pt": "Brasil", "en": "Brazil", "es": "Brazil",
@@ -34,18 +34,17 @@ func TestCountryBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropCountriesTable(t, db)
 
-		repo := repositories.NewCountrySeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), countries)
+		repo := repositories.NewCountrySeedRepository(db)
+		err := repo.BulkInsert(context.Background(), countries)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestCountryCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newCountryTestDB(t)
 	repo := repositories.NewCountrySeedRepository(db)
 
 	country1 := testmodels.NewCountry("BRA", map[string]string{
@@ -54,8 +53,9 @@ func TestCountryCount(t *testing.T) {
 	country2 := testmodels.NewCountry("SPN", map[string]string{
 		"pt": "Espanha", "en": "Spain", "es": "España",
 	})
-	db.Create(&country1)
-	db.Create(&country2)
+	if err := repo.BulkInsert(context.Background(), []models.Country{country1, country2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -67,11 +67,9 @@ func TestCountryCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropCountriesTable(t, db)
 
-		mockRepo := repositories.NewCountrySeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)

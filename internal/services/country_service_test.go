@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -77,7 +78,7 @@ func TestCountryFindByCode(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -160,7 +161,7 @@ func TestCountryCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryDuplicateFunc: func(ctx context.Context, names models.JSONMap, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateCountryFunc: func(ctx context.Context, country *models.Country) error {
 				return nil
@@ -195,7 +196,7 @@ func TestCountryCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryDuplicateFunc: func(ctx context.Context, names models.JSONMap, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateCountryFunc: func(ctx context.Context, country *models.Country) error {
 				return gorm.ErrInvalidTransaction
@@ -241,7 +242,7 @@ func TestCountryUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -319,7 +320,7 @@ func TestCountryDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

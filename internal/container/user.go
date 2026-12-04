@@ -1,21 +1,21 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminUser "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildUserService(db *gorm.DB, taskQueue services.TaskQueue,
+func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.UserService {
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(db.DB())
 	countryRepo := repositories.NewCountryRepo(db)
-	emailUpdateRepo := repositories.NewEmailUpdateRepo(db)
-	ticketRepo := repositories.NewTicketRepo(db)
+	emailUpdateRepo := repositories.NewEmailUpdateRepo(db.DB())
+	ticketRepo := repositories.NewTicketRepo(db.DB())
 	hasher := security.NewPasswordHasher()
 	userService := services.NewUserService(
 		userRepo, countryRepo, emailUpdateRepo, ticketRepo, hasher,
@@ -24,11 +24,11 @@ func BuildUserService(db *gorm.DB, taskQueue services.TaskQueue,
 	return userService
 }
 
-func BuildAdminUserService(db *gorm.DB, taskQueue services.TaskQueue,
+func BuildAdminUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.AdminUserService {
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(db.DB())
 	countryRepo := repositories.NewCountryRepo(db)
-	ticketRepo := repositories.NewTicketRepo(db)
+	ticketRepo := repositories.NewTicketRepo(db.DB())
 	hasher := security.NewPasswordHasher()
 	adminUserService := services.NewAdminUserService(
 		userRepo, countryRepo, ticketRepo, hasher, taskQueue, logger,

@@ -1,15 +1,15 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminCountry "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildCountryService(db *gorm.DB, logger *zap.Logger) services.CountryService {
+func BuildCountryService(db db.Database, logger *zap.Logger) services.CountryService {
 	countryRepo := repositories.NewCountryRepo(db)
 	countryService := services.NewCountryService(countryRepo, logger)
 

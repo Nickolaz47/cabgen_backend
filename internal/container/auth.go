@@ -2,20 +2,20 @@ package container
 
 import (
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	commonAuthHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/common/auth"
 	publicAuthHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildAuthService(mainDB *gorm.DB,
+func BuildAuthService(mainDB db.Database,
 	taskQueue services.TaskQueue, logger *zap.Logger) services.AuthService {
 	countryRepo := repositories.NewCountryRepo(mainDB)
-	userRepo := repositories.NewUserRepo(mainDB)
-	passwordResetRepo := repositories.NewPasswordResetRepo(mainDB)
+	userRepo := repositories.NewUserRepo(mainDB.DB())
+	passwordResetRepo := repositories.NewPasswordResetRepo(mainDB.DB())
 	hasher := security.NewPasswordHasher()
 	provider := auth.NewTokenProvider()
 	authService := services.NewAuthService(

@@ -2,37 +2,88 @@ package repositories_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
-	"github.com/glebarez/sqlite"
-	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
-
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
+	"github.com/stretchr/testify/assert"
 )
 
+const countriesMigrationsDir = "../migrations"
+
+func newCountryTestDB(t *testing.T) db.Database {
+	t.Helper()
+
+	database, cleanup, err := testutils.NewMockPostgresDB(
+		context.Background(), countriesMigrationsDir)
+	if err != nil {
+		t.Fatalf("failed to start test database: %v", err)
+	}
+	t.Cleanup(cleanup)
+
+	return database
+}
+
+func seedCountry(t *testing.T, database db.Database, code string,
+	names map[string]string) uint {
+	t.Helper()
+
+	if names == nil {
+		names = map[string]string{}
+	}
+
+	namesJSON, err := json.Marshal(names)
+	if err != nil {
+		t.Fatalf("failed to marshal names: %v", err)
+	}
+
+	var id int64
+	err = database.SQLDB().QueryRowContext(context.Background(),
+		`INSERT INTO countries (code, names)
+		 VALUES ($1, $2)
+		 RETURNING id`,
+		code, string(namesJSON)).Scan(&id)
+	if err != nil {
+		t.Fatalf("failed to seed country: %v", err)
+	}
+
+	return uint(id)
+}
+
+func dropCountriesTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.SQLDB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS countries CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop countries table: %v", err)
+	}
+}
+
 func TestNewCountryRepo(t *testing.T) {
-	db := testutils.NewMockDB()
-	countryRepo := repositories.NewCountryRepo(db)
+	database := newCountryTestDB(t)
+	countryRepo := repositories.NewCountryRepo(database)
 
 	assert.NotEmpty(t, countryRepo)
 }
 
 func TestGetCountries(t *testing.T) {
-	db := testutils.NewMockDB()
-	countryRepo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry2 := testmodels.NewCountry(
 		"CYP", map[string]string{"pt": "Chipre", "en": "Cyprus", "es": "Chipre"})
-	db.Create(&mockCountry)
-	db.Create(&mockCountry2)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
+	mockCountry2.ID = seedCountry(t, database, mockCountry2.Code, mockCountry2.Names)
 
 	t.Run("Success", func(t *testing.T) {
-		countries, err := countryRepo.GetCountries(context.Background())
+		countries, err := countryRepo.GetCountries(ctx)
 
 		expected := []models.Country{mockCountry, mockCountry2}
 
@@ -41,11 +92,9 @@ func TestGetCountries(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropCountriesTable(t, database)
 
-		mockCountryRepo := repositories.NewCountryRepo(mockDB)
-		countries, err := mockCountryRepo.GetCountries(context.Background())
+		countries, err := countryRepo.GetCountries(ctx)
 
 		assert.Empty(t, countries)
 		assert.Error(t, err)
@@ -53,130 +102,104 @@ func TestGetCountries(t *testing.T) {
 }
 
 func TestGetCountryByID(t *testing.T) {
-	db := testutils.NewMockDB()
-	countryRepo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
 
 	t.Run("Success", func(t *testing.T) {
-		country, err := countryRepo.GetCountryByID(context.Background(), mockCountry.ID)
-		expected := models.Country{
-			ID:   1,
-			Code: "BRA",
-			Names: map[string]string{
-				"en": "Brazil",
-				"es": "Brazil",
-				"pt": "Brasil",
-			},
-		}
+		country, err := countryRepo.GetCountryByID(ctx, mockCountry.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, &expected, country)
+		assert.Equal(t, &mockCountry, country)
 	})
 
-	t.Run("Error - Not Found", func(t *testing.T) {
-		country, err := countryRepo.GetCountryByID(context.Background(), 2)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		country, err := countryRepo.GetCountryByID(ctx, mockCountry.ID+999)
 
-		assert.Empty(t, country)
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
+		assert.Nil(t, country)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
-	t.Run("Error - DB", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropCountriesTable(t, database)
 
-		mockCountryRepo := repositories.NewCountryRepo(mockDB)
-		countries, err := mockCountryRepo.GetCountryByID(context.Background(), mockCountry.ID)
+		country, err := countryRepo.GetCountryByID(ctx, mockCountry.ID)
 
-		assert.Empty(t, countries)
+		assert.Nil(t, country)
 		assert.Error(t, err)
 	})
 }
 
 func TestGetCountryByCode(t *testing.T) {
-	db := testutils.NewMockDB()
-	countryRepo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
 
 	t.Run("Success", func(t *testing.T) {
-		country, err := countryRepo.GetCountryByCode(context.Background(), "BRA")
-		expected := models.Country{
-			ID:   1,
-			Code: "BRA",
-			Names: map[string]string{
-				"en": "Brazil",
-				"es": "Brazil",
-				"pt": "Brasil",
-			},
-		}
+		country, err := countryRepo.GetCountryByCode(ctx, "BRA")
 
 		assert.NoError(t, err)
-		assert.Equal(t, &expected, country)
+		assert.Equal(t, &mockCountry, country)
 	})
 
-	t.Run("Error - Not Found", func(t *testing.T) {
-		country, err := countryRepo.GetCountryByCode(context.Background(), "ARG")
+	t.Run("Error - Record not found", func(t *testing.T) {
+		country, err := countryRepo.GetCountryByCode(ctx, "ARG")
 
-		assert.Empty(t, country)
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
+		assert.Nil(t, country)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
-	t.Run("Error - DB", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropCountriesTable(t, database)
 
-		mockCountryRepo := repositories.NewCountryRepo(mockDB)
-		countries, err := mockCountryRepo.GetCountryByCode(context.Background(), "BRA")
+		country, err := countryRepo.GetCountryByCode(ctx, "BRA")
 
-		assert.Empty(t, countries)
+		assert.Nil(t, country)
 		assert.Error(t, err)
 	})
 }
 
 func TestGetCountriesByName(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry("", nil)
-	db.Create(&country)
+	country.ID = seedCountry(t, database, country.Code, country.Names)
 
 	expected := []models.Country{country}
 
 	t.Run("Success - Pt", func(t *testing.T) {
-		lang := "pt"
-		countries, err := repo.GetCountriesByName(context.Background(), "brasil", lang)
+		countries, err := repo.GetCountriesByName(ctx, "brasil", "pt")
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, countries)
 	})
 
 	t.Run("Success - En", func(t *testing.T) {
-		lang := "en"
-		countries, err := repo.GetCountriesByName(context.Background(), "brazil", lang)
+		countries, err := repo.GetCountriesByName(ctx, "brazil", "en")
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, countries)
 	})
 
 	t.Run("Success - Es", func(t *testing.T) {
-		lang := "es"
-		countries, err := repo.GetCountriesByName(context.Background(), "brazil", lang)
+		countries, err := repo.GetCountriesByName(ctx, "brazil", "es")
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, countries)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropCountriesTable(t, database)
 
-		mockCountryRepo := repositories.NewCountryRepo(mockDB)
-		countries, err := mockCountryRepo.GetCountriesByName(context.Background(), "bra", "pt")
+		countries, err := repo.GetCountriesByName(ctx, "bra", "pt")
 
 		assert.Error(t, err)
 		assert.Empty(t, countries)
@@ -184,16 +207,16 @@ func TestGetCountriesByName(t *testing.T) {
 }
 
 func TestGetCountryDuplicate(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	repo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
 
 	t.Run("Success - With Code", func(t *testing.T) {
 		country, err := repo.GetCountryDuplicate(
-			context.Background(), mockCountry.Names,
-			"ARG",
+			ctx, mockCountry.Names, "ARG",
 		)
 
 		assert.NoError(t, err)
@@ -202,12 +225,20 @@ func TestGetCountryDuplicate(t *testing.T) {
 
 	t.Run("Success - Without Code", func(t *testing.T) {
 		country, err := repo.GetCountryDuplicate(
-			context.Background(), mockCountry.Names,
-			"",
+			ctx, mockCountry.Names, "",
 		)
 
 		assert.NoError(t, err)
 		assert.Equal(t, mockCountry, *country)
+	})
+
+	t.Run("Success - Own Code excluded", func(t *testing.T) {
+		country, err := repo.GetCountryDuplicate(
+			ctx, mockCountry.Names, mockCountry.Code,
+		)
+
+		assert.Nil(t, country)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -216,61 +247,53 @@ func TestGetCountryDuplicate(t *testing.T) {
 			"en": "Spain",
 			"es": "España",
 		}
-		country, err := repo.GetCountryDuplicate(
-			context.Background(),
-			names, "",
-		)
+		country, err := repo.GetCountryDuplicate(ctx, names, "")
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-		assert.Empty(t, country)
+		assert.Nil(t, country)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
-	t.Run("Error - DB", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropCountriesTable(t, database)
 
-		mockCountryRepo := repositories.NewCountryRepo(mockDB)
-		country, err := mockCountryRepo.GetCountryDuplicate(
-			context.Background(), mockCountry.Names, "",
-		)
+		country, err := repo.GetCountryDuplicate(ctx, mockCountry.Names, "")
 
+		assert.Nil(t, country)
 		assert.Error(t, err)
-		assert.Empty(t, country)
 	})
 }
 
 func TestCreateCountry(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewCountryRepo(db)
-
-	country := testmodels.NewCountry("", nil)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	repo := repositories.NewCountryRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.CreateCountry(context.Background(), &country)
-		assert.NoError(t, err)
+		country := testmodels.NewCountry("", nil)
 
-		var result models.Country
-		err = db.Where("code = ?", country.Code).First(&result).Error
+		err := repo.CreateCountry(ctx, &country)
+		assert.NoError(t, err)
+		assert.NotZero(t, country.ID, "ID should be generated by the database")
+
+		result, err := repo.GetCountryByID(ctx, country.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, country, result)
+		assert.Equal(t, &country, result)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"))
-		assert.NoError(t, err)
+		dropCountriesTable(t, database)
 
-		mockRepo := repositories.NewCountryRepo(mockDB)
-		err = mockRepo.CreateCountry(context.Background(), &country)
+		err := repo.CreateCountry(ctx, &models.Country{})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestUpdateCountry(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry(
 		"SPN",
@@ -280,72 +303,81 @@ func TestUpdateCountry(t *testing.T) {
 			"es": "España",
 		},
 	)
+	country.ID = seedCountry(t, database, country.Code, country.Names)
 
 	t.Run("Success", func(t *testing.T) {
 		countryToUpdate := models.Country{
+			ID:   country.ID,
 			Code: country.Code,
-			Names: map[string]string{
+			Names: models.JSONMap{
 				"pt": "Espanha",
 				"en": "Spain",
 				"es": "España",
 			},
 		}
 
-		err := repo.UpdateCountry(
-			context.Background(),
-			&countryToUpdate,
-		)
+		err := repo.UpdateCountry(ctx, &countryToUpdate)
 		assert.NoError(t, err)
 
-		var result models.Country
-		err = db.Where("code = ?", country.Code).First(&result).Error
-
-		expected := models.Country{
-			ID:    1,
-			Code:  country.Code,
-			Names: countryToUpdate.Names,
-		}
+		result, err := repo.GetCountryByID(ctx, country.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, expected, result)
+		assert.Equal(t, &countryToUpdate, result)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		countryToUpdate := models.Country{
+			ID:   country.ID + 999,
+			Code: "ARG",
+			Names: models.JSONMap{
+				"pt": "Argentina",
+				"en": "Argentina",
+				"es": "Argentina",
+			},
+		}
 
-		mockRepo := repositories.NewCountryRepo(mockDB)
-		err = mockRepo.UpdateCountry(context.Background(), &models.Country{})
+		err := repo.UpdateCountry(ctx, &countryToUpdate)
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropCountriesTable(t, database)
+
+		err := repo.UpdateCountry(ctx, &models.Country{ID: country.ID})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestDeleteCountry(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewCountryRepo(db)
+	ctx := context.Background()
+	database := newCountryTestDB(t)
+	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry("", nil)
-	country.ID = 1
+	country.ID = seedCountry(t, database, country.Code, country.Names)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.DeleteCountry(context.Background(), &country)
+		err := repo.DeleteCountry(ctx, &country)
 		assert.NoError(t, err)
 
-		var result models.Country
-		err = db.Where("code = ?", country.Code).First(&result).Error
+		result, err := repo.GetCountryByCode(ctx, country.Code)
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-		assert.Empty(t, result)
+		assert.Nil(t, result)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := repo.DeleteCountry(ctx, &models.Country{ID: country.ID + 999})
 
-		mockRepo := repositories.NewCountryRepo(mockDB)
-		err = mockRepo.DeleteCountry(context.Background(), &models.Country{})
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropCountriesTable(t, database)
+
+		err := repo.DeleteCountry(ctx, &country)
 
 		assert.Error(t, err)
 	})

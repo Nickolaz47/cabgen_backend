@@ -154,12 +154,12 @@ func main() {
 	api := r.Group("/api")
 
 	// Services
-	authSvc := container.BuildAuthService(mainDB.DB(), taskQueue,
+	authSvc := container.BuildAuthService(mainDB, taskQueue,
 		logging.FileLogger)
 
-	userSvc := container.BuildUserService(mainDB.DB(), taskQueue,
+	userSvc := container.BuildUserService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
-	admUserSvc := container.BuildAdminUserService(mainDB.DB(), taskQueue,
+	admUserSvc := container.BuildAdminUserService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
 	labSvc := container.BuildLaboratoryService(mainDB, logging.FileLogger)
 	sequencerSvc := container.BuildSequencerService(mainDB,
@@ -167,10 +167,10 @@ func main() {
 	originSvc := container.BuildOriginService(mainDB, logging.FileLogger)
 	sampleSourceSvc := container.BuildSampleSourceService(mainDB,
 		logging.FileLogger)
-	countrySvc := container.BuildCountryService(mainDB.DB(), logging.FileLogger)
+	countrySvc := container.BuildCountryService(mainDB, logging.FileLogger)
 	microSvc := container.BuildMicroorganismService(mainDB,
 		logging.FileLogger)
-	healthServiceSvc := container.BuildHealthServiceService(mainDB.DB(),
+	healthServiceSvc := container.BuildHealthServiceService(mainDB,
 		logging.FileLogger)
 	sampleSvc := container.BuildSampleService(mainDB, rootDir,
 		logging.FileLogger)

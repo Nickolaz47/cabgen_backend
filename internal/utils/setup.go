@@ -13,14 +13,14 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
-	"gorm.io/gorm"
 )
 
-func createAdminUser(ctx context.Context, db *gorm.DB) error {
+func createAdminUser(ctx context.Context, database db.Database) error {
+	gormDB := database.DB()
 	hasher := security.NewPasswordHasher()
 
 	var adminCount int64
-	if err := db.WithContext(ctx).Model(&models.User{}).
+	if err := gormDB.WithContext(ctx).Model(&models.User{}).
 		Where("user_role = ?", models.Admin).Count(&adminCount).Error; err != nil {
 		return fmt.Errorf("cannot check for existing admin: %w", err)
 	}
@@ -38,10 +38,10 @@ func createAdminUser(ctx context.Context, db *gorm.DB) error {
 		return err
 	}
 
-	countryRepo := repositories.NewCountryRepo(db)
+	countryRepo := repositories.NewCountryRepo(database)
 	country, err := countryRepo.GetCountryByCode(ctx, "BRA")
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			return errors.New("BRA country not found, did you run the country seed?")
 		}
 		return fmt.Errorf("cannot fetch country BRA: %w", err)
@@ -58,7 +58,7 @@ func createAdminUser(ctx context.Context, db *gorm.DB) error {
 		CreatedBy: "admin",
 	}
 
-	if err := db.WithContext(ctx).Create(&adminToCreate).Error; err != nil {
+	if err := gormDB.WithContext(ctx).Create(&adminToCreate).Error; err != nil {
 		return fmt.Errorf("cannot create admin user: %v", err)
 	}
 
@@ -110,9 +110,9 @@ type healthServiceSeed struct {
 	IsActive     bool    `json:"is_active"`
 }
 
-func seedHealthServices(ctx context.Context, db *gorm.DB,
+func seedHealthServices(ctx context.Context, database db.Database,
 	file string) error {
-	repo := repositories.NewHealthServiceSeedRepository(db)
+	repo := repositories.NewHealthServiceSeedRepository(database.DB())
 	count, err := repo.Count(ctx)
 	if err != nil {
 		return fmt.Errorf("cannot access health_services table: %w", err)
@@ -132,7 +132,7 @@ func seedHealthServices(ctx context.Context, db *gorm.DB,
 		return err
 	}
 
-	countryRepo := repositories.NewCountryRepo(db)
+	countryRepo := repositories.NewCountryRepo(database)
 	healthServices := make([]models.HealthService, len(seeds))
 	for i, seed := range seeds {
 		country, err := countryRepo.GetCountryByCode(ctx, seed.CountryCode)
@@ -169,11 +169,9 @@ func Setup(database db.Database) error {
 		return err
 	}
 
-	gormDB := database.DB()
-
 	countriesJSON := filepath.Join(rootDir, "jsons/countries.json")
 	if err := seedFromJSON(ctx, "countries",
-		repositories.NewCountrySeedRepository(gormDB), countriesJSON); err != nil {
+		repositories.NewCountrySeedRepository(database), countriesJSON); err != nil {
 		return err
 	}
 
@@ -213,11 +211,11 @@ func Setup(database db.Database) error {
 	}
 
 	healthServicesJSON := filepath.Join(rootDir, "jsons/health_services.json")
-	if err := seedHealthServices(ctx, gormDB, healthServicesJSON); err != nil {
+	if err := seedHealthServices(ctx, database, healthServicesJSON); err != nil {
 		return err
 	}
 
-	if err := createAdminUser(ctx, gormDB); err != nil {
+	if err := createAdminUser(ctx, database); err != nil {
 		return err
 	}
 

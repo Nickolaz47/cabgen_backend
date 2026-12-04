@@ -137,7 +137,7 @@ func (s *userService) Update(
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 					"UserService", "Update",
 					logging.ExternalRepositoryNotFoundError, err,

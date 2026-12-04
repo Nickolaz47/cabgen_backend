@@ -127,7 +127,7 @@ func (s *authService) Register(
 
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"AuthService", "Register", logging.ExternalRepositoryNotFoundError, err,
 			)...)

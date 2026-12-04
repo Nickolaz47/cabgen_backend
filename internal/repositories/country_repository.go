@@ -2,10 +2,10 @@ package repositories
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"gorm.io/gorm"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 )
 
 type CountryRepository interface {
@@ -20,85 +20,170 @@ type CountryRepository interface {
 }
 
 type countryRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewCountryRepo(db *gorm.DB) CountryRepository {
+func NewCountryRepo(db db.Database) CountryRepository {
 	return &countryRepo{DB: db}
 }
 
-func (r *countryRepo) GetCountries(ctx context.Context) ([]models.Country, error) {
-	var countries []models.Country
-	if err := r.DB.WithContext(ctx).Find(&countries).Error; err != nil {
-		return nil, err
+func (r *countryRepo) toDomain(sqlcModel sqlc.Country) (models.Country, error) {
+	names, err := fromJSON(sqlcModel.Names)
+	if err != nil {
+		return models.Country{}, err
+	}
+
+	return models.Country{
+		ID:    uint(sqlcModel.ID),
+		Code:  sqlcModel.Code,
+		Names: names,
+	}, nil
+}
+
+func (r *countryRepo) toDomainSlice(sqlcModels []sqlc.Country) (
+	[]models.Country, error) {
+	countries := make([]models.Country, len(sqlcModels))
+	for i, model := range sqlcModels {
+		country, err := r.toDomain(model)
+		if err != nil {
+			return nil, err
+		}
+		countries[i] = country
 	}
 
 	return countries, nil
 }
 
-func (r *countryRepo) GetCountryByID(ctx context.Context, ID uint) (*models.Country, error) {
-	var country models.Country
-	if err := r.DB.WithContext(ctx).Where("id = ?", ID).First(&country).Error; err != nil {
+func (r *countryRepo) GetCountries(ctx context.Context) (
+	[]models.Country, error) {
+	queries := r.DB.Queries()
+
+	sqlcCountries, err := queries.GetCountries(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.toDomainSlice(sqlcCountries)
+}
+
+func (r *countryRepo) GetCountryByID(ctx context.Context, ID uint) (
+	*models.Country, error) {
+	queries := r.DB.Queries()
+
+	sqlcCountry, err := queries.GetCountryByID(ctx, int64(ID))
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	country, err := r.toDomain(sqlcCountry)
+	if err != nil {
 		return nil, err
 	}
 
 	return &country, nil
 }
 
-func (r *countryRepo) GetCountryByCode(ctx context.Context, code string) (*models.Country, error) {
-	var country models.Country
-	if err := r.DB.WithContext(ctx).Where("code = ?", code).First(&country).Error; err != nil {
+func (r *countryRepo) GetCountryByCode(ctx context.Context, code string) (
+	*models.Country, error) {
+	queries := r.DB.Queries()
+
+	sqlcCountry, err := queries.GetCountryByCode(ctx, code)
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	country, err := r.toDomain(sqlcCountry)
+	if err != nil {
 		return nil, err
 	}
 
 	return &country, nil
 }
 
-func (r *countryRepo) GetCountriesByName(ctx context.Context, name, lang string) ([]models.Country, error) {
-	var countries []models.Country
-	query := "LOWER(names->>'" + lang + "') LIKE LOWER(?)"
-	if err := r.DB.WithContext(ctx).Where(query, "%"+name+"%").Find(&countries).Error; err != nil {
+func (r *countryRepo) GetCountriesByName(ctx context.Context,
+	name, lang string) ([]models.Country, error) {
+	queries := r.DB.Queries()
+
+	sqlcCountries, err := queries.GetCountriesByName(ctx,
+		sqlc.GetCountriesByNameParams{Lang: lang, Name: name})
+	if err != nil {
 		return nil, err
 	}
 
-	return countries, nil
+	return r.toDomainSlice(sqlcCountries)
 }
 
-func (r *countryRepo) GetCountryDuplicate(ctx context.Context, names models.JSONMap, code string) (*models.Country, error) {
-	var country models.Country
+func (r *countryRepo) GetCountryDuplicate(ctx context.Context,
+	names models.JSONMap, code string) (*models.Country, error) {
+	queries := r.DB.Queries()
 
-	conditions := r.DB.WithContext(ctx)
-	for lang, value := range names {
-		conditions = conditions.Or(
-			fmt.Sprintf(
-				"LOWER(names->>'%s') = LOWER(?)",
-				lang,
-			),
-			value,
-		)
+	rawNames, err := toJSON(names)
+	if err != nil {
+		return nil, err
 	}
 
-	query := r.DB.WithContext(ctx).Where(conditions)
-
-	if code != "" {
-		query = query.Where("code != ?", code)
+	sqlcCountry, err := queries.GetCountryDuplicate(ctx,
+		sqlc.GetCountryDuplicateParams{
+			ExcludeCode: nullText(code),
+			Names:       rawNames,
+		})
+	if err != nil {
+		return nil, mapErrNotFound(err)
 	}
 
-	if err := query.First(&country).Error; err != nil {
+	country, err := r.toDomain(sqlcCountry)
+	if err != nil {
 		return nil, err
 	}
 
 	return &country, nil
 }
 
-func (r *countryRepo) CreateCountry(ctx context.Context, country *models.Country) error {
-	return r.DB.WithContext(ctx).Create(country).Error
+func (r *countryRepo) CreateCountry(ctx context.Context,
+	country *models.Country) error {
+	queries := r.DB.Queries()
+
+	rawNames, err := toJSON(country.Names)
+	if err != nil {
+		return err
+	}
+
+	created, err := queries.CreateCountry(ctx, sqlc.CreateCountryParams{
+		Code:  country.Code,
+		Names: rawNames,
+	})
+	if err != nil {
+		return err
+	}
+
+	country.ID = uint(created.ID)
+
+	return nil
 }
 
-func (r *countryRepo) UpdateCountry(ctx context.Context, country *models.Country) error {
-	return r.DB.WithContext(ctx).Save(country).Error
+func (r *countryRepo) UpdateCountry(ctx context.Context,
+	country *models.Country) error {
+	queries := r.DB.Queries()
+
+	rawNames, err := toJSON(country.Names)
+	if err != nil {
+		return err
+	}
+
+	_, err = queries.UpdateCountry(ctx, sqlc.UpdateCountryParams{
+		ID:    int64(country.ID),
+		Code:  country.Code,
+		Names: rawNames,
+	})
+
+	return mapErrNotFound(err)
 }
 
-func (r *countryRepo) DeleteCountry(ctx context.Context, country *models.Country) error {
-	return r.DB.WithContext(ctx).Delete(country).Error
+func (r *countryRepo) DeleteCountry(ctx context.Context,
+	country *models.Country) error {
+	queries := r.DB.Queries()
+
+	rows, err := queries.DeleteCountry(ctx, int64(country.ID))
+
+	return mapExecRows(rows, err)
 }

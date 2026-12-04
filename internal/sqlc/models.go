@@ -11,6 +11,14 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Country struct {
+	ID        int64
+	Code      string
+	Names     json.RawMessage
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 type Laboratory struct {
 	ID           uuid.UUID
 	Name         string

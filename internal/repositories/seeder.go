@@ -11,21 +11,36 @@ import (
 )
 
 type CountrySeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewCountrySeedRepository(db *gorm.DB) *CountrySeedRepository {
+func NewCountrySeedRepository(db db.Database) *CountrySeedRepository {
 	return &CountrySeedRepository{DB: db}
 }
 
-func (r *CountrySeedRepository) BulkInsert(ctx context.Context, countries []models.Country) error {
-	return r.DB.WithContext(ctx).Create(&countries).Error
+func (r *CountrySeedRepository) BulkInsert(ctx context.Context,
+	countries []models.Country) error {
+	q := r.DB.Queries()
+
+	for _, country := range countries {
+		names, err := toJSON(country.Names)
+		if err != nil {
+			return err
+		}
+
+		if _, err := q.CreateCountry(ctx, sqlc.CreateCountryParams{
+			Code:  country.Code,
+			Names: names,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *CountrySeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Country{}).Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountCountries(ctx)
 }
 
 type MicroorganismSeedRepository struct {
