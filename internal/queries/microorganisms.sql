@@ -31,6 +31,9 @@ AND (
 )
 LIMIT 1;
 
+-- name: CountMicroorganisms :one
+SELECT COUNT(*) FROM microorganisms;
+
 -- name: CreateMicroorganism :one
 INSERT INTO microorganisms (
     taxon,

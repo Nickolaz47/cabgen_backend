@@ -12,6 +12,17 @@ import (
 	"github.com/google/uuid"
 )
 
+const countMicroorganisms = `-- name: CountMicroorganisms :one
+SELECT COUNT(*) FROM microorganisms
+`
+
+func (q *Queries) CountMicroorganisms(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, countMicroorganisms)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const createMicroorganism = `-- name: CreateMicroorganism :one
 INSERT INTO microorganisms (
     taxon,

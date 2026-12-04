@@ -179,7 +179,7 @@ func Setup(database db.Database) error {
 
 	microJSON := filepath.Join(rootDir, "jsons/microorganisms.json")
 	if err := seedFromJSON(ctx, "microorganisms",
-		repositories.NewMicroorganismSeedRepository(gormDB),
+		repositories.NewMicroorganismSeedRepository(database),
 		microJSON); err != nil {
 		return err
 	}
@@ -193,7 +193,7 @@ func Setup(database db.Database) error {
 
 	sequencersJSON := filepath.Join(rootDir, "jsons/sequencers.json")
 	if err := seedFromJSON(ctx, "sequencers",
-		repositories.NewSequencerSeedRepository(gormDB),
+		repositories.NewSequencerSeedRepository(database),
 		sequencersJSON); err != nil {
 		return err
 	}

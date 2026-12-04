@@ -29,23 +29,38 @@ func (r *CountrySeedRepository) Count(ctx context.Context) (int64, error) {
 }
 
 type MicroorganismSeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewMicroorganismSeedRepository(db *gorm.DB) *MicroorganismSeedRepository {
+func NewMicroorganismSeedRepository(db db.Database) *MicroorganismSeedRepository {
 	return &MicroorganismSeedRepository{DB: db}
 }
 
 func (r *MicroorganismSeedRepository) BulkInsert(ctx context.Context,
 	microorganisms []models.Microorganism) error {
-	return r.DB.WithContext(ctx).Create(&microorganisms).Error
+	q := r.DB.Queries()
+
+	for _, micro := range microorganisms {
+		variety, err := toJSON(micro.Variety)
+		if err != nil {
+			return err
+		}
+
+		if _, err := q.CreateMicroorganism(ctx, sqlc.CreateMicroorganismParams{
+			Taxon:    string(micro.Taxon),
+			Species:  micro.Species,
+			Variety:  variety,
+			IsActive: micro.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *MicroorganismSeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Microorganism{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountMicroorganisms(ctx)
 }
 
 type OriginSeedRepository struct {
@@ -82,23 +97,32 @@ func (r *OriginSeedRepository) Count(ctx context.Context) (int64, error) {
 }
 
 type SequencerSeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewSequencerSeedRepository(db *gorm.DB) *SequencerSeedRepository {
+func NewSequencerSeedRepository(db db.Database) *SequencerSeedRepository {
 	return &SequencerSeedRepository{DB: db}
 }
 
 func (r *SequencerSeedRepository) BulkInsert(ctx context.Context,
 	sequencers []models.Sequencer) error {
-	return r.DB.WithContext(ctx).Create(&sequencers).Error
+	q := r.DB.Queries()
+
+	for _, seq := range sequencers {
+		if _, err := q.CreateSequencer(ctx, sqlc.CreateSequencerParams{
+			Brand:    seq.Brand,
+			Model:    seq.Model,
+			IsActive: seq.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *SequencerSeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Sequencer{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountSequencers(ctx)
 }
 
 type LaboratorySeedRepository struct {

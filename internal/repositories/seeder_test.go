@@ -79,7 +79,7 @@ func TestCountryCount(t *testing.T) {
 }
 
 func TestMicroorganismBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newMicroorganismTestDB(t)
 
 	micro1 := testmodels.NewMicroorganism(
 		uuid.NewString(), models.Bacteria, "Escherichia coli",
@@ -104,18 +104,17 @@ func TestMicroorganismBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, db)
 
-		repo := repositories.NewMicroorganismSeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), micros)
+		repo := repositories.NewMicroorganismSeedRepository(db)
+		err := repo.BulkInsert(context.Background(), micros)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestMicroorganismCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newMicroorganismTestDB(t)
 	repo := repositories.NewMicroorganismSeedRepository(db)
 
 	micro1 := testmodels.NewMicroorganism(
@@ -130,8 +129,9 @@ func TestMicroorganismCount(t *testing.T) {
 		uuid.NewString(), models.Bacteria, "Plesiomonas shigelloides",
 		nil, true,
 	)
-	db.Create(&micro1)
-	db.Create(&micro2)
+	if err := repo.BulkInsert(context.Background(), []models.Microorganism{micro1, micro2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -143,11 +143,9 @@ func TestMicroorganismCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, db)
 
-		mockRepo := repositories.NewMicroorganismSeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)
@@ -217,7 +215,7 @@ func TestOriginCount(t *testing.T) {
 }
 
 func TestSequencerBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newSequencerTestDB(t)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
 	seq2 := testmodels.NewSequencer(uuid.NewString(), "NextSeq", "Illumina", true)
@@ -232,24 +230,24 @@ func TestSequencerBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropSequencersTable(t, db)
 
-		repo := repositories.NewSequencerSeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), sequencers)
+		repo := repositories.NewSequencerSeedRepository(db)
+		err := repo.BulkInsert(context.Background(), sequencers)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestSequencerCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newSequencerTestDB(t)
 	repo := repositories.NewSequencerSeedRepository(db)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
 	seq2 := testmodels.NewSequencer(uuid.NewString(), "NextSeq", "Illumina", true)
-	db.Create(&seq1)
-	db.Create(&seq2)
+	if err := repo.BulkInsert(context.Background(), []models.Sequencer{seq1, seq2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -261,11 +259,9 @@ func TestSequencerCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropSequencersTable(t, db)
 
-		mockRepo := repositories.NewSequencerSeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)
