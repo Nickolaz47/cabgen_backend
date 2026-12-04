@@ -207,7 +207,7 @@ func Setup(database db.Database) error {
 
 	sampleSourcesJSON := filepath.Join(rootDir, "jsons/sample_sources.json")
 	if err := seedFromJSON(ctx, "sample_sources",
-		repositories.NewSampleSourceSeedRepository(gormDB),
+		repositories.NewSampleSourceSeedRepository(database),
 		sampleSourcesJSON); err != nil {
 		return err
 	}

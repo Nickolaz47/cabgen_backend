@@ -323,7 +323,7 @@ func TestLaboratoryCount(t *testing.T) {
 }
 
 func TestSampleSourceBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newSampleSourceTestDB(t)
 
 	source1 := testmodels.NewSampleSource(uuid.NewString(),
 		map[string]string{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"},
@@ -344,18 +344,17 @@ func TestSampleSourceBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropSampleSourcesTable(t, db)
 
-		repo := repositories.NewSampleSourceSeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), sampleSources)
+		repo := repositories.NewSampleSourceSeedRepository(db)
+		err := repo.BulkInsert(context.Background(), sampleSources)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestSampleSourceCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newSampleSourceTestDB(t)
 	repo := repositories.NewSampleSourceSeedRepository(db)
 
 	source1 := testmodels.NewSampleSource(uuid.NewString(),
@@ -366,8 +365,9 @@ func TestSampleSourceCount(t *testing.T) {
 		map[string]string{"pt": "Sangue", "en": "Blood", "es": "Sangre"},
 		map[string]string{"pt": "Sangue", "en": "Blood", "es": "Sangre"},
 		true)
-	db.Create(&source1)
-	db.Create(&source2)
+	if err := repo.BulkInsert(context.Background(), []models.SampleSource{source1, source2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -379,11 +379,9 @@ func TestSampleSourceCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropSampleSourcesTable(t, db)
 
-		mockRepo := repositories.NewSampleSourceSeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)

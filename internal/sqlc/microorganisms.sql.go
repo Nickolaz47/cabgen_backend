@@ -78,7 +78,7 @@ func (q *Queries) DeleteMicroorganism(ctx context.Context, id uuid.UUID) (int64,
 const getActiveMicroorganisms = `-- name: GetActiveMicroorganisms :many
 SELECT id, taxon, species, variety, is_active, created_at, updated_at FROM microorganisms
 WHERE is_active = true
-ORDER BY species
+ORDER BY species ASC
 `
 
 func (q *Queries) GetActiveMicroorganisms(ctx context.Context) ([]Microorganism, error) {
@@ -167,7 +167,7 @@ func (q *Queries) GetMicroorganismDuplicate(ctx context.Context, arg GetMicroorg
 
 const getMicroorganisms = `-- name: GetMicroorganisms :many
 SELECT id, taxon, species, variety, is_active, created_at, updated_at FROM microorganisms
-ORDER BY species
+ORDER BY species ASC
 `
 
 func (q *Queries) GetMicroorganisms(ctx context.Context) ([]Microorganism, error) {
@@ -202,7 +202,7 @@ const getMicroorganismsBySpecies = `-- name: GetMicroorganismsBySpecies :many
 SELECT id, taxon, species, variety, is_active, created_at, updated_at FROM microorganisms
 WHERE species ILIKE '%' || $1::text || '%'
 OR variety ->> $2::text ILIKE '%' || $1::text || '%'
-ORDER BY species
+ORDER BY species ASC
 `
 
 type GetMicroorganismsBySpeciesParams struct {

@@ -155,23 +155,42 @@ func (r *LaboratorySeedRepository) Count(ctx context.Context) (int64, error) {
 }
 
 type SampleSourceSeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewSampleSourceSeedRepository(db *gorm.DB) *SampleSourceSeedRepository {
+func NewSampleSourceSeedRepository(db db.Database) *SampleSourceSeedRepository {
 	return &SampleSourceSeedRepository{DB: db}
 }
 
 func (r *SampleSourceSeedRepository) BulkInsert(ctx context.Context,
 	sampleSources []models.SampleSource) error {
-	return r.DB.WithContext(ctx).Create(&sampleSources).Error
+	q := r.DB.Queries()
+
+	for _, source := range sampleSources {
+		names, err := toJSON(source.Names)
+		if err != nil {
+			return err
+		}
+
+		groups, err := toJSON(source.Groups)
+		if err != nil {
+			return err
+		}
+
+		if _, err := q.CreateSampleSource(ctx, sqlc.CreateSampleSourceParams{
+			Names:    names,
+			Groups:   groups,
+			IsActive: source.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *SampleSourceSeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.SampleSource{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountSampleSources(ctx)
 }
 
 type HealthServiceSeedRepository struct {

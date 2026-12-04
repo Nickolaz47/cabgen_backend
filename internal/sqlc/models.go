@@ -38,6 +38,15 @@ type Origin struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type SampleSource struct {
+	ID        uuid.UUID
+	Names     json.RawMessage
+	Groups    json.RawMessage
+	IsActive  bool
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 type Sequencer struct {
 	ID        uuid.UUID
 	Model     string
