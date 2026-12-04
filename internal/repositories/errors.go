@@ -6,7 +6,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// ErrNotFound indica que a query :one não encontrou nenhuma linha.
 var ErrNotFound = errors.New("record not found")
 
 func mapErrNotFound(err error) error {
@@ -15,4 +14,16 @@ func mapErrNotFound(err error) error {
 	}
 
 	return err
+}
+
+func mapExecRows(rows int64, err error) error {
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return ErrNotFound
+	}
+
+	return nil
 }

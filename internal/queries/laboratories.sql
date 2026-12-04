@@ -18,9 +18,9 @@ SELECT * FROM laboratories
 WHERE id = $1 LIMIT 1;
 
 -- name: GetLaboratoryDuplicate :one
-SELECT * FROM laboratories
+SELECT * FROM laboratories l
 WHERE LOWER(name) = LOWER(sqlc.arg(name))
-AND id != sqlc.arg(exclude_id)
+AND l.id IS DISTINCT FROM sqlc.narg(exclude_id)::uuid
 LIMIT 1;
 
 -- name: CountLaboratories :one
@@ -46,6 +46,6 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: DeleteLaboratory :exec
+-- name: DeleteLaboratory :execrows
 DELETE FROM laboratories
 WHERE id = $1;

@@ -18,9 +18,9 @@ SELECT * FROM sequencers
 WHERE id = $1 LIMIT 1;
 
 -- name: GetSequencerDuplicate :one
-SELECT * FROM sequencers
+SELECT * FROM sequencers s
 WHERE LOWER(model) = LOWER(sqlc.arg(model))
-and id != sqlc.arg(exclude_id)
+AND s.id IS DISTINCT FROM sqlc.narg(exclude_id)::uuid
 LIMIT 1;
 
 -- name: CountSequencers :one
@@ -46,6 +46,6 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: DeleteSequencer :exec
+-- name: DeleteSequencer :execrows
 DELETE FROM sequencers
 WHERE id = $1;

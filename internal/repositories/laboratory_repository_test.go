@@ -350,6 +350,12 @@ func TestDeleteLaboratory(t *testing.T) {
 		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := labRepo.DeleteLaboratory(ctx, &models.Laboratory{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
 	t.Run("Error", func(t *testing.T) {
 		dropLaboratoriesTable(t, database)
 

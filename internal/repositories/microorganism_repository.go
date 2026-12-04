@@ -2,11 +2,11 @@ package repositories
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type MicroorganismRepository interface {
@@ -24,97 +24,178 @@ type MicroorganismRepository interface {
 }
 
 type microorganismRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewMicroorganismRepository(db *gorm.DB) MicroorganismRepository {
+func NewMicroorganismRepository(db db.Database) MicroorganismRepository {
 	return &microorganismRepo{
 		DB: db,
 	}
 }
 
+func (r *microorganismRepo) toDomain(sqlcMicroorganism sqlc.Microorganism) (
+	models.Microorganism, error) {
+	variety, err := fromJSON(sqlcMicroorganism.Variety)
+	if err != nil {
+		return models.Microorganism{}, err
+	}
+
+	return models.Microorganism{
+		ID:       sqlcMicroorganism.ID,
+		Taxon:    models.Taxon(sqlcMicroorganism.Taxon),
+		Species:  sqlcMicroorganism.Species,
+		Variety:  variety,
+		IsActive: sqlcMicroorganism.IsActive,
+	}, nil
+}
+
+func (r *microorganismRepo) toDomainSlice(
+	sqlcMicroorganisms []sqlc.Microorganism) ([]models.Microorganism, error) {
+	microorganisms := make([]models.Microorganism, len(sqlcMicroorganisms))
+	for i, sqlcMicroorganism := range sqlcMicroorganisms {
+		microorganism, err := r.toDomain(sqlcMicroorganism)
+		if err != nil {
+			return nil, err
+		}
+		microorganisms[i] = microorganism
+	}
+
+	return microorganisms, nil
+}
+
 func (r *microorganismRepo) GetMicroorganisms(
 	ctx context.Context,
 ) ([]models.Microorganism, error) {
-	var microorganisms []models.Microorganism
-	if err := r.DB.WithContext(ctx).Find(&microorganisms).Error; err != nil {
+	queries := r.DB.Queries()
+
+	sqlcMicroorganisms, err := queries.GetMicroorganisms(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return microorganisms, nil
+	return r.toDomainSlice(sqlcMicroorganisms)
 }
 
-func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) ([]models.Microorganism, error) {
-	var microorganisms []models.Microorganism
-	if err := r.DB.WithContext(ctx).Where("is_active = true").
-		Find(&microorganisms).Error; err != nil {
+func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) (
+	[]models.Microorganism, error) {
+	queries := r.DB.Queries()
+
+	sqlcMicroorganisms, err := queries.GetActiveMicroorganisms(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return microorganisms, nil
+	return r.toDomainSlice(sqlcMicroorganisms)
 }
 
 func (r *microorganismRepo) GetMicroorganismByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-	var microorganism models.Microorganism
-	if err := r.DB.WithContext(ctx).Where("id = ?", ID).
-		First(&microorganism).Error; err != nil {
+	queries := r.DB.Queries()
+
+	sqlcMicroorganism, err := queries.GetMicroorganismByID(ctx, ID)
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	microorganism, err := r.toDomain(sqlcMicroorganism)
+	if err != nil {
 		return nil, err
 	}
 
 	return &microorganism, nil
 }
 
-func (r *microorganismRepo) GetMicroorganismsBySpecies(ctx context.Context, input, lang string) ([]models.Microorganism, error) {
-	var microorganisms []models.Microorganism
-	query := "LOWER(species) LIKE LOWER(?) OR LOWER(variety->>'" + lang + "') LIKE LOWER(?)"
-	if err := r.DB.WithContext(ctx).Where(query, "%"+input+"%", "%"+input+"%").
-		Find(&microorganisms).Error; err != nil {
+func (r *microorganismRepo) GetMicroorganismsBySpecies(ctx context.Context,
+	input, lang string) ([]models.Microorganism, error) {
+	queries := r.DB.Queries()
+
+	sqlcMicroorganisms, err := queries.GetMicroorganismsBySpecies(ctx,
+		sqlc.GetMicroorganismsBySpeciesParams{
+			Input: input, Lang: lang,
+		})
+	if err != nil {
 		return nil, err
 	}
 
-	return microorganisms, nil
+	return r.toDomainSlice(sqlcMicroorganisms)
 }
 
 func (r *microorganismRepo) GetMicroorganismDuplicate(
 	ctx context.Context, species string,
 	variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-	var microorganism models.Microorganism
+	queries := r.DB.Queries()
 
-	conditions := r.DB.WithContext(ctx)
-	if len(variety) != 0 {
-		for lang, value := range variety {
-			conditions = conditions.Or(
-				fmt.Sprintf(
-					"LOWER(species) = LOWER(?) AND LOWER(variety->>'%s') = LOWER(?)",
-					lang,
-				), species, value,
-			)
-		}
-	} else {
-		conditions = conditions.Where("LOWER(species) = LOWER(?)", species)
+	rawVariety, err := toJSON(variety)
+	if err != nil {
+		return nil, err
 	}
 
-	query := r.DB.WithContext(ctx).Where(conditions)
-
-	if ID != uuid.Nil {
-		query = query.Where("id != ?", ID)
+	sqlcMicroorganism, err := queries.GetMicroorganismDuplicate(ctx,
+		sqlc.GetMicroorganismDuplicateParams{
+			Species:   species,
+			ExcludeID: nullUUID(ID),
+			Variety:   rawVariety,
+		})
+	if err != nil {
+		return nil, mapErrNotFound(err)
 	}
 
-	if err := query.First(&microorganism).Error; err != nil {
+	microorganism, err := r.toDomain(sqlcMicroorganism)
+	if err != nil {
 		return nil, err
 	}
 
 	return &microorganism, nil
 }
 
-func (r *microorganismRepo) CreateMicroorganism(ctx context.Context, micro *models.Microorganism) error {
-	return r.DB.WithContext(ctx).Create(micro).Error
+func (r *microorganismRepo) CreateMicroorganism(ctx context.Context,
+	micro *models.Microorganism) error {
+	queries := r.DB.Queries()
+
+	rawVariety, err := toJSON(micro.Variety)
+	if err != nil {
+		return err
+	}
+
+	created, err := queries.CreateMicroorganism(ctx,
+		sqlc.CreateMicroorganismParams{
+			Taxon:    string(micro.Taxon),
+			Species:  micro.Species,
+			Variety:  rawVariety,
+			IsActive: micro.IsActive,
+		})
+	if err != nil {
+		return err
+	}
+
+	micro.ID = created.ID
+
+	return nil
 }
 
-func (r *microorganismRepo) UpdateMicroorganism(ctx context.Context, micro *models.Microorganism) error {
-	return r.DB.WithContext(ctx).Save(micro).Error
+func (r *microorganismRepo) UpdateMicroorganism(ctx context.Context,
+	micro *models.Microorganism) error {
+	queries := r.DB.Queries()
+
+	rawVariety, err := toJSON(micro.Variety)
+	if err != nil {
+		return err
+	}
+
+	_, err = queries.UpdateMicroorganism(ctx, sqlc.UpdateMicroorganismParams{
+		ID:       micro.ID,
+		Taxon:    string(micro.Taxon),
+		Species:  micro.Species,
+		Variety:  rawVariety,
+		IsActive: micro.IsActive,
+	})
+
+	return mapErrNotFound(err)
 }
 
 func (r *microorganismRepo) DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error {
-	return r.DB.WithContext(ctx).Delete(micro).Error
+	queries := r.DB.Queries()
+
+	rows, err := queries.DeleteMicroorganism(ctx, micro.ID)
+
+	return mapExecRows(rows, err)
 }

@@ -168,7 +168,7 @@ func main() {
 	sampleSourceSvc := container.BuildSampleSourceService(mainDB.DB(),
 		logging.FileLogger)
 	countrySvc := container.BuildCountryService(mainDB.DB(), logging.FileLogger)
-	microSvc := container.BuildMicroorganismService(mainDB.DB(),
+	microSvc := container.BuildMicroorganismService(mainDB,
 		logging.FileLogger)
 	healthServiceSvc := container.BuildHealthServiceService(mainDB.DB(),
 		logging.FileLogger)
@@ -201,7 +201,7 @@ func main() {
 	seqRepo := repositories.NewSequencerRepo(mainDB)
 	hsRepo := repositories.NewHealthServiceRepo(mainDB.DB())
 	originRepo := repositories.NewOriginRepo(mainDB)
-	microRepo := repositories.NewMicroorganismRepository(mainDB.DB())
+	microRepo := repositories.NewMicroorganismRepository(mainDB)
 	ssRepo := repositories.NewSampleSourceRepo(mainDB.DB())
 	selectOptionHandler := container.BuildSelectOptionHandler(
 		labRepo,

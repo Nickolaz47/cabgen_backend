@@ -53,14 +53,17 @@ func (q *Queries) CreateLaboratory(ctx context.Context, arg CreateLaboratoryPara
 	return i, err
 }
 
-const deleteLaboratory = `-- name: DeleteLaboratory :exec
+const deleteLaboratory = `-- name: DeleteLaboratory :execrows
 DELETE FROM laboratories
 WHERE id = $1
 `
 
-func (q *Queries) DeleteLaboratory(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteLaboratory, id)
-	return err
+func (q *Queries) DeleteLaboratory(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteLaboratory, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const getActiveLaboratories = `-- name: GetActiveLaboratories :many
@@ -182,15 +185,15 @@ func (q *Queries) GetLaboratoryByID(ctx context.Context, id uuid.UUID) (Laborato
 }
 
 const getLaboratoryDuplicate = `-- name: GetLaboratoryDuplicate :one
-SELECT id, name, abbreviation, is_active, created_at, updated_at FROM laboratories
+SELECT id, name, abbreviation, is_active, created_at, updated_at FROM laboratories l
 WHERE LOWER(name) = LOWER($1)
-AND id != $2
+AND l.id IS DISTINCT FROM $2::uuid
 LIMIT 1
 `
 
 type GetLaboratoryDuplicateParams struct {
 	Name      string
-	ExcludeID uuid.UUID
+	ExcludeID uuid.NullUUID
 }
 
 func (q *Queries) GetLaboratoryDuplicate(ctx context.Context, arg GetLaboratoryDuplicateParams) (Laboratory, error) {

@@ -2,28 +2,77 @@ package repositories_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
+const microorganismsMigrationsDir = "../migrations"
+
+func newMicroorganismTestDB(t *testing.T) db.Database {
+	t.Helper()
+
+	database, cleanup, err := testutils.NewMockPostgresDB(
+		context.Background(), microorganismsMigrationsDir)
+	if err != nil {
+		t.Fatalf("failed to start test database: %v", err)
+	}
+	t.Cleanup(cleanup)
+
+	return database
+}
+
+func seedMicroorganism(t *testing.T, database db.Database, ID uuid.UUID,
+	taxon models.Taxon, species string, variety map[string]string,
+	isActive bool) {
+	t.Helper()
+
+	if variety == nil {
+		variety = map[string]string{}
+	}
+
+	varietyJSON, err := json.Marshal(variety)
+	if err != nil {
+		t.Fatalf("failed to marshal variety: %v", err)
+	}
+
+	_, err = database.SQLDB().ExecContext(context.Background(),
+		`INSERT INTO microorganisms (id, taxon, species, variety, is_active)
+		 VALUES ($1, $2, $3, $4, $5)`,
+		ID, string(taxon), species, string(varietyJSON), isActive)
+	if err != nil {
+		t.Fatalf("failed to seed microorganism: %v", err)
+	}
+}
+
+func dropMicroorganismsTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.SQLDB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS microorganisms CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop microorganisms table: %v", err)
+	}
+}
+
 func TestNewMicroorganismRepository(t *testing.T) {
-	db := testutils.NewMockDB()
-	result := repositories.NewMicroorganismRepository(db)
+	database := newMicroorganismTestDB(t)
+	result := repositories.NewMicroorganismRepository(database)
 
 	assert.NotEmpty(t, result)
 }
 
 func TestGetMicroorganisms(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -36,11 +85,11 @@ func TestGetMicroorganisms(t *testing.T) {
 		},
 		true,
 	)
-	db.Create(&micro)
+	seedMicroorganism(t, database, micro.ID, micro.Taxon, micro.Species,
+		micro.Variety, micro.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		microorganisms, err := repo.GetMicroorganisms(
-			context.Background())
+		microorganisms, err := repo.GetMicroorganisms(ctx)
 
 		expected := []models.Microorganism{micro}
 
@@ -49,11 +98,9 @@ func TestGetMicroorganisms(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, database)
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		microorganisms, err := mockRepo.GetMicroorganisms(context.Background())
+		microorganisms, err := repo.GetMicroorganisms(ctx)
 
 		assert.Empty(t, microorganisms)
 		assert.Error(t, err)
@@ -61,8 +108,9 @@ func TestGetMicroorganisms(t *testing.T) {
 }
 
 func TestGetActiveMicroorganisms(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro1 := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -71,7 +119,8 @@ func TestGetActiveMicroorganisms(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo B",
 			"en": "Serogroup B",
-			"es": "Serogrupo B"},
+			"es": "Serogrupo B",
+		},
 		true,
 	)
 	micro2 := testmodels.NewMicroorganism(
@@ -81,15 +130,17 @@ func TestGetActiveMicroorganisms(t *testing.T) {
 		map[string]string{
 			"pt": "Genérico",
 			"en": "Generic",
-			"es": "Genérico"},
+			"es": "Genérico",
+		},
 		false,
 	)
-	db.Create(&micro1)
-	db.Create(&micro2)
+	seedMicroorganism(t, database, micro1.ID, micro1.Taxon, micro1.Species,
+		micro1.Variety, micro1.IsActive)
+	seedMicroorganism(t, database, micro2.ID, micro2.Taxon, micro2.Species,
+		micro2.Variety, micro2.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		microorganisms, err := repo.GetActiveMicroorganisms(
-			context.Background())
+		microorganisms, err := repo.GetActiveMicroorganisms(ctx)
 
 		expected := []models.Microorganism{micro1}
 
@@ -98,12 +149,9 @@ func TestGetActiveMicroorganisms(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, database)
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		microorganisms, err := mockRepo.GetActiveMicroorganisms(
-			context.Background())
+		microorganisms, err := repo.GetActiveMicroorganisms(ctx)
 
 		assert.Empty(t, microorganisms)
 		assert.Error(t, err)
@@ -111,8 +159,9 @@ func TestGetActiveMicroorganisms(t *testing.T) {
 }
 
 func TestGetMicroorganismByID(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -121,35 +170,41 @@ func TestGetMicroorganismByID(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo B",
 			"en": "Serogroup B",
-			"es": "Serogrupo B"},
+			"es": "Serogrupo B",
+		},
 		true,
 	)
-	db.Create(&micro)
+	seedMicroorganism(t, database, micro.ID, micro.Taxon, micro.Species,
+		micro.Variety, micro.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		result, err := repo.GetMicroorganismByID(
-			context.Background(), micro.ID)
+		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &micro, result)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		result, err := repo.GetMicroorganismByID(ctx, uuid.New())
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		result, err := mockRepo.GetMicroorganismByID(
-			context.Background(), uuid.UUID{})
+		assert.Nil(t, result)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
 
-		assert.Empty(t, result)
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropMicroorganismsTable(t, database)
+
+		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
+
+		assert.Nil(t, result)
 		assert.Error(t, err)
 	})
 }
 
 func TestGetMicroorganismsBySpecies(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro1 := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -158,7 +213,8 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo B",
 			"en": "Serogroup B",
-			"es": "Serogrupo B"},
+			"es": "Serogrupo B",
+		},
 		true,
 	)
 	micro2 := testmodels.NewMicroorganism(
@@ -168,12 +224,14 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 		map[string]string{"pt": "Padrão", "en": "Standard", "es": "Estándar"},
 		true,
 	)
-	db.Create(&micro1)
-	db.Create(&micro2)
+	seedMicroorganism(t, database, micro1.ID, micro1.Taxon, micro1.Species,
+		micro1.Variety, micro1.IsActive)
+	seedMicroorganism(t, database, micro2.ID, micro2.Taxon, micro2.Species,
+		micro2.Variety, micro2.IsActive)
 
 	t.Run("Success - Species", func(t *testing.T) {
 		microorganisms, err := repo.GetMicroorganismsBySpecies(
-			context.Background(), "meningitidis", "en")
+			ctx, "meningitidis", "en")
 
 		expected := []models.Microorganism{micro1}
 
@@ -183,7 +241,7 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 
 	t.Run("Success - Variety", func(t *testing.T) {
 		microorganisms, err := repo.GetMicroorganismsBySpecies(
-			context.Background(), "stand", "en")
+			ctx, "stand", "en")
 
 		expected := []models.Microorganism{micro2}
 
@@ -192,12 +250,10 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, database)
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		microorganisms, err := mockRepo.GetMicroorganismsBySpecies(
-			context.Background(), "neisseria", "en")
+		microorganisms, err := repo.GetMicroorganismsBySpecies(
+			ctx, "neisseria", "en")
 
 		assert.Empty(t, microorganisms)
 		assert.Error(t, err)
@@ -205,8 +261,9 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 }
 
 func TestGetMicroorganismDuplicate(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	mockMicro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -215,10 +272,12 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo B",
 			"en": "Serogroup B",
-			"es": "Serogrupo B"},
+			"es": "Serogrupo B",
+		},
 		true,
 	)
-	db.Create(&mockMicro)
+	seedMicroorganism(t, database, mockMicro.ID, mockMicro.Taxon,
+		mockMicro.Species, mockMicro.Variety, mockMicro.IsActive)
 
 	mockSimpleMicro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -227,12 +286,13 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 		nil,
 		true,
 	)
-	db.Create(&mockSimpleMicro)
+	seedMicroorganism(t, database, mockSimpleMicro.ID, mockSimpleMicro.Taxon,
+		mockSimpleMicro.Species, mockSimpleMicro.Variety,
+		mockSimpleMicro.IsActive)
 
 	t.Run("Success - With ID and Variety", func(t *testing.T) {
 		micro, err := repo.GetMicroorganismDuplicate(
-			context.Background(), mockMicro.Species,
-			mockMicro.Variety, uuid.New(),
+			ctx, mockMicro.Species, mockMicro.Variety, uuid.New(),
 		)
 
 		assert.NoError(t, err)
@@ -241,8 +301,7 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 
 	t.Run("Success - Without ID and Variety", func(t *testing.T) {
 		micro, err := repo.GetMicroorganismDuplicate(
-			context.Background(), mockMicro.Species,
-			mockMicro.Variety, uuid.UUID{},
+			ctx, mockMicro.Species, mockMicro.Variety, uuid.UUID{},
 		)
 
 		assert.NoError(t, err)
@@ -251,81 +310,86 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 
 	t.Run("Success - Variety Nil", func(t *testing.T) {
 		micro, err := repo.GetMicroorganismDuplicate(
-			context.Background(), "Escherichia coli", nil,
-			uuid.New(),
+			ctx, "Escherichia coli", nil, uuid.New(),
 		)
 
 		assert.NoError(t, err)
 		assert.Equal(t, mockSimpleMicro.ID, micro.ID)
 	})
 
+	t.Run("Success - Own ID excluded", func(t *testing.T) {
+		micro, err := repo.GetMicroorganismDuplicate(
+			ctx, mockMicro.Species, mockMicro.Variety, mockMicro.ID,
+		)
+
+		assert.Nil(t, micro)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
 	t.Run("Error - Not Found", func(t *testing.T) {
 		variety := map[string]string{
 			"pt": "Outro", "en": "Other", "es": "Otro"}
 		micro, err := repo.GetMicroorganismDuplicate(
-			context.Background(), "Outra Specie", variety, uuid.UUID{},
+			ctx, "Outra Specie", variety, uuid.UUID{},
 		)
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-		assert.Empty(t, micro)
+		assert.Nil(t, micro)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("DB Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, database)
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		micro, err := mockRepo.GetMicroorganismDuplicate(
-			context.Background(), mockMicro.Species,
-			mockMicro.Variety, uuid.New(),
+		micro, err := repo.GetMicroorganismDuplicate(
+			ctx, mockMicro.Species, mockMicro.Variety, uuid.New(),
 		)
 
+		assert.Nil(t, micro)
 		assert.Error(t, err)
-		assert.Empty(t, micro)
 	})
 }
 
 func TestCreateMicroorganism(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
-
-	micro := testmodels.NewMicroorganism(
-		uuid.NewString(),
-		models.Bacteria,
-		"Neisseria meningitidis",
-		map[string]string{
-			"pt": "Sorogrupo B",
-			"en": "Serogroup B",
-			"es": "Serogrupo B"},
-		true,
-	)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.CreateMicroorganism(context.Background(), &micro)
-		assert.NoError(t, err)
+		micro := models.Microorganism{
+			Taxon:   models.Bacteria,
+			Species: "Neisseria meningitidis",
+			Variety: models.JSONMap{
+				"pt": "Sorogrupo B",
+				"en": "Serogroup B",
+				"es": "Serogrupo B",
+			},
+			IsActive: true,
+		}
 
-		var result models.Microorganism
-		err = db.Where("id = ?", micro.ID).First(&result).Error
+		err := repo.CreateMicroorganism(ctx, &micro)
+		assert.NoError(t, err)
+		assert.NotEqual(t, uuid.Nil, micro.ID,
+			"ID should be generated by the database")
+
+		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, micro, result)
+		assert.Equal(t, &micro, result)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropMicroorganismsTable(t, database)
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		err = mockRepo.CreateMicroorganism(context.Background(), &micro)
+		err := repo.CreateMicroorganism(ctx, &models.Microorganism{})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestUpdateMicroorganism(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -334,55 +398,60 @@ func TestUpdateMicroorganism(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo A",
 			"en": "Serogroup A",
-			"es": "Serogrupo A"},
+			"es": "Serogrupo A",
+		},
 		true,
 	)
-	db.Create(&micro)
+	seedMicroorganism(t, database, micro.ID, micro.Taxon, micro.Species,
+		micro.Variety, micro.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
 		microToUpdate := models.Microorganism{
 			ID:      micro.ID,
 			Taxon:   micro.Taxon,
 			Species: "Neisseria Updated",
-			Variety: map[string]string{
-				"pt": "Sorogrupo B", "en": "Serogroup B", "es": "Serogrupo B",
+			Variety: models.JSONMap{
+				"pt": "Sorogrupo B",
+				"en": "Serogroup B",
+				"es": "Serogrupo B",
 			},
 			IsActive: false,
 		}
 
-		err := repo.UpdateMicroorganism(context.Background(), &microToUpdate)
+		err := repo.UpdateMicroorganism(ctx, &microToUpdate)
 		assert.NoError(t, err)
 
-		var result models.Microorganism
-		err = db.Where("id = ?", micro.ID).First(&result).Error
-
-		expected := models.Microorganism{
-			ID:       micro.ID,
-			Taxon:    microToUpdate.Taxon,
-			Species:  microToUpdate.Species,
-			Variety:  microToUpdate.Variety,
-			IsActive: microToUpdate.IsActive,
-		}
+		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, expected, result)
+		assert.Equal(t, &microToUpdate, result)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		microToUpdate := models.Microorganism{
+			ID:      uuid.New(),
+			Taxon:   models.Bacteria,
+			Species: "Neisseria Updated",
+		}
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		err = mockRepo.UpdateMicroorganism(context.Background(),
-			&models.Microorganism{})
+		err := repo.UpdateMicroorganism(ctx, &microToUpdate)
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropMicroorganismsTable(t, database)
+
+		err := repo.UpdateMicroorganism(ctx, &models.Microorganism{ID: micro.ID})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestDeleteMicroorganism(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewMicroorganismRepository(db)
+	ctx := context.Background()
+	database := newMicroorganismTestDB(t)
+	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
 		uuid.NewString(),
@@ -391,29 +460,33 @@ func TestDeleteMicroorganism(t *testing.T) {
 		map[string]string{
 			"pt": "Sorogrupo B",
 			"en": "Serogroup B",
-			"es": "Serogrupo B"},
+			"es": "Serogrupo B",
+		},
 		true,
 	)
-	db.Create(&micro)
+	seedMicroorganism(t, database, micro.ID, micro.Taxon, micro.Species,
+		micro.Variety, micro.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.DeleteMicroorganism(context.Background(), &micro)
+		err := repo.DeleteMicroorganism(ctx, &micro)
 		assert.NoError(t, err)
 
-		var result models.Microorganism
-		err = db.Where("id = ?", micro.ID).First(&result).Error
+		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
+		assert.Nil(t, result)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := repo.DeleteMicroorganism(ctx, &models.Microorganism{ID: uuid.New()})
 
-		mockRepo := repositories.NewMicroorganismRepository(mockDB)
-		err = mockRepo.DeleteMicroorganism(context.Background(),
-			&models.Microorganism{})
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropMicroorganismsTable(t, database)
+
+		err := repo.DeleteMicroorganism(ctx, &micro)
 
 		assert.Error(t, err)
 	})

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -89,7 +90,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 	t.Run("Record not found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -181,7 +182,7 @@ func TestMicroorganismCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return nil
@@ -260,7 +261,7 @@ func TestMicroorganismCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return gorm.ErrInvalidTransaction
@@ -304,7 +305,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 				return &models.Microorganism{ID: uuid.New()}, nil
 			},
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			UpdateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return nil
@@ -321,7 +322,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -399,7 +400,7 @@ func TestMicroorganismDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

@@ -5,7 +5,7 @@ SELECT * FROM origins;
 SELECT * FROM origins
 WHERE is_active = true;
 
--- name: GetOriginByName :many
+-- name: GetOriginsByName :many
 SELECT * FROM origins
 WHERE names ->> sqlc.arg(lang)::text ILIKE '%' || sqlc.arg(name)::text || '%'
 ORDER BY names ->> sqlc.arg(lang)::text ASC;
@@ -15,12 +15,12 @@ SELECT * FROM origins
 WHERE id = $1 LIMIT 1;
 
 -- name: GetOriginDuplicate :one
-SELECT * FROM origins
-WHERE id != sqlc.arg(exclude_id)
-AND (
-    LOWER(names ->> 'pt') = LOWER(sqlc.arg(pt)::text)
-    OR LOWER(names ->> 'en') = LOWER(sqlc.arg(en)::text)
-    OR LOWER(names ->> 'es') = LOWER(sqlc.arg(es)::text)
+SELECT * FROM origins o
+WHERE o.id IS DISTINCT FROM sqlc.narg(exclude_id)::uuid
+AND EXISTS (
+    SELECT 1
+    FROM jsonb_each_text(sqlc.arg(names)::jsonb) AS n(lang, value)
+    WHERE LOWER(o.names ->> n.lang) = LOWER(n.value)
 )
 LIMIT 1;
 
@@ -45,6 +45,6 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: DeleteOrigin :exec
+-- name: DeleteOrigin :execrows
 DELETE FROM origins
 WHERE id = $1;

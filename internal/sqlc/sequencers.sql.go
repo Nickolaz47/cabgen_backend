@@ -53,14 +53,17 @@ func (q *Queries) CreateSequencer(ctx context.Context, arg CreateSequencerParams
 	return i, err
 }
 
-const deleteSequencer = `-- name: DeleteSequencer :exec
+const deleteSequencer = `-- name: DeleteSequencer :execrows
 DELETE FROM sequencers
 WHERE id = $1
 `
 
-func (q *Queries) DeleteSequencer(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteSequencer, id)
-	return err
+func (q *Queries) DeleteSequencer(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteSequencer, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const getActiveSequencers = `-- name: GetActiveSequencers :many
@@ -116,15 +119,15 @@ func (q *Queries) GetSequencerByID(ctx context.Context, id uuid.UUID) (Sequencer
 }
 
 const getSequencerDuplicate = `-- name: GetSequencerDuplicate :one
-SELECT id, model, brand, is_active, created_at, updated_at FROM sequencers
+SELECT id, model, brand, is_active, created_at, updated_at FROM sequencers s
 WHERE LOWER(model) = LOWER($1)
-and id != $2
+AND s.id IS DISTINCT FROM $2::uuid
 LIMIT 1
 `
 
 type GetSequencerDuplicateParams struct {
 	Model     string
-	ExcludeID uuid.UUID
+	ExcludeID uuid.NullUUID
 }
 
 func (q *Queries) GetSequencerDuplicate(ctx context.Context, arg GetSequencerDuplicateParams) (Sequencer, error) {

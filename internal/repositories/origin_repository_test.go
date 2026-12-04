@@ -342,6 +342,12 @@ func TestDeleteOrigin(t *testing.T) {
 		assert.Empty(t, result)
 	})
 
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := originRepo.DeleteOrigin(ctx, &models.Origin{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
 	t.Run("Error", func(t *testing.T) {
 		dropOriginsTable(t, database)
 

@@ -10,7 +10,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type MicroorganismService interface {
@@ -68,7 +67,7 @@ func (s *microorganismService) FindByID(
 	ctx context.Context, ID uuid.UUID) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "FindByID",
 			logging.DatabaseNotFoundError, err,
@@ -121,7 +120,7 @@ func (s *microorganismService) Create(
 
 	existingMicro, err := s.Repo.GetMicroorganismDuplicate(ctx, input.Species,
 		input.Variety, uuid.Nil)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Create",
 			logging.DatabaseError, err,
@@ -153,7 +152,7 @@ func (s *microorganismService) Update(
 	ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	existingMicro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -174,7 +173,7 @@ func (s *microorganismService) Update(
 	if input.Species != nil {
 		duplicate, err := s.Repo.GetMicroorganismDuplicate(ctx,
 			*input.Species, input.Variety, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"MicroorganismService", "Update",
 				logging.DatabaseError, err,
@@ -206,7 +205,7 @@ func (s *microorganismService) Update(
 func (s *microorganismService) Delete(ctx context.Context,
 	ID uuid.UUID) error {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Delete",
 			logging.DatabaseNotFoundError, err,

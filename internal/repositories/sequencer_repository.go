@@ -105,7 +105,7 @@ func (r *sequencerRepo) GetSequencerDuplicate(ctx context.Context,
 
 	sqlcSequencer, err := queries.GetSequencerDuplicate(ctx,
 		sqlc.GetSequencerDuplicateParams{
-			Model: model, ExcludeID: ID,
+			Model: model, ExcludeID: nullUUID(ID),
 		})
 	if err != nil {
 		return nil, mapErrNotFound(err)
@@ -151,5 +151,7 @@ func (r *sequencerRepo) DeleteSequencer(ctx context.Context,
 	sequencer *models.Sequencer) error {
 	queries := r.DB.Queries()
 
-	return queries.DeleteSequencer(ctx, sequencer.ID)
+	rows, err := queries.DeleteSequencer(ctx, sequencer.ID)
+
+	return mapExecRows(rows, err)
 }

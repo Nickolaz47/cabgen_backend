@@ -20,6 +20,16 @@ type Laboratory struct {
 	UpdatedAt    pgtype.Timestamptz
 }
 
+type Microorganism struct {
+	ID        uuid.UUID
+	Taxon     string
+	Species   string
+	Variety   json.RawMessage
+	IsActive  bool
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 type Origin struct {
 	ID        uuid.UUID
 	Names     json.RawMessage

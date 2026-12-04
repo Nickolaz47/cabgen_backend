@@ -51,14 +51,17 @@ func (q *Queries) CreateOrigin(ctx context.Context, arg CreateOriginParams) (Ori
 	return i, err
 }
 
-const deleteOrigin = `-- name: DeleteOrigin :exec
+const deleteOrigin = `-- name: DeleteOrigin :execrows
 DELETE FROM origins
 WHERE id = $1
 `
 
-func (q *Queries) DeleteOrigin(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteOrigin, id)
-	return err
+func (q *Queries) DeleteOrigin(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOrigin, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const getActiveOrigins = `-- name: GetActiveOrigins :many
@@ -110,19 +113,41 @@ func (q *Queries) GetOriginByID(ctx context.Context, id uuid.UUID) (Origin, erro
 	return i, err
 }
 
-const getOriginByName = `-- name: GetOriginByName :many
-SELECT id, names, is_active, created_at, updated_at FROM origins
-WHERE names ->> $1::text ILIKE '%' || $2::text || '%'
-ORDER BY names ->> $1::text ASC
+const getOriginDuplicate = `-- name: GetOriginDuplicate :one
+SELECT id, names, is_active, created_at, updated_at FROM origins o
+WHERE o.id IS DISTINCT FROM $1::uuid
+AND EXISTS (
+    SELECT 1
+    FROM jsonb_each_text($2::jsonb) AS n(lang, value)
+    WHERE LOWER(o.names ->> n.lang) = LOWER(n.value)
+)
+LIMIT 1
 `
 
-type GetOriginByNameParams struct {
-	Lang string
-	Name string
+type GetOriginDuplicateParams struct {
+	ExcludeID uuid.NullUUID
+	Names     json.RawMessage
 }
 
-func (q *Queries) GetOriginByName(ctx context.Context, arg GetOriginByNameParams) ([]Origin, error) {
-	rows, err := q.db.Query(ctx, getOriginByName, arg.Lang, arg.Name)
+func (q *Queries) GetOriginDuplicate(ctx context.Context, arg GetOriginDuplicateParams) (Origin, error) {
+	row := q.db.QueryRow(ctx, getOriginDuplicate, arg.ExcludeID, arg.Names)
+	var i Origin
+	err := row.Scan(
+		&i.ID,
+		&i.Names,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getOrigins = `-- name: GetOrigins :many
+SELECT id, names, is_active, created_at, updated_at FROM origins
+`
+
+func (q *Queries) GetOrigins(ctx context.Context) ([]Origin, error) {
+	rows, err := q.db.Query(ctx, getOrigins)
 	if err != nil {
 		return nil, err
 	}
@@ -147,48 +172,19 @@ func (q *Queries) GetOriginByName(ctx context.Context, arg GetOriginByNameParams
 	return items, nil
 }
 
-const getOriginDuplicate = `-- name: GetOriginDuplicate :one
+const getOriginsByName = `-- name: GetOriginsByName :many
 SELECT id, names, is_active, created_at, updated_at FROM origins
-WHERE id != $1
-AND (
-    LOWER(names ->> 'pt') = LOWER($2::text)
-    OR LOWER(names ->> 'en') = LOWER($3::text)
-    OR LOWER(names ->> 'es') = LOWER($4::text)
-)
-LIMIT 1
+WHERE names ->> $1::text ILIKE '%' || $2::text || '%'
+ORDER BY names ->> $1::text ASC
 `
 
-type GetOriginDuplicateParams struct {
-	ExcludeID uuid.UUID
-	Pt        string
-	En        string
-	Es        string
+type GetOriginsByNameParams struct {
+	Lang string
+	Name string
 }
 
-func (q *Queries) GetOriginDuplicate(ctx context.Context, arg GetOriginDuplicateParams) (Origin, error) {
-	row := q.db.QueryRow(ctx, getOriginDuplicate,
-		arg.ExcludeID,
-		arg.Pt,
-		arg.En,
-		arg.Es,
-	)
-	var i Origin
-	err := row.Scan(
-		&i.ID,
-		&i.Names,
-		&i.IsActive,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getOrigins = `-- name: GetOrigins :many
-SELECT id, names, is_active, created_at, updated_at FROM origins
-`
-
-func (q *Queries) GetOrigins(ctx context.Context) ([]Origin, error) {
-	rows, err := q.db.Query(ctx, getOrigins)
+func (q *Queries) GetOriginsByName(ctx context.Context, arg GetOriginsByNameParams) ([]Origin, error) {
+	rows, err := q.db.Query(ctx, getOriginsByName, arg.Lang, arg.Name)
 	if err != nil {
 		return nil, err
 	}

@@ -104,7 +104,7 @@ func (r *laboratoryRepo) GetLaboratoryDuplicate(ctx context.Context,
 	queries := r.DB.Queries()
 
 	sqlcLab, err := queries.GetLaboratoryDuplicate(ctx,
-		sqlc.GetLaboratoryDuplicateParams{Name: name, ExcludeID: ID})
+		sqlc.GetLaboratoryDuplicateParams{Name: name, ExcludeID: nullUUID(ID)})
 	if err != nil {
 		return nil, mapErrNotFound(err)
 	}
@@ -145,5 +145,7 @@ func (r *laboratoryRepo) DeleteLaboratory(ctx context.Context,
 	lab *models.Laboratory) error {
 	queries := r.DB.Queries()
 
-	return queries.DeleteLaboratory(ctx, lab.ID)
+	rows, err := queries.DeleteLaboratory(ctx, lab.ID)
+
+	return mapExecRows(rows, err)
 }

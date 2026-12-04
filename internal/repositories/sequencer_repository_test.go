@@ -329,6 +329,12 @@ func TestDeleteSequencer(t *testing.T) {
 		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := repo.DeleteSequencer(ctx, &models.Sequencer{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
 	t.Run("Error", func(t *testing.T) {
 		dropSequencersTable(t, database)
 
