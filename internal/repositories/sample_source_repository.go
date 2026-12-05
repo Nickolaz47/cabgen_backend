@@ -48,20 +48,6 @@ func (r *sampleSourceRepo) toDomain(sqlcModel sqlc.SampleSource,
 	}, nil
 }
 
-func (r *sampleSourceRepo) toDomainSlice(sqlcModels []sqlc.SampleSource,
-) ([]models.SampleSource, error) {
-	sampleSources := make([]models.SampleSource, len(sqlcModels))
-	for i, model := range sqlcModels {
-		sampleSource, err := r.toDomain(model)
-		if err != nil {
-			return nil, err
-		}
-		sampleSources[i] = sampleSource
-	}
-
-	return sampleSources, nil
-}
-
 func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) (
 	[]models.SampleSource, error) {
 	queries := r.DB.Queries()
@@ -71,7 +57,7 @@ func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcSampleSources)
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
 func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) (
@@ -83,7 +69,7 @@ func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcSampleSources)
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
 func (r *sampleSourceRepo) GetSampleSourceByID(ctx context.Context,
@@ -113,7 +99,7 @@ func (r *sampleSourceRepo) GetSampleSourcesByNameOrGroup(ctx context.Context,
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcSampleSources)
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
 func (r *sampleSourceRepo) GetSampleSourceDuplicate(ctx context.Context,

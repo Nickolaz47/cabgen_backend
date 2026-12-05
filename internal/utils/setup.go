@@ -112,7 +112,7 @@ type healthServiceSeed struct {
 
 func seedHealthServices(ctx context.Context, database db.Database,
 	file string) error {
-	repo := repositories.NewHealthServiceSeedRepository(database.DB())
+	repo := repositories.NewHealthServiceSeedRepository(database)
 	count, err := repo.Count(ctx)
 	if err != nil {
 		return fmt.Errorf("cannot access health_services table: %w", err)

@@ -6,12 +6,9 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestCountryBulkInsert(t *testing.T) {
@@ -387,10 +384,10 @@ func TestSampleSourceCount(t *testing.T) {
 }
 
 func TestHealthServiceBulkInsert(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newHealthServiceTestDB(t)
 
 	country := testmodels.NewCountry("BRA", nil)
-	db.Create(&country)
+	country.ID = seedCountry(t, db, country.Code, country.Names)
 
 	hs1 := testmodels.NewHealthService(
 		uuid.NewString(), "Hospital A", models.Public, country,
@@ -411,22 +408,21 @@ func TestHealthServiceBulkInsert(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropHealthServicesTable(t, db)
 
-		repo := repositories.NewHealthServiceSeedRepository(mockDB)
-		err = repo.BulkInsert(context.Background(), healthServices)
+		repo := repositories.NewHealthServiceSeedRepository(db)
+		err := repo.BulkInsert(context.Background(), healthServices)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestHealthServiceCount(t *testing.T) {
-	db := testutils.NewMockDB()
+	db := newHealthServiceTestDB(t)
 	repo := repositories.NewHealthServiceSeedRepository(db)
 
 	country := testmodels.NewCountry("BRA", nil)
-	db.Create(&country)
+	country.ID = seedCountry(t, db, country.Code, country.Names)
 
 	hs1 := testmodels.NewHealthService(
 		uuid.NewString(), "Hospital A", models.Public, country,
@@ -436,8 +432,10 @@ func TestHealthServiceCount(t *testing.T) {
 		uuid.NewString(), "Hospital B", models.Private, country,
 		"São Paulo", "Jane", "jane@example.com", "987654321", true,
 	)
-	db.Create(&hs1)
-	db.Create(&hs2)
+	if err := repo.BulkInsert(context.Background(),
+		[]models.HealthService{hs1, hs2}); err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
 
 	t.Run("Success", func(t *testing.T) {
 		count, err := repo.Count(context.Background())
@@ -449,11 +447,9 @@ func TestHealthServiceCount(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropHealthServicesTable(t, db)
 
-		mockRepo := repositories.NewHealthServiceSeedRepository(mockDB)
-		count, err := mockRepo.Count(context.Background())
+		count, err := repo.Count(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, count)

@@ -19,6 +19,20 @@ type Country struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type HealthService struct {
+	ID           uuid.UUID
+	Name         string
+	Type         string
+	CountryID    int64
+	City         pgtype.Text
+	Contactant   pgtype.Text
+	ContactEmail pgtype.Text
+	ContactPhone pgtype.Text
+	IsActive     bool
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+}
+
 type Laboratory struct {
 	ID           uuid.UUID
 	Name         string

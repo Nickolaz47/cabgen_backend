@@ -37,16 +37,6 @@ func (r *laboratoryRepo) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
 	}
 }
 
-func (r *laboratoryRepo) toDomainSlice(
-	sqlcModels []sqlc.Laboratory) []models.Laboratory {
-	labs := make([]models.Laboratory, len(sqlcModels))
-	for i, model := range sqlcModels {
-		labs[i] = r.toDomain(model)
-	}
-
-	return labs
-}
-
 func (r *laboratoryRepo) GetLaboratories(
 	ctx context.Context) ([]models.Laboratory, error) {
 	queries := r.DB.Queries()
@@ -56,7 +46,7 @@ func (r *laboratoryRepo) GetLaboratories(
 		return nil, err
 	}
 
-	labs := r.toDomainSlice(sqlcLabs)
+	labs := toDomainSlice(sqlcLabs, r.toDomain)
 	return labs, nil
 }
 
@@ -69,7 +59,7 @@ func (r *laboratoryRepo) GetActiveLaboratories(
 		return nil, err
 	}
 
-	labs := r.toDomainSlice(sqlcLabs)
+	labs := toDomainSlice(sqlcLabs, r.toDomain)
 	return labs, nil
 }
 
@@ -95,7 +85,7 @@ func (r *laboratoryRepo) GetLaboratoriesByNameOrAbbreviation(
 		return nil, err
 	}
 
-	labs := r.toDomainSlice(sqlcLabs)
+	labs := toDomainSlice(sqlcLabs, r.toDomain)
 	return labs, nil
 }
 

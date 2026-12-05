@@ -199,7 +199,7 @@ func main() {
 
 	labRepo := repositories.NewLaboratoryRepo(mainDB)
 	seqRepo := repositories.NewSequencerRepo(mainDB)
-	hsRepo := repositories.NewHealthServiceRepo(mainDB.DB())
+	hsRepo := repositories.NewHealthServiceRepo(mainDB)
 	originRepo := repositories.NewOriginRepo(mainDB)
 	microRepo := repositories.NewMicroorganismRepository(mainDB)
 	ssRepo := repositories.NewSampleSourceRepo(mainDB)

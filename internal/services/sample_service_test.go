@@ -590,7 +590,7 @@ func TestSampleCreate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1549,7 +1549,7 @@ func TestSampleUpdate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

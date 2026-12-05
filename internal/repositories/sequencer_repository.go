@@ -37,16 +37,6 @@ func (r *sequencerRepo) toDomain(sqlcModel sqlc.Sequencer) models.Sequencer {
 	}
 }
 
-func (r *sequencerRepo) toDomainSlice(
-	sqlcModels []sqlc.Sequencer) []models.Sequencer {
-	sequencers := make([]models.Sequencer, len(sqlcModels))
-	for i, model := range sqlcModels {
-		sequencers[i] = r.toDomain(model)
-	}
-
-	return sequencers
-}
-
 func (r *sequencerRepo) GetSequencers(ctx context.Context) (
 	[]models.Sequencer, error) {
 	queries := r.DB.Queries()
@@ -56,7 +46,7 @@ func (r *sequencerRepo) GetSequencers(ctx context.Context) (
 		return nil, err
 	}
 
-	sequencers := r.toDomainSlice(sqlcSequencers)
+	sequencers := toDomainSlice(sqlcSequencers, r.toDomain)
 	return sequencers, nil
 }
 
@@ -69,7 +59,7 @@ func (r *sequencerRepo) GetActiveSequencers(ctx context.Context) (
 		return nil, err
 	}
 
-	sequencers := r.toDomainSlice(sqlcSequencers)
+	sequencers := toDomainSlice(sqlcSequencers, r.toDomain)
 	return sequencers, nil
 }
 
@@ -95,7 +85,7 @@ func (r *sequencerRepo) GetSequencersByBrandOrModel(ctx context.Context,
 		return nil, err
 	}
 
-	sequencers := r.toDomainSlice(sqlcSequencers)
+	sequencers := toDomainSlice(sqlcSequencers, r.toDomain)
 	return sequencers, nil
 }
 

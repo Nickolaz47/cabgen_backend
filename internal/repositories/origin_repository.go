@@ -43,20 +43,6 @@ func (r *originRepo) toDomain(sqlcOrigin sqlc.Origin) (models.Origin, error) {
 	}, nil
 }
 
-func (r *originRepo) toDomainSlice(sqlcOrigins []sqlc.Origin) (
-	[]models.Origin, error) {
-	origins := make([]models.Origin, len(sqlcOrigins))
-	for i, sqlcOrigin := range sqlcOrigins {
-		origin, err := r.toDomain(sqlcOrigin)
-		if err != nil {
-			return nil, err
-		}
-		origins[i] = origin
-	}
-
-	return origins, nil
-}
-
 func (r *originRepo) GetOrigins(ctx context.Context) ([]models.Origin, error) {
 	queries := r.DB.Queries()
 
@@ -65,7 +51,7 @@ func (r *originRepo) GetOrigins(ctx context.Context) ([]models.Origin, error) {
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcOrigins)
+	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
 func (r *originRepo) GetActiveOrigins(ctx context.Context) (
@@ -77,7 +63,7 @@ func (r *originRepo) GetActiveOrigins(ctx context.Context) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcOrigins)
+	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
 func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (
@@ -107,7 +93,7 @@ func (r *originRepo) GetOriginsByName(ctx context.Context, name, lang string) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcOrigins)
+	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
 func (r *originRepo) GetOriginDuplicate(ctx context.Context,

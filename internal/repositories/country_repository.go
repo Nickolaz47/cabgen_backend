@@ -40,20 +40,6 @@ func (r *countryRepo) toDomain(sqlcModel sqlc.Country) (models.Country, error) {
 	}, nil
 }
 
-func (r *countryRepo) toDomainSlice(sqlcModels []sqlc.Country) (
-	[]models.Country, error) {
-	countries := make([]models.Country, len(sqlcModels))
-	for i, model := range sqlcModels {
-		country, err := r.toDomain(model)
-		if err != nil {
-			return nil, err
-		}
-		countries[i] = country
-	}
-
-	return countries, nil
-}
-
 func (r *countryRepo) GetCountries(ctx context.Context) (
 	[]models.Country, error) {
 	queries := r.DB.Queries()
@@ -63,7 +49,7 @@ func (r *countryRepo) GetCountries(ctx context.Context) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcCountries)
+	return toDomainSliceErr(sqlcCountries, r.toDomain)
 }
 
 func (r *countryRepo) GetCountryByID(ctx context.Context, ID uint) (
@@ -110,7 +96,7 @@ func (r *countryRepo) GetCountriesByName(ctx context.Context,
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcCountries)
+	return toDomainSliceErr(sqlcCountries, r.toDomain)
 }
 
 func (r *countryRepo) GetCountryDuplicate(ctx context.Context,

@@ -49,20 +49,6 @@ func (r *microorganismRepo) toDomain(sqlcMicroorganism sqlc.Microorganism) (
 	}, nil
 }
 
-func (r *microorganismRepo) toDomainSlice(
-	sqlcMicroorganisms []sqlc.Microorganism) ([]models.Microorganism, error) {
-	microorganisms := make([]models.Microorganism, len(sqlcMicroorganisms))
-	for i, sqlcMicroorganism := range sqlcMicroorganisms {
-		microorganism, err := r.toDomain(sqlcMicroorganism)
-		if err != nil {
-			return nil, err
-		}
-		microorganisms[i] = microorganism
-	}
-
-	return microorganisms, nil
-}
-
 func (r *microorganismRepo) GetMicroorganisms(
 	ctx context.Context,
 ) ([]models.Microorganism, error) {
@@ -73,7 +59,7 @@ func (r *microorganismRepo) GetMicroorganisms(
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcMicroorganisms)
+	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
 func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) (
@@ -85,7 +71,7 @@ func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) (
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcMicroorganisms)
+	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
 func (r *microorganismRepo) GetMicroorganismByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
@@ -116,7 +102,7 @@ func (r *microorganismRepo) GetMicroorganismsBySpecies(ctx context.Context,
 		return nil, err
 	}
 
-	return r.toDomainSlice(sqlcMicroorganisms)
+	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
 func (r *microorganismRepo) GetMicroorganismDuplicate(

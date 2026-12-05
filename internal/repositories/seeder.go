@@ -7,7 +7,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
-	"gorm.io/gorm"
 )
 
 type CountrySeedRepository struct {
@@ -209,21 +208,35 @@ func (r *SampleSourceSeedRepository) Count(ctx context.Context) (int64, error) {
 }
 
 type HealthServiceSeedRepository struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewHealthServiceSeedRepository(db *gorm.DB) *HealthServiceSeedRepository {
+func NewHealthServiceSeedRepository(db db.Database) *HealthServiceSeedRepository {
 	return &HealthServiceSeedRepository{DB: db}
 }
 
 func (r *HealthServiceSeedRepository) BulkInsert(ctx context.Context,
 	healthServices []models.HealthService) error {
-	return r.DB.WithContext(ctx).Create(&healthServices).Error
+	q := r.DB.Queries()
+
+	for _, hs := range healthServices {
+		if _, err := q.CreateHealthService(ctx, sqlc.CreateHealthServiceParams{
+			Name:         hs.Name,
+			Type:         string(hs.Type),
+			CountryID:    int64(hs.CountryID),
+			City:         nullTextPtr(hs.City),
+			Contactant:   nullTextPtr(hs.Contactant),
+			ContactEmail: nullTextPtr(hs.ContactEmail),
+			ContactPhone: nullTextPtr(hs.ContactPhone),
+			IsActive:     hs.IsActive,
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func (r *HealthServiceSeedRepository) Count(ctx context.Context) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.HealthService{}).
-		Count(&count).Error
-	return count, err
+	return r.DB.Queries().CountHealthServices(ctx)
 }

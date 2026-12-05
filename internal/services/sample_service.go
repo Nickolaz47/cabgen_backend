@@ -328,7 +328,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	healthService, err := s.HealthServiceRepo.GetHealthServiceByID(ctx,
 		input.HealthServiceID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -688,7 +688,7 @@ func (s *sampleService) Update(
 		healthService, err := s.HealthServiceRepo.GetHealthServiceByID(ctx,
 			*input.HealthServiceID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",

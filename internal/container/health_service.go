@@ -10,7 +10,7 @@ import (
 
 func BuildHealthServiceService(
 	db db.Database, logger *zap.Logger) services.HealthServiceService {
-	healthServiceRepo := repositories.NewHealthServiceRepo(db.DB())
+	healthServiceRepo := repositories.NewHealthServiceRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	healthServiceService := services.NewHealthServiceService(
 		healthServiceRepo, countryRepo, logger)
