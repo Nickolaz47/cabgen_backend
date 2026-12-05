@@ -315,7 +315,7 @@ func TestSampleCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1189,7 +1189,7 @@ func TestSampleUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

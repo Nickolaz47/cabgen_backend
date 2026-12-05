@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"encoding/json"
+	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
@@ -31,6 +32,39 @@ func textToPtr(t pgtype.Text) *string {
 
 	s := t.String
 	return &s
+}
+
+func nullBoolPtr(b *bool) pgtype.Bool {
+	if b == nil {
+		return pgtype.Bool{Valid: false}
+	}
+
+	return pgtype.Bool{Bool: *b, Valid: true}
+}
+
+func nullInt4(n int) pgtype.Int4 {
+	if n <= 0 {
+		return pgtype.Int4{Valid: false}
+	}
+
+	return pgtype.Int4{Int32: int32(n), Valid: true}
+}
+
+func nullTimestamptzPtr(t *time.Time) pgtype.Timestamptz {
+	if t == nil {
+		return pgtype.Timestamptz{Valid: false}
+	}
+
+	return pgtype.Timestamptz{Time: *t, Valid: true}
+}
+
+func timestamptzToPtr(t pgtype.Timestamptz) *time.Time {
+	if !t.Valid {
+		return nil
+	}
+
+	ts := t.Time
+	return &ts
 }
 
 func toJSON(m map[string]string) (json.RawMessage, error) {

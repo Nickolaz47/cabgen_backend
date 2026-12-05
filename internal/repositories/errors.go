@@ -6,7 +6,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var ErrNotFound = errors.New("record not found")
+var (
+	ErrNotFound     = errors.New("record not found")
+	ErrInvalidValue = errors.New("invalid value")
+)
 
 func mapErrNotFound(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {

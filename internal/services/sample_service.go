@@ -215,7 +215,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 
 	user, err := s.UserRepo.GetUserByID(ctx, input.UserID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -539,7 +539,7 @@ func (s *sampleService) Update(
 	if input.UserID != nil {
 		user, err := s.UserRepo.GetUserByID(ctx, *input.UserID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",

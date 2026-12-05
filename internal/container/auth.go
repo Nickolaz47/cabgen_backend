@@ -14,7 +14,7 @@ import (
 func BuildAuthService(mainDB db.Database,
 	taskQueue services.TaskQueue, logger *zap.Logger) services.AuthService {
 	countryRepo := repositories.NewCountryRepo(mainDB)
-	userRepo := repositories.NewUserRepo(mainDB.DB())
+	userRepo := repositories.NewUserRepo(mainDB)
 	passwordResetRepo := repositories.NewPasswordResetRepo(mainDB.DB())
 	hasher := security.NewPasswordHasher()
 	provider := auth.NewTokenProvider()

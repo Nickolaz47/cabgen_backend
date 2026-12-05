@@ -12,7 +12,7 @@ import (
 
 func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.UserService {
-	userRepo := repositories.NewUserRepo(db.DB())
+	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	emailUpdateRepo := repositories.NewEmailUpdateRepo(db.DB())
 	ticketRepo := repositories.NewTicketRepo(db.DB())
@@ -26,7 +26,7 @@ func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 
 func BuildAdminUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.AdminUserService {
-	userRepo := repositories.NewUserRepo(db.DB())
+	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	ticketRepo := repositories.NewTicketRepo(db.DB())
 	hasher := security.NewPasswordHasher()

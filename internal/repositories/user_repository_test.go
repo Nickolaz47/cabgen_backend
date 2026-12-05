@@ -5,75 +5,136 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
+const usersMigrationsDir = "../migrations"
+
+func newUserTestDB(t *testing.T) db.Database {
+	t.Helper()
+
+	database, cleanup, err := testutils.NewMockPostgresDB(
+		context.Background(), usersMigrationsDir)
+	if err != nil {
+		t.Fatalf("failed to start test database: %v", err)
+	}
+	t.Cleanup(cleanup)
+
+	return database
+}
+
+func seedUser(t *testing.T, database db.Database, u models.User) {
+	t.Helper()
+
+	_, err := database.SQLDB().ExecContext(context.Background(),
+		`INSERT INTO users (
+			id, name, username, email, password, country_id, is_active,
+			is_part_of_network, user_role, language, interest, role,
+			institution, created_by, activated_by, activated_on
+		) VALUES (
+			$1, $2, $3, $4, $5, $6, $7,
+			$8, $9, $10, $11, $12,
+			$13, $14, $15, $16
+		)`,
+		u.ID, u.Name, u.Username, u.Email, u.Password, int64(u.CountryID),
+		u.IsActive, u.IsPartOfNetwork, string(u.UserRole), u.Language,
+		u.Interest, u.Role, u.Institution, u.CreatedBy, u.ActivatedBy,
+		u.ActivatedOn)
+	if err != nil {
+		t.Fatalf("failed to seed user: %v", err)
+	}
+}
+
+func dropUsersTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.SQLDB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS users CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop users table: %v", err)
+	}
+}
+
+func stripUserTimestamps(users ...*models.User) {
+	for _, u := range users {
+		u.CreatedAt = time.Time{}
+		u.UpdatedAt = time.Time{}
+	}
+}
+
 func TestNewUserRepo(t *testing.T) {
-	db := testutils.NewMockDB()
-	userRepo := repositories.NewUserRepo(db)
+	database := newUserTestDB(t)
+	userRepo := repositories.NewUserRepo(database)
 
 	assert.NotEmpty(t, userRepo)
 }
 
 func TestGetAllUsers(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
 	filter := models.AdminUserFilter{}
 
-	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	setupUsers := func(t *testing.T) (db.Database, repositories.UserRepository,
+		models.User, models.User) {
+		t.Helper()
+		database := newUserTestDB(t)
 
-	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+		mockCountry := testmodels.NewCountry("", nil)
+		mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+			mockCountry.Names)
 
-	mockUser2 := testmodels.NewAdminLoginUser()
-	db.Create(&mockUser2)
+		mockUser := testmodels.NewLoginUser()
+		mockUser.CountryID = mockCountry.ID
+		mockUser.Country = mockCountry
+		seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+		mockUser2 := testmodels.NewAdminLoginUser()
+		mockUser2.ID = uuid.New()
+		mockUser2.CountryID = mockCountry.ID
+		mockUser2.Country = mockCountry
+		seedUser(t, database, mockUser2)
+
+		return database, repositories.NewUserRepo(database), mockUser, mockUser2
+	}
 
 	t.Run("Success", func(t *testing.T) {
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		_, userRepo, mockUser, mockUser2 := setupUsers(t)
+
+		users, total, err := userRepo.GetUsers(ctx, filter, 0, 0)
 
 		for i := range users {
-			users[i].CreatedAt = time.Time{}
-			users[i].UpdatedAt = time.Time{}
+			stripUserTimestamps(&users[i])
 		}
-		mockUser.CreatedAt, mockUser.UpdatedAt = time.Time{}, time.Time{}
-		mockUser2.CreatedAt, mockUser2.UpdatedAt = time.Time{}, time.Time{}
+		stripUserTimestamps(&mockUser, &mockUser2)
 
 		expected := []models.User{mockUser2, mockUser}
 
 		assert.NoError(t, err)
+		assert.Zero(t, total)
 		assert.Equal(t, expected, users)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+	t.Run("Success - Pagination", func(t *testing.T) {
+		_, userRepo, mockUser, _ := setupUsers(t)
+
+		users, total, err := userRepo.GetUsers(ctx, filter, 1, 1)
+
 		assert.NoError(t, err)
-
-		mockUserRepo := repositories.NewUserRepo(mockDB)
-		users, _, err := mockUserRepo.GetUsers(ctx, filter, 0, 0)
-
-		assert.Empty(t, users)
-		assert.Error(t, err)
+		assert.Equal(t, int64(2), total)
+		assert.Len(t, users, 1)
+		assert.Equal(t, mockUser.Username, users[0].Username)
 	})
 
 	t.Run("Success - Filter by Input", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		_, userRepo, mockUser, _ := setupUsers(t)
 
-		filterDB.Create(&mockUser)
-		filterDB.Create(&mockUser2)
-
-		filter := models.AdminUserFilter{Input: "nick"}
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		users, _, err := userRepo.GetUsers(ctx,
+			models.AdminUserFilter{Input: "nick"}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, users, 1)
@@ -81,14 +142,10 @@ func TestGetAllUsers(t *testing.T) {
 	})
 
 	t.Run("Success - Filter by UserRole", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		_, userRepo, _, mockUser2 := setupUsers(t)
 
-		filterDB.Create(&mockUser)
-		filterDB.Create(&mockUser2)
-
-		filter := models.AdminUserFilter{UserRole: models.Admin}
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		users, _, err := userRepo.GetUsers(ctx,
+			models.AdminUserFilter{UserRole: models.Admin}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, users, 1)
@@ -96,52 +153,47 @@ func TestGetAllUsers(t *testing.T) {
 	})
 
 	t.Run("Success - Filter by Active true", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		database, userRepo, mockUser, _ := setupUsers(t)
 
-		filterDB.Create(&mockUser)
-		filterDB.Create(&mockUser2)
 		inactiveUser := testmodels.NewInactiveUser()
-		filterDB.Create(&inactiveUser)
+		inactiveUser.CountryID = mockUser.CountryID
+		inactiveUser.Country = mockUser.Country
+		seedUser(t, database, inactiveUser)
 
 		active := true
-		filter := models.AdminUserFilter{Active: &active}
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		users, total, err := userRepo.GetUsers(ctx,
+			models.AdminUserFilter{Active: &active}, 10, 0)
 
 		assert.NoError(t, err)
+		assert.Equal(t, int64(2), total)
 		assert.Len(t, users, 2)
 	})
 
 	t.Run("Success - Filter by Active false", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		database, userRepo, mockUser, _ := setupUsers(t)
 
-		filterDB.Create(&mockUser)
-		filterDB.Create(&mockUser2)
 		inactiveUser := testmodels.NewInactiveUser()
-		filterDB.Create(&inactiveUser)
+		inactiveUser.CountryID = mockUser.CountryID
+		inactiveUser.Country = mockUser.Country
+		seedUser(t, database, inactiveUser)
 
 		inactive := false
-		filter := models.AdminUserFilter{Active: &inactive}
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		users, total, err := userRepo.GetUsers(ctx,
+			models.AdminUserFilter{Active: &inactive}, 10, 0)
 
 		assert.NoError(t, err)
+		assert.Equal(t, int64(1), total)
 		assert.Len(t, users, 1)
 		assert.Equal(t, inactiveUser.Username, users[0].Username)
 	})
 
 	t.Run("Success - Filter Input + UserRole combined", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		_, userRepo, _, mockUser2 := setupUsers(t)
 
-		filterDB.Create(&mockUser)
-		filterDB.Create(&mockUser2)
-
-		filter := models.AdminUserFilter{
+		users, _, err := userRepo.GetUsers(ctx, models.AdminUserFilter{
 			Input:    "admin",
 			UserRole: models.Admin,
-		}
-		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
+		}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, users, 1)
@@ -149,379 +201,442 @@ func TestGetAllUsers(t *testing.T) {
 	})
 
 	t.Run("Success - Filter no match", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		userRepo := repositories.NewUserRepo(filterDB)
+		_, userRepo, _, _ := setupUsers(t)
 
-		filterDB.Create(&mockUser)
+		users, total, err := userRepo.GetUsers(ctx,
+			models.AdminUserFilter{Input: "nonexistent"}, 10, 0)
 
-		filter := models.AdminUserFilter{Input: "nonexistent"}
+		assert.NoError(t, err)
+		assert.Zero(t, total)
+		assert.Empty(t, users)
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		database, userRepo, _, _ := setupUsers(t)
+		dropUsersTable(t, database)
+
 		users, _, err := userRepo.GetUsers(ctx, filter, 0, 0)
 
-		assert.NoError(t, err)
-		assert.Len(t, users, 0)
-	})
-
-	t.Run("Success - Pagination", func(t *testing.T) {
-		pagDB := testutils.NewMockDB()
-		pagRepo := repositories.NewUserRepo(pagDB)
-
-		pagDB.Create(&mockUser)
-		pagDB.Create(&mockUser2)
-		third := testmodels.NewInactiveUser()
-		pagDB.Create(&third)
-
-		users, total, err := pagRepo.GetUsers(ctx, filter, 2, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, users, 2)
-		assert.Equal(t, int64(3), total)
-
-		users, total, err = pagRepo.GetUsers(ctx, filter, 2, 2)
-
-		assert.NoError(t, err)
-		assert.Len(t, users, 1)
-		assert.Equal(t, int64(3), total)
-
-		users, total, err = pagRepo.GetUsers(ctx, filter, 0, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, users, 3)
-		assert.Equal(t, int64(0), total)
-
-		users, total, err = pagRepo.GetUsers(ctx, filter, 2, 10)
-
-		assert.NoError(t, err)
 		assert.Empty(t, users)
-		assert.Equal(t, int64(3), total)
-	})
-
-	t.Run("Success - Ordered by username", func(t *testing.T) {
-		orderDB := testutils.NewMockDB()
-		orderRepo := repositories.NewUserRepo(orderDB)
-
-		nick := testmodels.NewLoginUser()
-		nick.CreatedAt = time.Date(2024, time.January, 1,
-			0, 0, 0, 0, time.UTC)
-		orderDB.Create(&nick)
-
-		admin := testmodels.NewAdminLoginUser()
-		admin.CreatedAt = time.Date(2020, time.January, 1,
-			0, 0, 0, 0, time.UTC)
-		orderDB.Create(&admin)
-
-		users, _, err := orderRepo.GetUsers(ctx, filter, 0, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, users, 2)
-		assert.Equal(t, admin.Username, users[0].Username)
-		assert.Equal(t, nick.Username, users[1].Username)
+		assert.Error(t, err)
 	})
 }
 
 func TestGetUserByID(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
 		user, err := userRepo.GetUserByID(ctx, mockUser.ID)
 
-		user.CreatedAt = time.Time{}
-		user.UpdatedAt = time.Time{}
-
-		mockUser.CreatedAt = time.Time{}
-		mockUser.UpdatedAt = time.Time{}
+		stripUserTimestamps(user, &mockUser)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		user, err := userRepo.GetUserByID(ctx, uuid.UUID{})
+	t.Run("Error - Record not found", func(t *testing.T) {
+		user, err := userRepo.GetUserByID(ctx, uuid.New())
 
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		user, err := userRepo.GetUserByID(ctx, mockUser.ID)
+
+		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.Empty(t, user)
 	})
 }
 
 func TestGetUserByUsername(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
 		user, err := userRepo.GetUserByUsername(ctx, mockUser.Username)
 
-		user.CreatedAt = time.Time{}
-		user.UpdatedAt = time.Time{}
-
-		mockUser.CreatedAt = time.Time{}
-		mockUser.UpdatedAt = time.Time{}
+		stripUserTimestamps(user, &mockUser)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		user, err := userRepo.GetUserByUsername(ctx, "Gohan")
+	t.Run("Error - Record not found", func(t *testing.T) {
+		user, err := userRepo.GetUserByUsername(ctx, "unknown")
 
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		user, err := userRepo.GetUserByUsername(ctx, mockUser.Username)
+
+		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.Empty(t, user)
 	})
 }
 
 func TestGetUserByEmail(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
 		user, err := userRepo.GetUserByEmail(ctx, mockUser.Email)
 
-		user.CreatedAt = time.Time{}
-		user.UpdatedAt = time.Time{}
-
-		mockUser.CreatedAt = time.Time{}
-		mockUser.UpdatedAt = time.Time{}
+		stripUserTimestamps(user, &mockUser)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		user, err := userRepo.GetUserByEmail(ctx, "i@mail.com")
+	t.Run("Error - Record not found", func(t *testing.T) {
+		user, err := userRepo.GetUserByEmail(ctx, "unknown@mail.com")
 
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		user, err := userRepo.GetUserByEmail(ctx, mockUser.Email)
+
+		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.Empty(t, user)
 	})
 }
 
 func TestExistsByEmail(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
-	t.Run("Success", func(t *testing.T) {
-		user, err := userRepo.ExistsByEmail(
-			ctx, &mockUser.Email, uuid.New(),
-		)
+	t.Run("Success - With ID", func(t *testing.T) {
+		user, err := userRepo.ExistsByEmail(ctx, &mockUser.Email, uuid.New())
 
-		user.CreatedAt = time.Time{}
-		user.UpdatedAt = time.Time{}
-
-		mockUser.CreatedAt = time.Time{}
-		mockUser.UpdatedAt = time.Time{}
+		stripUserTimestamps(user, &mockUser)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error - Empty input", func(t *testing.T) {
-		user, err := userRepo.ExistsByEmail(
-			ctx, nil, uuid.New(),
-		)
+	t.Run("Success - Without ID", func(t *testing.T) {
+		user, err := userRepo.ExistsByEmail(ctx, &mockUser.Email, uuid.Nil)
 
-		assert.Error(t, err)
-		assert.Empty(t, user)
-		assert.ErrorContains(t, err, "invalid value")
+		stripUserTimestamps(user, &mockUser)
+
+		assert.NoError(t, err)
+		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error - DB", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Success - Own ID excluded", func(t *testing.T) {
+		user, err := userRepo.ExistsByEmail(ctx, &mockUser.Email, mockUser.ID)
 
-		mockUserRepo := repositories.NewUserRepo(mockDB)
-		users, err := mockUserRepo.ExistsByEmail(
-			ctx, &mockUser.Email, uuid.New())
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
 
-		assert.Empty(t, users)
+	t.Run("Error - Not Found", func(t *testing.T) {
+		email := "other@mail.com"
+		user, err := userRepo.ExistsByEmail(ctx, &email, uuid.Nil)
+
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - Empty input", func(t *testing.T) {
+		user, err := userRepo.ExistsByEmail(ctx, nil, uuid.New())
+
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrInvalidValue)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		user, err := userRepo.ExistsByEmail(ctx, &mockUser.Email, uuid.New())
+
+		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.NotErrorIs(t, err, gorm.ErrRecordNotFound)
+		assert.NotErrorIs(t, err, repositories.ErrNotFound)
 	})
 }
 
 func TestExistsByUsername(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
-	t.Run("Success", func(t *testing.T) {
+	t.Run("Success - With ID", func(t *testing.T) {
 		user, err := userRepo.ExistsByUsername(
 			ctx, &mockUser.Username, uuid.New(),
 		)
 
-		user.CreatedAt = time.Time{}
-		user.UpdatedAt = time.Time{}
-
-		mockUser.CreatedAt = time.Time{}
-		mockUser.UpdatedAt = time.Time{}
+		stripUserTimestamps(user, &mockUser)
 
 		assert.NoError(t, err)
 		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error - Empty input", func(t *testing.T) {
+	t.Run("Success - Without ID", func(t *testing.T) {
 		user, err := userRepo.ExistsByUsername(
-			ctx, nil, uuid.New(),
+			ctx, &mockUser.Username, uuid.Nil,
 		)
 
-		assert.Error(t, err)
-		assert.Empty(t, user)
-		assert.ErrorContains(t, err, "invalid value")
+		stripUserTimestamps(user, &mockUser)
+
+		assert.NoError(t, err)
+		assert.Equal(t, &mockUser, user)
 	})
 
-	t.Run("Error - DB", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Success - Own ID excluded", func(t *testing.T) {
+		user, err := userRepo.ExistsByUsername(
+			ctx, &mockUser.Username, mockUser.ID,
+		)
 
-		mockUserRepo := repositories.NewUserRepo(mockDB)
-		users, err := mockUserRepo.ExistsByUsername(
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - Not Found", func(t *testing.T) {
+		username := "other"
+		user, err := userRepo.ExistsByUsername(ctx, &username, uuid.Nil)
+
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - Empty input", func(t *testing.T) {
+		user, err := userRepo.ExistsByUsername(ctx, nil, uuid.New())
+
+		assert.Nil(t, user)
+		assert.ErrorIs(t, err, repositories.ErrInvalidValue)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		user, err := userRepo.ExistsByUsername(
 			ctx, &mockUser.Username, uuid.New())
 
-		assert.Empty(t, users)
+		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.NotErrorIs(t, err, gorm.ErrRecordNotFound)
+		assert.NotErrorIs(t, err, repositories.ErrNotFound)
 	})
 }
 
 func TestCreateUser(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
-	mockUser := testmodels.NewLoginUser()
+	userRepo := repositories.NewUserRepo(database)
 
-	userRepo := repositories.NewUserRepo(db)
+	t.Run("Success - Auto generated ID", func(t *testing.T) {
+		mockUser := testmodels.NewLoginUser()
+		mockUser.ID = uuid.Nil
+		mockUser.CountryID = mockCountry.ID
+		mockUser.Country = mockCountry
 
-	t.Run("Success", func(t *testing.T) {
 		err := userRepo.CreateUser(ctx, &mockUser)
-
 		assert.NoError(t, err)
+		assert.NotEqual(t, uuid.Nil, mockUser.ID,
+			"ID should be generated by the database")
+
+		result, err := userRepo.GetUserByID(ctx, mockUser.ID)
+		assert.NoError(t, err)
+		stripUserTimestamps(result, &mockUser)
+		assert.Equal(t, &mockUser, result)
+	})
+
+	t.Run("Success - Preserves pre-generated ID", func(t *testing.T) {
+		preID, err := uuid.NewV7()
+		assert.NoError(t, err)
+
+		mockUser := testmodels.NewInactiveUser()
+		mockUser.ID = preID
+		mockUser.CountryID = mockCountry.ID
+		mockUser.Country = mockCountry
+
+		err = userRepo.CreateUser(ctx, &mockUser)
+		assert.NoError(t, err)
+		assert.Equal(t, preID, mockUser.ID)
+
+		result, err := userRepo.GetUserByID(ctx, preID)
+		assert.NoError(t, err)
+		stripUserTimestamps(result, &mockUser)
+		assert.Equal(t, &mockUser, result)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropUsersTable(t, database)
 
-		mockUserRepo := repositories.NewUserRepo(mockDB)
-
-		err = mockUserRepo.CreateUser(ctx, &mockUser)
+		err := userRepo.CreateUser(ctx, &models.User{})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestUpdateUser(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
-		err := userRepo.UpdateUser(ctx, &mockUser)
+		interest := "AMR"
+		activatedBy := "admin"
+		activatedOn := time.Now().UTC().Truncate(time.Microsecond)
 
+		mockUser.Name = "Nicolas Updated"
+		mockUser.Interest = &interest
+		mockUser.ActivatedBy = &activatedBy
+		mockUser.ActivatedOn = &activatedOn
+
+		err := userRepo.UpdateUser(ctx, &mockUser)
 		assert.NoError(t, err)
+
+		result, err := userRepo.GetUserByID(ctx, mockUser.ID)
+		assert.NoError(t, err)
+		if result.ActivatedOn != nil {
+			utc := result.ActivatedOn.UTC()
+			result.ActivatedOn = &utc
+		}
+		stripUserTimestamps(result, &mockUser)
+		assert.Equal(t, &mockUser, result)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		err := userRepo.UpdateUser(ctx, &models.User{})
+	t.Run("Error - Record not found", func(t *testing.T) {
+		missingUser := models.User{
+			ID:        uuid.New(),
+			Name:      "Missing",
+			Username:  "missing",
+			Email:     "missing@mail.com",
+			CountryID: mockCountry.ID,
+			UserRole:  models.Collaborator,
+			Language:  "en",
+		}
+
+		err := userRepo.UpdateUser(ctx, &missingUser)
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		err := userRepo.UpdateUser(ctx, &mockUser)
 
 		assert.Error(t, err)
 	})
 }
 
 func TestDeleteUser(t *testing.T) {
-	db := testutils.NewMockDB()
 	ctx := context.Background()
+	database := newUserTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
-	db.Create(&mockCountry)
+	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
+		mockCountry.Names)
 
 	mockUser := testmodels.NewLoginUser()
-	db.Create(&mockUser)
+	mockUser.CountryID = mockCountry.ID
+	mockUser.Country = mockCountry
+	seedUser(t, database, mockUser)
 
-	userRepo := repositories.NewUserRepo(db)
+	userRepo := repositories.NewUserRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
 		err := userRepo.DeleteUser(ctx, &mockUser)
-
-		assert.NoError(t, err)
-	})
-
-	t.Run("Error", func(t *testing.T) {
-		err := userRepo.DeleteUser(ctx, &models.User{})
-
-		assert.Error(t, err)
-	})
-}
-
-func TestDeleteUserCascadeSamplesAndAnalyses(t *testing.T) {
-	ctx := context.Background()
-
-	db := testutils.NewMockDB()
-	userRepo := repositories.NewUserRepo(db)
-
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
-	t.Run("Success", func(t *testing.T) {
-		err := userRepo.DeleteUser(ctx, &analysis.User)
-
 		assert.NoError(t, err)
 
-		var sample models.Sample
-		err = db.Where("id = ?", analysis.SampleID).First(&sample).Error
+		result, err := userRepo.GetUserByID(ctx, mockUser.ID)
+		assert.Nil(t, result)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := userRepo.DeleteUser(ctx, &models.User{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropUsersTable(t, database)
+
+		err := userRepo.DeleteUser(ctx, &mockUser)
 
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-
-		var result models.Analysis
-		err = db.Where("id = ?", analysis.ID).First(&result).Error
-
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
 	})
 }

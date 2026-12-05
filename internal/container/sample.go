@@ -12,7 +12,7 @@ func BuildSampleService(db db.Database, rootDir string,
 	logger *zap.Logger) services.SampleService {
 	sampleRepo := repositories.NewSampleRepo(db.DB())
 	countryRepo := repositories.NewCountryRepo(db)
-	userRepo := repositories.NewUserRepo(db.DB())
+	userRepo := repositories.NewUserRepo(db)
 	originRepo := repositories.NewOriginRepo(db)
 	sampleSourceRepo := repositories.NewSampleSourceRepo(db)
 	microRepo := repositories.NewMicroorganismRepository(db)

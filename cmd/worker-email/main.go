@@ -41,7 +41,7 @@ func main() {
 	defer logging.FileLogger.Sync()
 
 	// Email Service
-	emailSvc := container.BuildEmailService(mainDB.DB(), logging.FileLogger)
+	emailSvc := container.BuildEmailService(mainDB, logging.FileLogger)
 
 	// Handler
 	emailHandler := workers.NewEmailTaskHandler(emailSvc, logging.FileLogger)

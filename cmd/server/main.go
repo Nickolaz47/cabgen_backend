@@ -138,7 +138,7 @@ func main() {
 	}
 
 	// Audit Service (needed by the audit middleware below)
-	auditSvc := container.BuildAuditService(mainDB.DB(), logging.FileLogger)
+	auditSvc := container.BuildAuditService(mainDB, logging.FileLogger)
 
 	r.Use(
 		cors.New(corsConfig),
@@ -174,13 +174,13 @@ func main() {
 		logging.FileLogger)
 	sampleSvc := container.BuildSampleService(mainDB, rootDir,
 		logging.FileLogger)
-	analysisSvc := container.BuildAnalysisService(mainDB.DB(), taskQueue,
+	analysisSvc := container.BuildAnalysisService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
 	ticketSvc := container.BuildTicketService(mainDB.DB(), taskQueue,
 		logging.FileLogger)
 	templateSvc := container.BuildTemplateService(mainDB, countrySvc,
 		logging.FileLogger)
-	metricsSvc := container.BuildMetricsService(mainDB.DB(),
+	metricsSvc := container.BuildMetricsService(mainDB,
 		logging.FileLogger)
 
 	// Public handlers

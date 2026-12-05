@@ -129,7 +129,7 @@ func TestAdminUserFindByID(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -186,7 +186,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context, username string) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -243,7 +243,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -297,10 +297,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -340,7 +340,7 @@ func TestAdminUserCreate(t *testing.T) {
 				return &models.User{}, nil
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -358,7 +358,7 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Conflict Email", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -379,10 +379,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Country Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -407,10 +407,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Country Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -435,10 +435,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Password hash failed", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -467,10 +467,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return gorm.ErrInvalidTransaction
@@ -523,10 +523,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -551,7 +551,7 @@ func TestAdminUserUpdate(t *testing.T) {
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -593,7 +593,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &models.User{}, nil
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -614,7 +614,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -641,7 +641,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return nil, gorm.ErrInvalidTransaction
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -662,7 +662,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return nil, gorm.ErrInvalidTransaction
@@ -686,10 +686,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -717,10 +717,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -748,10 +748,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -783,10 +783,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return gorm.ErrInvalidTransaction
@@ -930,7 +930,7 @@ func TestAdminActivateUser(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -995,7 +995,7 @@ func TestAdminDeactivateUser(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1076,7 +1076,7 @@ func TestAdminUserDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

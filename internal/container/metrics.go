@@ -1,18 +1,18 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/metrics"
 	commonMetrics "github.com/CABGenOrg/cabgen_backend/internal/handlers/common/metrics"
 	publicHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/metrics"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildMetricsService(db *gorm.DB, logger *zap.Logger) services.MetricsService {
-	sampleRepo := repositories.NewSampleRepo(db)
-	analysisRepo := repositories.NewAnalysisRepository(db)
+func BuildMetricsService(db db.Database, logger *zap.Logger) services.MetricsService {
+	sampleRepo := repositories.NewSampleRepo(db.DB())
+	analysisRepo := repositories.NewAnalysisRepository(db.DB())
 	userRepo := repositories.NewUserRepo(db)
 	return services.NewMetricsService(sampleRepo, analysisRepo, userRepo, logger)
 }

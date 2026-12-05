@@ -106,7 +106,7 @@ func escapeData(data map[string]any) map[string]any {
 func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 	newUserID uuid.UUID) error {
 	newUser, err := s.UserRepo.GetUserByID(ctx, newUserID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAdminAlertEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("new user %s no longer exists", newUserID),
@@ -172,7 +172,7 @@ func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 func (s *emailService) SendWelcomeEmail(ctx context.Context,
 	userID uuid.UUID) error {
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendWelcomeEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("user %s no longer exists", userID),
@@ -482,7 +482,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 			)...)
 			return nil
 		}
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
+		if !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"EmailService", "SendUserDeletedEmail",
 				logging.DatabaseError, err)...)

@@ -77,3 +77,24 @@ type Sequencer struct {
 	CreatedAt pgtype.Timestamptz
 	UpdatedAt pgtype.Timestamptz
 }
+
+type User struct {
+	ID              uuid.UUID
+	Name            string
+	Username        string
+	Email           string
+	Password        string
+	CountryID       int64
+	IsActive        bool
+	IsPartOfNetwork bool
+	UserRole        string
+	Language        string
+	Interest        pgtype.Text
+	Role            pgtype.Text
+	Institution     pgtype.Text
+	CreatedBy       string
+	ActivatedBy     pgtype.Text
+	ActivatedOn     pgtype.Timestamptz
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+}

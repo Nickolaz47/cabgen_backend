@@ -1,15 +1,15 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/audit"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildAuditService(db *gorm.DB, logger *zap.Logger) services.AuditService {
-	auditRepo := repositories.NewAuditRepository(db)
+func BuildAuditService(db db.Database, logger *zap.Logger) services.AuditService {
+	auditRepo := repositories.NewAuditRepository(db.DB())
 	userRepo := repositories.NewUserRepo(db)
 	auditService := services.NewAuditService(auditRepo, userRepo, logger)
 
