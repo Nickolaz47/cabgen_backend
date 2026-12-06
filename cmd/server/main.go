@@ -176,7 +176,7 @@ func main() {
 		logging.FileLogger)
 	analysisSvc := container.BuildAnalysisService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
-	ticketSvc := container.BuildTicketService(mainDB.DB(), taskQueue,
+	ticketSvc := container.BuildTicketService(mainDB, taskQueue,
 		logging.FileLogger)
 	templateSvc := container.BuildTemplateService(mainDB, countrySvc,
 		logging.FileLogger)

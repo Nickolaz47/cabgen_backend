@@ -286,7 +286,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		userRepo := &mocks.MockUserRepository{}
@@ -379,7 +379,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}

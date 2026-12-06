@@ -12,7 +12,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type TicketService interface {
@@ -68,7 +67,7 @@ func (s *ticketService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "FindByID", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ID.String()),
@@ -148,7 +147,7 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 	adminID uuid.UUID) (*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Assign", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),
@@ -198,7 +197,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Resolve", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),
@@ -263,7 +262,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 func (s *ticketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Delete", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),

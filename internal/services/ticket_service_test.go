@@ -7,6 +7,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -101,7 +102,7 @@ func TestTicketFindByID(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -291,7 +292,7 @@ func TestTicketAssign(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -452,7 +453,7 @@ func TestTicketResolve(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -563,7 +564,7 @@ func TestTicketDelete(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

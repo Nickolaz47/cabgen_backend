@@ -15,7 +15,7 @@ func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	emailUpdateRepo := repositories.NewEmailUpdateRepo(db.DB())
-	ticketRepo := repositories.NewTicketRepo(db.DB())
+	ticketRepo := repositories.NewTicketRepo(db)
 	hasher := security.NewPasswordHasher()
 	userService := services.NewUserService(
 		userRepo, countryRepo, emailUpdateRepo, ticketRepo, hasher,
@@ -28,7 +28,7 @@ func BuildAdminUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.AdminUserService {
 	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
-	ticketRepo := repositories.NewTicketRepo(db.DB())
+	ticketRepo := repositories.NewTicketRepo(db)
 	hasher := security.NewPasswordHasher()
 	adminUserService := services.NewAdminUserService(
 		userRepo, countryRepo, ticketRepo, hasher, taskQueue, logger,

@@ -1,15 +1,15 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/contact"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildTicketService(db *gorm.DB, taskQueue services.TaskQueue,
+func BuildTicketService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger) services.TicketService {
 	ticketRepo := repositories.NewTicketRepo(db)
 	ticketService := services.NewTicketService(

@@ -11,7 +11,7 @@ import (
 func BuildEmailService(db db.Database, logger *zap.Logger) services.EmailService {
 	userRepo := repositories.NewUserRepo(db)
 	analysisRepo := repositories.NewAnalysisRepository(db.DB())
-	ticketRepo := repositories.NewTicketRepo(db.DB())
+	ticketRepo := repositories.NewTicketRepo(db)
 	emailSvc := services.NewEmailService(
 		userRepo, analysisRepo, ticketRepo,
 		repositories.NewPasswordResetRepo(db.DB()),

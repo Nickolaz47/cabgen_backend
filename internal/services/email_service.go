@@ -289,7 +289,7 @@ func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAdminTicketEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("ticket %s no longer exists", ticketID),
@@ -362,7 +362,7 @@ func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendFinishedTicketEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("ticket %s no longer exists", ticketID),
