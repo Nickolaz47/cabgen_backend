@@ -11,6 +11,17 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Audit struct {
+	ID        uuid.UUID
+	Event     string
+	Source    string
+	Status    int32
+	Metadata  []byte
+	UserID    uuid.NullUUID
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+}
+
 type Country struct {
 	ID        int64
 	Code      string

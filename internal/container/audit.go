@@ -9,7 +9,7 @@ import (
 )
 
 func BuildAuditService(db db.Database, logger *zap.Logger) services.AuditService {
-	auditRepo := repositories.NewAuditRepository(db.DB())
+	auditRepo := repositories.NewAuditRepository(db)
 	userRepo := repositories.NewUserRepo(db)
 	auditService := services.NewAuditService(auditRepo, userRepo, logger)
 
