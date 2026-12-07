@@ -12,7 +12,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type SampleService interface {
@@ -105,7 +104,7 @@ func (s *sampleService) PrepareSampleFolder(ctx context.Context,
 func (s *sampleService) GetSampleForUpload(ctx context.Context,
 	sampleID uuid.UUID) (*models.Sample, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		return nil, ErrNotFound
 	}
 	if err != nil {
@@ -144,7 +143,7 @@ func (s *sampleService) FindByID(
 	ctx context.Context, sampleID, userID uuid.UUID,
 	language string) (*models.SampleResponse, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "FindByID", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),
@@ -233,7 +232,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 
 	origin, err := s.OriginRepo.GetOriginByID(ctx, input.OriginID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -252,7 +251,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	sampleSource, err := s.SampleSourceRepo.GetSampleSourceByID(ctx,
 		input.SampleSourceID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -271,7 +270,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	microorganism, err := s.MicroorganismRepo.GetMicroorganismByID(ctx,
 		input.MicroorganismID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -290,7 +289,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	sequencer, err := s.SequencerRepo.GetSequencerByID(ctx,
 		input.SequencerID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -309,7 +308,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	laboratory, err := s.LaboratoryRepo.GetLaboratoryByID(ctx,
 		input.LaboratoryID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
@@ -403,7 +402,7 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 	sampleID, userID uuid.UUID,
 	input models.SampleAttachmentInput) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "AttachFiles", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),
@@ -485,7 +484,7 @@ func (s *sampleService) Update(
 	input models.SampleUpdateDTO,
 	language string) (*models.SampleResponse, error) {
 	existingSample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Update",
@@ -563,7 +562,7 @@ func (s *sampleService) Update(
 	if input.OriginID != nil {
 		origin, err := s.OriginRepo.GetOriginByID(ctx, *input.OriginID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
@@ -588,7 +587,7 @@ func (s *sampleService) Update(
 		sampleSource, err := s.SampleSourceRepo.GetSampleSourceByID(ctx,
 			*input.SampleSourceID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
@@ -613,7 +612,7 @@ func (s *sampleService) Update(
 		microorganism, err := s.MicroorganismRepo.GetMicroorganismByID(ctx,
 			*input.MicroorganismID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
@@ -638,7 +637,7 @@ func (s *sampleService) Update(
 		sequencer, err := s.SequencerRepo.GetSequencerByID(ctx,
 			*input.SequencerID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
@@ -663,7 +662,7 @@ func (s *sampleService) Update(
 		laboratory, err := s.LaboratoryRepo.GetLaboratoryByID(ctx,
 			*input.LaboratoryID)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
@@ -728,7 +727,7 @@ func (s *sampleService) Update(
 func (s *sampleService) Delete(ctx context.Context,
 	sampleID, userID uuid.UUID) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "Delete", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),

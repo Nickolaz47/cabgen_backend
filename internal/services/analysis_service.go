@@ -127,7 +127,7 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 	*models.Analysis, *models.Sample, *models.User, error) {
 	sample, err := s.SampleRepo.GetSampleByID(ctx, sampleID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",

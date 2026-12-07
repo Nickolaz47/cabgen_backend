@@ -367,7 +367,7 @@ func TestAnalysisCreate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -926,7 +926,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{}

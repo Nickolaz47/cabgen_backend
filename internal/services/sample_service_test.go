@@ -105,7 +105,7 @@ func TestSampleFindByID(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -359,7 +359,7 @@ func TestSampleCreate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -403,7 +403,7 @@ func TestSampleCreate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -447,7 +447,7 @@ func TestSampleCreate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -494,7 +494,7 @@ func TestSampleCreate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -542,7 +542,7 @@ func TestSampleCreate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -713,7 +713,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -930,7 +930,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1057,7 +1057,7 @@ func TestSampleUpdate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1249,7 +1249,7 @@ func TestSampleUpdate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1309,7 +1309,7 @@ func TestSampleUpdate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1369,7 +1369,7 @@ func TestSampleUpdate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1429,7 +1429,7 @@ func TestSampleUpdate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1489,7 +1489,7 @@ func TestSampleUpdate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1648,7 +1648,7 @@ func TestSampleDelete(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

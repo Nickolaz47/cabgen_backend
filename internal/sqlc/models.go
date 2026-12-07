@@ -89,6 +89,31 @@ type PasswordReset struct {
 	CreatedAt pgtype.Timestamptz
 }
 
+type Sample struct {
+	ID              uuid.UUID
+	OriginCode      string
+	CollectionDate  pgtype.Timestamptz
+	RunNumber       string
+	RunDate         pgtype.Timestamptz
+	City            string
+	Gender          pgtype.Text
+	DateOfBirth     pgtype.Timestamptz
+	InNetwork       bool
+	Fastq1          pgtype.Text
+	Fastq2          pgtype.Text
+	Fasta           pgtype.Text
+	UserID          uuid.UUID
+	CountryID       int64
+	OriginID        uuid.UUID
+	SampleSourceID  uuid.UUID
+	MicroorganismID uuid.UUID
+	SequencerID     uuid.UUID
+	LaboratoryID    uuid.UUID
+	HealthServiceID uuid.UUID
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+}
+
 type SampleSource struct {
 	ID        uuid.UUID
 	Names     json.RawMessage
