@@ -416,7 +416,7 @@ func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	userName, token string) error {
 	if _, err := s.PasswordResetRepo.GetByToken(ctx, token); errors.Is(err,
-		gorm.ErrRecordNotFound) {
+		repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendPasswordResetEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("password reset token %s does not exist", token),

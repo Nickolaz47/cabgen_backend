@@ -14,7 +14,7 @@ func BuildEmailService(db db.Database, logger *zap.Logger) services.EmailService
 	ticketRepo := repositories.NewTicketRepo(db)
 	emailSvc := services.NewEmailService(
 		userRepo, analysisRepo, ticketRepo,
-		repositories.NewPasswordResetRepo(db.DB()),
+		repositories.NewPasswordResetRepo(db),
 		repositories.NewEmailUpdateRepo(db),
 		email.CreateDefaultSender(), logger,
 	)

@@ -19,7 +19,6 @@ import (
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
-	"gorm.io/gorm"
 )
 
 type AuthService interface {
@@ -410,7 +409,7 @@ func (s *authService) ResetPassword(ctx context.Context,
 	input models.ResetPasswordInput) error {
 	reset, err := s.PasswordResetRepo.GetByToken(ctx, input.Token)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "ResetPassword", logging.DatabaseNotFoundError,
 				err)...)

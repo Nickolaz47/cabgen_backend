@@ -435,7 +435,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				token string) (*models.PasswordReset, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}

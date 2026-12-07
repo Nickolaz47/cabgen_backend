@@ -81,6 +81,14 @@ type Origin struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type PasswordReset struct {
+	ID        uuid.UUID
+	Email     string
+	Token     string
+	ExpiresAt pgtype.Timestamptz
+	CreatedAt pgtype.Timestamptz
+}
+
 type SampleSource struct {
 	ID        uuid.UUID
 	Names     json.RawMessage
