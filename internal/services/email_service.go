@@ -521,7 +521,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 	userEmail, userName, oldEmail, newEmail, token string) error {
 	if _, err := s.EmailUpdateRepo.GetByToken(ctx, token); errors.Is(err,
-		gorm.ErrRecordNotFound) {
+		repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendEmailUpdateConfirmation",
 			logging.OrphanTaskSkip,

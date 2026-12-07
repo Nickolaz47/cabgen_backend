@@ -932,7 +932,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		emailUpdateRepo := &mocks.MockEmailUpdateRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				t string) (*models.EmailUpdateRequest, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 

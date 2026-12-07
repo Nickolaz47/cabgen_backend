@@ -14,7 +14,7 @@ func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.UserService {
 	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
-	emailUpdateRepo := repositories.NewEmailUpdateRepo(db.DB())
+	emailUpdateRepo := repositories.NewEmailUpdateRepo(db)
 	ticketRepo := repositories.NewTicketRepo(db)
 	hasher := security.NewPasswordHasher()
 	userService := services.NewUserService(

@@ -18,7 +18,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type UserService interface {
@@ -416,7 +415,7 @@ func (s *userService) ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
 	input models.ConfirmEmailUpdateInput) error {
 	req, err := s.EmailUpdateRepo.GetByToken(ctx, input.Token)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			return ErrInvalidEmailUpdateToken
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

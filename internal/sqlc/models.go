@@ -30,6 +30,16 @@ type Country struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type EmailUpdate struct {
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	OldEmail  string
+	NewEmail  string
+	Token     string
+	ExpiresAt pgtype.Timestamptz
+	CreatedAt pgtype.Timestamptz
+}
+
 type HealthService struct {
 	ID           uuid.UUID
 	Name         string
