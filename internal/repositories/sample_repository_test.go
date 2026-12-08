@@ -66,7 +66,7 @@ func seedSample(t *testing.T, database db.Database, sample models.Sample,
 		gender = string(*sample.Gender)
 	}
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO samples (
 			id, origin_code, collection_date, run_number, run_date, city,
 			gender, date_of_birth, in_network, fastq1, fastq2, fasta,
@@ -96,7 +96,7 @@ func seedSample(t *testing.T, database db.Database, sample models.Sample,
 func dropSamplesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS samples CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop samples table: %v", err)
@@ -354,7 +354,7 @@ func TestCreateSample(t *testing.T) {
 		assert.False(t, mockSample.UpdatedAt.IsZero())
 
 		var originCode string
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT origin_code FROM samples WHERE id = $1`,
 			mockSample.ID).Scan(&originCode)
 		assert.NoError(t, err)
@@ -410,7 +410,7 @@ func TestUpdateSample(t *testing.T) {
 		assert.NoError(t, err)
 
 		var originCode string
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT origin_code FROM samples WHERE id = $1`,
 			mockSample.ID).Scan(&originCode)
 		assert.NoError(t, err)
@@ -502,7 +502,7 @@ func TestCreateSamples(t *testing.T) {
 		t.Helper()
 
 		var count int64
-		err := database.SQLDB().QueryRowContext(ctx,
+		err := database.DB().QueryRowContext(ctx,
 			"SELECT COUNT(*) FROM samples").Scan(&count)
 		assert.NoError(t, err)
 		return count

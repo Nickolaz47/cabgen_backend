@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestLaboratoryFindAll(t *testing.T) {
@@ -40,7 +40,7 @@ func TestLaboratoryFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoriesFunc: func(ctx context.Context) ([]models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -95,7 +95,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -132,7 +132,7 @@ func TestLaboratoryFindByNameOrAbbreviation(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoriesByNameOrAbbreviationFunc: func(ctx context.Context, input string) ([]models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -177,7 +177,7 @@ func TestLaboratoryCreate(t *testing.T) {
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -213,7 +213,7 @@ func TestLaboratoryCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			CreateLaboratoryFunc: func(ctx context.Context, lab *models.Laboratory) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -306,7 +306,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 				return &models.Laboratory{}, nil
 			},
 			UpdateLaboratoryFunc: func(ctx context.Context, lab *models.Laboratory) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -359,7 +359,7 @@ func TestLaboratoryDelete(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			DeleteLaboratoryFunc: func(ctx context.Context, lab *models.Laboratory) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

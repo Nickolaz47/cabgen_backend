@@ -57,7 +57,7 @@ func seedTicket(t *testing.T, database db.Database, ticket models.Ticket,
 		lang = "en"
 	}
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO tickets (
 			id, name, email, institution, subject, message, status,
 			language, admin_id, created_at, updated_at
@@ -76,7 +76,7 @@ func seedTicket(t *testing.T, database db.Database, ticket models.Ticket,
 func dropTicketsTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS tickets CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop tickets table: %v", err)
@@ -333,7 +333,7 @@ func TestCreateTicket(t *testing.T) {
 
 		var name, status, lang string
 		var adminID sql.NullString
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT name, status, language, admin_id::text FROM tickets WHERE id = $1`,
 			ticket.ID).Scan(&name, &status, &lang, &adminID)
 		assert.NoError(t, err)
@@ -384,7 +384,7 @@ func TestCreateTicket(t *testing.T) {
 		assert.NoError(t, err)
 
 		var adminID uuid.UUID
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT admin_id FROM tickets WHERE id = $1`,
 			ticket.ID).Scan(&adminID)
 		assert.NoError(t, err)
@@ -430,7 +430,7 @@ func TestUpdateTicket(t *testing.T) {
 
 		var status string
 		var savedAdminID uuid.UUID
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT status, admin_id FROM tickets WHERE id = $1`,
 			ticket.ID).Scan(&status, &savedAdminID)
 		assert.NoError(t, err)

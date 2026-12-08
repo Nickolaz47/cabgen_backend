@@ -54,7 +54,7 @@ func seedAudit(t *testing.T, database db.Database, audit models.Audit) {
 		userID = *audit.UserID
 	}
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO audit (
 			id, event, source, status, metadata, user_id, created_at, updated_at
 		) VALUES (
@@ -70,7 +70,7 @@ func seedAudit(t *testing.T, database db.Database, audit models.Audit) {
 func dropAuditTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS audit CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop audit table: %v", err)
@@ -258,7 +258,7 @@ func TestCreateAudit(t *testing.T) {
 		var event, source, metadata string
 		var status int
 		var userID uuid.UUID
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT event, source, status, metadata::text, user_id
 			 FROM audit WHERE id = $1`,
 			audit.ID).Scan(&event, &source, &status, &metadata, &userID)
@@ -287,7 +287,7 @@ func TestCreateAudit(t *testing.T) {
 		assert.False(t, auditWithoutUser.CreatedAt.IsZero())
 
 		var userID sql.NullString
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT user_id::text FROM audit WHERE id = $1`,
 			auditWithoutUser.ID).Scan(&userID)
 

@@ -50,7 +50,7 @@ func seedSampleSource(t *testing.T, database db.Database, ID uuid.UUID,
 		t.Fatalf("failed to marshal groups: %v", err)
 	}
 
-	_, err = database.SQLDB().ExecContext(context.Background(),
+	_, err = database.DB().ExecContext(context.Background(),
 		`INSERT INTO sample_sources (id, names, groups, is_active)
 		 VALUES ($1, $2, $3, $4)`,
 		ID, string(namesJSON), string(groupsJSON), isActive)
@@ -62,7 +62,7 @@ func seedSampleSource(t *testing.T, database db.Database, ID uuid.UUID,
 func dropSampleSourcesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS sample_sources CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop sample_sources table: %v", err)

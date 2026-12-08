@@ -31,7 +31,7 @@ func seedLaboratory(t *testing.T, database db.Database, ID uuid.UUID,
 	name, abbreviation string, isActive bool) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO laboratories (id, name, abbreviation, is_active)
          VALUES ($1, $2, $3, $4)`,
 		ID, name, abbreviation, isActive)
@@ -43,7 +43,7 @@ func seedLaboratory(t *testing.T, database db.Database, ID uuid.UUID,
 func dropLaboratoriesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS laboratories CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop laboratories table: %v", err)

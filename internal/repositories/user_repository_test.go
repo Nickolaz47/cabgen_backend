@@ -32,7 +32,7 @@ func newUserTestDB(t *testing.T) db.Database {
 func seedUser(t *testing.T, database db.Database, u models.User) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO users (
 			id, name, username, email, password, country_id, is_active,
 			is_part_of_network, user_role, language, interest, role,
@@ -54,7 +54,7 @@ func seedUser(t *testing.T, database db.Database, u models.User) {
 func dropUsersTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS users CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop users table: %v", err)

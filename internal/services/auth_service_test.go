@@ -19,7 +19,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
-	"gorm.io/gorm"
 )
 
 func TestRegister(t *testing.T) {
@@ -130,7 +129,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - ExistsByEmail Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -168,7 +167,7 @@ func TestRegister(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -277,7 +276,7 @@ func TestRegister(t *testing.T) {
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -296,7 +295,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -418,7 +417,7 @@ func TestLogin(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context,
 				username string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -704,7 +703,7 @@ func TestForgotPassword(t *testing.T) {
 	t.Run("Error - GetUserByEmail Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -756,7 +755,7 @@ func TestForgotPassword(t *testing.T) {
 				return nil
 			},
 			CreateTokenFunc: func(ctx context.Context, reset *models.PasswordReset) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{
@@ -882,7 +881,7 @@ func TestResetPassword(t *testing.T) {
 	t.Run("Error - GetByToken Internal", func(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context, token string) (*models.PasswordReset, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -946,7 +945,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -996,7 +995,7 @@ func TestResetPassword(t *testing.T) {
 				return &mockUser, nil
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		hasher := &mocks.MockHasher{

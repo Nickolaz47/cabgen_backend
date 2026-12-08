@@ -16,7 +16,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/migrations"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/routes/admin"
@@ -49,20 +48,6 @@ func main() {
 	// Setup database
 	mainDriver := "postgres"
 	mainDSN := config.DatabaseConnectionString
-	modelsToMigrate := []any{
-		&models.User{},
-		&models.Country{},
-		&models.Sequencer{},
-		&models.SampleSource{},
-		&models.Microorganism{},
-		&models.HealthService{},
-		&models.Sample{},
-		&models.Analysis{},
-		&models.Ticket{},
-		&models.PasswordReset{},
-		&models.EmailUpdateRequest{},
-		&models.Audit{},
-	}
 
 	mainDB, err := db.NewDatabase(ctx, mainDriver, mainDSN)
 	if err != nil {
@@ -73,11 +58,7 @@ func main() {
 		log.Fatal(err)
 	}
 	goose.SetBaseFS(migrations.FS)
-	if err := goose.Up(mainDB.SQLDB(), "."); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := mainDB.Migrate(modelsToMigrate...); err != nil {
+	if err := goose.Up(mainDB.DB(), "."); err != nil {
 		log.Fatal(err)
 	}
 

@@ -1,12 +1,12 @@
 package models
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/google/uuid"
-	"gorm.io/datatypes"
 )
 
 const AnalysesByBatch = 50
@@ -207,8 +207,8 @@ type Analysis struct {
 	FastQC2 *string `gorm:"type:varchar(255)"`
 
 	// Results
-	Metrics        datatypes.JSON `gorm:"type:jsonb"`
-	ResultsZipPath *string        `gorm:"type:varchar(255)"`
+	Metrics        json.RawMessage `gorm:"type:jsonb"`
+	ResultsZipPath *string         `gorm:"type:varchar(255)"`
 
 	// Run Metadata
 	ErrorMessage *string `gorm:"type:text"`
@@ -227,21 +227,21 @@ type Analysis struct {
 }
 
 type AnalysisResponse struct {
-	ID             uuid.UUID      `json:"id"`
-	Type           AnalysisType   `json:"type"`
-	Status         AnalysisStatus `json:"status"`
-	Step           AnalysisStep   `json:"step"`
-	ErrorMessage   *string        `json:"error_message"`
-	Sample         string         `json:"sample"`
-	SampleID       uuid.UUID      `json:"sample_id"`
-	User           string         `json:"user"`
-	UserID         uuid.UUID      `json:"user_id"`
-	Metrics        datatypes.JSON `json:"metrics"`
-	ResultsZipPath *string        `json:"results_zip_path"`
-	FastQC1        *string        `json:"fastqc1"`
-	FastQC2        *string        `json:"fastqc2"`
-	StartedAt      *time.Time     `json:"started_at"`
-	FinishedAt     *time.Time     `json:"finished_at"`
+	ID             uuid.UUID       `json:"id"`
+	Type           AnalysisType    `json:"type"`
+	Status         AnalysisStatus  `json:"status"`
+	Step           AnalysisStep    `json:"step"`
+	ErrorMessage   *string         `json:"error_message"`
+	Sample         string          `json:"sample"`
+	SampleID       uuid.UUID       `json:"sample_id"`
+	User           string          `json:"user"`
+	UserID         uuid.UUID       `json:"user_id"`
+	Metrics        json.RawMessage `json:"metrics"`
+	ResultsZipPath *string         `json:"results_zip_path"`
+	FastQC1        *string         `json:"fastqc1"`
+	FastQC2        *string         `json:"fastqc2"`
+	StartedAt      *time.Time      `json:"started_at"`
+	FinishedAt     *time.Time      `json:"finished_at"`
 }
 
 func (a *Analysis) ToResponse(language string) AnalysisResponse {
@@ -337,12 +337,12 @@ func AnalysisCreateBatchInputToDTO(i AnalysisCreateBatchInput,
 }
 
 type AdminAnalysisUpdateInput struct {
-	Status         *AnalysisStatus `json:"status" binding:"omitempty"`
-	Metrics        *datatypes.JSON `json:"metrics" binding:"omitempty"`
-	FastQC1        *string         `json:"fastqc1" binding:"omitempty"`
-	FastQC2        *string         `json:"fastqc2" binding:"omitempty"`
-	ResultsZipPath *string         `json:"results_zip_path" binding:"omitempty"`
-	ErrorMessage   *string         `json:"error_message" binding:"omitempty"`
+	Status         *AnalysisStatus  `json:"status" binding:"omitempty"`
+	Metrics        *json.RawMessage `json:"metrics" binding:"omitempty"`
+	FastQC1        *string          `json:"fastqc1" binding:"omitempty"`
+	FastQC2        *string          `json:"fastqc2" binding:"omitempty"`
+	ResultsZipPath *string          `json:"results_zip_path" binding:"omitempty"`
+	ErrorMessage   *string          `json:"error_message" binding:"omitempty"`
 }
 
 type AnalysisTSVDownloadInput struct {

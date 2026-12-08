@@ -2,6 +2,7 @@ package repositories_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -12,7 +13,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/datatypes"
 )
 
 const analysesMigrationsDir = "../migrations"
@@ -48,7 +48,7 @@ func seedAnalysis(t *testing.T, database db.Database, analysis models.Analysis) 
 		createdAt = time.Now().UTC()
 	}
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO analyses (
 			id, type, status, step, task_id, fastqc1, fastqc2, metrics,
 			results_zip_path, error_message, started_at, finished_at,
@@ -71,7 +71,7 @@ func seedAnalysis(t *testing.T, database db.Database, analysis models.Analysis) 
 func dropAnalysesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS analyses CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop analyses table: %v", err)
@@ -431,7 +431,7 @@ func TestCreateAnalysis(t *testing.T) {
 		assert.False(t, analysis.UpdatedAt.IsZero())
 
 		var aType string
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT type FROM analyses WHERE id = $1`,
 			analysis.ID).Scan(&aType)
 		assert.NoError(t, err)
@@ -588,7 +588,7 @@ func TestAnalysisUpdateSample(t *testing.T) {
 		assert.NoError(t, err)
 
 		var savedFasta string
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT fasta FROM samples WHERE id = $1`,
 			sample.ID).Scan(&savedFasta)
 		assert.NoError(t, err)
@@ -855,19 +855,19 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	t.Run("Success - Excludes metric thresholds and missing metrics", func(t *testing.T) {
 		cases := []struct {
 			name    string
-			metrics datatypes.JSON
+			metrics json.RawMessage
 		}{
 			{
 				"completeness below 95",
-				datatypes.JSON(`{"completeness": "80", "contamination": "1.0", "contigs": "100"}`),
+				json.RawMessage(`{"completeness": "80", "contamination": "1.0", "contigs": "100"}`),
 			},
 			{
 				"contamination above 5",
-				datatypes.JSON(`{"completeness": "99", "contamination": "9.9", "contigs": "100"}`),
+				json.RawMessage(`{"completeness": "99", "contamination": "9.9", "contigs": "100"}`),
 			},
 			{
 				"contigs above 500",
-				datatypes.JSON(`{"completeness": "99", "contamination": "1.0", "contigs": "600"}`),
+				json.RawMessage(`{"completeness": "99", "contamination": "1.0", "contigs": "600"}`),
 			},
 			{
 				"without metrics",

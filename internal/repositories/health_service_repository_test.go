@@ -32,7 +32,7 @@ func seedHealthService(t *testing.T, database db.Database,
 	hs models.HealthService) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO health_services (
 			id, name, type, country_id, city, contactant,
 			contact_email, contact_phone, is_active
@@ -47,7 +47,7 @@ func seedHealthService(t *testing.T, database db.Database,
 func dropHealthServicesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS health_services CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop health_services table: %v", err)

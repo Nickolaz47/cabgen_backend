@@ -33,7 +33,7 @@ func seedEmailUpdateRequest(t *testing.T, database db.Database,
 	req models.EmailUpdateRequest) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO email_update (
 			id, user_id, old_email, new_email, token, expires_at
 		) VALUES ($1, $2, $3, $4, $5, $6)`,
@@ -47,7 +47,7 @@ func seedEmailUpdateRequest(t *testing.T, database db.Database,
 func dropEmailUpdateTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS email_update CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop email_update table: %v", err)
@@ -81,7 +81,7 @@ func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
 		assert.False(t, req.CreatedAt.IsZero())
 
 		var dbReq models.EmailUpdateRequest
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT id, user_id, old_email, new_email, token, expires_at
 			 FROM email_update WHERE token = $1`,
 			"token-create-success").Scan(
@@ -204,14 +204,14 @@ func TestEmailUpdateRepositoryDeleteRequestsByUserID(t *testing.T) {
 		assert.NoError(t, err)
 
 		var count int64
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM email_update WHERE user_id = $1`,
 			userID).Scan(&count)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(0), count)
 
 		var keepCount int64
-		err = database.SQLDB().QueryRowContext(ctx,
+		err = database.DB().QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM email_update WHERE user_id = $1`,
 			otherUserID).Scan(&keepCount)
 		assert.NoError(t, err)

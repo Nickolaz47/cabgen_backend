@@ -1,6 +1,7 @@
 package utils_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -8,7 +9,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/xuri/excelize/v2"
-	"gorm.io/datatypes"
 )
 
 func TestGenerateMetricsTSV(t *testing.T) {
@@ -20,7 +20,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	})
 
 	t.Run("Success - Single item with all fields", func(t *testing.T) {
-		metrics := datatypes.JSON(`{
+		metrics := json.RawMessage(`{
 			"coverage": 30.5,
 			"completeness": "95.89",
 			"contamination": "1.23",
@@ -59,8 +59,8 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	})
 
 	t.Run("Success - Multiple items", func(t *testing.T) {
-		m1 := datatypes.JSON(`{"primary_species": "Species A", "mlst": "ST1"}`)
-		m2 := datatypes.JSON(`{"primary_species": "Species B", "mlst": "ST2"}`)
+		m1 := json.RawMessage(`{"primary_species": "Species A", "mlst": "ST1"}`)
+		m2 := json.RawMessage(`{"primary_species": "Species B", "mlst": "ST2"}`)
 		analyses := []models.AnalysisResponse{
 			{Metrics: m1},
 			{Metrics: m2},
@@ -77,7 +77,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	})
 
 	t.Run("Success - Array fields joined with comma", func(t *testing.T) {
-		metrics := datatypes.JSON(`{
+		metrics := json.RawMessage(`{
 			"acquired_resistance": ["blaOXA-23", "armA", "blaNDM-1"],
 			"poli_mutations": ["mut1"]
 		}`)
@@ -92,7 +92,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	})
 
 	t.Run("Success - Coverage zero renders empty", func(t *testing.T) {
-		metrics := datatypes.JSON(`{"coverage": 0, "primary_species": "Sp"}`)
+		metrics := json.RawMessage(`{"coverage": 0, "primary_species": "Sp"}`)
 		analyses := []models.AnalysisResponse{{Metrics: metrics}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)

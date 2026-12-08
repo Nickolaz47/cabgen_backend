@@ -43,7 +43,7 @@ func seedMicroorganism(t *testing.T, database db.Database, ID uuid.UUID,
 		t.Fatalf("failed to marshal variety: %v", err)
 	}
 
-	_, err = database.SQLDB().ExecContext(context.Background(),
+	_, err = database.DB().ExecContext(context.Background(),
 		`INSERT INTO microorganisms (id, taxon, species, variety, is_active)
 		 VALUES ($1, $2, $3, $4, $5)`,
 		ID, string(taxon), species, string(varietyJSON), isActive)
@@ -55,7 +55,7 @@ func seedMicroorganism(t *testing.T, database db.Database, ID uuid.UUID,
 func dropMicroorganismsTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS microorganisms CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop microorganisms table: %v", err)

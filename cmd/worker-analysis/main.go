@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log"
 	"time"
@@ -16,9 +17,9 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/workers"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
+	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func main() {
@@ -164,34 +165,37 @@ func main() {
 	queue.RunServerWithGracefulShutdown(srv, mux, logging.FileLogger)
 }
 
-func recoverOrphanedAnalyses(db *gorm.DB, logger *zap.Logger) {
+func recoverOrphanedAnalyses(sqlDB *sql.DB, logger *zap.Logger) {
 	ctx := context.Background()
 	cutoff := time.Now().Add(-30 * time.Minute)
 
-	var analyses []models.Analysis
-	if err := db.WithContext(ctx).
-		Where("status = ? AND started_at < ?",
-			models.AnalysisStatusRunning, cutoff).
-		Find(&analyses).Error; err != nil {
-		logger.Error("Failed to find orphaned analyses",
+	rows, err := sqlDB.QueryContext(ctx,
+		`UPDATE analyses
+		 SET status = $1, started_at = NULL, step = '', updated_at = NOW()
+		 WHERE status = $2 AND started_at < $3
+		 RETURNING id`,
+		models.AnalysisStatusPending, models.AnalysisStatusRunning, cutoff)
+	if err != nil {
+		logger.Error("Failed to recover orphaned analyses",
 			zap.Error(err))
 		return
 	}
+	defer rows.Close()
 
-	for i := range analyses {
-		analysis := &analyses[i]
-		analysis.Status = models.AnalysisStatusPending
-		analysis.StartedAt = nil
-		analysis.Step = ""
-
-		if err := db.WithContext(ctx).Save(analysis).Error; err != nil {
-			logger.Error("Failed to recover orphaned analysis",
-				zap.String("analysis_id", analysis.ID.String()),
+	for rows.Next() {
+		var analysisID uuid.UUID
+		if err := rows.Scan(&analysisID); err != nil {
+			logger.Error("Failed to scan recovered analysis ID",
 				zap.Error(err))
 			continue
 		}
 
 		logger.Info("Recovered orphaned analysis",
-			zap.String("analysis_id", analysis.ID.String()))
+			zap.String("analysis_id", analysisID.String()))
+	}
+
+	if err := rows.Err(); err != nil {
+		logger.Error("Failed iterating recovered orphaned analyses",
+			zap.Error(err))
 	}
 }

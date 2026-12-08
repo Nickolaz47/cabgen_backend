@@ -16,12 +16,12 @@ import (
 )
 
 func createAdminUser(ctx context.Context, database db.Database) error {
-	gormDB := database.DB()
+	userRepo := repositories.NewUserRepo(database)
 	hasher := security.NewPasswordHasher()
 
-	var adminCount int64
-	if err := gormDB.WithContext(ctx).Model(&models.User{}).
-		Where("user_role = ?", models.Admin).Count(&adminCount).Error; err != nil {
+	_, adminCount, err := userRepo.GetUsers(ctx,
+		models.AdminUserFilter{UserRole: models.Admin}, 1, 0)
+	if err != nil {
 		return fmt.Errorf("cannot check for existing admin: %w", err)
 	}
 	if adminCount > 0 {
@@ -58,7 +58,7 @@ func createAdminUser(ctx context.Context, database db.Database) error {
 		CreatedBy: "admin",
 	}
 
-	if err := gormDB.WithContext(ctx).Create(&adminToCreate).Error; err != nil {
+	if err := userRepo.CreateUser(ctx, &adminToCreate); err != nil {
 		return fmt.Errorf("cannot create admin user: %v", err)
 	}
 

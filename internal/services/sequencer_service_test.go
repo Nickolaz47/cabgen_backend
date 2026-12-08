@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestSequencerFindAll(t *testing.T) {
@@ -37,7 +37,7 @@ func TestSequencerFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencersFunc: func(ctx context.Context) ([]models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -92,7 +92,7 @@ func TestSequencerFindByID(t *testing.T) {
 	t.Run("Error - Internal", func(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -129,7 +129,7 @@ func TestSequencerFindByBrandOrModel(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencersByBrandOrModelFunc: func(ctx context.Context, input string) ([]models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -174,7 +174,7 @@ func TestSequencerCreate(t *testing.T) {
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerDuplicateFunc: func(ctx context.Context, model string, ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -210,7 +210,7 @@ func TestSequencerCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			CreateSequencerFunc: func(ctx context.Context, sequencer *models.Sequencer) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -303,7 +303,7 @@ func TestSequencerUpdate(t *testing.T) {
 				return &models.Sequencer{ID: uuid.New()}, nil
 			},
 			UpdateSequencerFunc: func(ctx context.Context, sequencer *models.Sequencer) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -359,7 +359,7 @@ func TestSequencerDelete(t *testing.T) {
 				return &models.Sequencer{}, nil
 			},
 			DeleteSequencerFunc: func(ctx context.Context, sequencer *models.Sequencer) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

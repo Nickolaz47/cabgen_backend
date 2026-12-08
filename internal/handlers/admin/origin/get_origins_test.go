@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -12,7 +13,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestGetAllOrigins(t *testing.T) {
@@ -58,7 +58,7 @@ func TestGetAllOrigins(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
 			FindAllFunc: func(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 

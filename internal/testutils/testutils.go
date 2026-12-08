@@ -13,11 +13,8 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
-	"github.com/glebarez/sqlite"
 	"github.com/pressly/goose/v3"
 	"github.com/testcontainers/testcontainers-go"
 	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
@@ -25,7 +22,6 @@ import (
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
-	"gorm.io/gorm"
 )
 
 func NewMockPostgresDB(ctx context.Context, migrationsDir string) (
@@ -55,7 +51,7 @@ func NewMockPostgresDB(ctx context.Context, migrationsDir string) (
 		return nil, nil, err
 	}
 
-	if err := goose.Up(db.SQLDB(), migrationsDir); err != nil {
+	if err := goose.Up(db.DB(), migrationsDir); err != nil {
 		return nil, nil, err
 	}
 
@@ -65,27 +61,6 @@ func NewMockPostgresDB(ctx context.Context, migrationsDir string) (
 	}
 
 	return db, cleanup, nil
-}
-
-func NewMockDB() *gorm.DB {
-	db, err := gorm.Open(
-		sqlite.Open("file::memory:?_loc=Local&_pragma=foreign_keys(1)"),
-		&gorm.Config{})
-	if err != nil {
-		panic(err)
-	}
-
-	db.Exec("PRAGMA foreign_keys = ON")
-	db.AutoMigrate(
-		&models.Country{}, &testmodels.User{}, &testmodels.Origin{},
-		&testmodels.Sequencer{}, &testmodels.SampleSource{},
-		&testmodels.Laboratory{}, &testmodels.Microorganism{},
-		&testmodels.HealthService{}, &testmodels.Sample{},
-		&testmodels.Analysis{}, &testmodels.Ticket{},
-		&testmodels.PasswordReset{}, &testmodels.EmailUpdateRequest{},
-		&testmodels.Audit{})
-
-	return db
 }
 
 func SetupGinContext(method, URL, body string, headers map[string]string,

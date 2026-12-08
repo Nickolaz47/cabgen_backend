@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestMicroorganismFindAll(t *testing.T) {
@@ -47,7 +47,7 @@ func TestMicroorganismFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismsFunc: func(ctx context.Context) ([]models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -108,7 +108,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 	t.Run("DB error", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -154,7 +154,7 @@ func TestMicroorganismFindBySpecies(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismsBySpeciesFunc: func(ctx context.Context, input, language string) ([]models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -209,7 +209,7 @@ func TestMicroorganismCreate(t *testing.T) {
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -264,7 +264,7 @@ func TestMicroorganismCreate(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			CreateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -364,7 +364,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 				return &models.Microorganism{}, nil
 			},
 			UpdateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -420,7 +420,7 @@ func TestMicroorganismDelete(t *testing.T) {
 				return &models.Microorganism{}, nil
 			},
 			DeleteMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

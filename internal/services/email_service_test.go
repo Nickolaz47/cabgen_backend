@@ -5,6 +5,7 @@ import (
 	"os"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -15,7 +16,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestMain(m *testing.M) {
@@ -73,7 +73,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 				return &newUser, nil
 			},
 			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -309,7 +309,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		sender := &mocks.MockEmailSender{}

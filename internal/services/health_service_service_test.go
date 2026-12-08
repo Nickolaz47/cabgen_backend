@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestHealthServiceFindAll(t *testing.T) {
@@ -46,7 +46,7 @@ func TestHealthServiceFindAll(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServicesFunc: func(ctx context.Context) (
 				[]models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -109,7 +109,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -156,7 +156,7 @@ func TestHealthServiceFindByName(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServicesByNameFunc: func(ctx context.Context, name string) (
 				[]models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -246,7 +246,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (
 				*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		repo := &mocks.MockHealthServiceRepository{}
@@ -299,7 +299,7 @@ func TestHealthServiceCreate(t *testing.T) {
 			},
 			CreateHealthServiceFunc: func(
 				ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -419,7 +419,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			UpdateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		countryRepo := &mocks.MockCountryRepository{
@@ -480,7 +480,7 @@ func TestHealthServiceDelete(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			DeleteHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)

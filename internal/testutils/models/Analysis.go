@@ -6,7 +6,6 @@ import (
 
 	rModels "github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
-	"gorm.io/datatypes"
 )
 
 type Analysis struct {
@@ -19,10 +18,10 @@ type Analysis struct {
 	TaskID *string                `gorm:"type:varchar(255)"`
 
 	// Results
-	Metrics        datatypes.JSON `gorm:"type:jsonb"`
-	FastQC1        *string        `gorm:"type:varchar(255)"`
-	FastQC2        *string        `gorm:"type:varchar(255)"`
-	ResultsZipPath *string        `gorm:"type:varchar(255)"`
+	Metrics        json.RawMessage `gorm:"type:jsonb"`
+	FastQC1        *string         `gorm:"type:varchar(255)"`
+	FastQC2        *string         `gorm:"type:varchar(255)"`
+	ResultsZipPath *string         `gorm:"type:varchar(255)"`
 
 	// Run Metadata
 	ErrorMessage *string `gorm:"type:text"`
@@ -47,13 +46,13 @@ func NewAnalysis(
 	startedAt, finishedAt time.Time, sample rModels.Sample,
 	user rModels.User) rModels.Analysis {
 
-	var metricsBytes datatypes.JSON
+	var metricsBytes json.RawMessage
 	if metrics != nil {
 		bytes, err := json.Marshal(metrics)
 		if err != nil {
 			return rModels.Analysis{}
 		}
-		metricsBytes = datatypes.JSON(bytes)
+		metricsBytes = json.RawMessage(bytes)
 	}
 
 	return rModels.Analysis{
@@ -91,12 +90,12 @@ func CreateMockAnalysis() rModels.Analysis {
 		"gene":            []string{"blaOXA-23", "armA"},
 	}
 	resultZipPath := "result.zip"
-	var metricsBytes datatypes.JSON
+	var metricsBytes json.RawMessage
 	bytes, err := json.Marshal(metrics)
 	if err != nil {
 		return rModels.Analysis{}
 	}
-	metricsBytes = datatypes.JSON(bytes)
+	metricsBytes = json.RawMessage(bytes)
 
 	return rModels.Analysis{
 		ID:             uuid.New(),

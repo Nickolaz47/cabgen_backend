@@ -9,7 +9,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
-	"gorm.io/datatypes"
 )
 
 type AnalysisRepository interface {
@@ -49,7 +48,7 @@ func (r *analysisRepo) toDomainBase(a sqlc.Analysis) models.Analysis {
 		TaskID:         textToPtr(a.TaskID),
 		FastQC1:        textToPtr(a.Fastqc1),
 		FastQC2:        textToPtr(a.Fastqc2),
-		Metrics:        datatypes.JSON(a.Metrics),
+		Metrics:        a.Metrics,
 		ResultsZipPath: textToPtr(a.ResultsZipPath),
 		ErrorMessage:   textToPtr(a.ErrorMessage),
 		StartedAt:      timestamptzToPtr(a.StartedAt),
@@ -94,7 +93,7 @@ func (r *analysisRepo) sampleFromSQLC(s sqlc.Sample) models.Sample {
 	}
 }
 
-func (r *analysisRepo) metricsJSON(m datatypes.JSON) json.RawMessage {
+func (r *analysisRepo) metricsJSON(m json.RawMessage) json.RawMessage {
 	if len(m) == 0 {
 		return json.RawMessage("{}")
 	}

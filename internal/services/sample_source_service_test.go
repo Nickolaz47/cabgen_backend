@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestSampleSourceFindAll(t *testing.T) {
@@ -46,7 +46,7 @@ func TestSampleSourceFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourcesFunc: func(ctx context.Context) ([]models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -106,7 +106,7 @@ func TestSampleSourceFindByID(t *testing.T) {
 	t.Run("DB error", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -151,7 +151,7 @@ func TestSampleSourceFindByNameOrGroup(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourcesByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -201,7 +201,7 @@ func TestSampleSourceCreate(t *testing.T) {
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceDuplicateFunc: func(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -251,7 +251,7 @@ func TestSampleSourceCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			CreateSampleSourceFunc: func(ctx context.Context, sampleSource *models.SampleSource) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -346,7 +346,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 				return &models.SampleSource{}, nil
 			},
 			UpdateSampleSourceFunc: func(ctx context.Context, sampleSource *models.SampleSource) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -401,7 +401,7 @@ func TestSampleSourceDelete(t *testing.T) {
 				return &models.SampleSource{}, nil
 			},
 			DeleteSampleSourceFunc: func(ctx context.Context, sampleSource *models.SampleSource) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -15,7 +16,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestUpdateLaboratory(t *testing.T) {
@@ -180,7 +180,7 @@ func TestUpdateLaboratory(t *testing.T) {
 				ID uuid.UUID,
 				input models.LaboratoryUpdateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		handler := laboratory.NewAdminLaboratoryHandler(svc)

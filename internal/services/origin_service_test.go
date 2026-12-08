@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestOriginFindAll(t *testing.T) {
@@ -41,7 +41,7 @@ func TestOriginFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginsFunc: func(ctx context.Context) ([]models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -99,7 +99,7 @@ func TestOriginFindByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -140,7 +140,7 @@ func TestOriginFindByName(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginsByNameFunc: func(ctx context.Context, name, lang string) ([]models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -182,7 +182,7 @@ func TestOriginCreate(t *testing.T) {
 	t.Run("Error - Find duplicate", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -221,7 +221,7 @@ func TestOriginCreate(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			CreateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -311,7 +311,7 @@ func TestOriginUpdate(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			UpdateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -367,7 +367,7 @@ func TestOriginDelete(t *testing.T) {
 				return &models.Origin{}, nil
 			},
 			DeleteOriginFunc: func(ctx context.Context, origin *models.Origin) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

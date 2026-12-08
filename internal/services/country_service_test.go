@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -12,7 +13,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestCountryFindAll(t *testing.T) {
@@ -39,7 +39,7 @@ func TestCountryFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountriesFunc: func(ctx context.Context) ([]models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -96,7 +96,7 @@ func TestCountryFindByCode(t *testing.T) {
 	t.Run("Error - Internal", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -136,7 +136,7 @@ func TestCountriesFindByName(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountriesByNameFunc: func(ctx context.Context, name, lang string) ([]models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -199,7 +199,7 @@ func TestCountryCreate(t *testing.T) {
 				return nil, repositories.ErrNotFound
 			},
 			CreateCountryFunc: func(ctx context.Context, country *models.Country) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -284,7 +284,7 @@ func TestCountryUpdate(t *testing.T) {
 				return &models.Country{Code: "BRA"}, nil
 			},
 			UpdateCountryFunc: func(ctx context.Context, country *models.Country) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -340,7 +340,7 @@ func TestCountryDelete(t *testing.T) {
 				return &models.Country{}, nil
 			},
 			DeleteCountryFunc: func(ctx context.Context, country *models.Country) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

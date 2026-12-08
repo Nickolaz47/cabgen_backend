@@ -42,7 +42,7 @@ func seedCountry(t *testing.T, database db.Database, code string,
 	}
 
 	var id int64
-	err = database.SQLDB().QueryRowContext(context.Background(),
+	err = database.DB().QueryRowContext(context.Background(),
 		`INSERT INTO countries (code, names)
 		 VALUES ($1, $2)
 		 RETURNING id`,
@@ -57,7 +57,7 @@ func seedCountry(t *testing.T, database db.Database, code string,
 func dropCountriesTable(t *testing.T, database db.Database) {
 	t.Helper()
 
-	_, err := database.SQLDB().ExecContext(context.Background(),
+	_, err := database.DB().ExecContext(context.Background(),
 		"DROP TABLE IF EXISTS countries CASCADE")
 	if err != nil {
 		t.Fatalf("failed to drop countries table: %v", err)

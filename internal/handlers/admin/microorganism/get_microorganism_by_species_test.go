@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -12,7 +13,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestGetMicroorganismBySpecies(t *testing.T) {
@@ -100,7 +100,7 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
 			FindBySpeciesFunc: func(ctx context.Context, species, lang string) ([]models.MicroorganismAdminTableResponse, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
