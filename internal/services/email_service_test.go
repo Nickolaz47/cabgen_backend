@@ -215,7 +215,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}

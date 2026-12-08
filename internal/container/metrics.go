@@ -12,7 +12,7 @@ import (
 
 func BuildMetricsService(db db.Database, logger *zap.Logger) services.MetricsService {
 	sampleRepo := repositories.NewSampleRepo(db)
-	analysisRepo := repositories.NewAnalysisRepository(db.DB())
+	analysisRepo := repositories.NewAnalysisRepository(db)
 	userRepo := repositories.NewUserRepo(db)
 	return services.NewMetricsService(sampleRepo, analysisRepo, userRepo, logger)
 }

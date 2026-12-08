@@ -12,7 +12,7 @@ import (
 func BuildAnalysisService(db db.Database,
 	taskQueue services.TaskQueue, logger *zap.Logger,
 	rootDir string) services.AnalysisService {
-	analysisRepo := repositories.NewAnalysisRepository(db.DB())
+	analysisRepo := repositories.NewAnalysisRepository(db)
 	sampleRepo := repositories.NewSampleRepo(db)
 	userRepo := repositories.NewUserRepo(db)
 	analysisService := services.NewAnalysisService(

@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type EmailService interface {
@@ -220,7 +219,7 @@ func (s *emailService) SendWelcomeEmail(ctx context.Context,
 func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.AnalysisRepo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAnalysisDoneEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("analysis %s no longer exists", analysisID),

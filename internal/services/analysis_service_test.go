@@ -161,7 +161,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1322,7 +1322,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1463,7 +1463,7 @@ func TestAnalysisDelete(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1594,7 +1594,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 
 		svc := services.NewAnalysisService(newRepo(func() (*models.Analysis,
 			error) {
-			return nil, gorm.ErrRecordNotFound
+			return nil, repositories.ErrNotFound
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, uuid.New(), uuid.Nil)
 

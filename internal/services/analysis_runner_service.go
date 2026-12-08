@@ -23,7 +23,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 const SecondarySpeciesContaminationThreshold = 5.0
@@ -599,7 +598,7 @@ func (s *analysisRunnerService) persistAssemblyForReuse(ctx context.Context,
 func (s *analysisRunnerService) Run(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisRunnerService", "Run", logging.OrphanTaskSkip,
 			fmt.Errorf("analysis %s no longer exists", analysisID),

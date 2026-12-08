@@ -1,14 +1,14 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildAnalysisRunnerService(db *gorm.DB, config pipeline.ToolsConfig,
+func BuildAnalysisRunnerService(db db.Database, config pipeline.ToolsConfig,
 	taskQueue services.TaskQueue, rootDir string,
 	logger *zap.Logger) services.AnalysisRunnerService {
 	analysisRepo := repositories.NewAnalysisRepository(db)

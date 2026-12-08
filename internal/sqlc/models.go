@@ -11,6 +11,25 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Analysis struct {
+	ID             uuid.UUID
+	Type           string
+	Status         string
+	Step           string
+	TaskID         pgtype.Text
+	Fastqc1        pgtype.Text
+	Fastqc2        pgtype.Text
+	Metrics        json.RawMessage
+	ResultsZipPath pgtype.Text
+	ErrorMessage   pgtype.Text
+	StartedAt      pgtype.Timestamptz
+	FinishedAt     pgtype.Timestamptz
+	UserID         uuid.UUID
+	SampleID       uuid.UUID
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+}
+
 type Audit struct {
 	ID        uuid.UUID
 	Event     string

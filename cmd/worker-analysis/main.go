@@ -131,7 +131,7 @@ func main() {
 		FastaniListAcineto: config.FastaniListAcineto,
 	}
 	analysisRunnerSvc := container.BuildAnalysisRunnerService(
-		mainDB.DB(), toolsConfig, taskQueue, rootDir, logging.FileLogger,
+		mainDB, toolsConfig, taskQueue, rootDir, logging.FileLogger,
 	)
 
 	// Handler

@@ -14,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 const MaxAnalysesPerSample = 2
@@ -293,7 +292,7 @@ func (s *analysisService) FindByID(ctx context.Context, analysisID,
 	userID uuid.UUID, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "FindByID", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
@@ -472,7 +471,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 	input models.AdminAnalysisUpdateInput, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "Update", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
@@ -594,7 +593,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 func (s *analysisService) Delete(ctx context.Context,
 	analysisID, userID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "Delete", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
@@ -649,7 +648,7 @@ func (s *analysisService) Delete(ctx context.Context,
 func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 	userID uuid.UUID) (string, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadZip", logging.DatabaseNotFoundError,
 			err,
