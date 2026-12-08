@@ -2,7 +2,7 @@
 SELECT sqlc.embed(a),
     u.id AS actor_id,
     u.username AS actor_username
-FROM audit a
+FROM audits a
 LEFT JOIN users u ON a.user_id = u.id
 WHERE (sqlc.narg(event)::text IS NULL
 OR a.event = sqlc.narg(event))
@@ -19,7 +19,7 @@ OR a.user_id = sqlc.narg(user_id))
 ORDER BY a.created_at DESC;
 
 -- name: CreateAudit :one
-INSERT INTO audit (
+INSERT INTO audits (
     id,
     event,
     source,

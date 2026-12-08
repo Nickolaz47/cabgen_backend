@@ -39,10 +39,10 @@ func seedAudit(t *testing.T, database db.Database, audit models.Audit) {
 	}
 
 	_, err := database.DB().ExecContext(context.Background(),
-		`INSERT INTO audit (
-			id, event, source, status, metadata, user_id, created_at, updated_at
+		`INSERT INTO audits (
+			id, event, source, status, metadata, user_id, created_at
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $7
+			$1, $2, $3, $4, $5, $6, $7
 		)`,
 		audit.ID, audit.Event, audit.Source, audit.Status,
 		metadata, userID, audit.CreatedAt)
@@ -55,9 +55,9 @@ func dropAuditTable(t *testing.T, database db.Database) {
 	t.Helper()
 
 	_, err := database.DB().ExecContext(context.Background(),
-		"DROP TABLE IF EXISTS audit CASCADE")
+		"DROP TABLE IF EXISTS audits CASCADE")
 	if err != nil {
-		t.Fatalf("failed to drop audit table: %v", err)
+		t.Fatalf("failed to drop audits table: %v", err)
 	}
 }
 
@@ -244,7 +244,7 @@ func TestCreateAudit(t *testing.T) {
 		var userID uuid.UUID
 		err = database.DB().QueryRowContext(ctx,
 			`SELECT event, source, status, metadata::text, user_id
-			 FROM audit WHERE id = $1`,
+			 FROM audits WHERE id = $1`,
 			audit.ID).Scan(&event, &source, &status, &metadata, &userID)
 
 		assert.NoError(t, err)
@@ -272,7 +272,7 @@ func TestCreateAudit(t *testing.T) {
 
 		var userID sql.NullString
 		err = database.DB().QueryRowContext(ctx,
-			`SELECT user_id::text FROM audit WHERE id = $1`,
+			`SELECT user_id::text FROM audits WHERE id = $1`,
 			auditWithoutUser.ID).Scan(&userID)
 
 		assert.NoError(t, err)

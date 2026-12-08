@@ -38,7 +38,6 @@ type Audit struct {
 	Metadata  []byte
 	UserID    uuid.NullUUID
 	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
 }
 
 type Country struct {
@@ -49,7 +48,7 @@ type Country struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
-type EmailUpdate struct {
+type EmailUpdateRequest struct {
 	ID        uuid.UUID
 	UserID    uuid.UUID
 	OldEmail  string

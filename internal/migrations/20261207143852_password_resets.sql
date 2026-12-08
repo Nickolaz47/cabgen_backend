@@ -1,21 +1,19 @@
 -- +goose Up
 -- +goose StatementBegin
-CREATE TABLE IF NOT EXISTS email_update (
+CREATE TABLE IF NOT EXISTS password_resets (
     id UUID PRIMARY KEY DEFAULT uuidv7(),
-    user_id UUID NOT NULL,
-    old_email VARCHAR(255) NOT NULL,
-    new_email VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
     token VARCHAR(255) NOT NULL UNIQUE,
 
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_email_update_user_id
-    ON email_update(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_resets_email
+    ON password_resets(email);
 -- +goose StatementEnd
 
 -- +goose Down
 -- +goose StatementBegin
-DROP TABLE IF EXISTS email_update;
+DROP TABLE IF EXISTS password_resets;
 -- +goose StatementEnd

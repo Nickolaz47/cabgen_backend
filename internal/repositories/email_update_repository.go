@@ -25,7 +25,7 @@ func NewEmailUpdateRepo(db db.Database) EmailUpdateRepository {
 }
 
 func (r *emailUpdateRepository) toDomain(
-	sqlcModel sqlc.EmailUpdate) models.EmailUpdateRequest {
+	sqlcModel sqlc.EmailUpdateRequest) models.EmailUpdateRequest {
 	return models.EmailUpdateRequest{
 		ID:        sqlcModel.ID,
 		UserID:    sqlcModel.UserID,

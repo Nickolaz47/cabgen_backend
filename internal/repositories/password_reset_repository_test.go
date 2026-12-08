@@ -18,7 +18,7 @@ func seedPasswordReset(t *testing.T, database db.Database,
 	t.Helper()
 
 	_, err := database.DB().ExecContext(context.Background(),
-		`INSERT INTO password_reset (
+		`INSERT INTO password_resets (
 			id, email, token, expires_at
 		) VALUES ($1, $2, $3, $4)`,
 		reset.ID, reset.Email, reset.Token, reset.ExpiresAt)
@@ -31,9 +31,9 @@ func dropPasswordResetTable(t *testing.T, database db.Database) {
 	t.Helper()
 
 	_, err := database.DB().ExecContext(context.Background(),
-		"DROP TABLE IF EXISTS password_reset CASCADE")
+		"DROP TABLE IF EXISTS password_resets CASCADE")
 	if err != nil {
-		t.Fatalf("failed to drop password_reset table: %v", err)
+		t.Fatalf("failed to drop password_resets table: %v", err)
 	}
 }
 
@@ -64,7 +64,7 @@ func TestPasswordResetRepositoryCreateToken(t *testing.T) {
 		var dbReset models.PasswordReset
 		err = database.DB().QueryRowContext(ctx,
 			`SELECT id, email, token, expires_at
-			 FROM password_reset WHERE token = $1`,
+			 FROM password_resets WHERE token = $1`,
 			"token-create-success").Scan(
 			&dbReset.ID, &dbReset.Email, &dbReset.Token, &dbReset.ExpiresAt)
 		assert.NoError(t, err)
@@ -173,14 +173,14 @@ func TestPasswordResetRepositoryDeleteTokensByEmail(t *testing.T) {
 
 		var count int64
 		err = database.DB().QueryRowContext(ctx,
-			`SELECT COUNT(*) FROM password_reset WHERE email = $1`,
+			`SELECT COUNT(*) FROM password_resets WHERE email = $1`,
 			email).Scan(&count)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(0), count)
 
 		var keepCount int64
 		err = database.DB().QueryRowContext(ctx,
-			`SELECT COUNT(*) FROM password_reset WHERE email = $1`,
+			`SELECT COUNT(*) FROM password_resets WHERE email = $1`,
 			"keep-me@example.com").Scan(&keepCount)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(1), keepCount)

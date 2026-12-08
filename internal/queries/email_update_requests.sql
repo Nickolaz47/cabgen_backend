@@ -1,10 +1,10 @@
 -- name: GetEmailUpdateRequestByToken :one
-SELECT * FROM email_update
+SELECT * FROM email_update_requests
 WHERE token = $1
 LIMIT 1;
 
 -- name: CreateEmailUpdateRequest :one
-INSERT INTO email_update (
+INSERT INTO email_update_requests (
     id,
     user_id,
     old_email,
@@ -18,5 +18,5 @@ INSERT INTO email_update (
 RETURNING *;
 
 -- name: DeleteEmailUpdateRequestsByUserID :exec
-DELETE FROM email_update
+DELETE FROM email_update_requests
 WHERE user_id = $1;
