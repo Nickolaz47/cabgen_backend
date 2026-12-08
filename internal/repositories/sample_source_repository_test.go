@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const sampleSourcesMigrationsDir = "../migrations"
-
-func newSampleSourceTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), sampleSourcesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedSampleSource(t *testing.T, database db.Database, ID uuid.UUID,
 	names, groups map[string]string, isActive bool) {
@@ -70,7 +54,7 @@ func dropSampleSourcesTable(t *testing.T, database db.Database) {
 }
 
 func TestNewSampleSourceRepo(t *testing.T) {
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	result := repositories.NewSampleSourceRepo(database)
 
 	assert.NotEmpty(t, result)
@@ -78,7 +62,7 @@ func TestNewSampleSourceRepo(t *testing.T) {
 
 func TestGetSampleSources(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(
@@ -111,7 +95,7 @@ func TestGetSampleSources(t *testing.T) {
 
 func TestGetActiveSampleSources(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(
@@ -152,7 +136,7 @@ func TestGetActiveSampleSources(t *testing.T) {
 
 func TestGetSampleSourceByID(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(
@@ -190,7 +174,7 @@ func TestGetSampleSourceByID(t *testing.T) {
 
 func TestGetSampleSourcesByNameOrGroup(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(
@@ -240,7 +224,7 @@ func TestGetSampleSourcesByNameOrGroup(t *testing.T) {
 
 func TestGetSampleSourceDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	sampleSourceRepo := repositories.NewSampleSourceRepo(database)
 
 	mockSampleSource := testmodels.NewSampleSource(
@@ -307,7 +291,7 @@ func TestGetSampleSourceDuplicate(t *testing.T) {
 
 func TestCreateSampleSource(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
@@ -339,7 +323,7 @@ func TestCreateSampleSource(t *testing.T) {
 
 func TestUpdateSampleSource(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(
@@ -393,7 +377,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 func TestDeleteSampleSource(t *testing.T) {
 	ctx := context.Background()
-	database := newSampleSourceTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSampleSourceRepo(database)
 
 	sampleSource := testmodels.NewSampleSource(

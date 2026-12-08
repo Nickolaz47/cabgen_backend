@@ -8,25 +8,9 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/stretchr/testify/assert"
 )
-
-const countriesMigrationsDir = "../migrations"
-
-func newCountryTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), countriesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedCountry(t *testing.T, database db.Database, code string,
 	names map[string]string) uint {
@@ -65,7 +49,7 @@ func dropCountriesTable(t *testing.T, database db.Database) {
 }
 
 func TestNewCountryRepo(t *testing.T) {
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	countryRepo := repositories.NewCountryRepo(database)
 
 	assert.NotEmpty(t, countryRepo)
@@ -73,7 +57,7 @@ func TestNewCountryRepo(t *testing.T) {
 
 func TestGetCountries(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
@@ -103,7 +87,7 @@ func TestGetCountries(t *testing.T) {
 
 func TestGetCountryByID(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
@@ -135,7 +119,7 @@ func TestGetCountryByID(t *testing.T) {
 
 func TestGetCountryByCode(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	countryRepo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
@@ -167,7 +151,7 @@ func TestGetCountryByCode(t *testing.T) {
 
 func TestGetCountriesByName(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry("", nil)
@@ -208,7 +192,7 @@ func TestGetCountriesByName(t *testing.T) {
 
 func TestGetCountryDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewCountryRepo(database)
 
 	mockCountry := testmodels.NewCountry("", nil)
@@ -265,7 +249,7 @@ func TestGetCountryDuplicate(t *testing.T) {
 
 func TestCreateCountry(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewCountryRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
@@ -292,7 +276,7 @@ func TestCreateCountry(t *testing.T) {
 
 func TestUpdateCountry(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry(
@@ -352,7 +336,7 @@ func TestUpdateCountry(t *testing.T) {
 
 func TestDeleteCountry(t *testing.T) {
 	ctx := context.Background()
-	database := newCountryTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewCountryRepo(database)
 
 	country := testmodels.NewCountry("", nil)

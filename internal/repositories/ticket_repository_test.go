@@ -9,26 +9,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const ticketsMigrationsDir = "../migrations"
-
-func newTicketTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), ticketsMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedTicketAdmin(t *testing.T, database db.Database,
 	admin models.User, countryCode string) models.User {
@@ -84,7 +68,7 @@ func dropTicketsTable(t *testing.T, database db.Database) {
 }
 
 func TestNewTicketRepo(t *testing.T) {
-	database := newTicketTestDB(t)
+	database := newTestDB(t)
 	ticketRepo := repositories.NewTicketRepo(database)
 
 	assert.NotEmpty(t, ticketRepo)
@@ -97,7 +81,7 @@ func TestGetTickets(t *testing.T) {
 		models.User, models.User, models.Ticket, models.Ticket, models.Ticket) {
 		t.Helper()
 
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		admin1 := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
@@ -211,7 +195,7 @@ func TestGetTickets(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -226,7 +210,7 @@ func TestGetTicketByID(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - With Admin", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
 
@@ -260,7 +244,7 @@ func TestGetTicketByID(t *testing.T) {
 	})
 
 	t.Run("Success - Without Admin", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		ticket := testmodels.NewTicket(
@@ -285,7 +269,7 @@ func TestGetTicketByID(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		result, err := ticketRepo.GetTicketByID(ctx, uuid.New())
@@ -295,7 +279,7 @@ func TestGetTicketByID(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -310,7 +294,7 @@ func TestCreateTicket(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Pre-Generated UUIDv7 Without Admin", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		preID := uuid.Must(uuid.NewV7())
@@ -344,7 +328,7 @@ func TestCreateTicket(t *testing.T) {
 	})
 
 	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		ticket := models.Ticket{
@@ -365,7 +349,7 @@ func TestCreateTicket(t *testing.T) {
 	})
 
 	t.Run("Success - With Admin", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
 
@@ -392,7 +376,7 @@ func TestCreateTicket(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -406,7 +390,7 @@ func TestUpdateTicket(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
 
@@ -439,7 +423,7 @@ func TestUpdateTicket(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		err := ticketRepo.UpdateTicket(ctx, &models.Ticket{
@@ -452,7 +436,7 @@ func TestUpdateTicket(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -469,7 +453,7 @@ func TestDeleteTicket(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
 
@@ -493,7 +477,7 @@ func TestDeleteTicket(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		err := ticketRepo.DeleteTicket(ctx, &models.Ticket{ID: uuid.New()})
@@ -502,7 +486,7 @@ func TestDeleteTicket(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -516,7 +500,7 @@ func TestUnassignTicketsByAdminID(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		admin1 := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
@@ -572,7 +556,7 @@ func TestUnassignTicketsByAdminID(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
@@ -586,7 +570,7 @@ func TestDeleteUserTicketAdminSetNull(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newTicketTestDB(t)
+		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 		userRepo := repositories.NewUserRepo(database)
 

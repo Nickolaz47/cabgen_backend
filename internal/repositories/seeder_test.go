@@ -12,7 +12,7 @@ import (
 )
 
 func TestCountryBulkInsert(t *testing.T) {
-	db := newCountryTestDB(t)
+	db := newTestDB(t)
 
 	country1 := testmodels.NewCountry("BRA", map[string]string{
 		"pt": "Brasil", "en": "Brazil", "es": "Brazil",
@@ -41,7 +41,7 @@ func TestCountryBulkInsert(t *testing.T) {
 }
 
 func TestCountryCount(t *testing.T) {
-	db := newCountryTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewCountrySeedRepository(db)
 
 	country1 := testmodels.NewCountry("BRA", map[string]string{
@@ -74,7 +74,7 @@ func TestCountryCount(t *testing.T) {
 }
 
 func TestMicroorganismBulkInsert(t *testing.T) {
-	db := newMicroorganismTestDB(t)
+	db := newTestDB(t)
 
 	micro1 := testmodels.NewMicroorganism(
 		uuid.NewString(), models.Bacteria, "Escherichia coli",
@@ -109,7 +109,7 @@ func TestMicroorganismBulkInsert(t *testing.T) {
 }
 
 func TestMicroorganismCount(t *testing.T) {
-	db := newMicroorganismTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewMicroorganismSeedRepository(db)
 
 	micro1 := testmodels.NewMicroorganism(
@@ -148,7 +148,7 @@ func TestMicroorganismCount(t *testing.T) {
 }
 
 func TestOriginBulkInsert(t *testing.T) {
-	db := newOriginTestDB(t)
+	db := newTestDB(t)
 
 	origin1 := testmodels.NewOrigin(uuid.NewString(), map[string]string{
 		"pt": "Humano", "en": "Human", "es": "Humano",
@@ -177,7 +177,7 @@ func TestOriginBulkInsert(t *testing.T) {
 }
 
 func TestOriginCount(t *testing.T) {
-	db := newOriginTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewOriginSeedRepository(db)
 
 	origin1 := testmodels.NewOrigin(uuid.NewString(), map[string]string{
@@ -210,7 +210,7 @@ func TestOriginCount(t *testing.T) {
 }
 
 func TestSequencerBulkInsert(t *testing.T) {
-	db := newSequencerTestDB(t)
+	db := newTestDB(t)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
 	seq2 := testmodels.NewSequencer(uuid.NewString(), "NextSeq", "Illumina", true)
@@ -235,7 +235,7 @@ func TestSequencerBulkInsert(t *testing.T) {
 }
 
 func TestSequencerCount(t *testing.T) {
-	db := newSequencerTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewSequencerSeedRepository(db)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -264,7 +264,7 @@ func TestSequencerCount(t *testing.T) {
 }
 
 func TestLaboratoryBulkInsert(t *testing.T) {
-	db := newLaboratoryTestDB(t)
+	db := newTestDB(t)
 
 	lab1 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/RJ", "RJ", true)
 	lab2 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/MG", "MG", true)
@@ -289,7 +289,7 @@ func TestLaboratoryBulkInsert(t *testing.T) {
 }
 
 func TestLaboratoryCount(t *testing.T) {
-	db := newLaboratoryTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewLaboratorySeedRepository(db)
 
 	lab1 := testmodels.NewLaboratory(uuid.NewString(), "LACEN/RJ", "RJ", true)
@@ -318,7 +318,7 @@ func TestLaboratoryCount(t *testing.T) {
 }
 
 func TestSampleSourceBulkInsert(t *testing.T) {
-	db := newSampleSourceTestDB(t)
+	db := newTestDB(t)
 
 	source1 := testmodels.NewSampleSource(uuid.NewString(),
 		map[string]string{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"},
@@ -349,7 +349,7 @@ func TestSampleSourceBulkInsert(t *testing.T) {
 }
 
 func TestSampleSourceCount(t *testing.T) {
-	db := newSampleSourceTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewSampleSourceSeedRepository(db)
 
 	source1 := testmodels.NewSampleSource(uuid.NewString(),
@@ -384,7 +384,7 @@ func TestSampleSourceCount(t *testing.T) {
 }
 
 func TestHealthServiceBulkInsert(t *testing.T) {
-	db := newHealthServiceTestDB(t)
+	db := newTestDB(t)
 
 	country := testmodels.NewCountry("BRA", nil)
 	country.ID = seedCountry(t, db, country.Code, country.Names)
@@ -418,7 +418,7 @@ func TestHealthServiceBulkInsert(t *testing.T) {
 }
 
 func TestHealthServiceCount(t *testing.T) {
-	db := newHealthServiceTestDB(t)
+	db := newTestDB(t)
 	repo := repositories.NewHealthServiceSeedRepository(db)
 
 	country := testmodels.NewCountry("BRA", nil)

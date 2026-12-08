@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const passwordResetMigrationsDir = "../migrations"
-
-func newPasswordResetTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), passwordResetMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedPasswordReset(t *testing.T, database db.Database,
 	reset models.PasswordReset) {
@@ -54,7 +38,7 @@ func dropPasswordResetTable(t *testing.T, database db.Database) {
 }
 
 func TestNewPasswordResetRepo(t *testing.T) {
-	database := newPasswordResetTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewPasswordResetRepo(database)
 
 	assert.NotEmpty(t, repo)
@@ -64,7 +48,7 @@ func TestPasswordResetRepositoryCreateToken(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Pre-set ID", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		reset := testmodels.NewPasswordReset("user@example.com",
@@ -92,7 +76,7 @@ func TestPasswordResetRepositoryCreateToken(t *testing.T) {
 	})
 
 	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		reset := models.PasswordReset{
@@ -108,7 +92,7 @@ func TestPasswordResetRepositoryCreateToken(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 		dropPasswordResetTable(t, database)
 
@@ -124,7 +108,7 @@ func TestPasswordResetRepositoryGetByToken(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		reset := testmodels.NewPasswordReset("user@example.com", "token-get-test",
@@ -143,7 +127,7 @@ func TestPasswordResetRepositoryGetByToken(t *testing.T) {
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		res, err := repo.GetByToken(ctx, "non-existent-token")
@@ -152,7 +136,7 @@ func TestPasswordResetRepositoryGetByToken(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 		dropPasswordResetTable(t, database)
 
@@ -167,7 +151,7 @@ func TestPasswordResetRepositoryDeleteTokensByEmail(t *testing.T) {
 	email := "delete-me@example.com"
 
 	t.Run("Success - Multiple Tokens", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		reset1 := testmodels.NewPasswordReset(email, "token-del-1",
@@ -203,7 +187,7 @@ func TestPasswordResetRepositoryDeleteTokensByEmail(t *testing.T) {
 	})
 
 	t.Run("Success - No Existing Tokens", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 
 		err := repo.DeleteTokensByEmail(ctx, email)
@@ -211,7 +195,7 @@ func TestPasswordResetRepositoryDeleteTokensByEmail(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newPasswordResetTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewPasswordResetRepo(database)
 		dropPasswordResetTable(t, database)
 

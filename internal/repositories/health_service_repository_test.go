@@ -7,26 +7,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const healthServicesMigrationsDir = "../migrations"
-
-func newHealthServiceTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), healthServicesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedHealthService(t *testing.T, database db.Database,
 	hs models.HealthService) {
@@ -55,7 +39,7 @@ func dropHealthServicesTable(t *testing.T, database db.Database) {
 }
 
 func TestNewHealthServiceRepo(t *testing.T) {
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 	healthServiceRepo := repositories.NewHealthServiceRepo(database)
 
 	assert.NotEmpty(t, healthServiceRepo)
@@ -63,7 +47,7 @@ func TestNewHealthServiceRepo(t *testing.T) {
 
 func TestGetHealthServices(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -103,7 +87,7 @@ func TestGetHealthServices(t *testing.T) {
 
 func TestGetActiveHealthServices(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -138,7 +122,7 @@ func TestGetActiveHealthServices(t *testing.T) {
 
 func TestGetHealthServiceByID(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -175,7 +159,7 @@ func TestGetHealthServiceByID(t *testing.T) {
 
 func TestGetHealthServicesByName(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -212,7 +196,7 @@ func TestGetHealthServicesByName(t *testing.T) {
 
 func TestGetHealthServiceDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -269,7 +253,7 @@ func TestGetHealthServiceDuplicate(t *testing.T) {
 
 func TestCreateHealthService(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -309,7 +293,7 @@ func TestCreateHealthService(t *testing.T) {
 
 func TestUpdateHealthService(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)
@@ -371,7 +355,7 @@ func TestUpdateHealthService(t *testing.T) {
 
 func TestDeleteHealthService(t *testing.T) {
 	ctx := context.Background()
-	database := newHealthServiceTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code, mockCountry.Names)

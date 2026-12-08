@@ -9,26 +9,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const analysesMigrationsDir = "../migrations"
-
-func newAnalysisTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), analysesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedAnalysis(t *testing.T, database db.Database, analysis models.Analysis) {
 	t.Helper()
@@ -98,7 +82,7 @@ func seedAnalysisWithSample(t *testing.T, database db.Database) (
 }
 
 func TestNewAnalysisRepo(t *testing.T) {
-	database := newAnalysisTestDB(t)
+	database := newTestDB(t)
 	result := repositories.NewAnalysisRepository(database)
 
 	assert.NotEmpty(t, result)
@@ -108,7 +92,7 @@ func TestGetAnalyses(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Collaborator", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		sample, analysis := seedAnalysisWithSample(t, database)
 
@@ -125,7 +109,7 @@ func TestGetAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Admin", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		_, analysis := seedAnalysisWithSample(t, database)
 
@@ -139,7 +123,7 @@ func TestGetAnalyses(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -152,7 +136,7 @@ func TestGetAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Pagination", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -202,7 +186,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		uuid.UUID, uuid.UUID, models.Analysis, models.Analysis) {
 		t.Helper()
 
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample1 := testmodels.CreateMockSample()
@@ -310,7 +294,7 @@ func TestGetAnalysesByIDs(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Admin and Collaborator Scopes", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample1, a1 := seedAnalysisWithSample(t, database)
@@ -350,7 +334,7 @@ func TestGetAnalysesByIDs(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -366,7 +350,7 @@ func TestGetAnalysisByID(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		sample, analysis := seedAnalysisWithSample(t, database)
 
@@ -386,7 +370,7 @@ func TestGetAnalysisByID(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		result, err := repo.GetAnalysisByID(ctx, uuid.New())
@@ -396,7 +380,7 @@ func TestGetAnalysisByID(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -411,7 +395,7 @@ func TestCreateAnalysis(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Pre-set ID", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -439,7 +423,7 @@ func TestCreateAnalysis(t *testing.T) {
 	})
 
 	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -459,7 +443,7 @@ func TestCreateAnalysis(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -473,7 +457,7 @@ func TestCreateBatchAnalyses(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -499,7 +483,7 @@ func TestCreateBatchAnalyses(t *testing.T) {
 	})
 
 	t.Run("Rollback - Duplicate ID", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -523,7 +507,7 @@ func TestCreateBatchAnalyses(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -537,7 +521,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		_, analysis := seedAnalysisWithSample(t, database)
 
@@ -554,7 +538,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		err := repo.UpdateAnalysis(ctx, &models.Analysis{ID: uuid.New()})
@@ -563,7 +547,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -577,7 +561,7 @@ func TestAnalysisUpdateSample(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		sample, _ := seedAnalysisWithSample(t, database)
 
@@ -596,7 +580,7 @@ func TestAnalysisUpdateSample(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		err := repo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
@@ -605,7 +589,7 @@ func TestAnalysisUpdateSample(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropSamplesTable(t, database)
 
@@ -619,7 +603,7 @@ func TestDeleteAnalysis(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		_, analysis := seedAnalysisWithSample(t, database)
 
@@ -632,7 +616,7 @@ func TestDeleteAnalysis(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		err := repo.DeleteAnalysis(ctx, &models.Analysis{ID: uuid.New()})
@@ -641,7 +625,7 @@ func TestDeleteAnalysis(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -654,7 +638,7 @@ func TestDeleteAnalysis(t *testing.T) {
 func TestDeleteSampleCascadeAnalyses(t *testing.T) {
 	ctx := context.Background()
 
-	database := newAnalysisTestDB(t)
+	database := newTestDB(t)
 	analysisRepo := repositories.NewAnalysisRepository(database)
 	sampleRepo := repositories.NewSampleRepo(database)
 	sample, analysis := seedAnalysisWithSample(t, database)
@@ -684,7 +668,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	}
 
 	t.Run("Success - Latest DONE analysis per sample", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -714,7 +698,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Returns all in-network samples", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		firstSample := testmodels.CreateMockSample()
@@ -746,7 +730,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Empty database", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
@@ -756,7 +740,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Excludes sample outside network", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -784,7 +768,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 
 		for _, status := range statuses {
 			t.Run(string(status), func(t *testing.T) {
-				database := newAnalysisTestDB(t)
+				database := newTestDB(t)
 				repo := repositories.NewAnalysisRepository(database)
 
 				sample := testmodels.CreateMockSample()
@@ -806,7 +790,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Excludes FASTQC analyses", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -826,7 +810,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Prefers DONE over newer non-DONE", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
@@ -877,7 +861,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
-				database := newAnalysisTestDB(t)
+				database := newTestDB(t)
 				repo := repositories.NewAnalysisRepository(database)
 
 				sample := testmodels.CreateMockSample()
@@ -900,7 +884,7 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 
@@ -915,7 +899,7 @@ func TestCountAnalysesBySample(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Zero, One, Two, Other samples not counted", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 
 		sample1 := testmodels.CreateMockSample()
@@ -959,7 +943,7 @@ func TestCountAnalysesBySample(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newAnalysisTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewAnalysisRepository(database)
 		dropAnalysesTable(t, database)
 

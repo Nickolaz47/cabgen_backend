@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const samplesMigrationsDir = "../migrations"
-
-func newSampleTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), samplesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedSampleDeps(t *testing.T, database db.Database, sample *models.Sample) {
 	t.Helper()
@@ -104,7 +88,7 @@ func dropSamplesTable(t *testing.T, database db.Database) {
 }
 
 func TestNewSampleRepo(t *testing.T) {
-	database := newSampleTestDB(t)
+	database := newTestDB(t)
 	sampleRepo := repositories.NewSampleRepo(database)
 
 	assert.NotEmpty(t, sampleRepo)
@@ -114,7 +98,7 @@ func TestGetSamples(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - All samples", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -147,7 +131,7 @@ func TestGetSamples(t *testing.T) {
 	})
 
 	t.Run("Success - Filtered samples by origin code", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		sample1 := testmodels.CreateMockSample()
@@ -170,7 +154,7 @@ func TestGetSamples(t *testing.T) {
 	})
 
 	t.Run("Success - Filtered samples by user", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		sample1 := testmodels.CreateMockSample()
@@ -198,7 +182,7 @@ func TestGetSamples(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 		dropSamplesTable(t, database)
 
@@ -211,7 +195,7 @@ func TestGetSamples(t *testing.T) {
 	})
 
 	t.Run("Success - Pagination", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		base := testmodels.CreateMockSample()
@@ -252,7 +236,7 @@ func TestGetSamples(t *testing.T) {
 	})
 
 	t.Run("Success - Ordered newest first", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		base := testmodels.CreateMockSample()
@@ -291,7 +275,7 @@ func TestGetSampleByID(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -314,7 +298,7 @@ func TestGetSampleByID(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		resultSample, err := sampleRepo.GetSampleByID(ctx, uuid.New())
@@ -324,7 +308,7 @@ func TestGetSampleByID(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 		dropSamplesTable(t, database)
 
@@ -339,7 +323,7 @@ func TestCreateSample(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Pre-set ID", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -362,7 +346,7 @@ func TestCreateSample(t *testing.T) {
 	})
 
 	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -382,7 +366,7 @@ func TestCreateSample(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 		dropSamplesTable(t, database)
 
@@ -396,7 +380,7 @@ func TestUpdateSample(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -418,7 +402,7 @@ func TestUpdateSample(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		err := sampleRepo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
@@ -427,7 +411,7 @@ func TestUpdateSample(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 		dropSamplesTable(t, database)
 
@@ -441,7 +425,7 @@ func TestDeleteSample(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		mockSample := testmodels.CreateMockSample()
@@ -457,7 +441,7 @@ func TestDeleteSample(t *testing.T) {
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		err := sampleRepo.DeleteSample(ctx, &models.Sample{ID: uuid.New()})
@@ -466,7 +450,7 @@ func TestDeleteSample(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 		dropSamplesTable(t, database)
 
@@ -479,7 +463,7 @@ func TestDeleteSample(t *testing.T) {
 func TestDeleteUserCascadeSamples(t *testing.T) {
 	ctx := context.Background()
 
-	database := newSampleTestDB(t)
+	database := newTestDB(t)
 	sampleRepo := repositories.NewSampleRepo(database)
 	userRepo := repositories.NewUserRepo(database)
 
@@ -509,7 +493,7 @@ func TestCreateSamples(t *testing.T) {
 	}
 
 	t.Run("Success", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		base := testmodels.CreateMockSample()
@@ -528,7 +512,7 @@ func TestCreateSamples(t *testing.T) {
 	})
 
 	t.Run("Rollback - duplicate id", func(t *testing.T) {
-		database := newSampleTestDB(t)
+		database := newTestDB(t)
 		sampleRepo := repositories.NewSampleRepo(database)
 
 		base := testmodels.CreateMockSample()

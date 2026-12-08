@@ -7,27 +7,11 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 )
-
-const sequencersMigrationsDir = "../migrations"
-
-func newSequencerTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), sequencersMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedSequencer(t *testing.T, database db.Database, ID uuid.UUID,
 	model, brand string, isActive bool) {
@@ -62,7 +46,7 @@ func assertSequencer(t *testing.T, expected, actual models.Sequencer) {
 }
 
 func TestNewSequencerRepo(t *testing.T) {
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	assert.NotEmpty(t, repo)
@@ -70,7 +54,7 @@ func TestNewSequencerRepo(t *testing.T) {
 
 func TestGetSequencers(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -99,7 +83,7 @@ func TestGetSequencers(t *testing.T) {
 
 func TestGetActiveSequencers(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	active := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -127,7 +111,7 @@ func TestGetActiveSequencers(t *testing.T) {
 
 func TestGetSequencerByID(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -159,7 +143,7 @@ func TestGetSequencerByID(t *testing.T) {
 
 func TestGetSequencersByBrandOrModel(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq1 := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -194,7 +178,7 @@ func TestGetSequencersByBrandOrModel(t *testing.T) {
 
 func TestGetSequencerDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)
@@ -240,7 +224,7 @@ func TestGetSequencerDuplicate(t *testing.T) {
 
 func TestCreateSequencer(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
@@ -271,7 +255,7 @@ func TestCreateSequencer(t *testing.T) {
 
 func TestUpdateSequencer(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq := testmodels.NewSequencer(uuid.NewString(), "MySeq", "Illumina", true)
@@ -312,7 +296,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 func TestDeleteSequencer(t *testing.T) {
 	ctx := context.Background()
-	database := newSequencerTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewSequencerRepo(database)
 
 	seq := testmodels.NewSequencer(uuid.NewString(), "MiSeq", "Illumina", true)

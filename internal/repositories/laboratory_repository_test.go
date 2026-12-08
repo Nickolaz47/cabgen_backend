@@ -7,25 +7,9 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const laboratoriesMigrationsDir = "../migrations"
-
-func newLaboratoryTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), laboratoriesMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedLaboratory(t *testing.T, database db.Database, ID uuid.UUID,
 	name, abbreviation string, isActive bool) {
@@ -60,7 +44,7 @@ func assertLaboratory(t *testing.T, expected, actual models.Laboratory) {
 }
 
 func TestNewLaboratoryRepo(t *testing.T) {
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	assert.NotEmpty(t, labRepo)
@@ -68,7 +52,7 @@ func TestNewLaboratoryRepo(t *testing.T) {
 
 func TestGetLaboratories(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -96,7 +80,7 @@ func TestGetLaboratories(t *testing.T) {
 
 func TestGetActiveLaboratories(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -126,7 +110,7 @@ func TestGetActiveLaboratories(t *testing.T) {
 
 func TestGetLaboratoryByID(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -161,7 +145,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 
 func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -207,7 +191,7 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 
 func TestGetLaboratoryDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -262,7 +246,7 @@ func TestGetLaboratoryDuplicate(t *testing.T) {
 
 func TestCreateLaboratory(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
@@ -296,7 +280,7 @@ func TestCreateLaboratory(t *testing.T) {
 
 func TestUpdateLaboratory(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()
@@ -331,7 +315,7 @@ func TestUpdateLaboratory(t *testing.T) {
 
 func TestDeleteLaboratory(t *testing.T) {
 	ctx := context.Background()
-	database := newLaboratoryTestDB(t)
+	database := newTestDB(t)
 	labRepo := repositories.NewLaboratoryRepo(database)
 
 	labID := uuid.New()

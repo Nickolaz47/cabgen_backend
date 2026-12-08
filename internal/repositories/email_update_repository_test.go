@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const emailUpdateMigrationsDir = "../migrations"
-
-func newEmailUpdateTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), emailUpdateMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedEmailUpdateRequest(t *testing.T, database db.Database,
 	req models.EmailUpdateRequest) {
@@ -55,7 +39,7 @@ func dropEmailUpdateTable(t *testing.T, database db.Database) {
 }
 
 func TestNewEmailUpdateRepo(t *testing.T) {
-	database := newEmailUpdateTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewEmailUpdateRepo(database)
 
 	assert.NotEmpty(t, repo)
@@ -66,7 +50,7 @@ func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
 	userID := uuid.Must(uuid.NewV7())
 
 	t.Run("Success - Pre-set ID", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		req := testmodels.NewEmailUpdateRequest(userID,
@@ -96,7 +80,7 @@ func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
 	})
 
 	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		req := models.EmailUpdateRequest{
@@ -114,7 +98,7 @@ func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 		dropEmailUpdateTable(t, database)
 
@@ -132,7 +116,7 @@ func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
 	userID := uuid.Must(uuid.NewV7())
 
 	t.Run("Success", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		req := testmodels.NewEmailUpdateRequest(userID,
@@ -155,7 +139,7 @@ func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		res, err := repo.GetByToken(ctx, "non-existent-token")
@@ -164,7 +148,7 @@ func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 		dropEmailUpdateTable(t, database)
 
@@ -180,7 +164,7 @@ func TestEmailUpdateRepositoryDeleteRequestsByUserID(t *testing.T) {
 	otherUserID := uuid.Must(uuid.NewV7())
 
 	t.Run("Success - Multiple Requests", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		req1 := testmodels.NewEmailUpdateRequest(userID,
@@ -219,7 +203,7 @@ func TestEmailUpdateRepositoryDeleteRequestsByUserID(t *testing.T) {
 	})
 
 	t.Run("Success - No Existing Requests", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		err := repo.DeleteRequestsByUserID(ctx, userID)
@@ -227,7 +211,7 @@ func TestEmailUpdateRepositoryDeleteRequestsByUserID(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		database := newEmailUpdateTestDB(t)
+		database := newTestDB(t)
 		repo := repositories.NewEmailUpdateRepo(database)
 		dropEmailUpdateTable(t, database)
 

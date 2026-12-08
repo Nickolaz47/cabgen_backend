@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const microorganismsMigrationsDir = "../migrations"
-
-func newMicroorganismTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), microorganismsMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedMicroorganism(t *testing.T, database db.Database, ID uuid.UUID,
 	taxon models.Taxon, species string, variety map[string]string,
@@ -63,7 +47,7 @@ func dropMicroorganismsTable(t *testing.T, database db.Database) {
 }
 
 func TestNewMicroorganismRepository(t *testing.T) {
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	result := repositories.NewMicroorganismRepository(database)
 
 	assert.NotEmpty(t, result)
@@ -71,7 +55,7 @@ func TestNewMicroorganismRepository(t *testing.T) {
 
 func TestGetMicroorganisms(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
@@ -109,7 +93,7 @@ func TestGetMicroorganisms(t *testing.T) {
 
 func TestGetActiveMicroorganisms(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro1 := testmodels.NewMicroorganism(
@@ -160,7 +144,7 @@ func TestGetActiveMicroorganisms(t *testing.T) {
 
 func TestGetMicroorganismByID(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
@@ -203,7 +187,7 @@ func TestGetMicroorganismByID(t *testing.T) {
 
 func TestGetMicroorganismsBySpecies(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro1 := testmodels.NewMicroorganism(
@@ -262,7 +246,7 @@ func TestGetMicroorganismsBySpecies(t *testing.T) {
 
 func TestGetMicroorganismDuplicate(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	mockMicro := testmodels.NewMicroorganism(
@@ -351,7 +335,7 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 
 func TestCreateMicroorganism(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	t.Run("Success", func(t *testing.T) {
@@ -388,7 +372,7 @@ func TestCreateMicroorganism(t *testing.T) {
 
 func TestUpdateMicroorganism(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(
@@ -450,7 +434,7 @@ func TestUpdateMicroorganism(t *testing.T) {
 
 func TestDeleteMicroorganism(t *testing.T) {
 	ctx := context.Background()
-	database := newMicroorganismTestDB(t)
+	database := newTestDB(t)
 	repo := repositories.NewMicroorganismRepository(database)
 
 	micro := testmodels.NewMicroorganism(

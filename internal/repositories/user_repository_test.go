@@ -8,26 +8,10 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
-
-const usersMigrationsDir = "../migrations"
-
-func newUserTestDB(t *testing.T) db.Database {
-	t.Helper()
-
-	database, cleanup, err := testutils.NewMockPostgresDB(
-		context.Background(), usersMigrationsDir)
-	if err != nil {
-		t.Fatalf("failed to start test database: %v", err)
-	}
-	t.Cleanup(cleanup)
-
-	return database
-}
 
 func seedUser(t *testing.T, database db.Database, u models.User) {
 	t.Helper()
@@ -69,7 +53,7 @@ func stripUserTimestamps(users ...*models.User) {
 }
 
 func TestNewUserRepo(t *testing.T) {
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 	userRepo := repositories.NewUserRepo(database)
 
 	assert.NotEmpty(t, userRepo)
@@ -82,7 +66,7 @@ func TestGetAllUsers(t *testing.T) {
 	setupUsers := func(t *testing.T) (db.Database, repositories.UserRepository,
 		models.User, models.User) {
 		t.Helper()
-		database := newUserTestDB(t)
+		database := newTestDB(t)
 
 		mockCountry := testmodels.NewCountry("", nil)
 		mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -224,7 +208,7 @@ func TestGetAllUsers(t *testing.T) {
 
 func TestGetUserByID(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -265,7 +249,7 @@ func TestGetUserByID(t *testing.T) {
 
 func TestGetUserByUsername(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -306,7 +290,7 @@ func TestGetUserByUsername(t *testing.T) {
 
 func TestGetUserByEmail(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -347,7 +331,7 @@ func TestGetUserByEmail(t *testing.T) {
 
 func TestExistsByEmail(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -413,7 +397,7 @@ func TestExistsByEmail(t *testing.T) {
 
 func TestExistsByUsername(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -486,7 +470,7 @@ func TestExistsByUsername(t *testing.T) {
 
 func TestCreateUser(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -541,7 +525,7 @@ func TestCreateUser(t *testing.T) {
 
 func TestUpdateUser(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
@@ -604,7 +588,7 @@ func TestUpdateUser(t *testing.T) {
 
 func TestDeleteUser(t *testing.T) {
 	ctx := context.Background()
-	database := newUserTestDB(t)
+	database := newTestDB(t)
 
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = seedCountry(t, database, mockCountry.Code,
