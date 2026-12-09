@@ -83,6 +83,7 @@ const (
 	SampleInvalidGender                       = "admin.sample.create.invalidGender"
 	SampleMissingFastq1                       = "admin.sample.missingFastq1"
 	SampleMissingFastq2                       = "admin.sample.missingFastq2"
+	SampleDuplicateFastqFiles                 = "admin.sample.duplicateFastqFiles"
 	SampleMissingFiles                        = "admin.sample.missingFiles"
 	SampleContentTypeError                    = "admin.sample.contentType.error"
 	SampleTableReadError                      = "admin.sample.tableRead.error"

@@ -772,6 +772,60 @@ func TestUploadFilesValidations(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Empty(t, entries, "saved files should be removed on failure")
 	})
+
+	t.Run("Error - Duplicate Fastq Filenames", func(t *testing.T) {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		fw1, _ := mw.CreateFormFile("fastq1", "same_R2.fastq")
+		io.WriteString(fw1, "@r1\nATCG\n+\nIIII\n")
+		fw2, _ := mw.CreateFormFile("fastq2", "same_R2.fastq")
+		io.WriteString(fw2, "@r2\nGCTA\n+\nIIII\n")
+		mw.Close()
+
+		dir := t.TempDir()
+		svc := uploadMock(mockUserID, dir, nil)
+		handler := sample.NewSampleHandler(svc, nil)
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), "Fastq1 and Fastq2 cannot be the same file.")
+		entries, err := os.ReadDir(dir)
+		assert.NoError(t, err)
+		assert.Empty(t, entries)
+	})
+
+	t.Run("Error - Identical Fastq File Contents", func(t *testing.T) {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		fw1, _ := mw.CreateFormFile("fastq1", "copy_R1.fastq")
+		io.WriteString(fw1, "@same\nATCG\n+\nIIII\n")
+		fw2, _ := mw.CreateFormFile("fastq2", "copy_R2.fastq")
+		io.WriteString(fw2, "@same\nATCG\n+\nIIII\n")
+		mw.Close()
+
+		dir := t.TempDir()
+		svc := uploadMock(mockUserID, dir, nil)
+		handler := sample.NewSampleHandler(svc, nil)
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), "Fastq1 and Fastq2 cannot be the same file.")
+		entries, err := os.ReadDir(dir)
+		assert.NoError(t, err)
+		assert.Empty(t, entries)
+	})
 }
 
 func uploadMock(userID uuid.UUID, dir string,

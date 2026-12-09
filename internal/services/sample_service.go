@@ -432,6 +432,9 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 		return ErrMissingFastq2
 	} else if input.Fastq1 == nil && input.Fastq2 != nil {
 		return ErrMissingFastq1
+	} else if input.Fastq1 != nil && input.Fastq2 != nil &&
+		*input.Fastq1 == *input.Fastq2 {
+		return ErrDuplicateFastqFiles
 	}
 
 	oldFastq1 := sample.Fastq1
@@ -449,26 +452,29 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 		return ErrInternal
 	}
 
-	sampleDir := s.getSampleFolderPath(sample.UserID, sampleID)
+	// Keep old filenames still referenced by an active field, and remove
+	// shared obsolete files at most once.
+	keep := make(map[string]struct{}, 3)
+	for _, f := range []*string{sample.Fastq1, sample.Fastq2, sample.Fasta} {
+		if f != nil {
+			keep[*f] = struct{}{}
+		}
+	}
 
-	if oldFastq1 != nil && input.Fastq1 != nil && *oldFastq1 != *input.Fastq1 {
-		if err := os.Remove(filepath.Join(sampleDir, *oldFastq1)); err != nil {
-			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
-				"SampleService", "AttachFiles", logging.DeleteFileError, err,
-				zap.String("sample_id", sampleID.String()),
-			)...)
+	sampleDir := s.getSampleFolderPath(sample.UserID, sampleID)
+	removed := make(map[string]struct{}, 3)
+	for _, old := range []*string{oldFastq1, oldFastq2, oldFasta} {
+		if old == nil {
+			continue
 		}
-	}
-	if oldFastq2 != nil && input.Fastq2 != nil && *oldFastq2 != *input.Fastq2 {
-		if err := os.Remove(filepath.Join(sampleDir, *oldFastq2)); err != nil {
-			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
-				"SampleService", "AttachFiles", logging.DeleteFileError, err,
-				zap.String("sample_id", sampleID.String()),
-			)...)
+		if _, isKept := keep[*old]; isKept {
+			continue
 		}
-	}
-	if oldFasta != nil && input.Fasta != nil && *oldFasta != *input.Fasta {
-		if err := os.Remove(filepath.Join(sampleDir, *oldFasta)); err != nil {
+		if _, alreadyRemoved := removed[*old]; alreadyRemoved {
+			continue
+		}
+		removed[*old] = struct{}{}
+		if err := os.Remove(filepath.Join(sampleDir, *old)); err != nil {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"SampleService", "AttachFiles", logging.DeleteFileError, err,
 				zap.String("sample_id", sampleID.String()),

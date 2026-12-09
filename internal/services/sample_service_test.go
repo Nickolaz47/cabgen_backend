@@ -904,6 +904,62 @@ func TestSampleAttachFiles(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.FilterLevelExact(zapcore.WarnLevel).Len())
 	})
+
+	t.Run("Error - Duplicate Fastq1 and Fastq2", func(t *testing.T) {
+		same := "reads_R2.fastq.gz"
+		sampleRepo := &mocks.MockSampleRepository{
+			GetSampleByIDFunc: func(context.Context, uuid.UUID) (*models.Sample, error) {
+				s := mock
+				return &s, nil
+			},
+		}
+
+		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
+			nil, nil, nil, t.TempDir(), nil)
+		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
+			models.SampleAttachmentInput{Fastq1: &same, Fastq2: &same})
+
+		assert.ErrorIs(t, err, services.ErrDuplicateFastqFiles)
+	})
+
+	t.Run("Success - Cleanup keeps reused filename and removes old replaced file", func(t *testing.T) {
+		rootDir := t.TempDir()
+		ownerID := uuid.New()
+		oldFQ1 := "dup_R2.fastq.gz"
+		oldFQ2 := "dup_R2.fastq.gz"
+		newFQ1 := "fixed_R1.fastq.gz"
+		newFQ2 := "dup_R2.fastq.gz"
+
+		sampleObj := testmodels.CreateMockSample()
+		sampleObj.UserID = ownerID
+		sampleObj.Fastq1 = &oldFQ1
+		sampleObj.Fastq2 = &oldFQ2
+		sampleObj.Fasta = nil
+
+		sampleDir := filepath.Join(rootDir, "uploads", "users", ownerID.String(),
+			"samples", sampleObj.ID.String())
+		assert.NoError(t, os.MkdirAll(sampleDir, 0755))
+		assert.NoError(t, os.WriteFile(filepath.Join(sampleDir, newFQ1), []byte("r1"), 0644))
+		assert.NoError(t, os.WriteFile(filepath.Join(sampleDir, newFQ2), []byte("r2"), 0644))
+
+		sampleRepo := &mocks.MockSampleRepository{
+			GetSampleByIDFunc: func(context.Context, uuid.UUID) (*models.Sample, error) {
+				return &sampleObj, nil
+			},
+			UpdateSampleFunc: func(context.Context, *models.Sample) error {
+				return nil
+			},
+		}
+
+		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
+			nil, nil, nil, rootDir, zap.NewNop())
+		err := svc.AttachFiles(context.Background(), sampleObj.ID, ownerID,
+			models.SampleAttachmentInput{Fastq1: &newFQ1, Fastq2: &newFQ2})
+
+		assert.NoError(t, err)
+		assert.FileExists(t, filepath.Join(sampleDir, newFQ1))
+		assert.FileExists(t, filepath.Join(sampleDir, newFQ2))
+	})
 }
 
 func TestGetSampleForUpload(t *testing.T) {

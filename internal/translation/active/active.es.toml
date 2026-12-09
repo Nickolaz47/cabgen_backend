@@ -517,6 +517,9 @@ other = "El archivo Fastq1 no fue enviado."
 [admin.sample.missingFastq2]
 other = "El archivo Fastq2 no fue enviado."
 
+[admin.sample.duplicateFastqFiles]
+other = "Los archivos Fastq1 y Fastq2 no pueden ser el mismo archivo."
+
 [admin.sample.missingFiles]
 other = "No se enviaron archivos para la carga."
 

@@ -2,7 +2,9 @@ package sample
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
+	"hash"
 	"io"
 	"net/http"
 	"os"
@@ -514,6 +516,9 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 
 	var attachmentInput models.SampleAttachmentInput
 	var saved []string
+	seenFastqFiles := make(map[string]struct{}, 2)
+	var fastq1Hash, fastq2Hash [sha256.Size]byte
+	var hasFastq1Hash, hasFastq2Hash bool
 	budget := config.MaxUploadSize
 
 	cleanup := func() {
@@ -568,6 +573,20 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			return
 		}
 
+		// Reject duplicate R1/R2 filenames before creating/overwriting on disk.
+		if formName == "fastq1" || formName == "fastq2" {
+			if _, exists := seenFastqFiles[fileName]; exists {
+				cleanup()
+				validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
+				c.JSON(http.StatusBadRequest, responses.APIResponse{
+					Error: responses.GetResponse(localizer,
+						responses.SampleDuplicateFastqFiles),
+				})
+				return
+			}
+			seenFastqFiles[fileName] = struct{}{}
+		}
+
 		dstPath := filepath.Join(uploadDir, fileName)
 		saved = append(saved, dstPath)
 
@@ -599,7 +618,15 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			content = gzipped
 		}
 
-		n, err := io.Copy(out, io.LimitReader(content, budget+1))
+		// Stream-hash FASTQ uploads to detect identical content without re-reading disk.
+		dst := io.Writer(out)
+		var hasher hash.Hash
+		if formName == "fastq1" || formName == "fastq2" {
+			hasher = sha256.New()
+			dst = io.MultiWriter(out, hasher)
+		}
+
+		n, err := io.Copy(dst, io.LimitReader(content, budget+1))
 		out.Close()
 
 		if err != nil {
@@ -634,11 +661,30 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 		switch formName {
 		case "fastq1":
 			attachmentInput.Fastq1 = &fileName
+			if hasher != nil {
+				copy(fastq1Hash[:], hasher.Sum(nil))
+				hasFastq1Hash = true
+			}
 		case "fastq2":
 			attachmentInput.Fastq2 = &fileName
+			if hasher != nil {
+				copy(fastq2Hash[:], hasher.Sum(nil))
+				hasFastq2Hash = true
+			}
 		case "fasta":
 			attachmentInput.Fasta = &fileName
 		}
+	}
+
+	// Catch identical R1/R2 contents even when uploaded under different filenames.
+	if hasFastq1Hash && hasFastq2Hash && fastq1Hash == fastq2Hash {
+		cleanup()
+		validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
+		c.JSON(http.StatusBadRequest, responses.APIResponse{
+			Error: responses.GetResponse(localizer,
+				responses.SampleDuplicateFastqFiles),
+		})
+		return
 	}
 
 	if err := h.Service.AttachFiles(c.Request.Context(),

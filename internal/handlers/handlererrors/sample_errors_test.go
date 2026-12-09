@@ -57,3 +57,9 @@ func TestHandleTableError(t *testing.T) {
 		})
 	}
 }
+
+func TestHandleSampleErrorDuplicateFastqFiles(t *testing.T) {
+	status, msg := handlererrors.HandleSampleError(services.ErrDuplicateFastqFiles)
+	assert.Equal(t, http.StatusBadRequest, status)
+	assert.Equal(t, responses.SampleDuplicateFastqFiles, msg)
+}

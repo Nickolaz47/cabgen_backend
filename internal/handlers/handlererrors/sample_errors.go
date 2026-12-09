@@ -36,6 +36,8 @@ func HandleSampleError(err error) (int, string) {
 		return http.StatusBadRequest, responses.SampleMissingFastq1
 	case errors.Is(err, services.ErrMissingFastq2):
 		return http.StatusBadRequest, responses.SampleMissingFastq2
+	case errors.Is(err, services.ErrDuplicateFastqFiles):
+		return http.StatusBadRequest, responses.SampleDuplicateFastqFiles
 	case errors.Is(err, services.ErrMissingFiles):
 		return http.StatusBadRequest, responses.SampleMissingFiles
 	default:
