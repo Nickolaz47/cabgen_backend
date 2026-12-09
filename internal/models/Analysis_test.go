@@ -59,6 +59,47 @@ func TestAnalysisToResponseTranslation(t *testing.T) {
 			*result.ErrorMessage)
 	})
 
+	t.Run("Translates all new user input and timeout errors", func(t *testing.T) {
+		cases := []struct {
+			err  error
+			lang string
+			want string
+		}{
+			{pipeline.ErrMismatchedReadPairs, "pt",
+				"Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento."},
+			{pipeline.ErrMismatchedReadPairs, "es",
+				"Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento."},
+			{pipeline.ErrReadsTooShort, "en",
+				"The sequencing reads are too short for genome assembly."},
+			{pipeline.ErrReadsTooShort, "pt",
+				"Os reads enviados são curtos demais para a montagem do genoma."},
+			{pipeline.ErrEmptyAssembly, "es",
+				"El ensamblaje del genoma no produjo contigs. Verifique la calidad y la cobertura de los reads."},
+			{pipeline.ErrInvalidFasta, "pt",
+				"O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados."},
+			{pipeline.ErrNoGenesFound, "es",
+				"No se identificaron genes bacterianos en el genoma. Verifique que el archivo subido corresponda a un genoma bacteriano."},
+			{pipeline.ErrAnalysisTimeout, "en",
+				"The analysis exceeded the execution time limit. Please create a new analysis or contact support."},
+			{pipeline.ErrAnalysisTimeout, "pt",
+				"A análise excedeu o tempo limite de execução. Crie uma nova análise ou entre em contato com o suporte."},
+			{pipeline.ErrAnalysisTimeout, "es",
+				"El análisis excedió el límite de tiempo de ejecución. Cree un nuevo análisis o póngase en contacto con el soporte."},
+			{pipeline.ErrUnknownAnalysisType, "en", "Unknown analysis type."},
+			{pipeline.ErrUnknownAnalysisType, "pt", "Tipo de análise desconhecido."},
+			{pipeline.ErrUnknownAnalysisType, "es", "Tipo de análisis desconocido."},
+		}
+		for _, tc := range cases {
+			msg := tc.err.Error()
+			mock := testmodels.CreateMockAnalysis()
+			mock.ErrorMessage = &msg
+
+			result := mock.ToResponse(tc.lang)
+			assert.NotNil(t, result.ErrorMessage)
+			assert.Equal(t, tc.want, *result.ErrorMessage)
+		}
+	})
+
 	t.Run("Unknown error stays as-is", func(t *testing.T) {
 		msg := "some unexpected error"
 		mock := testmodels.CreateMockAnalysis()

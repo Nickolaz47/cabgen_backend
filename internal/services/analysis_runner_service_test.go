@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -1623,5 +1624,246 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 		assert.Equal(t, models.AnalysisStatusDone, updated.Status)
 		assert.Nil(t, updated.ResultsZipPath)
 		assert.GreaterOrEqual(t, logs.Len(), 1)
+	})
+
+	t.Run("Unwraps user errors and classifies timeout vs infra", func(t *testing.T) {
+		tests := []struct {
+			name    string
+			ctxFn   func() context.Context
+			setup   func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline
+			wantMsg string
+		}{
+			{
+				name: "FastQC wrapped corrupted input unwraps to bare sentinel",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeFastQC
+					fq1, fq2 := "r1.fq", "r2.fq"
+					mock.Sample.Fastq1, mock.Sample.Fastq2 = &fq1, &fq2
+					return &mocks.MockCabgenPipeline{
+						RunFastQCFunc: func(context.Context, string, string, string) (string, string, error) {
+							return "", "", fmt.Errorf("%w: command 'fastqc' failed. Error: ZLIB EOF",
+								pipeline.ErrCorruptedInput)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrCorruptedInput.Error(),
+			},
+			{
+				name: "Unicycler wrapped missing file unwraps without leaking path",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					fq1, fq2 := "r1.fq", "r2.fq"
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = &fq1, &fq2, nil
+					return &mocks.MockCabgenPipeline{
+						RunUnicyclerFunc: func(context.Context, int, string, string, string, string, string) (string, error) {
+							return "", fmt.Errorf("%w: Error: could not find /app/uploads/r2.fastq.gz",
+								pipeline.ErrFileNotFound)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrFileNotFound.Error(),
+			},
+			{
+				name: "Bakta wrapped invalid fasta unwraps",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					relFasta := createTestFasta(t, rootDir, mock.UserID, mock.SampleID, "contigs.fasta", ">seq1\nATCG\n")
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, &relFasta
+					return &mocks.MockCabgenPipeline{
+						RunBaktaFunc: func(context.Context, int, string, string) error {
+							return fmt.Errorf("%w: duplicate contig id", pipeline.ErrInvalidFasta)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrInvalidFasta.Error(),
+			},
+			{
+				name: "CheckM2 wrapped no genes found unwraps",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					relFasta := createTestFasta(t, rootDir, mock.UserID, mock.SampleID, "contigs.fasta", ">seq1\nATCG\n")
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, &relFasta
+					return &mocks.MockCabgenPipeline{
+						RunCheckM2Func: func(context.Context, int, string, string) (*pipeline.CheckM2Result, error) {
+							return nil, fmt.Errorf("%w: Empty checkm2 result", pipeline.ErrNoGenesFound)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrNoGenesFound.Error(),
+			},
+			{
+				name: "Kraken2 wrapped empty reads unwraps",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					relFasta := createTestFasta(t, rootDir, mock.UserID, mock.SampleID, "contigs.fasta", ">seq1\nATCG\n")
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, &relFasta
+					return &mocks.MockCabgenPipeline{
+						RunKraken2Func: func(context.Context, int, string, string) (*pipeline.KrakenSpecies, *pipeline.KrakenSpecies, error) {
+							return nil, nil, fmt.Errorf("%w: Empty Kraken report", pipeline.ErrEmptyReads)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrEmptyReads.Error(),
+			},
+			{
+				name: "ABRicate wrapped invalid fasta unwraps",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					relFasta := createTestFasta(t, rootDir, mock.UserID, mock.SampleID, "contigs.fasta", ">seq1\nATCG\n")
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, &relFasta
+					return &mocks.MockCabgenPipeline{
+						RunAbricateFunc: func(context.Context, int, string, string, string) error {
+							return fmt.Errorf("%w: invalid fasta", pipeline.ErrInvalidFasta)
+						},
+					}
+				},
+				wantMsg: pipeline.ErrInvalidFasta.Error(),
+			},
+			{
+				name: "Genome with no input files returns ErrFileNotFound",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, nil
+					return &mocks.MockCabgenPipeline{}
+				},
+				wantMsg: pipeline.ErrFileNotFound.Error(),
+			},
+			{
+				name: "Context deadline exceeded becomes ErrAnalysisTimeout",
+				ctxFn: func() context.Context {
+					dCtx, cancel := context.WithDeadline(context.Background(),
+						time.Now().Add(-time.Second))
+					defer cancel()
+					return dCtx
+				},
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					fq1, fq2 := "r1.fq", "r2.fq"
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = &fq1, &fq2, nil
+					return &mocks.MockCabgenPipeline{
+						RunUnicyclerFunc: func(context.Context, int, string, string, string, string, string) (string, error) {
+							return "", errors.New("signal: killed")
+						},
+					}
+				},
+				wantMsg: pipeline.ErrAnalysisTimeout.Error(),
+			},
+			{
+				name: "Infra error falls back to standard step error",
+				setup: func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline {
+					mock.Type = models.AnalysisTypeGenome
+					fq1, fq2 := "r1.fq", "r2.fq"
+					mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = &fq1, &fq2, nil
+					return &mocks.MockCabgenPipeline{
+						RunUnicyclerFunc: func(context.Context, int, string, string, string, string, string) (string, error) {
+							return "", errors.New("Command 'unicycler' failed: MemoryError: Cannot allocate memory")
+						},
+					}
+				},
+				wantMsg: pipeline.ErrUnicycler.Error(),
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				rootDir := t.TempDir()
+				mock := testmodels.CreateMockAnalysis()
+				mock.Status = models.AnalysisStatusPending
+				pl := tc.setup(rootDir, &mock)
+
+				runCtx := ctx
+				if tc.ctxFn != nil {
+					runCtx = tc.ctxFn()
+				}
+
+				updated := (*models.Analysis)(nil)
+				repo := newRepo(&updated, mock)
+
+				svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+					&mocks.MockTaskQueue{}, zap.NewNop(), rootDir)
+				err := svc.Run(runCtx, mock.ID)
+
+				assert.ErrorIs(t, err, pipeline.ErrAnalysisRun)
+				if assert.NotNil(t, updated) {
+					assert.Equal(t, models.AnalysisStatusFailed, updated.Status)
+					if assert.NotNil(t, updated.ErrorMessage) {
+						assert.Equal(t, tc.wantMsg, *updated.ErrorMessage)
+					}
+				}
+			})
+		}
+	})
+
+	t.Run("Error - FastQC UpdateAnalysis DB Error Returns ErrFastQC", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeFastQC
+		mock.Status = models.AnalysisStatusPending
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1, mock.Sample.Fastq2 = &fq1, &fq2
+
+		var calls int
+		var updated *models.Analysis
+		repo := &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(_ context.Context, a *models.Analysis) error {
+				calls++
+				if calls == 3 {
+					return errors.New("db write error")
+				}
+				cp := *a
+				updated = &cp
+				return nil
+			},
+		}
+		pl := &mocks.MockCabgenPipeline{
+			RunFastQCFunc: func(context.Context, string, string, string) (string, string, error) {
+				return "out1.html", "out2.html", nil
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+			&mocks.MockTaskQueue{}, zap.NewNop(), rootDir)
+		err := svc.Run(ctx, mock.ID)
+
+		assert.ErrorIs(t, err, pipeline.ErrAnalysisRun)
+		if assert.NotNil(t, updated) {
+			assert.Equal(t, models.AnalysisStatusFailed, updated.Status)
+			if assert.NotNil(t, updated.ErrorMessage) {
+				assert.Equal(t, pipeline.ErrFastQC.Error(), *updated.ErrorMessage)
+			}
+		}
+	})
+
+	t.Run("Error - Genome CopyFile Failure Returns ErrPrepareFolders", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeGenome
+		mock.Status = models.AnalysisStatusPending
+		fastaName := "contigs.fasta"
+		mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = nil, nil, &fastaName
+
+		// Creating a directory at the FASTA path makes os.Stat pass and CopyFile fail.
+		fastaDir := filepath.Join(rootDir, "uploads", "users",
+			mock.UserID.String(), "samples", mock.SampleID.String(), fastaName)
+		assert.NoError(t, os.MkdirAll(fastaDir, 0755))
+
+		updated := (*models.Analysis)(nil)
+		repo := newRepo(&updated, mock)
+
+		svc := services.NewAnalysisRunnerService(repo, &mocks.MockCabgenPipeline{},
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(), rootDir)
+		err := svc.Run(ctx, mock.ID)
+
+		assert.ErrorIs(t, err, pipeline.ErrAnalysisRun)
+		if assert.NotNil(t, updated) {
+			assert.Equal(t, models.AnalysisStatusFailed, updated.Status)
+			if assert.NotNil(t, updated.ErrorMessage) {
+				assert.Equal(t, pipeline.ErrPrepareFolders.Error(), *updated.ErrorMessage)
+			}
+		}
 	})
 }

@@ -5,19 +5,25 @@ import (
 	"fmt"
 	"io"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 )
 
 type mockCmd struct {
 	runFunc func() error
+	stdout  string
 	stderr  string
 }
 
-func (m *mockCmd) Start() error          { return nil }
-func (m *mockCmd) Run() error            { return m.runFunc() }
-func (m *mockCmd) Wait() error           { return nil }
-func (m *mockCmd) SetStdout(w io.Writer) {}
+func (m *mockCmd) Start() error { return nil }
+func (m *mockCmd) Run() error   { return m.runFunc() }
+func (m *mockCmd) Wait() error  { return nil }
+func (m *mockCmd) SetStdout(w io.Writer) {
+	if m.stdout != "" {
+		_, _ = w.Write([]byte(m.stdout))
+	}
+}
 func (m *mockCmd) SetStderr(w io.Writer) {
 	if m.stderr != "" {
 		_, _ = w.Write([]byte(m.stderr))
@@ -510,5 +516,207 @@ func TestBuildMLSTCmd(t *testing.T) {
 
 	t.Run("Empty threads", func(t *testing.T) {
 		assert.Nil(t, runner.BuildMLSTCmd("mlst", "", "contigs.fa", "out.txt"))
+	})
+}
+
+func TestClassifyToolErrorAndExtractUserError(t *testing.T) {
+	tests := []struct {
+		name   string
+		tool   string
+		runErr error
+		stdout string
+		stderr string
+		want   error
+	}{
+		{
+			name:   "Unicycler missing read file (exact prod log)",
+			tool:   "/opt/conda/bin/unicycler",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Error: could not find /app/uploads/users/u1/samples/s1/r2.fastq.gz\n",
+			want:   ErrFileNotFound,
+		},
+		{
+			name:   "Unicycler/SPAdes mismatched read pairs in stdout",
+			tool:   "unicycler",
+			runErr: fmt.Errorf("exit status 1"),
+			stdout: "== Error == unequal number of reads in left and right files",
+			want:   ErrMismatchedReadPairs,
+		},
+		{
+			name:   "SPAdes reads too short for k-mer",
+			tool:   "unicycler",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Error: k-mer length 127 is larger than read length 100",
+			want:   ErrReadsTooShort,
+		},
+		{
+			name:   "Unicycler empty assembly",
+			tool:   "unicycler",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Error: SPAdes failed to produce any contigs",
+			want:   ErrEmptyAssembly,
+		},
+		{
+			name:   "Unicycler Python truncated gzip",
+			tool:   "unicycler",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "gzip.BadGzipFile: Compressed file ended before the end-of-stream marker was reached",
+			want:   ErrCorruptedInput,
+		},
+		{
+			name:   "FastQC silent failure on exit 0 - bad header",
+			tool:   "fastqc",
+			runErr: nil,
+			stderr: "Failed to process file r1.fq\nuk.ac.babraham.FastQC.Sequence.SequenceFormatException: ID line didn't start with '@'",
+			want:   ErrInvalidFormat,
+		},
+		{
+			name:   "FastQC silent failure on exit 0 - corrupted ZLIB",
+			tool:   "fastqc",
+			runErr: nil,
+			stderr: "Failed to process file r1.fq.gz\njava.io.EOFException: Unexpected end of ZLIB input stream",
+			want:   ErrCorruptedInput,
+		},
+		{
+			name:   "FastQC silent failure on exit 0 - unrecognized",
+			tool:   "fastqc",
+			runErr: nil,
+			stderr: "Failed to process file r1.fq due to unknown Java error",
+			want:   nil,
+		},
+		{
+			name:   "FastQC invalid quality encoding",
+			tool:   "fastqc",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Couldn't guess quality encoding for r1.fq",
+			want:   ErrInvalidFormat,
+		},
+		{
+			name:   "FastQC truncated fastq entry",
+			tool:   "fastqc",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Ran out of data in the middle of a fastq entry",
+			want:   ErrCorruptedInput,
+		},
+		{
+			name:   "Bakta duplicate contig header in stdout",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 1"),
+			stdout: "ERROR: Duplicate sequence ID 'contig_1' found in FASTA",
+			want:   ErrInvalidFasta,
+		},
+		{
+			name:   "Bakta invalid nucleotide character",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "Invalid character found in sequence",
+			want:   ErrInvalidFasta,
+		},
+		{
+			name:   "CheckM2 no bacterial proteins",
+			tool:   "checkm2",
+			runErr: fmt.Errorf("exit status 1"),
+			stdout: "ERROR: No proteins predicted for genome; Prodigal failed",
+			want:   ErrNoGenesFound,
+		},
+		{
+			name:   "Kraken2 empty input sequences",
+			tool:   "kraken2",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "kraken2: input file contains 0 sequences",
+			want:   ErrEmptyReads,
+		},
+		{
+			name:   "Kraken2 unrecognized file format",
+			tool:   "kraken2",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "kraken2: unrecognized file format",
+			want:   ErrInvalidFormat,
+		},
+		{
+			name:   "ABRicate invalid FASTA via sh",
+			tool:   "sh",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "ERROR: Input is not a valid FASTA file",
+			want:   ErrInvalidFasta,
+		},
+		{
+			name:   "Command deadline exceeded error",
+			tool:   "bakta",
+			runErr: context.DeadlineExceeded,
+			want:   ErrAnalysisTimeout,
+		},
+		{
+			name:   "Infra error OOM not classified",
+			tool:   "spades",
+			runErr: fmt.Errorf("signal: killed"),
+			stderr: "MemoryError: Cannot allocate memory (std::bad_alloc)",
+			want:   nil,
+		},
+		{
+			name:   "Infra error disk full not classified",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "OSError: [Errno 28] No space left on device",
+			want:   nil,
+		},
+		{
+			name:   "Internal crash not classified",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 139"),
+			stderr: "Segmentation fault (core dumped)",
+			want:   nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			runner := NewToolRunner(&mockCommander{
+				cmdFunc: func(context.Context, string, ...string) Cmd {
+					return &mockCmd{
+						stdout: tt.stdout,
+						stderr: tt.stderr,
+						runFunc: func() error {
+							return tt.runErr
+						},
+					}
+				},
+			})
+
+			_, err := runner.Run(context.Background(), []string{tt.tool, "arg1"})
+			assert.Error(t, err)
+			if tt.want == nil {
+				assert.Nil(t, ExtractUserError(err))
+			} else {
+				assert.ErrorIs(t, err, tt.want)
+				assert.Equal(t, tt.want, ExtractUserError(err))
+			}
+		})
+	}
+
+	t.Run("Timeout from expired context deadline", func(t *testing.T) {
+		ctx, cancel := context.WithDeadline(context.Background(),
+			time.Now().Add(-time.Second))
+		defer cancel()
+
+		runner := NewToolRunner(&mockCommander{
+			cmdFunc: func(context.Context, string, ...string) Cmd {
+				return &mockCmd{
+					runFunc: func() error {
+						return fmt.Errorf("signal: killed")
+					},
+				}
+			},
+		})
+
+		_, err := runner.Run(ctx, []string{"unicycler", "-1", "r1.fq"})
+		assert.ErrorIs(t, err, ErrAnalysisTimeout)
+		assert.Equal(t, ErrAnalysisTimeout, ExtractUserError(err))
+	})
+
+	t.Run("ExtractUserError returns nil for nil and untyped errors", func(t *testing.T) {
+		assert.Nil(t, ExtractUserError(nil))
+		assert.Nil(t, ExtractUserError(fmt.Errorf("unexpected error")))
+		assert.Equal(t, ErrReadsTooShort, ExtractUserError(ErrReadsTooShort))
 	})
 }

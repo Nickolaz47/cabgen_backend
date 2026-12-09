@@ -3,6 +3,7 @@ package pipeline
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -174,36 +175,38 @@ func (r *toolRunner) Run(ctx context.Context, args []string) (string, error) {
 	cmd.SetStdout(&stdout)
 	cmd.SetStderr(&stderr)
 
-	if err := cmd.Run(); err != nil {
-		stderrStr := stderr.String()
-		if userErr := classifyToolError(stderrStr); userErr != nil {
+	err := cmd.Run()
+	stdoutStr := stdout.String()
+	stderrStr := stderr.String()
+
+	if err != nil {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) ||
+			errors.Is(err, context.DeadlineExceeded) {
+			return "", fmt.Errorf(
+				"%w: command '%s' timed out. Output: %s. Error: %s",
+				ErrAnalysisTimeout, strings.Join(args, " "), stdoutStr, stderrStr)
+		}
+		if userErr := classifyToolError(stdoutStr, stderrStr); userErr != nil {
 			return "", fmt.Errorf(
 				"%w: command '%s' failed. Output: %s. Error: %s",
-				userErr, strings.Join(args, " "), stdout.String(), stderrStr)
+				userErr, strings.Join(args, " "), stdoutStr, stderrStr)
 		}
 		return "", fmt.Errorf(
 			"Command '%s' failed with return code %w. Output: %s. Error: %s",
-			strings.Join(args, " "), err, stdout.String(), stderrStr)
+			strings.Join(args, " "), err, stdoutStr, stderrStr)
 	}
 
-	return stdout.String(), nil
-}
-
-func classifyToolError(stderr string) error {
-	s := strings.ToLower(stderr)
-	switch {
-	case strings.Contains(s, "no such file or directory"):
-		return ErrFileNotFound
-	case strings.Contains(s, "corrupt"),
-		strings.Contains(s, "truncated"):
-		return ErrCorruptedInput
-	case strings.Contains(s, "invalid") &&
-		(strings.Contains(s, "format") ||
-			strings.Contains(s, "file") ||
-			strings.Contains(s, "fastq") ||
-			strings.Contains(s, "fasta")):
-		return ErrInvalidFormat
-	default:
-		return nil
+	// FastQC can print "Failed to process file ..." to stderr and exit 0.
+	if strings.Contains(strings.ToLower(stderrStr), "failed to process file") {
+		if userErr := classifyToolError(stdoutStr, stderrStr); userErr != nil {
+			return "", fmt.Errorf(
+				"%w: command '%s' failed. Output: %s. Error: %s",
+				userErr, strings.Join(args, " "), stdoutStr, stderrStr)
+		}
+		return "", fmt.Errorf(
+			"Command '%s' failed silently. Output: %s. Error: %s",
+			strings.Join(args, " "), stdoutStr, stderrStr)
 	}
+
+	return stdoutStr, nil
 }

@@ -29,7 +29,7 @@ func ParseCheckM2(filePath string) (*CheckM2Result, error) {
 		if err := scanner.Err(); err != nil {
 			return nil, fmt.Errorf("Error reading checkm2 file: %v", err)
 		}
-		return nil, errors.New("Empty checkm2 result")
+		return nil, fmt.Errorf("%w: Empty checkm2 result", ErrNoGenesFound)
 	}
 
 	columns := make(map[string]int)
@@ -67,7 +67,8 @@ func ParseCheckM2(filePath string) (*CheckM2Result, error) {
 		}, nil
 	}
 
-	return nil, errors.New("No valid data found in checkm2 result")
+	return nil, fmt.Errorf("%w: No valid data found in checkm2 result",
+		ErrNoGenesFound)
 }
 
 func ParseFastANI(filePath string) (string, error) {

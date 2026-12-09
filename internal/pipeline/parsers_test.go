@@ -59,6 +59,7 @@ func TestParseCheckM2(t *testing.T) {
 
 		result, err := ParseCheckM2(path)
 		assert.Error(t, err)
+		assert.ErrorIs(t, err, ErrNoGenesFound)
 		assert.Nil(t, result)
 		assert.Contains(t, err.Error(), "Empty checkm2 result")
 	})
@@ -68,6 +69,7 @@ func TestParseCheckM2(t *testing.T) {
 
 		result, err := ParseCheckM2(path)
 		assert.Error(t, err)
+		assert.ErrorIs(t, err, ErrNoGenesFound)
 		assert.Nil(t, result)
 		assert.Contains(t, err.Error(), "No valid data found in checkm2 result")
 	})

@@ -177,6 +177,7 @@ func TestKrakenSpeciesCounter(t *testing.T) {
 
 		first, second, err := KrakenSpeciesCounter(path)
 		assert.Error(t, err)
+		assert.ErrorIs(t, err, ErrEmptyReads)
 		assert.Nil(t, first)
 		assert.Nil(t, second)
 		assert.ErrorContains(t, err, "Empty Kraken report")

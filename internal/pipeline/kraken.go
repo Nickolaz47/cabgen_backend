@@ -2,7 +2,6 @@ package pipeline
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -27,7 +26,7 @@ func KrakenSpeciesCounter(krakenReport string) (*KrakenSpecies, *KrakenSpecies,
 	br := bufio.NewReader(file)
 	_, err = br.Peek(1)
 	if err == io.EOF {
-		return nil, nil, errors.New("Empty Kraken report")
+		return nil, nil, fmt.Errorf("%w: Empty Kraken report", ErrEmptyReads)
 	}
 
 	scanner := bufio.NewScanner(br)

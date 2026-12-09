@@ -116,7 +116,14 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 		"fastq", "",
 	)
 	if !ok {
-		return fmt.Errorf("fastq1 file not found: %s", *analysis.Sample.Fastq1)
+		s.Logger.Error("Failed FastQC step - file not found",
+			logging.ServiceLogging(ctx,
+				"AnalysisRunnerService", "runFastQC",
+				logging.MissingFileError,
+				fmt.Errorf("fastq1 file not found: %s", *analysis.Sample.Fastq1),
+				zap.String("analysis_id", analysis.ID.String()),
+			)...)
+		return pipeline.ErrFileNotFound
 	}
 	fastq2Path, ok := utils.ResolveSampleFilePath(
 		s.RootDir,
@@ -126,7 +133,14 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 		"fastq", "",
 	)
 	if !ok {
-		return fmt.Errorf("fastq2 file not found: %s", *analysis.Sample.Fastq2)
+		s.Logger.Error("Failed FastQC step - file not found",
+			logging.ServiceLogging(ctx,
+				"AnalysisRunnerService", "runFastQC",
+				logging.MissingFileError,
+				fmt.Errorf("fastq2 file not found: %s", *analysis.Sample.Fastq2),
+				zap.String("analysis_id", analysis.ID.String()),
+			)...)
+		return pipeline.ErrFileNotFound
 	}
 
 	fastqc1, fastqc2, err := s.Pipeline.RunFastQC(
@@ -138,8 +152,8 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 				logging.AnalysisRunError, err,
 				zap.String("analysis_id", analysis.ID.String()),
 			)...)
-		if isInputError(err) {
-			return err
+		if userErr := pipeline.ExtractUserError(err); userErr != nil {
+			return userErr
 		}
 		return pipeline.ErrFastQC
 	}
@@ -153,7 +167,7 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 				logging.DatabaseError, err,
 				zap.String("analysis_id", analysis.ID.String()),
 			)...)
-		return ErrInternal
+		return pipeline.ErrFastQC
 	}
 
 	return nil
@@ -197,7 +211,13 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 				filepath.Base(*analysis.Sample.Fasta))
 			if resolved != dst {
 				if err := utils.CopyFile(resolved, dst); err != nil {
-					return fmt.Errorf("failed to prepare assembly: %w", err)
+					s.Logger.Error("Failed to copy assembly for genome step",
+						logging.ServiceLogging(ctx,
+							"AnalysisRunnerService", "runGenome",
+							logging.CopyFileError, err,
+							zap.String("analysis_id", analysis.ID.String()),
+						)...)
+					return pipeline.ErrPrepareFolders
 				}
 			}
 			assemblyPath = &dst
@@ -216,7 +236,14 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			"fastq", "",
 		)
 		if !ok {
-			return fmt.Errorf("fastq1 file not found: %s", *analysis.Sample.Fastq1)
+			s.Logger.Error("Failed Genome step - file not found",
+				logging.ServiceLogging(ctx,
+					"AnalysisRunnerService", "runGenome",
+					logging.MissingFileError,
+					fmt.Errorf("fastq1 file not found: %s", *analysis.Sample.Fastq1),
+					zap.String("analysis_id", analysis.ID.String()),
+				)...)
+			return pipeline.ErrFileNotFound
 		}
 		fastq2Path, ok := utils.ResolveSampleFilePath(
 			s.RootDir,
@@ -226,7 +253,14 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			"fastq", "",
 		)
 		if !ok {
-			return fmt.Errorf("fastq2 file not found: %s", *analysis.Sample.Fastq2)
+			s.Logger.Error("Failed Genome step - file not found",
+				logging.ServiceLogging(ctx,
+					"AnalysisRunnerService", "runGenome",
+					logging.MissingFileError,
+					fmt.Errorf("fastq2 file not found: %s", *analysis.Sample.Fastq2),
+					zap.String("analysis_id", analysis.ID.String()),
+				)...)
+			return pipeline.ErrFileNotFound
 		}
 
 		assemblyOutPath := fmt.Sprintf("%s_assembly.fasta",
@@ -242,8 +276,8 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 					logging.AnalysisRunError, err,
 					zap.String("analysis_id", analysis.ID.String()),
 				)...)
-			if isInputError(err) {
-				return err
+			if userErr := pipeline.ExtractUserError(err); userErr != nil {
+				return userErr
 			}
 			return pipeline.ErrUnicycler
 		}
@@ -262,7 +296,14 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 	}
 
 	if assemblyPath == nil {
-		return fmt.Errorf("no input files: need FASTA or FASTQ pair")
+		s.Logger.Error("Failed Genome step - no input files",
+			logging.ServiceLogging(ctx,
+				"AnalysisRunnerService", "runGenome",
+				logging.MissingFileError,
+				fmt.Errorf("no input files: need FASTA or FASTQ pair"),
+				zap.String("analysis_id", analysis.ID.String()),
+			)...)
+		return pipeline.ErrFileNotFound
 	}
 
 	baktaOutDir := filepath.Join(folders.AssemblyDir, "bakta")
@@ -275,8 +316,8 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 				logging.AnalysisRunError, err,
 				zap.String("analysis_id", analysis.ID.String()),
 			)...)
-		if isInputError(err) {
-			return err
+		if userErr := pipeline.ExtractUserError(err); userErr != nil {
+			return userErr
 		}
 		return pipeline.ErrBakta
 	}
@@ -292,6 +333,9 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 				logging.AnalysisRunError, err,
 				zap.String("analysis_id", analysis.ID.String()),
 			)...)
+		if userErr := pipeline.ExtractUserError(err); userErr != nil {
+			return userErr
+		}
 		return pipeline.ErrCheckM2
 	}
 
@@ -313,6 +357,9 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 				logging.AnalysisRunError, err,
 				zap.String("analysis_id", analysis.ID.String()),
 			)...)
+		if userErr := pipeline.ExtractUserError(err); userErr != nil {
+			return userErr
+		}
 		return pipeline.ErrKraken2
 	}
 
@@ -376,6 +423,9 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 					zap.String("analysis_id", analysis.ID.String()),
 					zap.String("db", db),
 				)...)
+			if userErr := pipeline.ExtractUserError(err); userErr != nil {
+				return userErr
+			}
 			return pipeline.ErrAbricate
 		}
 
@@ -424,8 +474,14 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			"fastq", "",
 		)
 		if !ok {
-			return fmt.Errorf("fastq1 file not found: %s",
-				*analysis.Sample.Fastq1)
+			s.Logger.Error("Failed Genome step - Coverage file not found",
+				logging.ServiceLogging(ctx,
+					"AnalysisRunnerService", "runGenome",
+					logging.MissingFileError,
+					fmt.Errorf("fastq1 file not found: %s", *analysis.Sample.Fastq1),
+					zap.String("analysis_id", analysis.ID.String()),
+				)...)
+			return pipeline.ErrFileNotFound
 		}
 		fastq2Path, ok := utils.ResolveSampleFilePath(
 			s.RootDir,
@@ -435,8 +491,14 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			"fastq", "",
 		)
 		if !ok {
-			return fmt.Errorf("fastq2 file not found: %s",
-				*analysis.Sample.Fastq2)
+			s.Logger.Error("Failed Genome step - Coverage file not found",
+				logging.ServiceLogging(ctx,
+					"AnalysisRunnerService", "runGenome",
+					logging.MissingFileError,
+					fmt.Errorf("fastq2 file not found: %s", *analysis.Sample.Fastq2),
+					zap.String("analysis_id", analysis.ID.String()),
+				)...)
+			return pipeline.ErrFileNotFound
 		}
 		coverage, err := pipeline.CalculateCoverage(
 			fastq1Path, fastq2Path, int64(genomeSize))
@@ -678,6 +740,10 @@ func (s *analysisRunnerService) Run(ctx context.Context,
 		}
 	}
 
+	if runErr != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		runErr = pipeline.ErrAnalysisTimeout
+	}
+
 	// Detach from task deadline so finalize + email survive a timeout kill.
 	ctx = context.WithoutCancel(ctx)
 
@@ -737,11 +803,4 @@ func (s *analysisRunnerService) Run(ctx context.Context,
 	)
 
 	return nil
-}
-
-func isInputError(err error) bool {
-	return errors.Is(err, pipeline.ErrCorruptedInput) ||
-		errors.Is(err, pipeline.ErrEmptyReads) ||
-		errors.Is(err, pipeline.ErrInvalidFormat) ||
-		errors.Is(err, pipeline.ErrFileNotFound)
 }

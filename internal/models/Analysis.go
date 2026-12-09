@@ -33,6 +33,36 @@ var errorMessageTranslations = map[error]map[string]string{
 		"pt": "Formato de arquivo inválido.",
 		"es": "Formato de archivo inválido.",
 	},
+	pipeline.ErrMismatchedReadPairs: {
+		"en": "The R1 and R2 read files are mismatched or incomplete. Verify that both paired-end files belong to the same sequencing run.",
+		"pt": "Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento.",
+		"es": "Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento.",
+	},
+	pipeline.ErrReadsTooShort: {
+		"en": "The sequencing reads are too short for genome assembly.",
+		"pt": "Os reads enviados são curtos demais para a montagem do genoma.",
+		"es": "Los reads enviados son demasiado cortos para el ensamblaje del genoma.",
+	},
+	pipeline.ErrEmptyAssembly: {
+		"en": "Genome assembly produced no contigs. Check read quality and sequencing depth.",
+		"pt": "A montagem do genoma não produziu contigs. Verifique a qualidade e a cobertura dos reads.",
+		"es": "El ensamblaje del genoma no produjo contigs. Verifique la calidad y la cobertura de los reads.",
+	},
+	pipeline.ErrInvalidFasta: {
+		"en": "The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers.",
+		"pt": "O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados.",
+		"es": "El archivo FASTA no es válido, está vacío o contiene secuencias inválidas o encabezados duplicados.",
+	},
+	pipeline.ErrNoGenesFound: {
+		"en": "No bacterial genes were identified in the genome. Verify that the uploaded file is a bacterial genome assembly.",
+		"pt": "Nenhum gene bacteriano foi identificado no genoma. Verifique se o arquivo enviado corresponde a um genoma bacteriano.",
+		"es": "No se identificaron genes bacterianos en el genoma. Verifique que el archivo subido corresponda a un genoma bacteriano.",
+	},
+	pipeline.ErrAnalysisTimeout: {
+		"en": "The analysis exceeded the execution time limit. Please create a new analysis or contact support.",
+		"pt": "A análise excedeu o tempo limite de execução. Crie uma nova análise ou entre em contato com o suporte.",
+		"es": "El análisis excedió el límite de tiempo de ejecución. Cree un nuevo análisis o póngase en contacto con el soporte.",
+	},
 	pipeline.ErrFastQC: {
 		"en": "The FastQC step failed. Create a new analysis.",
 		"pt": "A etapa do FastQC falhou. Crie uma nova análise.",
@@ -72,6 +102,11 @@ var errorMessageTranslations = map[error]map[string]string{
 		"en": "Folder preparation failed. Create a new analysis.",
 		"pt": "Falha ao preparar os arquivos da análise. Crie uma nova análise.",
 		"es": "Error al preparar los archivos del análisis. Cree un nuevo análisis.",
+	},
+	pipeline.ErrUnknownAnalysisType: {
+		"en": "Unknown analysis type.",
+		"pt": "Tipo de análise desconhecido.",
+		"es": "Tipo de análisis desconocido.",
 	},
 }
 
