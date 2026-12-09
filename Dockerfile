@@ -3,22 +3,11 @@ FROM golang:1.26-alpine AS builder
 
 WORKDIR /app
 
-# Dependencies
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Source code
-COPY internal/ ./internal
-COPY cmd/ ./cmd
 COPY . .
 
-# Tests
-RUN adduser -D testuser && chown -R testuser /app
-USER testuser
-RUN CGO_ENABLED=0 go test -v ./...
-
-# Compilation
-USER root
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o api ./cmd/server
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o worker-email ./cmd/worker-email
 

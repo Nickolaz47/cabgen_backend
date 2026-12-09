@@ -3,8 +3,10 @@ package repositories
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"gorm.io/gorm"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type PasswordResetRepository interface {
@@ -14,27 +16,62 @@ type PasswordResetRepository interface {
 }
 
 type passwordResetRepository struct {
-	db *gorm.DB
+	DB db.Database
 }
 
-func NewPasswordResetRepo(db *gorm.DB) PasswordResetRepository {
-	return &passwordResetRepository{db: db}
+func NewPasswordResetRepo(db db.Database) PasswordResetRepository {
+	return &passwordResetRepository{DB: db}
+}
+
+func (r *passwordResetRepository) toDomain(
+	sqlcModel sqlc.PasswordReset) models.PasswordReset {
+	return models.PasswordReset{
+		ID:        sqlcModel.ID,
+		Email:     sqlcModel.Email,
+		Token:     sqlcModel.Token,
+		ExpiresAt: sqlcModel.ExpiresAt.Time,
+		CreatedAt: sqlcModel.CreatedAt.Time,
+	}
 }
 
 func (r *passwordResetRepository) CreateToken(ctx context.Context,
 	reset *models.PasswordReset) error {
-	return r.db.WithContext(ctx).Create(reset).Error
+	queries := r.DB.Queries()
+
+	created, err := queries.CreatePasswordResetToken(ctx,
+		sqlc.CreatePasswordResetTokenParams{
+			ID:        nullUUID(reset.ID),
+			Email:     reset.Email,
+			Token:     reset.Token,
+			ExpiresAt: pgtype.Timestamptz{Time: reset.ExpiresAt, Valid: true},
+		})
+	if err != nil {
+		return err
+	}
+
+	reset.ID = created.ID
+	reset.CreatedAt = created.CreatedAt.Time
+
+	return nil
 }
 
 func (r *passwordResetRepository) GetByToken(ctx context.Context,
 	token string) (*models.PasswordReset, error) {
-	var reset models.PasswordReset
-	err := r.db.WithContext(ctx).First(&reset, "token = ?", token).Error
-	return &reset, err
+	queries := r.DB.Queries()
+
+	row, err := queries.GetPasswordResetByToken(ctx, token)
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	reset := r.toDomain(row)
+
+	return &reset, nil
 }
 
 func (r *passwordResetRepository) DeleteTokensByEmail(ctx context.Context,
 	email string) error {
-	return r.db.WithContext(ctx).Where("email = ?", email).Delete(
-		&models.PasswordReset{}).Error
+	queries := r.DB.Queries()
+
+	return queries.DeletePasswordResetTokensByEmail(ctx, email)
 }

@@ -3,10 +3,10 @@ package models
 import "github.com/google/uuid"
 
 type Laboratory struct {
-	ID           uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Name         string    `gorm:"type:varchar(255);not null"`
-	Abbreviation string    `gorm:"type:varchar(255);not null"`
-	IsActive     bool      `gorm:"not null" json:"is_active"`
+	ID           uuid.UUID `json:"id"`
+	Name         string    `json:"name"`
+	Abbreviation string    `json:"abbreviation"`
+	IsActive     bool      `json:"is_active"`
 }
 
 type LaboratoryAdminTableResponse struct {

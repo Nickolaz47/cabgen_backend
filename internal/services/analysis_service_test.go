@@ -11,6 +11,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -20,7 +21,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
-	"gorm.io/gorm"
 )
 
 func TestAnalysisFindAll(t *testing.T) {
@@ -48,7 +48,7 @@ func TestAnalysisFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 
@@ -117,7 +117,7 @@ func TestAnalysisFindManyByIDs(t *testing.T) {
 			GetAnalysesByIDsFunc: func(ctx context.Context,
 				analysisIDs []uuid.UUID, userID uuid.UUID) (
 				[]models.Analysis, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -160,7 +160,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -366,7 +366,7 @@ func TestAnalysisCreate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -386,7 +386,7 @@ func TestAnalysisCreate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -647,7 +647,7 @@ func TestAnalysisCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -673,7 +673,7 @@ func TestAnalysisCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -692,7 +692,7 @@ func TestAnalysisCreate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			CreateAnalysisFunc: func(ctx context.Context,
 				analysis *models.Analysis) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		sampleRepo := &mocks.MockSampleRepository{
@@ -757,7 +757,7 @@ func TestAnalysisCreate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			CountAnalysesBySampleFunc: func(ctx context.Context,
 				sampleID uuid.UUID) (int64, error) {
-				return 0, gorm.ErrInvalidTransaction
+				return 0, errors.New("database error")
 			},
 		}
 		sampleRepo := &mocks.MockSampleRepository{
@@ -925,7 +925,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{}
@@ -1049,7 +1049,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 			},
 			CreateBatchAnalysesFunc: func(_ context.Context,
 				_ []models.Analysis) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		enqueueCalls := 0
@@ -1321,7 +1321,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1340,7 +1340,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1363,7 +1363,7 @@ func TestAnalysisUpdate(t *testing.T) {
 			},
 			UpdateAnalysisFunc: func(ctx context.Context,
 				analysis *models.Analysis) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -1462,7 +1462,7 @@ func TestAnalysisDelete(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1498,7 +1498,7 @@ func TestAnalysisDelete(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1541,7 +1541,7 @@ func TestAnalysisDelete(t *testing.T) {
 			},
 			DeleteAnalysisFunc: func(ctx context.Context,
 				analysis *models.Analysis) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -1593,7 +1593,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 
 		svc := services.NewAnalysisService(newRepo(func() (*models.Analysis,
 			error) {
-			return nil, gorm.ErrRecordNotFound
+			return nil, repositories.ErrNotFound
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, uuid.New(), uuid.Nil)
 
@@ -1606,7 +1606,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 
 		svc := services.NewAnalysisService(newRepo(func() (*models.Analysis,
 			error) {
-			return nil, gorm.ErrInvalidTransaction
+			return nil, errors.New("database error")
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, uuid.New(), uuid.Nil)
 
@@ -1747,7 +1747,7 @@ func TestAnalysisDownloadBatchTSV(t *testing.T) {
 		failRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesByIDsFunc: func(ctx context.Context, ids []uuid.UUID,
 				userID uuid.UUID) ([]models.Analysis, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1786,7 +1786,7 @@ func TestAnalysisDownloadDashboardTSV(t *testing.T) {
 		failRepo := &mocks.MockAnalysisRepository{
 			GetDashboardAnalysesFunc: func(ctx context.Context) (
 				[]models.Analysis, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 

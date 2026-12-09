@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -11,7 +12,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestNewAuditService(t *testing.T) {
@@ -70,7 +70,7 @@ func TestAuditFindAll(t *testing.T) {
 		auditRepo := &mocks.MockAuditRepository{
 			GetAuditLogsFunc: func(ctx context.Context, _ models.AuditFilter) (
 				[]models.Audit, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -144,7 +144,7 @@ func TestAuditCreate(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		auditRepo := &mocks.MockAuditRepository{
 			CreateAuditFunc: func(ctx context.Context, audit *models.Audit) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -191,7 +191,7 @@ func TestFindAuditSelectOptions(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		auditRepo := &mocks.MockAuditRepository{}

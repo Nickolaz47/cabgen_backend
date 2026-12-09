@@ -2,44 +2,180 @@ package testutils
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
-	"github.com/glebarez/sqlite"
+	"github.com/pressly/goose/v3"
+	"github.com/testcontainers/testcontainers-go"
+	tcpostgres "github.com/testcontainers/testcontainers-go/modules/postgres"
+	"github.com/testcontainers/testcontainers-go/wait"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
-	"gorm.io/gorm"
 )
 
-func NewMockDB() *gorm.DB {
-	db, err := gorm.Open(
-		sqlite.Open("file::memory:?_loc=Local&_pragma=foreign_keys(1)"),
-		&gorm.Config{})
+type PostgresTestServer struct {
+	container    *tcpostgres.PostgresContainer
+	adminDB      db.Database
+	baseConnStr  string
+	templateName string
+	dbCounter    atomic.Uint64
+	mu           sync.Mutex
+}
+
+func replaceDBName(connStr, dbName string) (string, error) {
+	u, err := url.Parse(connStr)
 	if err != nil {
-		panic(err)
+		return "", err
+	}
+	u.Path = "/" + dbName
+	return u.String(), nil
+}
+
+func NewPostgresTestServer(ctx context.Context, migrationsDir string) (
+	*PostgresTestServer, error) {
+	container, err := tcpostgres.Run(ctx,
+		"postgres:18-alpine",
+		tcpostgres.WithDatabase("postgres"),
+		tcpostgres.WithUsername("test"),
+		tcpostgres.WithPassword("test"),
+		testcontainers.WithWaitStrategy(
+			wait.ForLog("database system is ready to accept connections").
+				WithOccurrence(2).
+				WithStartupTimeout(60*time.Second),
+		),
+	)
+	if err != nil {
+		return nil, err
 	}
 
-	db.Exec("PRAGMA foreign_keys = ON")
-	db.AutoMigrate(
-		&models.Country{}, &testmodels.User{}, &testmodels.Origin{},
-		&testmodels.Sequencer{}, &testmodels.SampleSource{},
-		&testmodels.Laboratory{}, &testmodels.Microorganism{},
-		&testmodels.HealthService{}, &testmodels.Sample{},
-		&testmodels.Analysis{}, &testmodels.Ticket{},
-		&testmodels.PasswordReset{}, &testmodels.EmailUpdateRequest{},
-		&testmodels.Audit{})
+	cleanupContainer := func() {
+		_ = container.Terminate(context.Background())
+	}
 
-	return db
+	adminConnStr, err := container.ConnectionString(ctx, "sslmode=disable")
+	if err != nil {
+		cleanupContainer()
+		return nil, err
+	}
+
+	adminDB, err := db.NewDatabase(ctx, "postgres", adminConnStr)
+	if err != nil {
+		cleanupContainer()
+		return nil, err
+	}
+
+	templateName := "cabgen_template"
+	if _, err := adminDB.DB().ExecContext(ctx,
+		fmt.Sprintf("CREATE DATABASE %s", templateName)); err != nil {
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	templateConnStr, err := replaceDBName(adminConnStr, templateName)
+	if err != nil {
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	templateDB, err := db.NewDatabase(ctx, "postgres", templateConnStr)
+	if err != nil {
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	if err := goose.SetDialect("postgres"); err != nil {
+		_ = templateDB.Close()
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	if err := goose.Up(templateDB.DB(), migrationsDir); err != nil {
+		_ = templateDB.Close()
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	// Must close all connections to the template DB before cloning it.
+	if err := templateDB.Close(); err != nil {
+		_ = adminDB.Close()
+		cleanupContainer()
+		return nil, err
+	}
+
+	return &PostgresTestServer{
+		container:    container,
+		adminDB:      adminDB,
+		baseConnStr:  adminConnStr,
+		templateName: templateName,
+	}, nil
+}
+
+func (s *PostgresTestServer) NewDatabase(t *testing.T) db.Database {
+	t.Helper()
+
+	ctx := context.Background()
+	dbName := fmt.Sprintf("test_%d", s.dbCounter.Add(1))
+
+	s.mu.Lock()
+	_, err := s.adminDB.DB().ExecContext(ctx,
+		fmt.Sprintf("CREATE DATABASE %s TEMPLATE %s", dbName, s.templateName))
+	s.mu.Unlock()
+	if err != nil {
+		t.Fatalf("failed to create test database %s: %v", dbName, err)
+	}
+
+	dropTestDB := func() {
+		_, _ = s.adminDB.DB().ExecContext(context.Background(),
+			fmt.Sprintf("DROP DATABASE IF EXISTS %s WITH (FORCE)", dbName))
+	}
+
+	dsn, err := replaceDBName(s.baseConnStr, dbName)
+	if err != nil {
+		dropTestDB()
+		t.Fatalf("failed to build test DSN: %v", err)
+	}
+
+	database, err := db.NewDatabase(ctx, "postgres", dsn)
+	if err != nil {
+		dropTestDB()
+		t.Fatalf("failed to connect to test database %s: %v", dbName, err)
+	}
+
+	t.Cleanup(func() {
+		_ = database.Close()
+		dropTestDB()
+	})
+
+	return database
+}
+
+func (s *PostgresTestServer) Close() {
+	if s.adminDB != nil {
+		_ = s.adminDB.Close()
+	}
+	if s.container != nil {
+		_ = s.container.Terminate(context.Background())
+	}
 }
 
 func SetupGinContext(method, URL, body string, headers map[string]string,

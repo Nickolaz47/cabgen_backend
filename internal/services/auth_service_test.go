@@ -8,6 +8,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -18,7 +19,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
-	"gorm.io/gorm"
 )
 
 func TestRegister(t *testing.T) {
@@ -31,10 +31,10 @@ func TestRegister(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -80,10 +80,10 @@ func TestRegister(t *testing.T) {
 		var createdUser *models.User
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				createdUser = user
@@ -129,7 +129,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - ExistsByEmail Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -145,7 +145,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Username already exists", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, _ uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -164,10 +164,10 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - ExistsByUsername Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, _ uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -240,16 +240,16 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Invalid Country Code", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -267,16 +267,16 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - GetCountryByCode Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -295,7 +295,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -323,11 +323,11 @@ func TestRegister(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				created = true
@@ -396,7 +396,7 @@ func TestLogin(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context,
 				username string) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -417,7 +417,7 @@ func TestLogin(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context,
 				username string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -688,7 +688,7 @@ func TestForgotPassword(t *testing.T) {
 	t.Run("Success - User Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
@@ -703,7 +703,7 @@ func TestForgotPassword(t *testing.T) {
 	t.Run("Error - GetUserByEmail Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -755,7 +755,7 @@ func TestForgotPassword(t *testing.T) {
 				return nil
 			},
 			CreateTokenFunc: func(ctx context.Context, reset *models.PasswordReset) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{
@@ -865,7 +865,7 @@ func TestResetPassword(t *testing.T) {
 	t.Run("Error - Token Not Found", func(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context, token string) (*models.PasswordReset, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -881,7 +881,7 @@ func TestResetPassword(t *testing.T) {
 	t.Run("Error - GetByToken Internal", func(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context, token string) (*models.PasswordReset, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -924,7 +924,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -945,7 +945,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -995,7 +995,7 @@ func TestResetPassword(t *testing.T) {
 				return &mockUser, nil
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		hasher := &mocks.MockHasher{

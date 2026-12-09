@@ -28,8 +28,10 @@ Este projeto é uma reescrita do backend original do site [CABGen](https://cabge
 
 - [Go](https://go.dev/) `>= 1.24.0`
 - [Gin](https://gin-gonic.com/)
-- [GORM](https://gorm.io/)
-- [PostgreSQL](https://www.postgresql.org/)
+- [PostgreSQL](https://www.postgresql.org/) `>= 18`
+- [pgx](https://github.com/jackc/pgx) (driver)
+- [sqlc](https://sqlc.dev/) (queries SQL tipadas)
+- [Goose](https://github.com/pressly/goose) (migrations)
 - [go-i18n](https://github.com/nicksnyder/go-i18n)
 
 ## Estrutura do Projeto
@@ -50,14 +52,17 @@ Este projeto é uma reescrita do backend original do site [CABGen](https://cabge
 │   ├── handlers/            # Controllers (Gin)
 │   ├── logging/             # Configuração e controle de logs
 │   ├── middlewares/         # Middlewares da aplicação
+│   ├── migrations/          # Migrations SQL (Goose)
 │   ├── models/              # Models e mapeamento do banco
 │   ├── pipeline/            # Processamento das amostras
+│   ├── queries/             # Queries SQL de entrada do sqlc
 │   ├── queue/               # Definição de tarefas e workers assíncronos (Redis/asynq)
 │   ├── repositories/        # Acesso e queries ao banco de dados
 │   ├── responses/           # Padronização de respostas HTTP
 │   ├── routes/              # Definição das rotas/endpoints
 │   ├── security/            # Criptografia e hashing de senhas
 │   ├── services/            # Regras de negócio
+│   ├── sqlc/                # Código gerado pelo sqlc
 │   ├── testutils/           # Utilitários para testes
 │   ├── translation/         # Internacionalização (i18n)
 │   ├── utils/               # Funções utilitárias
@@ -79,8 +84,8 @@ model -> repository -> service -> handler -> route
 ### Pré-requisitos
 
 - [Go](https://go.dev/dl/) `>= 1.24.0`
-- [PostgreSQL](https://www.postgresql.org/download/)
-- [SQLite](https://sqlite.org/) (utilizado nos testes)
+- [PostgreSQL](https://www.postgresql.org/download/) `>= 18`
+- [Docker](https://docs.docker.com/get-docker/) ou [Podman](https://podman.io/docs/installation)
 - [Just](https://just.systems/) (opcional, para command runner)
 
 ### Passos
@@ -652,7 +657,7 @@ go test ./internal/services/...
 - **Mocks**: localizados em `internal/testutils/mocks/`
 - **Test data factories**: builders de modelos em `internal/testutils/models/`
 - **Test context helpers**: funções utilitárias em `internal/testutils/` para criação de contextos Gin e requests de teste
-- **Banco de dados**: SQLite in-memory para testes de integração, sem dependência de PostgreSQL
+- **Banco de dados**: PostgreSQL real via [Testcontainers](https://golang.testcontainers.org/) (`postgres:18-alpine`), exigindo Docker. Um único container é iniciado por pacote de testes, as migrations rodam uma vez em um banco *template* e cada teste recebe uma cópia limpa e isolada dele
 
 ## Padrões de Código
 
@@ -753,9 +758,10 @@ O header `X-Request-ID` está presente em toda resposta — o frontend pode exib
 
 ## Banco de Dados
 
-- **Produção**: PostgreSQL
-- **Testes**: SQLite in-memory
-- **ORM**: [GORM](https://gorm.io/) com AutoMigrate (sem migrações manuais)
+- **Produção**: PostgreSQL `>= 18`
+- **Testes**: PostgreSQL em container ([Testcontainers](https://golang.testcontainers.org/); requer Docker)
+- **Acesso a dados**: [sqlc](https://sqlc.dev/) + [pgx/v5](https://github.com/jackc/pgx). As queries ficam em `internal/queries/*.sql` e o código Go é gerado em `internal/sqlc` (`sqlc generate`)
+- **Migrations**: [Goose](https://github.com/pressly/goose), em `internal/migrations/*.sql` (embutidas no binário e aplicadas automaticamente na inicialização da API). Toda mudança de schema exige uma nova migration e, se alterar queries ou colunas, a regeneração do sqlc
 - **Seed**: dados iniciais carregados automaticamente a partir de arquivos JSON no diretório `jsons/` na inicialização (somente se a tabela estiver vazia)
 
 ### Models

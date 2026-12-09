@@ -11,7 +11,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type AdminEmailService interface {
@@ -76,7 +75,7 @@ func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
 func (s *adminEmailService) SendToUser(ctx context.Context,
 	userID uuid.UUID, input models.AdminSendEmailInput) error {
 	if _, err := s.UserRepo.GetUserByID(ctx, userID); err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AdminEmailService", "SendToUser",
 				logging.ExternalRepositoryNotFoundError, err,

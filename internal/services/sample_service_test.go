@@ -7,7 +7,9 @@ import (
 	"runtime"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -16,7 +18,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
-	"gorm.io/gorm"
 )
 
 func TestPrepareSampleFolder(t *testing.T) {
@@ -60,7 +61,7 @@ func TestSampleFindAll(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSamplesFunc: func(ctx context.Context, input string, userID uuid.UUID, limit, offset int) ([]models.Sample, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 
@@ -104,7 +105,7 @@ func TestSampleFindByID(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -156,7 +157,7 @@ func TestSampleFindByID(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -271,7 +272,7 @@ func TestSampleCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -292,7 +293,7 @@ func TestSampleCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -314,7 +315,7 @@ func TestSampleCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -336,7 +337,7 @@ func TestSampleCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -358,7 +359,7 @@ func TestSampleCreate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -380,7 +381,7 @@ func TestSampleCreate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -402,7 +403,7 @@ func TestSampleCreate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -424,7 +425,7 @@ func TestSampleCreate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -446,7 +447,7 @@ func TestSampleCreate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -469,7 +470,7 @@ func TestSampleCreate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -493,7 +494,7 @@ func TestSampleCreate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -517,7 +518,7 @@ func TestSampleCreate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -541,7 +542,7 @@ func TestSampleCreate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -565,7 +566,7 @@ func TestSampleCreate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -589,7 +590,7 @@ func TestSampleCreate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -613,7 +614,7 @@ func TestSampleCreate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -634,7 +635,7 @@ func TestSampleCreate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			CreateSampleFunc: func(ctx context.Context,
 				sample *models.Sample) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		countryRepo, userRepo, originRepo, ssRepo, microRepo, seqRepo, labRepo,
@@ -712,7 +713,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -807,7 +808,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			},
 			UpdateSampleFunc: func(ctx context.Context,
 				sample *models.Sample) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -929,7 +930,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -949,7 +950,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1056,7 +1057,7 @@ func TestSampleUpdate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1077,7 +1078,7 @@ func TestSampleUpdate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1128,7 +1129,7 @@ func TestSampleUpdate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				c string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1158,7 +1159,7 @@ func TestSampleUpdate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				c string) (*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1188,7 +1189,7 @@ func TestSampleUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1218,7 +1219,7 @@ func TestSampleUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1248,7 +1249,7 @@ func TestSampleUpdate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1278,7 +1279,7 @@ func TestSampleUpdate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1308,7 +1309,7 @@ func TestSampleUpdate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1338,7 +1339,7 @@ func TestSampleUpdate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1368,7 +1369,7 @@ func TestSampleUpdate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1398,7 +1399,7 @@ func TestSampleUpdate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1428,7 +1429,7 @@ func TestSampleUpdate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1458,7 +1459,7 @@ func TestSampleUpdate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1488,7 +1489,7 @@ func TestSampleUpdate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1518,7 +1519,7 @@ func TestSampleUpdate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1548,7 +1549,7 @@ func TestSampleUpdate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1578,7 +1579,7 @@ func TestSampleUpdate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -1603,7 +1604,7 @@ func TestSampleUpdate(t *testing.T) {
 			},
 			UpdateSampleFunc: func(ctx context.Context,
 				sample *models.Sample) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -1647,7 +1648,7 @@ func TestSampleDelete(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1689,7 +1690,7 @@ func TestSampleDelete(t *testing.T) {
 			},
 			DeleteSampleFunc: func(ctx context.Context,
 				sample *models.Sample) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -1844,7 +1845,7 @@ func TestSampleCreateMany(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -1866,7 +1867,7 @@ func TestSampleCreateMany(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			CreateSamplesFunc: func(ctx context.Context,
 				samples []models.Sample) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		countryRepo, userRepo, originRepo, ssRepo, microRepo, seqRepo,

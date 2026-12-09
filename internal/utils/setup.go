@@ -9,18 +9,19 @@ import (
 	"path/filepath"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
-	"gorm.io/gorm"
 )
 
-func createAdminUser(ctx context.Context, db *gorm.DB) error {
+func createAdminUser(ctx context.Context, database db.Database) error {
+	userRepo := repositories.NewUserRepo(database)
 	hasher := security.NewPasswordHasher()
 
-	var adminCount int64
-	if err := db.WithContext(ctx).Model(&models.User{}).
-		Where("user_role = ?", models.Admin).Count(&adminCount).Error; err != nil {
+	_, adminCount, err := userRepo.GetUsers(ctx,
+		models.AdminUserFilter{UserRole: models.Admin}, 1, 0)
+	if err != nil {
 		return fmt.Errorf("cannot check for existing admin: %w", err)
 	}
 	if adminCount > 0 {
@@ -37,10 +38,10 @@ func createAdminUser(ctx context.Context, db *gorm.DB) error {
 		return err
 	}
 
-	countryRepo := repositories.NewCountryRepo(db)
+	countryRepo := repositories.NewCountryRepo(database)
 	country, err := countryRepo.GetCountryByCode(ctx, "BRA")
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			return errors.New("BRA country not found, did you run the country seed?")
 		}
 		return fmt.Errorf("cannot fetch country BRA: %w", err)
@@ -57,7 +58,7 @@ func createAdminUser(ctx context.Context, db *gorm.DB) error {
 		CreatedBy: "admin",
 	}
 
-	if err := db.WithContext(ctx).Create(&adminToCreate).Error; err != nil {
+	if err := userRepo.CreateUser(ctx, &adminToCreate); err != nil {
 		return fmt.Errorf("cannot create admin user: %v", err)
 	}
 
@@ -109,9 +110,9 @@ type healthServiceSeed struct {
 	IsActive     bool    `json:"is_active"`
 }
 
-func seedHealthServices(ctx context.Context, db *gorm.DB,
+func seedHealthServices(ctx context.Context, database db.Database,
 	file string) error {
-	repo := repositories.NewHealthServiceSeedRepository(db)
+	repo := repositories.NewHealthServiceSeedRepository(database)
 	count, err := repo.Count(ctx)
 	if err != nil {
 		return fmt.Errorf("cannot access health_services table: %w", err)
@@ -131,7 +132,7 @@ func seedHealthServices(ctx context.Context, db *gorm.DB,
 		return err
 	}
 
-	countryRepo := repositories.NewCountryRepo(db)
+	countryRepo := repositories.NewCountryRepo(database)
 	healthServices := make([]models.HealthService, len(seeds))
 	for i, seed := range seeds {
 		country, err := countryRepo.GetCountryByCode(ctx, seed.CountryCode)
@@ -160,7 +161,7 @@ func seedHealthServices(ctx context.Context, db *gorm.DB,
 	return nil
 }
 
-func Setup(db *gorm.DB) error {
+func Setup(database db.Database) error {
 	ctx := context.Background()
 
 	rootDir, err := GetProjectRoot()
@@ -170,51 +171,51 @@ func Setup(db *gorm.DB) error {
 
 	countriesJSON := filepath.Join(rootDir, "jsons/countries.json")
 	if err := seedFromJSON(ctx, "countries",
-		repositories.NewCountrySeedRepository(db), countriesJSON); err != nil {
+		repositories.NewCountrySeedRepository(database), countriesJSON); err != nil {
 		return err
 	}
 
 	microJSON := filepath.Join(rootDir, "jsons/microorganisms.json")
 	if err := seedFromJSON(ctx, "microorganisms",
-		repositories.NewMicroorganismSeedRepository(db),
+		repositories.NewMicroorganismSeedRepository(database),
 		microJSON); err != nil {
 		return err
 	}
 
 	originsJSON := filepath.Join(rootDir, "jsons/origins.json")
 	if err := seedFromJSON(ctx, "origins",
-		repositories.NewOriginSeedRepository(db),
+		repositories.NewOriginSeedRepository(database),
 		originsJSON); err != nil {
 		return err
 	}
 
 	sequencersJSON := filepath.Join(rootDir, "jsons/sequencers.json")
 	if err := seedFromJSON(ctx, "sequencers",
-		repositories.NewSequencerSeedRepository(db),
+		repositories.NewSequencerSeedRepository(database),
 		sequencersJSON); err != nil {
 		return err
 	}
 
 	laboratoriesJSON := filepath.Join(rootDir, "jsons/laboratories.json")
 	if err := seedFromJSON(ctx, "laboratories",
-		repositories.NewLaboratorySeedRepository(db),
+		repositories.NewLaboratorySeedRepository(database),
 		laboratoriesJSON); err != nil {
 		return err
 	}
 
 	sampleSourcesJSON := filepath.Join(rootDir, "jsons/sample_sources.json")
 	if err := seedFromJSON(ctx, "sample_sources",
-		repositories.NewSampleSourceSeedRepository(db),
+		repositories.NewSampleSourceSeedRepository(database),
 		sampleSourcesJSON); err != nil {
 		return err
 	}
 
 	healthServicesJSON := filepath.Join(rootDir, "jsons/health_services.json")
-	if err := seedHealthServices(ctx, db, healthServicesJSON); err != nil {
+	if err := seedHealthServices(ctx, database, healthServicesJSON); err != nil {
 		return err
 	}
 
-	if err := createAdminUser(ctx, db); err != nil {
+	if err := createAdminUser(ctx, database); err != nil {
 		return err
 	}
 

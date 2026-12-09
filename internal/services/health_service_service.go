@@ -10,7 +10,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type HealthServiceService interface {
@@ -60,7 +59,7 @@ func (s *healthServiceService) FindAll(ctx context.Context) (
 func (s *healthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.HealthServiceAdminTableResponse, error) {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"HealthServiceService", "FindByID", logging.DatabaseNotFoundError, err,
 		)...)
@@ -101,7 +100,7 @@ func (s *healthServiceService) Create(
 	*models.HealthServiceAdminTableResponse, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"HealthServiceService", "Create",
@@ -132,7 +131,7 @@ func (s *healthServiceService) Create(
 	existingHealthService, err := s.Repo.GetHealthServiceDuplicate(
 		ctx, healthService.Name, uuid.UUID{},
 	)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Create", logging.DatabaseError, err,
 		)...)
@@ -162,7 +161,7 @@ func (s *healthServiceService) Update(
 	ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	existingHealthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -180,7 +179,7 @@ func (s *healthServiceService) Update(
 
 	if input.Name != nil {
 		duplicate, err := s.Repo.GetHealthServiceDuplicate(ctx, *input.Name, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"HealthServiceService", "Update", logging.DatabaseError, err,
 			)...)
@@ -199,7 +198,7 @@ func (s *healthServiceService) Update(
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"HealthServiceService", "Update",
@@ -236,7 +235,7 @@ func (s *healthServiceService) Update(
 
 func (s *healthServiceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Delete",
 			logging.DatabaseNotFoundError, err,

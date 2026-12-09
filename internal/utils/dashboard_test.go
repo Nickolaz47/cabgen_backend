@@ -1,6 +1,7 @@
 package utils_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -9,7 +10,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/datatypes"
 )
 
 func dashboardRow(t *testing.T, metrics string, sample models.Sample,
@@ -18,7 +18,7 @@ func dashboardRow(t *testing.T, metrics string, sample models.Sample,
 
 	analysis := models.Analysis{
 		Sample:  sample,
-		Metrics: datatypes.JSON(metrics),
+		Metrics: json.RawMessage(metrics),
 	}
 	result, err := utils.GenerateDashboardTSV([]models.Analysis{analysis},
 		language)

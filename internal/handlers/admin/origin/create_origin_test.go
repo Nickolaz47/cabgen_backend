@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -14,7 +15,6 @@ import (
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestCreateOrigin(t *testing.T) {
@@ -118,7 +118,7 @@ func TestCreateOrigin(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
 			CreateFunc: func(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 

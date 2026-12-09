@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -12,7 +13,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestDeleteMicroorganism(t *testing.T) {
@@ -105,7 +105,7 @@ func TestDeleteMicroorganism(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 

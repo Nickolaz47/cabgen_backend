@@ -1,14 +1,14 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminSampleSource "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildSampleSourceService(db *gorm.DB, logger *zap.Logger) services.SampleSourceService {
+func BuildSampleSourceService(db db.Database, logger *zap.Logger) services.SampleSourceService {
 	sampleSourceRepo := repositories.NewSampleSourceRepo(db)
 	sampleSourceService := services.NewSampleSourceService(
 		sampleSourceRepo, logger)

@@ -5,7 +5,9 @@ import (
 	"os"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -14,7 +16,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestMain(m *testing.M) {
@@ -52,7 +53,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -72,7 +73,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 				return &newUser, nil
 			},
 			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -135,7 +136,7 @@ func TestSendWelcomeEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -214,7 +215,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Analysis, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -285,7 +286,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		userRepo := &mocks.MockUserRepository{}
@@ -308,7 +309,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -378,7 +379,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -434,7 +435,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				token string) (*models.PasswordReset, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -537,7 +538,7 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		updateRepo := &mocks.MockEmailUpdateRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				token string) (*models.EmailUpdateRequest, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -601,7 +602,7 @@ func TestSendCustomEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}

@@ -19,7 +19,6 @@ import (
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
-	"gorm.io/gorm"
 )
 
 type AuthService interface {
@@ -69,7 +68,7 @@ func (s *authService) Register(
 	existingUser, err := s.UserRepo.ExistsByEmail(
 		ctx, &input.Email, uuid.Nil,
 	)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseError, err,
 		)...)
@@ -84,7 +83,7 @@ func (s *authService) Register(
 	}
 
 	existingUser, err = s.UserRepo.ExistsByUsername(ctx, &input.Username, uuid.Nil)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseError, err,
 		)...)
@@ -127,7 +126,7 @@ func (s *authService) Register(
 
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"AuthService", "Register", logging.ExternalRepositoryNotFoundError, err,
 			)...)
@@ -203,7 +202,7 @@ func (s *authService) Login(
 	ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
 	existingUser, err := s.UserRepo.GetUserByUsername(ctx, input.Username)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "Login", logging.UsernameNotFoundError, err,
 				zap.String("auth_identity", input.Username),
@@ -330,7 +329,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 	input models.ForgotPasswordInput) error {
 	user, err := s.UserRepo.GetUserByEmail(ctx, input.Email)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Info("Forgot password requested for non-existent email",
 				logging.ServiceInfoLogging(ctx,
 					"AuthService", "ForgotPassword", "EMAIL_UNKNOWN",
@@ -410,7 +409,7 @@ func (s *authService) ResetPassword(ctx context.Context,
 	input models.ResetPasswordInput) error {
 	reset, err := s.PasswordResetRepo.GetByToken(ctx, input.Token)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "ResetPassword", logging.DatabaseNotFoundError,
 				err)...)
@@ -436,7 +435,7 @@ func (s *authService) ResetPassword(ctx context.Context,
 
 	user, err := s.UserRepo.GetUserByEmail(ctx, reset.Email)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "ResetPassword", logging.DatabaseNotFoundError,
 				err, zap.String("auth_identity", reset.Email))...)

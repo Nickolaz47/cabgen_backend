@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -14,7 +15,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
 )
 
 func TestGetSequencerByID(t *testing.T) {
@@ -101,7 +101,7 @@ func TestGetSequencerByID(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.SequencerAdminTableResponse, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)

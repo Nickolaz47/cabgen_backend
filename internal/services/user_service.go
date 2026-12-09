@@ -18,7 +18,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type UserService interface {
@@ -67,7 +66,7 @@ func (s *userService) FindByID(
 	ctx context.Context, ID uuid.UUID,
 	language string) (*models.UserResponse, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"UserService", "FindByID",
 			logging.DatabaseNotFoundError, err,
@@ -97,7 +96,7 @@ func (s *userService) Update(
 	}
 
 	existingUser, err := s.Repo.GetUserByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"UserService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -118,7 +117,7 @@ func (s *userService) Update(
 			input.Username,
 			ID,
 		)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"UserService", "Update",
 				logging.DatabaseError, err,
@@ -137,7 +136,7 @@ func (s *userService) Update(
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 					"UserService", "Update",
 					logging.ExternalRepositoryNotFoundError, err,
@@ -170,7 +169,7 @@ func (s *userService) Update(
 
 func (s *userService) Delete(ctx context.Context, ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"UserService", "Delete",
 			logging.DatabaseNotFoundError, err,
@@ -264,7 +263,7 @@ func (s *userService) UpdatePassword(ctx context.Context, ID uuid.UUID,
 	input models.UpdatePasswordInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"UserService", "UpdatePassword",
 				logging.DatabaseNotFoundError, err,
@@ -313,7 +312,7 @@ func (s *userService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
 	input models.RequestEmailUpdateInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"UserService", "RequestEmailUpdate",
 				logging.DatabaseNotFoundError, err,
@@ -333,7 +332,7 @@ func (s *userService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
 	}
 
 	existing, err := s.Repo.GetUserByEmail(ctx, input.NewEmail)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"UserService", "RequestEmailUpdate", logging.DatabaseError, err,
 			zap.String("user_id", ID.String()),
@@ -416,7 +415,7 @@ func (s *userService) ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
 	input models.ConfirmEmailUpdateInput) error {
 	req, err := s.EmailUpdateRepo.GetByToken(ctx, input.Token)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			return ErrInvalidEmailUpdateToken
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

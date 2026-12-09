@@ -2,11 +2,11 @@ package repositories
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
 )
 
 type SampleSourceRepository interface {
@@ -21,85 +21,170 @@ type SampleSourceRepository interface {
 }
 
 type sampleSourceRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewSampleSourceRepo(db *gorm.DB) SampleSourceRepository {
+func NewSampleSourceRepo(db db.Database) SampleSourceRepository {
 	return &sampleSourceRepo{DB: db}
 }
 
-func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) ([]models.SampleSource, error) {
-	var sampleSources []models.SampleSource
-	if err := r.DB.WithContext(ctx).Find(&sampleSources).Error; err != nil {
+func (r *sampleSourceRepo) toDomain(sqlcModel sqlc.SampleSource,
+) (models.SampleSource, error) {
+	names, err := fromJSON(sqlcModel.Names)
+	if err != nil {
+		return models.SampleSource{}, err
+	}
+
+	groups, err := fromJSON(sqlcModel.Groups)
+	if err != nil {
+		return models.SampleSource{}, err
+	}
+
+	return models.SampleSource{
+		ID:       sqlcModel.ID,
+		Names:    names,
+		Groups:   groups,
+		IsActive: sqlcModel.IsActive,
+	}, nil
+}
+
+func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) (
+	[]models.SampleSource, error) {
+	queries := r.DB.Queries()
+
+	sqlcSampleSources, err := queries.GetSampleSources(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return sampleSources, nil
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) ([]models.SampleSource, error) {
-	var sampleSources []models.SampleSource
-	if err := r.DB.WithContext(ctx).Where("is_active = true").Find(&sampleSources).Error; err != nil {
+func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) (
+	[]models.SampleSource, error) {
+	queries := r.DB.Queries()
+
+	sqlcSampleSources, err := queries.GetActiveSampleSources(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return sampleSources, nil
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetSampleSourceByID(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
-	var sampleSource models.SampleSource
-	if err := r.DB.WithContext(ctx).Where("id = ?", ID).First(&sampleSource).Error; err != nil {
+func (r *sampleSourceRepo) GetSampleSourceByID(ctx context.Context,
+	ID uuid.UUID) (*models.SampleSource, error) {
+	queries := r.DB.Queries()
+
+	sqlcSampleSource, err := queries.GetSampleSourceByID(ctx, ID)
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	sampleSource, err := r.toDomain(sqlcSampleSource)
+	if err != nil {
 		return nil, err
 	}
 
 	return &sampleSource, nil
 }
 
-func (r *sampleSourceRepo) GetSampleSourcesByNameOrGroup(ctx context.Context, input, lang string) ([]models.SampleSource, error) {
-	var sampleSources []models.SampleSource
-	query := "LOWER(names->>'" + lang + "') LIKE LOWER(?) OR LOWER(groups->>'" + lang + "') LIKE LOWER(?)"
-	if err := r.DB.WithContext(ctx).Where(query, "%"+input+"%", "%"+input+"%").Find(&sampleSources).Error; err != nil {
+func (r *sampleSourceRepo) GetSampleSourcesByNameOrGroup(ctx context.Context,
+	input, lang string) ([]models.SampleSource, error) {
+	queries := r.DB.Queries()
+
+	sqlcSampleSources, err := queries.GetSampleSourcesByNameOrGroup(ctx,
+		sqlc.GetSampleSourcesByNameOrGroupParams{Lang: lang, Input: input})
+	if err != nil {
 		return nil, err
 	}
 
-	return sampleSources, nil
+	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetSampleSourceDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error) {
-	var sampleSource models.SampleSource
+func (r *sampleSourceRepo) GetSampleSourceDuplicate(ctx context.Context,
+	names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error) {
+	queries := r.DB.Queries()
 
-	conditions := r.DB.WithContext(ctx)
-	for lang, value := range names {
-		conditions = conditions.Or(
-			fmt.Sprintf(
-				"LOWER(names->>'%s') = LOWER(?)",
-				lang,
-			),
-			value,
-		)
+	rawNames, err := toJSON(names)
+	if err != nil {
+		return nil, err
 	}
 
-	query := r.DB.WithContext(ctx).Where(conditions)
-
-	if ID != uuid.Nil {
-		query = query.Where("id != ?", ID)
+	sqlcSampleSource, err := queries.GetSampleSourceDuplicate(ctx,
+		sqlc.GetSampleSourceDuplicateParams{
+			ExcludeID: nullUUID(ID),
+			Names:     rawNames,
+		})
+	if err != nil {
+		return nil, mapErrNotFound(err)
 	}
 
-	if err := query.First(&sampleSource).Error; err != nil {
+	sampleSource, err := r.toDomain(sqlcSampleSource)
+	if err != nil {
 		return nil, err
 	}
 
 	return &sampleSource, nil
 }
 
-func (r *sampleSourceRepo) CreateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error {
-	return r.DB.WithContext(ctx).Create(sampleSource).Error
+func (r *sampleSourceRepo) CreateSampleSource(ctx context.Context,
+	sampleSource *models.SampleSource) error {
+	queries := r.DB.Queries()
+
+	rawNames, err := toJSON(sampleSource.Names)
+	if err != nil {
+		return err
+	}
+
+	rawGroups, err := toJSON(sampleSource.Groups)
+	if err != nil {
+		return err
+	}
+
+	created, err := queries.CreateSampleSource(ctx, sqlc.CreateSampleSourceParams{
+		Names:    rawNames,
+		Groups:   rawGroups,
+		IsActive: sampleSource.IsActive,
+	})
+	if err != nil {
+		return err
+	}
+
+	sampleSource.ID = created.ID
+
+	return nil
 }
 
-func (r *sampleSourceRepo) UpdateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error {
-	return r.DB.WithContext(ctx).Save(sampleSource).Error
+func (r *sampleSourceRepo) UpdateSampleSource(ctx context.Context,
+	sampleSource *models.SampleSource) error {
+	queries := r.DB.Queries()
+
+	rawNames, err := toJSON(sampleSource.Names)
+	if err != nil {
+		return err
+	}
+
+	rawGroups, err := toJSON(sampleSource.Groups)
+	if err != nil {
+		return err
+	}
+
+	_, err = queries.UpdateSampleSource(ctx, sqlc.UpdateSampleSourceParams{
+		ID:       sampleSource.ID,
+		Names:    rawNames,
+		Groups:   rawGroups,
+		IsActive: sampleSource.IsActive,
+	})
+
+	return mapErrNotFound(err)
 }
 
-func (r *sampleSourceRepo) DeleteSampleSource(ctx context.Context, sampleSource *models.SampleSource) error {
-	return r.DB.WithContext(ctx).Delete(sampleSource).Error
+func (r *sampleSourceRepo) DeleteSampleSource(ctx context.Context,
+	sampleSource *models.SampleSource) error {
+	queries := r.DB.Queries()
+
+	rows, err := queries.DeleteSampleSource(ctx, sampleSource.ID)
+
+	return mapExecRows(rows, err)
 }

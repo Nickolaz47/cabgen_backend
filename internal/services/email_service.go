@@ -16,7 +16,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type EmailService interface {
@@ -111,7 +110,7 @@ func escapeData(data map[string]any) map[string]any {
 func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 	newUserID uuid.UUID) error {
 	newUser, err := s.UserRepo.GetUserByID(ctx, newUserID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAdminAlertEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("new user %s no longer exists", newUserID),
@@ -177,7 +176,7 @@ func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 func (s *emailService) SendWelcomeEmail(ctx context.Context,
 	userID uuid.UUID) error {
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendWelcomeEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("user %s no longer exists", userID),
@@ -225,7 +224,7 @@ func (s *emailService) SendWelcomeEmail(ctx context.Context,
 func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.AnalysisRepo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAnalysisDoneEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("analysis %s no longer exists", analysisID),
@@ -294,7 +293,7 @@ func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendAdminTicketEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("ticket %s no longer exists", ticketID),
@@ -367,7 +366,7 @@ func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendFinishedTicketEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("ticket %s no longer exists", ticketID),
@@ -421,7 +420,7 @@ func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	userName, token string) error {
 	if _, err := s.PasswordResetRepo.GetByToken(ctx, token); errors.Is(err,
-		gorm.ErrRecordNotFound) {
+		repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendPasswordResetEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("password reset token %s does not exist", token),
@@ -487,7 +486,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 			)...)
 			return nil
 		}
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
+		if !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"EmailService", "SendUserDeletedEmail",
 				logging.DatabaseError, err)...)
@@ -526,7 +525,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 	userEmail, userName, oldEmail, newEmail, token string) error {
 	if _, err := s.EmailUpdateRepo.GetByToken(ctx, token); errors.Is(err,
-		gorm.ErrRecordNotFound) {
+		repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendEmailUpdateConfirmation",
 			logging.OrphanTaskSkip,
@@ -591,7 +590,7 @@ func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 func (s *emailService) SendCustomEmail(ctx context.Context, userID uuid.UUID,
 	subject, body string) error {
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"EmailService", "SendCustomEmail", logging.OrphanTaskSkip,
 			fmt.Errorf("user %s no longer exists", userID),

@@ -1,16 +1,16 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminUser "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
-func BuildUserService(db *gorm.DB, taskQueue services.TaskQueue,
+func BuildUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.UserService {
 	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
@@ -24,7 +24,7 @@ func BuildUserService(db *gorm.DB, taskQueue services.TaskQueue,
 	return userService
 }
 
-func BuildAdminUserService(db *gorm.DB, taskQueue services.TaskQueue,
+func BuildAdminUserService(db db.Database, taskQueue services.TaskQueue,
 	logger *zap.Logger, rootDir string) services.AdminUserService {
 	userRepo := repositories.NewUserRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)

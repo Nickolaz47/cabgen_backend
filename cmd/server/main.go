@@ -15,7 +15,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/migrations"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/routes/admin"
@@ -25,10 +25,15 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/pressly/goose/v3"
 	"go.uber.org/zap"
 )
 
 func main() {
+	ctx, stop := signal.NotifyContext(context.Background(),
+		syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+
 	// Root dir
 	rootDir, err := utils.GetProjectRoot()
 	if err != nil {
@@ -43,29 +48,17 @@ func main() {
 	// Setup database
 	mainDriver := "postgres"
 	mainDSN := config.DatabaseConnectionString
-	modelsToMigrate := []any{
-		&models.User{},
-		&models.Country{},
-		&models.Origin{},
-		&models.Sequencer{},
-		&models.SampleSource{},
-		&models.Laboratory{},
-		&models.Microorganism{},
-		&models.HealthService{},
-		&models.Sample{},
-		&models.Analysis{},
-		&models.Ticket{},
-		&models.PasswordReset{},
-		&models.EmailUpdateRequest{},
-		&models.Audit{},
-	}
 
-	mainDB, err := db.NewGormDatabase(mainDriver, mainDSN)
+	mainDB, err := db.NewDatabase(ctx, mainDriver, mainDSN)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	if err := mainDB.Migrate(modelsToMigrate...); err != nil {
+	if err := goose.SetDialect("postgres"); err != nil {
+		log.Fatal(err)
+	}
+	goose.SetBaseFS(migrations.FS)
+	if err := goose.Up(mainDB.DB(), "."); err != nil {
 		log.Fatal(err)
 	}
 
@@ -88,7 +81,7 @@ func main() {
 	translation.LoadTranslation()
 
 	// Seeder
-	if err := utils.Setup(mainDB.DB()); err != nil {
+	if err := utils.Setup(mainDB); err != nil {
 		log.Fatal(err)
 	}
 
@@ -126,7 +119,7 @@ func main() {
 	}
 
 	// Audit Service (needed by the audit middleware below)
-	auditSvc := container.BuildAuditService(mainDB.DB(), logging.FileLogger)
+	auditSvc := container.BuildAuditService(mainDB, logging.FileLogger)
 
 	r.Use(
 		cors.New(corsConfig),
@@ -142,35 +135,35 @@ func main() {
 	api := r.Group("/api")
 
 	// Services
-	authSvc := container.BuildAuthService(mainDB.DB(), taskQueue,
+	authSvc := container.BuildAuthService(mainDB, taskQueue,
 		logging.FileLogger)
 
-	userSvc := container.BuildUserService(mainDB.DB(), taskQueue,
+	userSvc := container.BuildUserService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
-	admUserSvc := container.BuildAdminUserService(mainDB.DB(), taskQueue,
+	admUserSvc := container.BuildAdminUserService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
-	labSvc := container.BuildLaboratoryService(mainDB.DB(), logging.FileLogger)
-	sequencerSvc := container.BuildSequencerService(mainDB.DB(),
+	labSvc := container.BuildLaboratoryService(mainDB, logging.FileLogger)
+	sequencerSvc := container.BuildSequencerService(mainDB,
 		logging.FileLogger)
-	originSvc := container.BuildOriginService(mainDB.DB(), logging.FileLogger)
-	sampleSourceSvc := container.BuildSampleSourceService(mainDB.DB(),
+	originSvc := container.BuildOriginService(mainDB, logging.FileLogger)
+	sampleSourceSvc := container.BuildSampleSourceService(mainDB,
 		logging.FileLogger)
-	countrySvc := container.BuildCountryService(mainDB.DB(), logging.FileLogger)
-	microSvc := container.BuildMicroorganismService(mainDB.DB(),
+	countrySvc := container.BuildCountryService(mainDB, logging.FileLogger)
+	microSvc := container.BuildMicroorganismService(mainDB,
 		logging.FileLogger)
-	healthServiceSvc := container.BuildHealthServiceService(mainDB.DB(),
+	healthServiceSvc := container.BuildHealthServiceService(mainDB,
 		logging.FileLogger)
-	sampleSvc := container.BuildSampleService(mainDB.DB(), rootDir,
+	sampleSvc := container.BuildSampleService(mainDB, rootDir,
 		logging.FileLogger)
-	analysisSvc := container.BuildAnalysisService(mainDB.DB(), taskQueue,
+	analysisSvc := container.BuildAnalysisService(mainDB, taskQueue,
 		logging.FileLogger, rootDir)
-	ticketSvc := container.BuildTicketService(mainDB.DB(), taskQueue,
+	ticketSvc := container.BuildTicketService(mainDB, taskQueue,
 		logging.FileLogger)
-	templateSvc := container.BuildTemplateService(mainDB.DB(), countrySvc,
+	templateSvc := container.BuildTemplateService(mainDB, countrySvc,
 		logging.FileLogger)
-	metricsSvc := container.BuildMetricsService(mainDB.DB(),
+	metricsSvc := container.BuildMetricsService(mainDB,
 		logging.FileLogger)
-	adminEmailSvc := container.BuildAdminEmailService(mainDB.DB(), taskQueue,
+	adminEmailSvc := container.BuildAdminEmailService(mainDB, taskQueue,
 		logging.FileLogger)
 
 	// Public handlers
@@ -187,12 +180,12 @@ func main() {
 	sampleHandler := container.BuildSampleHandler(sampleSvc, templateSvc)
 	analysisHandler := container.BuildAnalysisHandler(analysisSvc)
 
-	labRepo := repositories.NewLaboratoryRepo(mainDB.DB())
-	seqRepo := repositories.NewSequencerRepo(mainDB.DB())
-	hsRepo := repositories.NewHealthServiceRepo(mainDB.DB())
-	originRepo := repositories.NewOriginRepo(mainDB.DB())
-	microRepo := repositories.NewMicroorganismRepository(mainDB.DB())
-	ssRepo := repositories.NewSampleSourceRepo(mainDB.DB())
+	labRepo := repositories.NewLaboratoryRepo(mainDB)
+	seqRepo := repositories.NewSequencerRepo(mainDB)
+	hsRepo := repositories.NewHealthServiceRepo(mainDB)
+	originRepo := repositories.NewOriginRepo(mainDB)
+	microRepo := repositories.NewMicroorganismRepository(mainDB)
+	ssRepo := repositories.NewSampleSourceRepo(mainDB)
 	selectOptionHandler := container.BuildSelectOptionHandler(
 		labRepo,
 		seqRepo,
@@ -279,9 +272,6 @@ func main() {
 	logging.FileLogger.Info("Starting CABGen API...",
 		zap.String("addr", srv.Addr))
 
-	ctx, stop := signal.NotifyContext(context.Background(),
-		syscall.SIGTERM, syscall.SIGINT)
-	defer stop()
 	<-ctx.Done()
 
 	logging.FileLogger.Info("Shutdown signal received, gracefully stopping API...")

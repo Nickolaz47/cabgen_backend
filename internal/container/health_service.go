@@ -1,15 +1,15 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminHealthService "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func BuildHealthServiceService(
-	db *gorm.DB, logger *zap.Logger) services.HealthServiceService {
+	db db.Database, logger *zap.Logger) services.HealthServiceService {
 	healthServiceRepo := repositories.NewHealthServiceRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	healthServiceService := services.NewHealthServiceService(

@@ -2,11 +2,13 @@ package repositories
 
 import (
 	"context"
+	"encoding/json"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
-	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type AnalysisRepository interface {
@@ -28,163 +30,236 @@ type AnalysisRepository interface {
 }
 
 type analysisRepo struct {
-	DB *gorm.DB
+	DB db.Database
 }
 
-func NewAnalysisRepository(db *gorm.DB) AnalysisRepository {
+func NewAnalysisRepository(db db.Database) AnalysisRepository {
 	return &analysisRepo{
 		DB: db,
 	}
 }
 
-func (r *analysisRepo) analysesFilterQuery(ctx context.Context,
-	userID uuid.UUID, filter models.AnalysisFilter) *gorm.DB {
-	query := r.DB.WithContext(ctx).Model(&models.Analysis{})
-	// Collaborator path
-	if userID != uuid.Nil {
-		query = query.Where("analyses.user_id = ?", userID)
+func (r *analysisRepo) toDomainBase(a sqlc.Analysis) models.Analysis {
+	return models.Analysis{
+		ID:             a.ID,
+		Type:           models.AnalysisType(a.Type),
+		Status:         models.AnalysisStatus(a.Status),
+		Step:           models.AnalysisStep(a.Step),
+		TaskID:         textToPtr(a.TaskID),
+		FastQC1:        textToPtr(a.Fastqc1),
+		FastQC2:        textToPtr(a.Fastqc2),
+		Metrics:        a.Metrics,
+		ResultsZipPath: textToPtr(a.ResultsZipPath),
+		ErrorMessage:   textToPtr(a.ErrorMessage),
+		StartedAt:      timestamptzToPtr(a.StartedAt),
+		FinishedAt:     timestamptzToPtr(a.FinishedAt),
+		CreatedAt:      a.CreatedAt.Time,
+		UpdatedAt:      a.UpdatedAt.Time,
+		SampleID:       a.SampleID,
+		UserID:         a.UserID,
+	}
+}
 
-		if filter.OriginCode != "" {
-			like := "%" + filter.OriginCode + "%"
-			query = query.Joins("JOIN samples ON samples.id"+
-				" = analyses.sample_id").Where(
-				"LOWER(samples.origin_code) LIKE LOWER(?)", like,
-			)
-		}
-
-		if filter.Type != "" {
-			query = query.Where("type = ?", filter.Type)
-		}
+func (r *analysisRepo) sampleFromSQLC(s sqlc.Sample) models.Sample {
+	var gender *models.Gender
+	if s.Gender.Valid {
+		g := models.Gender(s.Gender.String)
+		gender = &g
 	}
 
-	// Admin path
-	if userID == uuid.Nil {
-		if filter.OriginCode != "" {
-			like := "%" + filter.OriginCode + "%"
-			query = query.Joins("JOIN samples ON samples.id"+
-				" = analyses.sample_id").Where(
-				"LOWER(samples.origin_code) LIKE LOWER(?)", like,
-			)
-		}
+	return models.Sample{
+		ID:              s.ID,
+		OriginCode:      s.OriginCode,
+		CollectionDate:  s.CollectionDate.Time,
+		RunNumber:       s.RunNumber,
+		RunDate:         s.RunDate.Time,
+		City:            s.City,
+		Gender:          gender,
+		DateOfBirth:     timestamptzToPtr(s.DateOfBirth),
+		InNetwork:       s.InNetwork,
+		CreatedAt:       s.CreatedAt.Time,
+		UpdatedAt:       s.UpdatedAt.Time,
+		Fastq1:          textToPtr(s.Fastq1),
+		Fastq2:          textToPtr(s.Fastq2),
+		Fasta:           textToPtr(s.Fasta),
+		CountryID:       uint(s.CountryID),
+		UserID:          s.UserID,
+		OriginID:        s.OriginID,
+		SampleSourceID:  s.SampleSourceID,
+		MicroorganismID: s.MicroorganismID,
+		SequencerID:     s.SequencerID,
+		LaboratoryID:    s.LaboratoryID,
+		HealthServiceID: s.HealthServiceID,
+	}
+}
 
-		if filter.Type != "" {
-			query = query.Where("type = ?", filter.Type)
-		}
-
-		if filter.Username != "" {
-			query = query.Joins("JOIN users ON users.id"+
-				" = analyses.user_id").Where("users.username = ?",
-				filter.Username)
-		}
+func (r *analysisRepo) metricsJSON(m json.RawMessage) json.RawMessage {
+	if len(m) == 0 {
+		return json.RawMessage("{}")
 	}
 
-	return query
+	return json.RawMessage(m)
+}
+
+func (r *analysisRepo) createParams(
+	analysis *models.Analysis) sqlc.CreateAnalysisParams {
+	status := string(analysis.Status)
+	if status == "" {
+		status = string(models.AnalysisStatusPending)
+	}
+
+	return sqlc.CreateAnalysisParams{
+		ID:             nullUUID(analysis.ID),
+		Type:           string(analysis.Type),
+		Status:         status,
+		Step:           string(analysis.Step),
+		TaskID:         nullTextPtr(analysis.TaskID),
+		Fastqc1:        nullTextPtr(analysis.FastQC1),
+		Fastqc2:        nullTextPtr(analysis.FastQC2),
+		Metrics:        r.metricsJSON(analysis.Metrics),
+		ResultsZipPath: nullTextPtr(analysis.ResultsZipPath),
+		ErrorMessage:   nullTextPtr(analysis.ErrorMessage),
+		StartedAt:      nullTimestamptzPtr(analysis.StartedAt),
+		FinishedAt:     nullTimestamptzPtr(analysis.FinishedAt),
+		UserID:         analysis.UserID,
+		SampleID:       analysis.SampleID,
+	}
 }
 
 func (r *analysisRepo) GetAnalyses(ctx context.Context, userID uuid.UUID,
 	filter models.AnalysisFilter, limit, offset int) (
 	[]models.Analysis, int64, error) {
-	var analyses []models.Analysis
+	queries := r.DB.Queries()
 	var total int64
 
+	username := ""
+	if userID == uuid.Nil {
+		username = filter.Username
+	}
+
 	if limit > 0 {
-		if err := r.analysesFilterQuery(ctx, userID, filter).
-			Count(&total).Error; err != nil {
+		count, err := queries.CountAnalyses(ctx, sqlc.CountAnalysesParams{
+			OriginCode: nullText(filter.OriginCode),
+			Type:       nullText(string(filter.Type)),
+			UserID:     nullUUID(userID),
+			Username:   nullText(username),
+		})
+		if err != nil {
 			return nil, 0, err
 		}
+		total = count
 	}
 
-	query := r.analysesFilterQuery(ctx, userID, filter).
-		Preload("Sample").Preload("User")
-	if limit > 0 {
-		query = query.Limit(limit)
-	}
-	if offset > 0 {
-		query = query.Offset(offset)
-	}
-
-	if err := query.Find(&analyses).Error; err != nil {
+	rows, err := queries.GetAnalyses(ctx, sqlc.GetAnalysesParams{
+		OriginCode: nullText(filter.OriginCode),
+		Type:       nullText(string(filter.Type)),
+		UserID:     nullUUID(userID),
+		Username:   nullText(username),
+		PageOffset: nullInt4(offset),
+		PageLimit:  nullInt4(limit),
+	})
+	if err != nil {
 		return nil, 0, err
 	}
+
+	analyses := toDomainSlice(rows, func(row sqlc.GetAnalysesRow) models.Analysis {
+		analysis := r.toDomainBase(row.Analysis)
+		analysis.Sample = models.Sample{
+			ID:         row.Analysis.SampleID,
+			OriginCode: row.OriginCode,
+		}
+		analysis.User = models.User{
+			ID:       row.Analysis.UserID,
+			Username: row.Username,
+		}
+		return analysis
+	})
 
 	return analyses, total, nil
 }
 
 func (r *analysisRepo) GetAnalysesByIDs(ctx context.Context,
-	analysisIDs []uuid.UUID, userID uuid.UUID) (
-	[]models.Analysis, error) {
-	var analyses []models.Analysis
-
-	query := r.DB.WithContext(ctx).Preload("Sample").Preload("User").
-		Where("id in ?", analysisIDs)
-
-	if userID != uuid.Nil {
-		query = query.Where("user_id = ?", userID)
+	analysisIDs []uuid.UUID, userID uuid.UUID) ([]models.Analysis, error) {
+	if len(analysisIDs) == 0 {
+		return []models.Analysis{}, nil
 	}
 
-	if err := query.Find(&analyses).Error; err != nil {
+	queries := r.DB.Queries()
+
+	rows, err := queries.GetAnalysesByIDs(ctx, sqlc.GetAnalysesByIDsParams{
+		Ids:    analysisIDs,
+		UserID: nullUUID(userID),
+	})
+	if err != nil {
 		return nil, err
 	}
 
-	return analyses, nil
+	return toDomainSlice(rows, func(row sqlc.GetAnalysesByIDsRow) models.Analysis {
+		analysis := r.toDomainBase(row.Analysis)
+		analysis.Sample = models.Sample{
+			ID:         row.Analysis.SampleID,
+			OriginCode: row.OriginCode,
+		}
+		analysis.User = models.User{
+			ID:       row.Analysis.UserID,
+			Username: row.Username,
+		}
+		return analysis
+	}), nil
 }
 
 func (r *analysisRepo) GetDashboardAnalyses(ctx context.Context) (
 	[]models.Analysis, error) {
-	var analyses []models.Analysis
+	queries := r.DB.Queries()
 
-	query := `analyses.id IN (
-		SELECT a2.id FROM analyses a2
-		JOIN samples s2 ON s2.id = a2.sample_id
-		WHERE s2.in_network = true
-			AND a2.status = 'DONE'
-			AND a2.type IN ('GENOME', 'COMPLETE')
-			AND NOT EXISTS (
-				SELECT 1 FROM analyses a3
-				JOIN samples s3 ON s3.id = a3.sample_id
-				WHERE s3.in_network = true
-					AND a3.status = 'DONE'
-					AND a3.type IN ('GENOME', 'COMPLETE')
-					AND a3.sample_id = a2.sample_id
-					AND (a3.created_at > a2.created_at
-						OR (a3.created_at = a2.created_at
-							AND a3.id > a2.id))
-			)
-	)
-	AND CAST(NULLIF(analyses.metrics->>'completeness', '') AS REAL) >= 95
-	AND CAST(NULLIF(analyses.metrics->>'contamination', '') AS REAL) <= 5
-	AND CAST(NULLIF(analyses.metrics->>'contigs', '') AS REAL) <= 500`
-
-	if err := r.DB.WithContext(ctx).
-		Preload("Sample.SampleSource").
-		Where(query).
-		Order("analyses.created_at DESC").
-		Find(&analyses).Error; err != nil {
+	rows, err := queries.GetDashboardAnalyses(ctx)
+	if err != nil {
 		return nil, err
 	}
 
-	return analyses, nil
+	return toDomainSliceErr(rows,
+		func(row sqlc.GetDashboardAnalysesRow) (models.Analysis, error) {
+			sampleSourceNames, err := fromJSON(row.SampleSourceNames)
+			if err != nil {
+				return models.Analysis{}, err
+			}
+
+			analysis := r.toDomainBase(row.Analysis)
+			sample := r.sampleFromSQLC(row.Sample)
+			sample.SampleSource = models.SampleSource{
+				ID:    row.Sample.SampleSourceID,
+				Names: sampleSourceNames,
+			}
+			analysis.Sample = sample
+
+			return analysis, nil
+		})
 }
 
 func (r *analysisRepo) CountAnalysesBySample(ctx context.Context,
 	sampleID uuid.UUID) (int64, error) {
-	var count int64
-	err := r.DB.WithContext(ctx).Model(&models.Analysis{}).
-		Where("sample_id = ?", sampleID).Count(&count).Error
-	if err != nil {
-		return 0, err
-	}
+	queries := r.DB.Queries()
 
-	return count, nil
+	return queries.CountAnalysesBySampleID(ctx, sampleID)
 }
 
 func (r *analysisRepo) GetAnalysisByID(ctx context.Context,
 	analysisID uuid.UUID) (*models.Analysis, error) {
-	var analysis models.Analysis
-	if err := r.DB.WithContext(ctx).Preload("Sample").Preload("User").
-		Where("id = ?", analysisID).First(
-		&analysis).Error; err != nil {
-		return nil, err
+	queries := r.DB.Queries()
+
+	row, err := queries.GetAnalysisByID(ctx, analysisID)
+	if err != nil {
+		return nil, mapErrNotFound(err)
+	}
+
+	analysis := r.toDomainBase(row.Analysis)
+	analysis.Sample = r.sampleFromSQLC(row.Sample)
+	analysis.User = models.User{
+		ID:       row.Analysis.UserID,
+		Username: row.Username,
+		Name:     row.UserName,
+		Email:    row.UserEmail,
+		Language: row.UserLanguage,
 	}
 
 	return &analysis, nil
@@ -192,29 +267,114 @@ func (r *analysisRepo) GetAnalysisByID(ctx context.Context,
 
 func (r *analysisRepo) CreateAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
-	return r.DB.WithContext(ctx).
-		Omit(clause.Associations).
-		Create(analysis).Error
+	queries := r.DB.Queries()
+
+	created, err := queries.CreateAnalysis(ctx, r.createParams(analysis))
+	if err != nil {
+		return err
+	}
+
+	analysis.ID = created.ID
+	analysis.Status = models.AnalysisStatus(created.Status)
+	analysis.CreatedAt = created.CreatedAt.Time
+	analysis.UpdatedAt = created.UpdatedAt.Time
+
+	return nil
 }
 
 func (r *analysisRepo) CreateBatchAnalyses(ctx context.Context,
 	analyses []models.Analysis) error {
-	return r.DB.WithContext(ctx).
-		Omit(clause.Associations).
-		Create(&analyses).Error
+	return r.DB.WithTx(ctx, func(q *sqlc.Queries) error {
+		for i := range analyses {
+			created, err := q.CreateAnalysis(ctx, r.createParams(&analyses[i]))
+			if err != nil {
+				return err
+			}
+
+			analyses[i].ID = created.ID
+			analyses[i].Status = models.AnalysisStatus(created.Status)
+			analyses[i].CreatedAt = created.CreatedAt.Time
+			analyses[i].UpdatedAt = created.UpdatedAt.Time
+		}
+
+		return nil
+	})
 }
 
 func (r *analysisRepo) UpdateAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
-	return r.DB.WithContext(ctx).Save(analysis).Error
+	queries := r.DB.Queries()
+
+	updated, err := queries.UpdateAnalysis(ctx, sqlc.UpdateAnalysisParams{
+		ID:             analysis.ID,
+		Type:           string(analysis.Type),
+		Status:         string(analysis.Status),
+		Step:           string(analysis.Step),
+		TaskID:         nullTextPtr(analysis.TaskID),
+		Fastqc1:        nullTextPtr(analysis.FastQC1),
+		Fastqc2:        nullTextPtr(analysis.FastQC2),
+		Metrics:        r.metricsJSON(analysis.Metrics),
+		ResultsZipPath: nullTextPtr(analysis.ResultsZipPath),
+		ErrorMessage:   nullTextPtr(analysis.ErrorMessage),
+		StartedAt:      nullTimestamptzPtr(analysis.StartedAt),
+		FinishedAt:     nullTimestamptzPtr(analysis.FinishedAt),
+		UserID:         analysis.UserID,
+		SampleID:       analysis.SampleID,
+	})
+	if err != nil {
+		return mapErrNotFound(err)
+	}
+
+	analysis.UpdatedAt = updated.UpdatedAt.Time
+
+	return nil
 }
 
 func (r *analysisRepo) UpdateSample(ctx context.Context,
 	sample *models.Sample) error {
-	return r.DB.WithContext(ctx).Save(sample).Error
+	queries := r.DB.Queries()
+
+	var gender pgtype.Text
+	if sample.Gender != nil {
+		gender = pgtype.Text{String: string(*sample.Gender), Valid: true}
+	}
+
+	updated, err := queries.UpdateSample(ctx, sqlc.UpdateSampleParams{
+		ID:              sample.ID,
+		OriginCode:      sample.OriginCode,
+		CollectionDate:  pgtype.Timestamptz{Time: sample.CollectionDate, Valid: true},
+		RunNumber:       sample.RunNumber,
+		RunDate:         pgtype.Timestamptz{Time: sample.RunDate, Valid: true},
+		City:            sample.City,
+		Gender:          gender,
+		DateOfBirth:     nullTimestamptzPtr(sample.DateOfBirth),
+		InNetwork:       sample.InNetwork,
+		Fastq1:          nullTextPtr(sample.Fastq1),
+		Fastq2:          nullTextPtr(sample.Fastq2),
+		Fasta:           nullTextPtr(sample.Fasta),
+		UserID:          sample.UserID,
+		CountryID:       int64(sample.CountryID),
+		OriginID:        sample.OriginID,
+		SampleSourceID:  sample.SampleSourceID,
+		MicroorganismID: sample.MicroorganismID,
+		SequencerID:     sample.SequencerID,
+		LaboratoryID:    sample.LaboratoryID,
+		HealthServiceID: sample.HealthServiceID,
+	})
+	if err != nil {
+		return mapErrNotFound(err)
+	}
+
+	sample.UpdatedAt = updated.UpdatedAt.Time
+
+	return nil
 }
 
 func (r *analysisRepo) DeleteAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
-	return r.DB.WithContext(ctx).Delete(analysis).Error
+	queries := r.DB.Queries()
+
+	rows, err := queries.DeleteAnalysis(ctx, analysis.ID)
+
+	return mapExecRows(rows, err)
 }

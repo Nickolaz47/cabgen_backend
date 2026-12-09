@@ -2,23 +2,88 @@ package repositories_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
-	"github.com/glebarez/sqlite"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/datatypes"
-	"gorm.io/gorm"
 )
 
+func seedAnalysis(t *testing.T, database db.Database, analysis models.Analysis) {
+	t.Helper()
+
+	metrics := "{}"
+	if len(analysis.Metrics) > 0 {
+		metrics = string(analysis.Metrics)
+	}
+
+	status := string(analysis.Status)
+	if status == "" {
+		status = string(models.AnalysisStatusPending)
+	}
+
+	createdAt := analysis.CreatedAt
+	if createdAt.IsZero() {
+		createdAt = time.Now().UTC()
+	}
+
+	_, err := database.DB().ExecContext(context.Background(),
+		`INSERT INTO analyses (
+			id, type, status, step, task_id, fastqc1, fastqc2, metrics,
+			results_zip_path, error_message, started_at, finished_at,
+			user_id, sample_id, created_at, updated_at
+		) VALUES (
+			$1, $2, $3, $4, $5, $6, $7, $8,
+			$9, $10, $11, $12,
+			$13, $14, $15, $15
+		)`,
+		analysis.ID, string(analysis.Type), status, string(analysis.Step),
+		analysis.TaskID, analysis.FastQC1, analysis.FastQC2, metrics,
+		analysis.ResultsZipPath, analysis.ErrorMessage,
+		analysis.StartedAt, analysis.FinishedAt,
+		analysis.UserID, analysis.SampleID, createdAt)
+	if err != nil {
+		t.Fatalf("failed to seed analysis: %v", err)
+	}
+}
+
+func dropAnalysesTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.DB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS analyses CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop analyses table: %v", err)
+	}
+}
+
+func seedAnalysisWithSample(t *testing.T, database db.Database) (
+	models.Sample, models.Analysis) {
+	t.Helper()
+
+	sample := testmodels.CreateMockSample()
+	seedSampleDeps(t, database, &sample)
+	seedSample(t, database, sample, time.Now().UTC())
+
+	analysis := testmodels.CreateMockAnalysis()
+	analysis.ID = uuid.Must(uuid.NewV7())
+	analysis.SampleID = sample.ID
+	analysis.Sample = sample
+	analysis.UserID = sample.UserID
+	analysis.User = sample.User
+	seedAnalysis(t, database, analysis)
+
+	return sample, analysis
+}
+
 func TestNewAnalysisRepo(t *testing.T) {
-	db := testutils.NewMockDB()
-	result := repositories.NewAnalysisRepository(db)
+	database := newTestDB(t)
+	result := repositories.NewAnalysisRepository(database)
 
 	assert.NotEmpty(t, result)
 }
@@ -26,87 +91,90 @@ func TestNewAnalysisRepo(t *testing.T) {
 func TestGetAnalyses(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
+	t.Run("Success - Collaborator", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		sample, analysis := seedAnalysisWithSample(t, database)
 
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
-	t.Run("Success - userID is nil", func(t *testing.T) {
-		analyses, _, err := repo.GetAnalyses(ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+		result, total, err := repo.GetAnalyses(
+			ctx, sample.UserID, models.AnalysisFilter{}, 0, 0)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-		assert.Equal(t, analysis.ID, analyses[0].ID)
+		assert.Zero(t, total)
+		if assert.Len(t, result, 1) {
+			assert.Equal(t, analysis.ID, result[0].ID)
+			assert.Equal(t, sample.OriginCode, result[0].Sample.OriginCode)
+			assert.Equal(t, sample.User.Username, result[0].User.Username)
+		}
 	})
 
-	t.Run("Success - userID filter", func(t *testing.T) {
-		analyses, _, err := repo.GetAnalyses(ctx, uuid.New(),
-			models.AnalysisFilter{}, 0, 0)
+	t.Run("Success - Admin", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		_, analysis := seedAnalysisWithSample(t, database)
 
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 0)
-	})
-
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
-
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		analyses, _, err := mockAnalysisRepo.GetAnalyses(ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
-
-		assert.Error(t, err)
-		assert.Empty(t, analyses)
-	})
-
-	t.Run("Success - Pagination", func(t *testing.T) {
-		pagDB := testutils.NewMockDB()
-		pagRepo := repositories.NewAnalysisRepository(pagDB)
-
-		sample := testmodels.CreateMockSample()
-		pagDB.Create(&sample)
-
-		first := testmodels.CreateMockAnalysis()
-		first.Sample = models.Sample{}
-		first.SampleID = sample.ID
-		pagDB.Create(&first)
-
-		second := testmodels.CreateMockAnalysis()
-		second.Sample = models.Sample{}
-		second.SampleID = sample.ID
-		pagDB.Create(&second)
-
-		third := testmodels.CreateMockAnalysis()
-		third.Sample = models.Sample{}
-		third.SampleID = sample.ID
-		pagDB.Create(&third)
-
-		analyses, total, err := pagRepo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 2)
-		assert.Equal(t, int64(3), total)
-
-		analyses, total, err = pagRepo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 2)
-
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-		assert.Equal(t, int64(3), total)
-
-		analyses, total, err = pagRepo.GetAnalyses(
+		result, total, err := repo.GetAnalyses(
 			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 3)
+		assert.Zero(t, total)
+		assert.Len(t, result, 1)
+		assert.Equal(t, analysis.ID, result[0].ID)
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
+
+		result, total, err := repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+
+		assert.Empty(t, result)
+		assert.Zero(t, total)
+		assert.Error(t, err)
+	})
+
+	t.Run("Success - Pagination", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		sample := testmodels.CreateMockSample()
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
+
+		now := time.Now().UTC()
+		for i := range 3 {
+			a := testmodels.CreateMockAnalysis()
+			a.ID = uuid.Must(uuid.NewV7())
+			a.SampleID = sample.ID
+			a.UserID = sample.UserID
+			a.CreatedAt = now.Add(time.Duration(i) * time.Second)
+			seedAnalysis(t, database, a)
+		}
+
+		result, total, err := repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 0)
+		assert.NoError(t, err)
+		assert.Len(t, result, 2)
+		assert.Equal(t, int64(3), total)
+
+		result, total, err = repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 2)
+		assert.NoError(t, err)
+		assert.Len(t, result, 1)
+		assert.Equal(t, int64(3), total)
+
+		result, total, err = repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+		assert.NoError(t, err)
+		assert.Len(t, result, 3)
 		assert.Equal(t, int64(0), total)
 
-		analyses, total, err = pagRepo.GetAnalyses(
+		result, total, err = repo.GetAnalyses(
 			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 10)
-
 		assert.NoError(t, err)
-		assert.Empty(t, analyses)
+		assert.Empty(t, result)
 		assert.Equal(t, int64(3), total)
 	})
 }
@@ -114,182 +182,272 @@ func TestGetAnalyses(t *testing.T) {
 func TestGetAnalysesFilters(t *testing.T) {
 	ctx := context.Background()
 
-	mockUser := testmodels.NewLoginUser()
-	mockAnalysis := testmodels.CreateMockAnalysis()
+	setupFilterData := func(t *testing.T) (db.Database, repositories.AnalysisRepository,
+		uuid.UUID, uuid.UUID, models.Analysis, models.Analysis) {
+		t.Helper()
 
-	t.Run("Collaborator - Filter by Type", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
-		filterDB.Create(&mockAnalysis)
+		sample1 := testmodels.CreateMockSample()
+		sample1.OriginCode = "S123"
+		seedSampleDeps(t, database, &sample1)
+		seedSample(t, database, sample1, time.Now().UTC())
 
-		filter := models.AnalysisFilter{Type: models.AnalysisTypeComplete}
-		analyses, _, err := repo.GetAnalyses(ctx, mockUser.ID, filter, 0, 0)
+		adminUser := testmodels.NewAdminLoginUser()
+		adminUser.ID = uuid.Must(uuid.NewV7())
+		adminUser.CountryID = sample1.CountryID
+		seedUser(t, database, adminUser)
 
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-	})
+		sample2 := sample1
+		sample2.ID = uuid.Must(uuid.NewV7())
+		sample2.OriginCode = "A456"
+		sample2.UserID = adminUser.ID
+		seedSample(t, database, sample2, time.Now().UTC().Add(time.Second))
 
-	t.Run("Admin - Filter by Type", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
+		a1 := testmodels.CreateMockAnalysis()
+		a1.ID = uuid.Must(uuid.NewV7())
+		a1.Type = models.AnalysisTypeFastQC
+		a1.SampleID = sample1.ID
+		a1.UserID = sample1.UserID
+		seedAnalysis(t, database, a1)
 
-		filterDB.Create(&mockAnalysis)
+		a2 := testmodels.CreateMockAnalysis()
+		a2.ID = uuid.Must(uuid.NewV7())
+		a2.Type = models.AnalysisTypeGenome
+		a2.SampleID = sample2.ID
+		a2.UserID = adminUser.ID
+		seedAnalysis(t, database, a2)
 
-		filter := models.AnalysisFilter{Type: models.AnalysisTypeComplete}
-		analyses, _, err := repo.GetAnalyses(ctx, uuid.Nil, filter, 0, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-	})
-
-	t.Run("Admin - Filter by Username", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
-
-		filterDB.Create(&mockAnalysis)
-
-		filter := models.AnalysisFilter{Username: mockUser.Username}
-		analyses, _, err := repo.GetAnalyses(ctx, uuid.Nil, filter, 0, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-	})
-
-	t.Run("Collaborator - Filter by Type Returns Subset", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
-
-		genomeAnalysis := mockAnalysis
-		genomeAnalysis.ID = uuid.New()
-		genomeAnalysis.Type = models.AnalysisTypeGenome
-		filterDB.Create(&genomeAnalysis)
-
-		completeAnalysis := mockAnalysis
-		completeAnalysis.ID = uuid.New()
-		completeAnalysis.Type = models.AnalysisTypeComplete
-		filterDB.Create(&completeAnalysis)
-
-		filter := models.AnalysisFilter{Type: models.AnalysisTypeGenome}
-		analyses, _, err := repo.GetAnalyses(ctx, mockUser.ID, filter, 0, 0)
-
-		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-		assert.Equal(t, genomeAnalysis.ID, analyses[0].ID)
-	})
+		return database, repo, sample1.UserID, adminUser.ID, a1, a2
+	}
 
 	t.Run("Collaborator - Filter by OriginCode", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
+		_, repo, user1, _, a1, _ := setupFilterData(t)
 
-		filterDB.Create(&mockAnalysis)
-
-		filter := models.AnalysisFilter{
-			OriginCode: mockAnalysis.Sample.OriginCode,
-		}
-		analyses, _, err := repo.GetAnalyses(ctx, mockUser.ID, filter, 0, 0)
+		result, _, err := repo.GetAnalyses(
+			ctx, user1, models.AnalysisFilter{OriginCode: "s12"}, 0, 0)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
+		assert.Len(t, result, 1)
+		assert.Equal(t, a1.ID, result[0].ID)
+	})
+
+	t.Run("Collaborator - Filter by Type", func(t *testing.T) {
+		_, repo, user1, _, a1, _ := setupFilterData(t)
+
+		result, _, err := repo.GetAnalyses(
+			ctx, user1, models.AnalysisFilter{Type: models.AnalysisTypeFastQC}, 0, 0)
+
+		assert.NoError(t, err)
+		assert.Len(t, result, 1)
+		assert.Equal(t, a1.ID, result[0].ID)
+	})
+
+	t.Run("Collaborator - Filter by Username Ignored", func(t *testing.T) {
+		_, repo, user1, _, a1, _ := setupFilterData(t)
+
+		result, _, err := repo.GetAnalyses(
+			ctx, user1, models.AnalysisFilter{Username: "non-matching-user"}, 0, 0)
+
+		assert.NoError(t, err)
+		assert.Len(t, result, 1)
+		assert.Equal(t, a1.ID, result[0].ID)
 	})
 
 	t.Run("Admin - Filter by OriginCode", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
+		_, repo, _, _, _, a2 := setupFilterData(t)
 
-		filterDB.Create(&mockAnalysis)
-
-		filter := models.AnalysisFilter{
-			OriginCode: mockAnalysis.Sample.OriginCode,
-		}
-		analyses, _, err := repo.GetAnalyses(ctx, uuid.Nil, filter, 0, 0)
+		result, _, err := repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{OriginCode: "a45"}, 0, 0)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
+		assert.Len(t, result, 1)
+		assert.Equal(t, a2.ID, result[0].ID)
 	})
 
-	t.Run("Empty filter - both paths", func(t *testing.T) {
-		filterDB := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(filterDB)
+	t.Run("Admin - Filter by Type", func(t *testing.T) {
+		_, repo, _, _, _, a2 := setupFilterData(t)
 
-		filterDB.Create(&mockAnalysis)
+		result, _, err := repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{Type: models.AnalysisTypeGenome}, 0, 0)
 
-		analyses, _, err := repo.GetAnalyses(ctx, mockUser.ID, models.AnalysisFilter{}, 0, 0)
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
+		assert.Len(t, result, 1)
+		assert.Equal(t, a2.ID, result[0].ID)
+	})
 
-		analyses, _, err = repo.GetAnalyses(ctx, uuid.Nil,
-			models.AnalysisFilter{}, 0, 0)
+	t.Run("Admin - Filter by Username", func(t *testing.T) {
+		_, repo, _, _, _, a2 := setupFilterData(t)
+
+		result, _, err := repo.GetAnalyses(
+			ctx, uuid.Nil, models.AnalysisFilter{Username: "admin"}, 0, 0)
+
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
+		if assert.Len(t, result, 1) {
+			assert.Equal(t, a2.ID, result[0].ID)
+		}
+	})
+}
+
+func TestGetAnalysesByIDs(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Success - Admin and Collaborator Scopes", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		sample1, a1 := seedAnalysisWithSample(t, database)
+
+		otherUser := testmodels.NewAdminLoginUser()
+		otherUser.ID = uuid.Must(uuid.NewV7())
+		otherUser.CountryID = sample1.CountryID
+		seedUser(t, database, otherUser)
+
+		sample2 := sample1
+		sample2.ID = uuid.Must(uuid.NewV7())
+		sample2.UserID = otherUser.ID
+		seedSample(t, database, sample2, time.Now().UTC().Add(time.Second))
+
+		a2 := testmodels.CreateMockAnalysis()
+		a2.ID = uuid.Must(uuid.NewV7())
+		a2.SampleID = sample2.ID
+		a2.UserID = otherUser.ID
+		a2.CreatedAt = time.Now().UTC().Add(time.Second)
+		seedAnalysis(t, database, a2)
+
+		adminRes, err := repo.GetAnalysesByIDs(
+			ctx, []uuid.UUID{a1.ID, a2.ID}, uuid.Nil)
+		assert.NoError(t, err)
+		assert.Len(t, adminRes, 2)
+
+		collabRes, err := repo.GetAnalysesByIDs(
+			ctx, []uuid.UUID{a1.ID, a2.ID}, sample1.UserID)
+		assert.NoError(t, err)
+		if assert.Len(t, collabRes, 1) {
+			assert.Equal(t, a1.ID, collabRes[0].ID)
+		}
+
+		emptyRes, err := repo.GetAnalysesByIDs(ctx, nil, uuid.Nil)
+		assert.NoError(t, err)
+		assert.Empty(t, emptyRes)
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
+
+		result, err := repo.GetAnalysesByIDs(
+			ctx, []uuid.UUID{uuid.New()}, uuid.Nil)
+
+		assert.Error(t, err)
+		assert.Nil(t, result)
 	})
 }
 
 func TestGetAnalysisByID(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
-
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
 	t.Run("Success", func(t *testing.T) {
-		resultAnalysis, err := repo.GetAnalysisByID(ctx, analysis.ID)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		sample, analysis := seedAnalysisWithSample(t, database)
+
+		result, err := repo.GetAnalysisByID(ctx, analysis.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, analysis.ID, resultAnalysis.ID)
-		assert.Equal(t, analysis.Metrics, resultAnalysis.Metrics)
+		if assert.NotNil(t, result) {
+			assert.Equal(t, analysis.ID, result.ID)
+			assert.Equal(t, sample.ID, result.Sample.ID)
+			assert.Equal(t, sample.OriginCode, result.Sample.OriginCode)
+			assert.Equal(t, sample.Fastq1, result.Sample.Fastq1)
+			assert.Equal(t, sample.User.Username, result.User.Username)
+			assert.Equal(t, sample.User.Name, result.User.Name)
+			assert.Equal(t, sample.User.Email, result.User.Email)
+			assert.Equal(t, sample.User.Language, result.User.Language)
+		}
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
-		resultAnalysis, err := repo.GetAnalysisByID(ctx, uuid.New())
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-		assert.Empty(t, resultAnalysis)
+		result, err := repo.GetAnalysisByID(ctx, uuid.New())
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.Nil(t, result)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		analysis, err := mockAnalysisRepo.GetAnalysisByID(ctx, uuid.UUID{})
+		result, err := repo.GetAnalysisByID(ctx, uuid.New())
 
+		assert.Nil(t, result)
 		assert.Error(t, err)
-		assert.Empty(t, analysis)
 	})
 }
 
 func TestCreateAnalysis(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
+	t.Run("Success - Pre-set ID", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
-	analysis := testmodels.CreateMockAnalysis()
+		sample := testmodels.CreateMockSample()
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
-	t.Run("Success", func(t *testing.T) {
-		db.Create(&analysis.Sample)
+		analysis := testmodels.CreateMockAnalysis()
+		preID := uuid.Must(uuid.NewV7())
+		analysis.ID = preID
+		analysis.SampleID = sample.ID
+		analysis.UserID = sample.UserID
 
 		err := repo.CreateAnalysis(ctx, &analysis)
 		assert.NoError(t, err)
+		assert.Equal(t, preID, analysis.ID)
+		assert.False(t, analysis.CreatedAt.IsZero())
+		assert.False(t, analysis.UpdatedAt.IsZero())
 
-		var result models.Analysis
-		err = db.Where("id = ?", analysis.ID).First(&result).Error
-
+		var aType string
+		err = database.DB().QueryRowContext(ctx,
+			`SELECT type FROM analyses WHERE id = $1`,
+			analysis.ID).Scan(&aType)
 		assert.NoError(t, err)
-		assert.Equal(t, analysis.ID, result.ID)
-		assert.Equal(t, analysis.Metrics, result.Metrics)
+		assert.Equal(t, string(analysis.Type), aType)
+	})
+
+	t.Run("Success - Auto-Generated UUIDv7", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		sample := testmodels.CreateMockSample()
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
+
+		analysis := models.Analysis{
+			Type:     models.AnalysisTypeFastQC,
+			Status:   models.AnalysisStatusPending,
+			SampleID: sample.ID,
+			UserID:   sample.UserID,
+		}
+
+		err := repo.CreateAnalysis(ctx, &analysis)
+		assert.NoError(t, err)
+		assert.NotEqual(t, uuid.Nil, analysis.ID)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		err = mockAnalysisRepo.CreateAnalysis(ctx, &models.Analysis{})
+		err := repo.CreateAnalysis(ctx, &models.Analysis{})
 
 		assert.Error(t, err)
 	})
@@ -298,43 +456,62 @@ func TestCreateAnalysis(t *testing.T) {
 func TestCreateBatchAnalyses(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
-
 	t.Run("Success", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
 		sample := testmodels.CreateMockSample()
-		db.Create(&sample)
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
 		a1 := testmodels.CreateMockAnalysis()
-		a2 := testmodels.CreateMockAnalysis()
-		// Avoid GORM trying to upsert the same sample/user rows twice.
-		a1.Sample = models.Sample{}
-		a1.User = models.User{}
+		a1.ID = uuid.Must(uuid.NewV7())
 		a1.SampleID = sample.ID
 		a1.UserID = sample.UserID
-		a2.Sample = models.Sample{}
-		a2.User = models.User{}
+
+		a2 := testmodels.CreateMockAnalysis()
+		a2.ID = uuid.Must(uuid.NewV7())
 		a2.SampleID = sample.ID
 		a2.UserID = sample.UserID
-		analyses := []models.Analysis{a1, a2}
 
-		err := repo.CreateBatchAnalyses(ctx, analyses)
+		err := repo.CreateBatchAnalyses(ctx, []models.Analysis{a1, a2})
 		assert.NoError(t, err)
 
-		var results []models.Analysis
-		err = db.Where("id IN ?", []uuid.UUID{a1.ID, a2.ID}).
-			Find(&results).Error
+		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
 		assert.NoError(t, err)
-		assert.Len(t, results, 2)
+		assert.Equal(t, int64(2), count)
+	})
+
+	t.Run("Rollback - Duplicate ID", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		sample := testmodels.CreateMockSample()
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
+
+		dupID := uuid.Must(uuid.NewV7())
+		a1 := testmodels.CreateMockAnalysis()
+		a1.ID = dupID
+		a1.SampleID = sample.ID
+		a1.UserID = sample.UserID
+
+		a2 := a1
+
+		err := repo.CreateBatchAnalyses(ctx, []models.Analysis{a1, a2})
+		assert.Error(t, err)
+
+		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
+		assert.NoError(t, err)
+		assert.Equal(t, int64(0), count)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		err = mockAnalysisRepo.CreateBatchAnalyses(ctx,
-			[]models.Analysis{{}})
+		err := repo.CreateBatchAnalyses(ctx, []models.Analysis{{}})
 
 		assert.Error(t, err)
 	})
@@ -343,36 +520,38 @@ func TestCreateBatchAnalyses(t *testing.T) {
 func TestUpdateAnalysis(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
-
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
 	t.Run("Success", func(t *testing.T) {
-		analysisToUpdate := analysis
-		analysisToUpdate.Metrics = nil
-		analysisToUpdate.StartedAt = nil
-		analysisToUpdate.Status = models.AnalysisStatusPending
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		_, analysis := seedAnalysisWithSample(t, database)
 
-		err := repo.UpdateAnalysis(ctx, &analysisToUpdate)
+		analysis.Status = models.AnalysisStatusDone
+		analysis.Step = models.StepFastQC
+
+		err := repo.UpdateAnalysis(ctx, &analysis)
 		assert.NoError(t, err)
 
-		var result models.Analysis
-		err = db.Where("id = ?", analysis.ID).First(&result).Error
-
+		result, err := repo.GetAnalysisByID(ctx, analysis.ID)
 		assert.NoError(t, err)
-		assert.Nil(t, result.Metrics)
-		assert.Nil(t, result.StartedAt)
-		assert.Equal(t, result.Status, result.Status)
+		assert.Equal(t, models.AnalysisStatusDone, result.Status)
+		assert.Equal(t, models.StepFastQC, result.Step)
+	})
+
+	t.Run("Error - Not Found", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		err := repo.UpdateAnalysis(ctx, &models.Analysis{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		err = mockAnalysisRepo.UpdateAnalysis(ctx, &models.Analysis{})
+		err := repo.UpdateAnalysis(ctx, &models.Analysis{ID: uuid.New()})
 
 		assert.Error(t, err)
 	})
@@ -381,34 +560,40 @@ func TestUpdateAnalysis(t *testing.T) {
 func TestAnalysisUpdateSample(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
-
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
 	t.Run("Success", func(t *testing.T) {
-		sampleToUpdate := analysis.Sample
-		fasta := "/new/path/assembly.fasta"
-		sampleToUpdate.Fasta = &fasta
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		sample, _ := seedAnalysisWithSample(t, database)
 
-		err := repo.UpdateSample(ctx, &sampleToUpdate)
+		newFasta := "/new/path/genome.fasta"
+		sample.Fasta = &newFasta
+
+		err := repo.UpdateSample(ctx, &sample)
 		assert.NoError(t, err)
 
-		var result models.Sample
-		err = db.Where("id = ?", analysis.Sample.ID).First(&result).Error
-
+		var savedFasta string
+		err = database.DB().QueryRowContext(ctx,
+			`SELECT fasta FROM samples WHERE id = $1`,
+			sample.ID).Scan(&savedFasta)
 		assert.NoError(t, err)
-		assert.NotNil(t, result.Fasta)
-		assert.Equal(t, fasta, *result.Fasta)
+		assert.Equal(t, newFasta, savedFasta)
+	})
+
+	t.Run("Error - Not Found", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		err := repo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropSamplesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		err = mockAnalysisRepo.UpdateSample(ctx, &models.Sample{})
+		err := repo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
 
 		assert.Error(t, err)
 	})
@@ -417,44 +602,65 @@ func TestAnalysisUpdateSample(t *testing.T) {
 func TestDeleteAnalysis(t *testing.T) {
 	ctx := context.Background()
 
-	db := testutils.NewMockDB()
-	repo := repositories.NewAnalysisRepository(db)
-
-	analysis := testmodels.CreateMockAnalysis()
-	db.Create(&analysis)
-
 	t.Run("Success", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		_, analysis := seedAnalysisWithSample(t, database)
+
 		err := repo.DeleteAnalysis(ctx, &analysis)
 		assert.NoError(t, err)
 
-		var result models.Analysis
-		err = db.Where("id = ?", analysis.ID).First(&result).Error
+		result, err := repo.GetAnalysisByID(ctx, analysis.ID)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.Nil(t, result)
+	})
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
-		assert.Empty(t, result)
+	t.Run("Error - Not Found", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+
+		err := repo.DeleteAnalysis(ctx, &models.Analysis{ID: uuid.New()})
+
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		mockAnalysisRepo := repositories.NewAnalysisRepository(mockDB)
-		err = mockAnalysisRepo.DeleteAnalysis(ctx, &models.Analysis{})
+		err := repo.DeleteAnalysis(ctx, &models.Analysis{ID: uuid.New()})
 
 		assert.Error(t, err)
 	})
 }
 
+func TestDeleteSampleCascadeAnalyses(t *testing.T) {
+	ctx := context.Background()
+
+	database := newTestDB(t)
+	analysisRepo := repositories.NewAnalysisRepository(database)
+	sampleRepo := repositories.NewSampleRepo(database)
+	sample, analysis := seedAnalysisWithSample(t, database)
+
+	err := sampleRepo.DeleteSample(ctx, &sample)
+	assert.NoError(t, err)
+
+	result, err := analysisRepo.GetAnalysisByID(ctx, analysis.ID)
+	assert.ErrorIs(t, err, repositories.ErrNotFound)
+	assert.Nil(t, result)
+}
+
 func TestGetDashboardAnalyses(t *testing.T) {
 	ctx := context.Background()
 
-	newDashboardAnalysis := func(sampleID uuid.UUID,
+	newDashboardAnalysis := func(sample models.Sample,
 		status models.AnalysisStatus, analysisType models.AnalysisType,
 		createdAt time.Time) models.Analysis {
 		analysis := testmodels.CreateMockAnalysis()
-		analysis.Sample = models.Sample{}
-		analysis.SampleID = sampleID
+		analysis.ID = uuid.Must(uuid.NewV7())
+		analysis.SampleID = sample.ID
+		analysis.UserID = sample.UserID
 		analysis.Status = status
 		analysis.Type = analysisType
 		analysis.CreatedAt = createdAt
@@ -462,67 +668,70 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	}
 
 	t.Run("Success - Latest DONE analysis per sample", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
 		sample.InNetwork = true
-		db.Create(&sample)
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
-		older := newDashboardAnalysis(sample.ID,
+		older := newDashboardAnalysis(sample,
 			models.AnalysisStatusDone, models.AnalysisTypeGenome,
 			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&older)
+		seedAnalysis(t, database, older)
 
-		newer := newDashboardAnalysis(sample.ID,
+		newer := newDashboardAnalysis(sample,
 			models.AnalysisStatusDone, models.AnalysisTypeComplete,
 			time.Date(2024, time.January, 2, 0, 0, 0, 0, time.UTC))
-		db.Create(&newer)
+		seedAnalysis(t, database, newer)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-		assert.Equal(t, newer.ID, analyses[0].ID)
-		assert.Equal(t, sample.ID, analyses[0].Sample.ID)
-		assert.Equal(t, "Aspirated",
-			analyses[0].Sample.SampleSource.Names["en"])
+		if assert.Len(t, analyses, 1) {
+			assert.Equal(t, newer.ID, analyses[0].ID)
+			assert.Equal(t, sample.ID, analyses[0].Sample.ID)
+			assert.Equal(t, "Aspirated",
+				analyses[0].Sample.SampleSource.Names["en"])
+		}
 	})
 
 	t.Run("Success - Returns all in-network samples", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		firstSample := testmodels.CreateMockSample()
 		firstSample.InNetwork = true
-		db.Create(&firstSample)
+		seedSampleDeps(t, database, &firstSample)
+		seedSample(t, database, firstSample, time.Now().UTC())
 
-		secondSample := testmodels.CreateMockSample()
-		secondSample.InNetwork = true
-		secondSample.HealthService.Name = "Outro Laboratorio Central"
-		db.Create(&secondSample)
+		secondSample := firstSample
+		secondSample.ID = uuid.Must(uuid.NewV7())
+		seedSample(t, database, secondSample, time.Now().UTC().Add(time.Second))
 
-		first := newDashboardAnalysis(firstSample.ID,
+		first := newDashboardAnalysis(firstSample,
 			models.AnalysisStatusDone, models.AnalysisTypeGenome,
 			time.Date(2024, time.January, 3, 0, 0, 0, 0, time.UTC))
-		db.Create(&first)
+		seedAnalysis(t, database, first)
 
-		second := newDashboardAnalysis(secondSample.ID,
+		second := newDashboardAnalysis(secondSample,
 			models.AnalysisStatusDone, models.AnalysisTypeComplete,
 			time.Date(2024, time.January, 2, 0, 0, 0, 0, time.UTC))
-		db.Create(&second)
+		seedAnalysis(t, database, second)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 2)
-		assert.Equal(t, first.ID, analyses[0].ID)
-		assert.Equal(t, second.ID, analyses[1].ID)
+		if assert.Len(t, analyses, 2) {
+			assert.Equal(t, first.ID, analyses[0].ID)
+			assert.Equal(t, second.ID, analyses[1].ID)
+		}
 	})
 
 	t.Run("Success - Empty database", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
@@ -531,17 +740,18 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Excludes sample outside network", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
 		sample.InNetwork = false
-		db.Create(&sample)
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
-		analysis := newDashboardAnalysis(sample.ID,
+		analysis := newDashboardAnalysis(sample,
 			models.AnalysisStatusDone, models.AnalysisTypeGenome,
 			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&analysis)
+		seedAnalysis(t, database, analysis)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
@@ -550,22 +760,26 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Excludes statuses other than DONE", func(t *testing.T) {
-		statuses := []models.AnalysisStatus{models.AnalysisStatusPending,
-			models.AnalysisStatusRunning, models.AnalysisStatusFailed}
+		statuses := []models.AnalysisStatus{
+			models.AnalysisStatusPending,
+			models.AnalysisStatusRunning,
+			models.AnalysisStatusFailed,
+		}
 
 		for _, status := range statuses {
 			t.Run(string(status), func(t *testing.T) {
-				db := testutils.NewMockDB()
-				repo := repositories.NewAnalysisRepository(db)
+				database := newTestDB(t)
+				repo := repositories.NewAnalysisRepository(database)
 
 				sample := testmodels.CreateMockSample()
 				sample.InNetwork = true
-				db.Create(&sample)
+				seedSampleDeps(t, database, &sample)
+				seedSample(t, database, sample, time.Now().UTC())
 
-				analysis := newDashboardAnalysis(sample.ID, status,
+				analysis := newDashboardAnalysis(sample, status,
 					models.AnalysisTypeGenome,
 					time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-				db.Create(&analysis)
+				seedAnalysis(t, database, analysis)
 
 				analyses, err := repo.GetDashboardAnalyses(ctx)
 
@@ -576,17 +790,18 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Excludes FASTQC analyses", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
 		sample.InNetwork = true
-		db.Create(&sample)
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
-		analysis := newDashboardAnalysis(sample.ID,
+		analysis := newDashboardAnalysis(sample,
 			models.AnalysisStatusDone, models.AnalysisTypeFastQC,
 			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&analysis)
+		seedAnalysis(t, database, analysis)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
@@ -595,118 +810,84 @@ func TestGetDashboardAnalyses(t *testing.T) {
 	})
 
 	t.Run("Success - Prefers DONE over newer non-DONE", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
 		sample := testmodels.CreateMockSample()
 		sample.InNetwork = true
-		db.Create(&sample)
+		seedSampleDeps(t, database, &sample)
+		seedSample(t, database, sample, time.Now().UTC())
 
-		done := newDashboardAnalysis(sample.ID, models.AnalysisStatusDone,
+		done := newDashboardAnalysis(sample, models.AnalysisStatusDone,
 			models.AnalysisTypeGenome,
 			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&done)
+		seedAnalysis(t, database, done)
 
-		failed := newDashboardAnalysis(sample.ID,
+		failed := newDashboardAnalysis(sample,
 			models.AnalysisStatusFailed, models.AnalysisTypeComplete,
 			time.Date(2024, time.January, 2, 0, 0, 0, 0, time.UTC))
-		db.Create(&failed)
+		seedAnalysis(t, database, failed)
 
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
 		assert.NoError(t, err)
-		assert.Len(t, analyses, 1)
-		assert.Equal(t, done.ID, analyses[0].ID)
+		if assert.Len(t, analyses, 1) {
+			assert.Equal(t, done.ID, analyses[0].ID)
+		}
 	})
 
-	t.Run("Success - Excludes completeness below 95", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+	t.Run("Success - Excludes metric thresholds and missing metrics", func(t *testing.T) {
+		cases := []struct {
+			name    string
+			metrics json.RawMessage
+		}{
+			{
+				"completeness below 95",
+				json.RawMessage(`{"completeness": "80", "contamination": "1.0", "contigs": "100"}`),
+			},
+			{
+				"contamination above 5",
+				json.RawMessage(`{"completeness": "99", "contamination": "9.9", "contigs": "100"}`),
+			},
+			{
+				"contigs above 500",
+				json.RawMessage(`{"completeness": "99", "contamination": "1.0", "contigs": "600"}`),
+			},
+			{
+				"without metrics",
+				nil,
+			},
+		}
 
-		sample := testmodels.CreateMockSample()
-		sample.InNetwork = true
-		db.Create(&sample)
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				database := newTestDB(t)
+				repo := repositories.NewAnalysisRepository(database)
 
-		analysis := newDashboardAnalysis(sample.ID,
-			models.AnalysisStatusDone, models.AnalysisTypeGenome,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		analysis.Metrics = datatypes.JSON(
-			`{"completeness": "80", "contamination": "1.0", "contigs": "100"}`)
-		db.Create(&analysis)
+				sample := testmodels.CreateMockSample()
+				sample.InNetwork = true
+				seedSampleDeps(t, database, &sample)
+				seedSample(t, database, sample, time.Now().UTC())
 
-		analyses, err := repo.GetDashboardAnalyses(ctx)
+				analysis := newDashboardAnalysis(sample,
+					models.AnalysisStatusDone, models.AnalysisTypeGenome,
+					time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
+				analysis.Metrics = tc.metrics
+				seedAnalysis(t, database, analysis)
 
-		assert.NoError(t, err)
-		assert.Empty(t, analyses)
+				analyses, err := repo.GetDashboardAnalyses(ctx)
+
+				assert.NoError(t, err)
+				assert.Empty(t, analyses)
+			})
+		}
 	})
 
-	t.Run("Success - Excludes contamination above 5", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		sample := testmodels.CreateMockSample()
-		sample.InNetwork = true
-		db.Create(&sample)
-
-		analysis := newDashboardAnalysis(sample.ID,
-			models.AnalysisStatusDone, models.AnalysisTypeGenome,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		analysis.Metrics = datatypes.JSON(
-			`{"completeness": "99", "contamination": "9.9", "contigs": "100"}`)
-		db.Create(&analysis)
-
-		analyses, err := repo.GetDashboardAnalyses(ctx)
-
-		assert.NoError(t, err)
-		assert.Empty(t, analyses)
-	})
-
-	t.Run("Success - Excludes contigs above 500", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
-
-		sample := testmodels.CreateMockSample()
-		sample.InNetwork = true
-		db.Create(&sample)
-
-		analysis := newDashboardAnalysis(sample.ID,
-			models.AnalysisStatusDone, models.AnalysisTypeGenome,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		analysis.Metrics = datatypes.JSON(
-			`{"completeness": "99", "contamination": "1.0", "contigs": "600"}`)
-		db.Create(&analysis)
-
-		analyses, err := repo.GetDashboardAnalyses(ctx)
-
-		assert.NoError(t, err)
-		assert.Empty(t, analyses)
-	})
-
-	t.Run("Success - Excludes analyses without metrics", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
-
-		sample := testmodels.CreateMockSample()
-		sample.InNetwork = true
-		db.Create(&sample)
-
-		analysis := newDashboardAnalysis(sample.ID,
-			models.AnalysisStatusDone, models.AnalysisTypeGenome,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		analysis.Metrics = nil
-		db.Create(&analysis)
-
-		analyses, err := repo.GetDashboardAnalyses(ctx)
-
-		assert.NoError(t, err)
-		assert.Empty(t, analyses)
-	})
-
-	t.Run("Error - No tables", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
-
-		repo := repositories.NewAnalysisRepository(mockDB)
 		analyses, err := repo.GetDashboardAnalyses(ctx)
 
 		assert.Error(t, err)
@@ -717,96 +898,55 @@ func TestGetDashboardAnalyses(t *testing.T) {
 func TestCountAnalysesBySample(t *testing.T) {
 	ctx := context.Background()
 
-	newCountAnalysis := func(sampleID uuid.UUID,
-		createdAt time.Time) models.Analysis {
-		analysis := testmodels.CreateMockAnalysis()
-		analysis.Sample = models.Sample{}
-		analysis.SampleID = sampleID
-		analysis.CreatedAt = createdAt
-		return analysis
-	}
+	t.Run("Success - Zero, One, Two, Other samples not counted", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
 
-	t.Run("Success - Zero", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		sample1 := testmodels.CreateMockSample()
+		seedSampleDeps(t, database, &sample1)
+		seedSample(t, database, sample1, time.Now().UTC())
 
-		sample := testmodels.CreateMockSample()
-		db.Create(&sample)
+		sample2 := sample1
+		sample2.ID = uuid.Must(uuid.NewV7())
+		seedSample(t, database, sample2, time.Now().UTC().Add(time.Second))
 
-		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
-
+		count, err := repo.CountAnalysesBySample(ctx, sample1.ID)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(0), count)
-	})
 
-	t.Run("Success - One", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		a1 := testmodels.CreateMockAnalysis()
+		a1.ID = uuid.Must(uuid.NewV7())
+		a1.SampleID = sample1.ID
+		a1.UserID = sample1.UserID
+		seedAnalysis(t, database, a1)
 
-		sample := testmodels.CreateMockSample()
-		db.Create(&sample)
-
-		analysis := newCountAnalysis(sample.ID,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&analysis)
-
-		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
-
+		count, err = repo.CountAnalysesBySample(ctx, sample1.ID)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(1), count)
-	})
 
-	t.Run("Success - Two", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+		a2 := a1
+		a2.ID = uuid.Must(uuid.NewV7())
+		seedAnalysis(t, database, a2)
 
-		sample := testmodels.CreateMockSample()
-		db.Create(&sample)
+		other := a1
+		other.ID = uuid.Must(uuid.NewV7())
+		other.SampleID = sample2.ID
+		seedAnalysis(t, database, other)
 
-		first := newCountAnalysis(sample.ID,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&first)
-
-		second := newCountAnalysis(sample.ID,
-			time.Date(2024, time.January, 2, 0, 0, 0, 0, time.UTC))
-		db.Create(&second)
-
-		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
-
+		count, err = repo.CountAnalysesBySample(ctx, sample1.ID)
 		assert.NoError(t, err)
 		assert.Equal(t, int64(2), count)
+
+		otherCount, err := repo.CountAnalysesBySample(ctx, sample2.ID)
+		assert.NoError(t, err)
+		assert.Equal(t, int64(1), otherCount)
 	})
 
-	t.Run("Success - Other samples not counted", func(t *testing.T) {
-		db := testutils.NewMockDB()
-		repo := repositories.NewAnalysisRepository(db)
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		repo := repositories.NewAnalysisRepository(database)
+		dropAnalysesTable(t, database)
 
-		sample := testmodels.CreateMockSample()
-		db.Create(&sample)
-
-		otherSample := testmodels.CreateMockSample()
-		otherSample.HealthService.Name = "Outro Laboratorio Central"
-		db.Create(&otherSample)
-
-		first := newCountAnalysis(sample.ID,
-			time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC))
-		db.Create(&first)
-
-		other := newCountAnalysis(otherSample.ID,
-			time.Date(2024, time.January, 2, 0, 0, 0, 0, time.UTC))
-		db.Create(&other)
-
-		count, err := repo.CountAnalysesBySample(ctx, sample.ID)
-
-		assert.NoError(t, err)
-		assert.Equal(t, int64(1), count)
-	})
-
-	t.Run("Error - No tables", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
-
-		repo := repositories.NewAnalysisRepository(mockDB)
 		count, err := repo.CountAnalysesBySample(ctx, uuid.New())
 
 		assert.Error(t, err)

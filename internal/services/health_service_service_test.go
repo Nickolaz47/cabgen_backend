@@ -4,7 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -12,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestHealthServiceFindAll(t *testing.T) {
@@ -45,7 +46,7 @@ func TestHealthServiceFindAll(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServicesFunc: func(ctx context.Context) (
 				[]models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -89,7 +90,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 
@@ -108,7 +109,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -155,7 +156,7 @@ func TestHealthServiceFindByName(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServicesByNameFunc: func(ctx context.Context, name string) (
 				[]models.HealthService, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 
@@ -198,7 +199,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		}
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
 				return nil
@@ -226,7 +227,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (
 				*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		repo := &mocks.MockHealthServiceRepository{}
@@ -245,7 +246,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (
 				*models.Country, error) {
-				return nil, gorm.ErrInvalidTransaction
+				return nil, errors.New("database error")
 			},
 		}
 		repo := &mocks.MockHealthServiceRepository{}
@@ -294,11 +295,11 @@ func TestHealthServiceCreate(t *testing.T) {
 			GetHealthServiceDuplicateFunc: func(
 				ctx context.Context, name string, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			CreateHealthServiceFunc: func(
 				ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 
@@ -328,7 +329,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			UpdateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
 				return nil
@@ -350,7 +351,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -390,12 +391,12 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -415,10 +416,10 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 			UpdateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		countryRepo := &mocks.MockCountryRepository{
@@ -460,7 +461,7 @@ func TestHealthServiceDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, gorm.ErrRecordNotFound
+				return nil, repositories.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -479,7 +480,7 @@ func TestHealthServiceDelete(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			DeleteHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
-				return gorm.ErrInvalidTransaction
+				return errors.New("database error")
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)

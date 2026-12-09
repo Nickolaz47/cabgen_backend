@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
@@ -25,7 +26,7 @@ func main() {
 	mainDriver := "postgres"
 	mainDSN := config.DatabaseConnectionString
 
-	mainDB, err := db.NewGormDatabase(mainDriver, mainDSN)
+	mainDB, err := db.NewDatabase(context.Background(), mainDriver, mainDSN)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -40,7 +41,7 @@ func main() {
 	defer logging.FileLogger.Sync()
 
 	// Email Service
-	emailSvc := container.BuildEmailService(mainDB.DB(), logging.FileLogger)
+	emailSvc := container.BuildEmailService(mainDB, logging.FileLogger)
 
 	// Handler
 	emailHandler := workers.NewEmailTaskHandler(emailSvc, logging.FileLogger)

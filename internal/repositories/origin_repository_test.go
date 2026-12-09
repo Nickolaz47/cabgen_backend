@@ -2,35 +2,63 @@ package repositories_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
-	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
-	"github.com/glebarez/sqlite"
+	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"gorm.io/gorm"
-
-	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 )
 
+func seedOrigin(t *testing.T, database db.Database, ID uuid.UUID,
+	names map[string]string, isActive bool) {
+	t.Helper()
+
+	namesJSON, err := json.Marshal(names)
+	if err != nil {
+		t.Fatalf("failed to marshal names: %v", err)
+	}
+
+	_, err = database.DB().ExecContext(context.Background(),
+		`INSERT INTO origins (id, names, is_active)
+         VALUES ($1, $2, $3)`,
+		ID, string(namesJSON), isActive)
+	if err != nil {
+		t.Fatalf("failed to seed origin: %v", err)
+	}
+}
+
+func dropOriginsTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.DB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS origins CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop origins table: %v", err)
+	}
+}
+
 func TestNewOriginRepo(t *testing.T) {
-	db := testutils.NewMockDB()
-	originRepo := repositories.NewOriginRepo(db)
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
 	assert.NotEmpty(t, originRepo)
 }
 
 func TestGetOrigins(t *testing.T) {
-	db := testutils.NewMockDB()
-	originRepo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
-	origin := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
-	db.Create(&origin)
+	origin := testmodels.NewOrigin(uuid.New().String(),
+		map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		origins, err := originRepo.GetOrigins(context.Background())
+		origins, err := originRepo.GetOrigins(ctx)
 
 		expected := []models.Origin{origin}
 
@@ -39,11 +67,9 @@ func TestGetOrigins(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockOriginRepo := repositories.NewOriginRepo(mockDB)
-		origins, err := mockOriginRepo.GetOrigins(context.Background())
+		origins, err := originRepo.GetOrigins(ctx)
 
 		assert.Empty(t, origins)
 		assert.Error(t, err)
@@ -51,17 +77,19 @@ func TestGetOrigins(t *testing.T) {
 }
 
 func TestGetActiveOrigins(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
-	origin := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
-	origin2 := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Alimentar", "en": "Food", "es": "Alimentaria"}, false)
-
-	db.Create(&origin)
-	db.Create(&origin2)
+	origin := testmodels.NewOrigin(uuid.New().String(),
+		map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	origin2 := testmodels.NewOrigin(uuid.New().String(),
+		map[string]string{"pt": "Alimentar", "en": "Food", "es": "Alimentaria"}, false)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
+	seedOrigin(t, database, origin2.ID, origin2.Names, origin2.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		origins, err := repo.GetActiveOrigins(context.Background())
+		origins, err := originRepo.GetActiveOrigins(ctx)
 
 		expected := []models.Origin{origin}
 
@@ -70,11 +98,9 @@ func TestGetActiveOrigins(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		origins, err := mockCountryRepo.GetActiveOrigins(context.Background())
+		origins, err := originRepo.GetActiveOrigins(ctx)
 
 		assert.Empty(t, origins)
 		assert.Error(t, err)
@@ -82,47 +108,55 @@ func TestGetActiveOrigins(t *testing.T) {
 }
 
 func TestGetOriginByID(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
-	origin := testmodels.NewOrigin(uuid.NewString(), map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
-	db.Create(&origin)
+	origin := testmodels.NewOrigin(uuid.NewString(),
+		map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		resultOrigin, err := repo.GetOriginByID(context.Background(), origin.ID)
+		resultOrigin, err := originRepo.GetOriginByID(ctx, origin.ID)
 
 		assert.NoError(t, err)
 		assert.Equal(t, origin, *resultOrigin)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		resultOrigin, err := originRepo.GetOriginByID(ctx, uuid.New())
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		origin, err := mockCountryRepo.GetOriginByID(context.Background(), uuid.UUID{})
+		assert.Empty(t, resultOrigin)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
 
-		assert.Empty(t, origin)
+	t.Run("Error - DB error", func(t *testing.T) {
+		dropOriginsTable(t, database)
+
+		resultOrigin, err := originRepo.GetOriginByID(ctx, origin.ID)
+
+		assert.Empty(t, resultOrigin)
 		assert.Error(t, err)
 	})
 }
 
 func TestGetOriginsByName(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
 	origin := testmodels.NewOrigin(
 		uuid.New().String(),
 		map[string]string{"pt": "Alimentar", "en": "Food", "es": "Alimentaria"},
 		true,
 	)
-	db.Create(&origin)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
 
 	expected := []models.Origin{origin}
 
 	t.Run("Success - Pt", func(t *testing.T) {
 		lang := "pt"
-		resultOrigins, err := repo.GetOriginsByName(context.Background(), "Alimentar", lang)
+		resultOrigins, err := originRepo.GetOriginsByName(ctx, "Alimentar", lang)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, resultOrigins)
@@ -130,7 +164,7 @@ func TestGetOriginsByName(t *testing.T) {
 
 	t.Run("Success - En", func(t *testing.T) {
 		lang := "en"
-		resultOrigins, err := repo.GetOriginsByName(context.Background(), "Food", lang)
+		resultOrigins, err := originRepo.GetOriginsByName(ctx, "Food", lang)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, resultOrigins)
@@ -138,64 +172,68 @@ func TestGetOriginsByName(t *testing.T) {
 
 	t.Run("Success - Es", func(t *testing.T) {
 		lang := "es"
-		resultOrigins, err := repo.GetOriginsByName(context.Background(), "Alimentaria", lang)
+		resultOrigins, err := originRepo.GetOriginsByName(ctx, "Alimentaria", lang)
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, resultOrigins)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		origin, err := mockCountryRepo.GetOriginsByName(context.Background(), "", "")
+		resultOrigins, err := originRepo.GetOriginsByName(ctx, "", "")
 
-		assert.Empty(t, origin)
+		assert.Empty(t, resultOrigins)
 		assert.Error(t, err)
 	})
 }
 
 func TestGetOriginDuplicate(t *testing.T) {
-	db := testutils.NewMockDB()
-	originRepo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
 	mockOrigin := testmodels.NewOrigin(
 		uuid.New().String(),
 		map[string]string{"pt": "Alimentar", "en": "Food", "es": "Alimentaria"},
 		true,
 	)
-	db.Create(&mockOrigin)
+	seedOrigin(t, database, mockOrigin.ID, mockOrigin.Names, mockOrigin.IsActive)
 
 	t.Run("Success - With ID", func(t *testing.T) {
-		origin, err := originRepo.GetOriginDuplicate(context.Background(), mockOrigin.Names, uuid.New())
+		origin, err := originRepo.GetOriginDuplicate(ctx, mockOrigin.Names, uuid.New())
 
 		assert.NoError(t, err)
 		assert.Equal(t, mockOrigin, *origin)
 	})
 
 	t.Run("Success - Without ID", func(t *testing.T) {
-		origin, err := originRepo.GetOriginDuplicate(context.Background(), mockOrigin.Names, uuid.UUID{})
+		origin, err := originRepo.GetOriginDuplicate(ctx, mockOrigin.Names, uuid.UUID{})
 
 		assert.NoError(t, err)
 		assert.Equal(t, mockOrigin, *origin)
 	})
 
+	t.Run("Success - Own ID excluded", func(t *testing.T) {
+		origin, err := originRepo.GetOriginDuplicate(ctx, mockOrigin.Names, mockOrigin.ID)
+
+		assert.Nil(t, origin)
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
 	t.Run("Error - Record not found", func(t *testing.T) {
 		names := map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}
-		origin, err := originRepo.GetOriginDuplicate(context.Background(), names, uuid.UUID{})
+		origin, err := originRepo.GetOriginDuplicate(ctx, names, uuid.UUID{})
 
 		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 		assert.Empty(t, origin)
 	})
 
 	t.Run("DB error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockOriginRepo := repositories.NewOriginRepo(mockDB)
-		origin, err := mockOriginRepo.GetOriginDuplicate(context.Background(), mockOrigin.Names, uuid.New())
+		origin, err := originRepo.GetOriginDuplicate(ctx, mockOrigin.Names, uuid.New())
 
 		assert.Empty(t, origin)
 		assert.Error(t, err)
@@ -203,38 +241,46 @@ func TestGetOriginDuplicate(t *testing.T) {
 }
 
 func TestCreateOrigin(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
-
-	origin := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.CreateOrigin(context.Background(), &origin)
-		assert.NoError(t, err)
+		origin := models.Origin{
+			Names:    models.JSONMap{"pt": "Humano", "en": "Human", "es": "Humano"},
+			IsActive: true,
+		}
 
-		var result models.Origin
-		err = db.Where("id = ?", origin.ID).First(&result).Error
+		err := originRepo.CreateOrigin(ctx, &origin)
+		assert.NoError(t, err)
+		assert.NotEqual(t, uuid.Nil, origin.ID,
+			"ID should be generated by the database")
+
+		result, err := originRepo.GetOriginByID(ctx, origin.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, origin, result)
+		if assert.NotNil(t, result) {
+			assert.Equal(t, origin, *result)
+		}
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		err = mockCountryRepo.CreateOrigin(context.Background(), &models.Origin{})
+		err := originRepo.CreateOrigin(ctx, &models.Origin{})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestUpdateOrigin(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
-	origin := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Hum", "en": "Human", "es": "Humanio"}, true)
+	origin := testmodels.NewOrigin(uuid.New().String(),
+		map[string]string{"pt": "Hum", "en": "Human", "es": "Humanio"}, true)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
 		originToUpdate := models.Origin{
@@ -243,58 +289,53 @@ func TestUpdateOrigin(t *testing.T) {
 			IsActive: true,
 		}
 
-		err := repo.UpdateOrigin(context.Background(), &originToUpdate)
+		err := originRepo.UpdateOrigin(ctx, &originToUpdate)
 		assert.NoError(t, err)
 
-		var result models.Origin
-		err = db.Where("id = ?", origin.ID).First(&result).Error
-
-		expected := models.Origin{
-			ID: origin.ID,
-			Names: map[string]string{
-				"pt": originToUpdate.Names["pt"], "en": "Human", "es": originToUpdate.Names["es"]},
-			IsActive: true,
-		}
+		result, err := originRepo.GetOriginByID(ctx, origin.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, expected, result)
+		assert.Equal(t, originToUpdate, *result)
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+		dropOriginsTable(t, database)
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		err = mockCountryRepo.UpdateOrigin(context.Background(), &models.Origin{})
+		err := originRepo.UpdateOrigin(ctx, &models.Origin{})
 
 		assert.Error(t, err)
 	})
 }
 
 func TestDeleteOrigin(t *testing.T) {
-	db := testutils.NewMockDB()
-	repo := repositories.NewOriginRepo(db)
+	ctx := context.Background()
+	database := newTestDB(t)
+	originRepo := repositories.NewOriginRepo(database)
 
-	origin := testmodels.NewOrigin(uuid.New().String(), map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	origin := testmodels.NewOrigin(uuid.New().String(),
+		map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}, true)
+	seedOrigin(t, database, origin.ID, origin.Names, origin.IsActive)
 
 	t.Run("Success", func(t *testing.T) {
-		err := repo.DeleteOrigin(context.Background(), &origin)
+		err := originRepo.DeleteOrigin(ctx, &origin)
 		assert.NoError(t, err)
 
-		var result models.Origin
-		err = db.Where("id = ?", origin.ID).First(&result).Error
+		result, err := originRepo.GetOriginByID(ctx, origin.ID)
 
-		assert.Error(t, err)
-		assert.ErrorContains(t, err, "record not found")
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
 		assert.Empty(t, result)
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		mockDB, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
-		assert.NoError(t, err)
+	t.Run("Error - Record not found", func(t *testing.T) {
+		err := originRepo.DeleteOrigin(ctx, &models.Origin{ID: uuid.New()})
 
-		mockCountryRepo := repositories.NewOriginRepo(mockDB)
-		err = mockCountryRepo.DeleteOrigin(context.Background(), &models.Origin{})
+		assert.ErrorIs(t, err, repositories.ErrNotFound)
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		dropOriginsTable(t, database)
+
+		err := originRepo.DeleteOrigin(ctx, &models.Origin{})
 
 		assert.Error(t, err)
 	})

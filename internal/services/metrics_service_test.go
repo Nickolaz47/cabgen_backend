@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -13,7 +14,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 func TestMetricsGetMetrics(t *testing.T) {
@@ -563,7 +563,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 			GetAnalysesFunc: func(ctx context.Context, repoUserID uuid.UUID,
 				filter models.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 
@@ -583,7 +583,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 			GetSamplesFunc: func(ctx context.Context, input string,
 				repoUserID uuid.UUID, limit, offset int) ([]models.Sample,
 				int64, error) {
-				return nil, 0, gorm.ErrInvalidTransaction
+				return nil, 0, errors.New("database error")
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{}

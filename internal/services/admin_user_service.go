@@ -17,7 +17,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type AdminUserService interface {
@@ -114,7 +113,7 @@ func (s *adminUserService) FindAllUsernames(ctx context.Context) ([]string, erro
 
 func (s *adminUserService) FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "FindByID", logging.DatabaseNotFoundError, err,
@@ -137,7 +136,7 @@ func (s *adminUserService) FindByID(ctx context.Context, ID uuid.UUID, language 
 func (s *adminUserService) FindByUsername(ctx context.Context, username,
 	language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByUsername(ctx, username)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "FindByUsername",
@@ -160,7 +159,7 @@ func (s *adminUserService) FindByUsername(ctx context.Context, username,
 func (s *adminUserService) FindByEmail(ctx context.Context, email,
 	language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByEmail(ctx, email)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "FindByEmail",
@@ -185,7 +184,7 @@ func (s *adminUserService) Create(
 	input models.AdminUserCreateInput,
 	adminName, language string) (*models.AdminUserResponse, error) {
 	existingUser, err := s.Repo.ExistsByEmail(ctx, &input.Email, uuid.Nil)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "Create", logging.DatabaseError, err,
@@ -202,7 +201,7 @@ func (s *adminUserService) Create(
 	}
 
 	existingUser, err = s.Repo.ExistsByUsername(ctx, &input.Username, uuid.Nil)
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "Create",
@@ -231,7 +230,7 @@ func (s *adminUserService) Create(
 
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AdminUserService", "Create",
@@ -293,7 +292,7 @@ func (s *adminUserService) Update(
 	existingUser, err := s.Repo.GetUserByID(
 		ctx, ID,
 	)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "Update",
@@ -312,7 +311,7 @@ func (s *adminUserService) Update(
 
 	if input.Email != nil {
 		duplicate, err := s.Repo.ExistsByEmail(ctx, input.Email, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AdminUserService", "Update",
@@ -332,7 +331,7 @@ func (s *adminUserService) Update(
 
 	if input.Username != nil {
 		duplicate, err := s.Repo.ExistsByUsername(ctx, input.Username, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AdminUserService", "Update",
@@ -368,7 +367,7 @@ func (s *adminUserService) Update(
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
+			if errors.Is(err, repositories.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"AdminUserService", "Update",
@@ -406,7 +405,7 @@ func (s *adminUserService) ActivateUser(ctx context.Context, ID uuid.UUID,
 	adminName string) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AdminUserService", "ActivateUser",
@@ -488,7 +487,7 @@ func (s *adminUserService) DeactivateUser(ctx context.Context,
 	ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AdminUserService", "DeactivateUser",
@@ -527,7 +526,7 @@ func (s *adminUserService) DeactivateUser(ctx context.Context,
 
 func (s *adminUserService) Delete(ctx context.Context, ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AdminUserService", "Delete",

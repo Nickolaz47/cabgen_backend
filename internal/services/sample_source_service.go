@@ -10,7 +10,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
-	"gorm.io/gorm"
 )
 
 type SampleSourceService interface {
@@ -51,7 +50,7 @@ func (s *sampleSourceService) FindAll(ctx context.Context, language string) ([]m
 
 func (s *sampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "FindByID",
 			logging.DatabaseNotFoundError, err,
@@ -96,7 +95,7 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 	}
 
 	existingSampleSource, err := s.Repo.GetSampleSourceDuplicate(ctx, sampleSource.Names, uuid.UUID{})
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Create",
 			logging.DatabaseError, err,
@@ -126,7 +125,7 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 
 func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	existingSampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Update",
 			logging.DatabaseNotFoundError, err,
@@ -146,7 +145,7 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetSampleSourceDuplicate(ctx, input.Names, ID)
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"SampleSourceService", "Update",
 				logging.DatabaseError, err,
@@ -177,7 +176,7 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 
 func (s *sampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, gorm.ErrRecordNotFound) {
+	if errors.Is(err, repositories.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Delete",
 			logging.DatabaseNotFoundError, err,
