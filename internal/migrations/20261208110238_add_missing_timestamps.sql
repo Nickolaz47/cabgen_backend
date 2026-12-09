@@ -27,10 +27,6 @@ ALTER TABLE sample_sources
 ALTER TABLE health_services
     ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
-
-DROP TABLE IF EXISTS audit;
-DROP TABLE IF EXISTS email_update;
-DROP TABLE IF EXISTS password_reset;
 -- +goose StatementEnd
 
 -- +goose Down

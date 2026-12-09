@@ -28,8 +28,10 @@ This project is a rewrite of the original backend for the [CABGen](https://cabge
 
 - [Go](https://go.dev/) `>= 1.24.0`
 - [Gin](https://gin-gonic.com/)
-- [GORM](https://gorm.io/)
-- [PostgreSQL](https://www.postgresql.org/)
+- [PostgreSQL](https://www.postgresql.org/) `>= 18`
+- [pgx](https://github.com/jackc/pgx) (driver)
+- [sqlc](https://sqlc.dev/) (type-safe SQL queries)
+- [Goose](https://github.com/pressly/goose) (migrations)
 - [go-i18n](https://github.com/nicksnyder/go-i18n)
 
 ## Project Structure
@@ -82,8 +84,8 @@ model -> repository -> service -> handler -> route
 ### Prerequisites
 
 - [Go](https://go.dev/dl/) `>= 1.24.0`
-- [PostgreSQL](https://www.postgresql.org/download/)
-- [SQLite](https://sqlite.org/) (used in tests)
+- [PostgreSQL](https://www.postgresql.org/download/) `>= 18`
+- [Docker](https://docs.docker.com/get-docker/) or [Podman](https://podman.io/docs/installation)
 - [Just](https://just.systems/) (optional, for command runner)
 
 ### Steps
@@ -644,7 +646,7 @@ go test ./internal/services/...
 - **Mocks**: mock implementations in `internal/testutils/mocks/`
 - **Test data factories**: factory functions in `internal/testutils/models/`
 - **Context helpers**: test utilities in `internal/testutils/`
-- **Database tests**: SQLite in-memory for fast, isolated database testing
+- **Database tests**: real PostgreSQL via [Testcontainers](https://golang.testcontainers.org/) (`postgres:18-alpine`), requiring Docker. A single container is started per test package, migrations run once on a *template* database, and each test gets a clean, isolated copy of it
 
 ## Code Standards
 
@@ -746,9 +748,10 @@ The `X-Request-ID` header is present in every response — the frontend can disp
 
 ## Database
 
-- **Production**: PostgreSQL
-- **Tests**: SQLite in-memory
-- **ORM**: [GORM](https://gorm.io/) with `AutoMigrate` (no manual migrations)
+- **Production**: PostgreSQL `>= 18`
+- **Tests**: PostgreSQL in a container ([Testcontainers](https://golang.testcontainers.org/); requires Docker)
+- **Data access**: [sqlc](https://sqlc.dev/) + [pgx/v5](https://github.com/jackc/pgx). Queries live in `internal/queries/*.sql` and the Go code is generated into `internal/sqlc` (`sqlc generate`)
+- **Migrations**: [Goose](https://github.com/pressly/goose), in `internal/migrations/*.sql` (embedded in the binary and applied automatically when the API starts). Every schema change requires a new migration and, if queries or columns change, regenerating sqlc
 - **Seed data**: loaded from JSON files in `jsons/` on startup (only if table is empty)
 
 ### Models
