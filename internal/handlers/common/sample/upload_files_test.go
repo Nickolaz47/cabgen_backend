@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -56,7 +55,7 @@ func TestUploadFiles(t *testing.T) {
 				return nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -96,7 +95,7 @@ func TestUploadFiles(t *testing.T) {
 					return &sample, nil
 				},
 			}
-			handler := sample.NewSampleHandler(svc, nil)
+			handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 			c, w := testutils.SetupGinMultipartContext(
 				http.MethodPut,
@@ -131,7 +130,7 @@ func TestUploadFiles(t *testing.T) {
 				return nil, services.ErrNotFound
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -161,7 +160,7 @@ func TestUploadFiles(t *testing.T) {
 				return nil, services.ErrInternal
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -202,7 +201,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -229,7 +228,7 @@ func TestUploadFiles(t *testing.T) {
 	t.Run("Error - Invalid ID", func(t *testing.T) {
 		buf, mw := createFormFile("fastq1", "reads_R1.fastq")
 		svc := &mocks.MockSampleService{}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -270,7 +269,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -306,7 +305,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -334,7 +333,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -374,7 +373,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrMissingFastq1
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -417,7 +416,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrMissingFastq2
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -460,7 +459,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrMissingFiles
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -500,7 +499,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, services.ErrInternal
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -544,7 +543,7 @@ func TestUploadFiles(t *testing.T) {
 				return services.ErrInternal
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut,
@@ -613,7 +612,7 @@ func TestUploadFilesValidations(t *testing.T) {
 				return nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
@@ -632,7 +631,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -651,7 +650,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -671,7 +670,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -689,7 +688,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -710,7 +709,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -727,15 +726,12 @@ func TestUploadFilesValidations(t *testing.T) {
 	})
 
 	t.Run("Error - Upload Exceeds Budget", func(t *testing.T) {
-		original := config.MaxUploadSize
-		config.MaxUploadSize = 1
-		defer func() { config.MaxUploadSize = original }()
-
 		buf, mw := createFormFile("fastq1", "reads_R1.fastq")
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil,
+			sample.Config{MaxUploadSize: 1})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -747,7 +743,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 		assert.Contains(t, w.Body.String(),
 			fmt.Sprintf("The upload exceeds the maximum size of %dMB.",
-				config.MaxUploadSize>>20))
+				int64(1)>>20))
 		assert.NoFileExists(t, filepath.Join(dir, "reads_R1.fastq"))
 	})
 
@@ -756,7 +752,7 @@ func TestUploadFilesValidations(t *testing.T) {
 		dir := t.TempDir()
 
 		svc := uploadMock(mockUserID, dir, services.ErrMissingFiles)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
@@ -784,7 +780,7 @@ func TestUploadFilesValidations(t *testing.T) {
 
 		dir := t.TempDir()
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
@@ -811,7 +807,7 @@ func TestUploadFilesValidations(t *testing.T) {
 
 		dir := t.TempDir()
 		svc := uploadMock(mockUserID, dir, nil)
-		handler := sample.NewSampleHandler(svc, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
 
 		c, w := testutils.SetupGinMultipartContext(
 			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),

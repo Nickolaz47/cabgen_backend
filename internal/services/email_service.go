@@ -7,7 +7,6 @@ import (
 	"html"
 	"strings"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/email"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -35,6 +34,11 @@ type EmailService interface {
 		subject, body string) error
 }
 
+type EmailServiceConfig struct {
+	SenderEmail string
+	FrontendURL string
+}
+
 type emailService struct {
 	UserRepo          repositories.UserRepository
 	AnalysisRepo      repositories.AnalysisRepository
@@ -43,6 +47,7 @@ type emailService struct {
 	EmailUpdateRepo   repositories.EmailUpdateRepository
 	EmailSender       email.EmailSender
 	Logger            *zap.Logger
+	Config            EmailServiceConfig
 }
 
 func NewEmailService(
@@ -52,7 +57,8 @@ func NewEmailService(
 	passwordResetRepo repositories.PasswordResetRepository,
 	emailUpdateRepo repositories.EmailUpdateRepository,
 	emailSender email.EmailSender,
-	logger *zap.Logger) EmailService {
+	logger *zap.Logger,
+	cfg EmailServiceConfig) EmailService {
 	return &emailService{
 		UserRepo:          userRepo,
 		AnalysisRepo:      analysisRepo,
@@ -61,6 +67,7 @@ func NewEmailService(
 		EmailUpdateRepo:   emailUpdateRepo,
 		EmailSender:       emailSender,
 		Logger:            logger,
+		Config:            cfg,
 	}
 }
 
@@ -152,7 +159,7 @@ func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 			map[string]any{"Username": newUser.Username})
 
 		cfg := email.EmailConfig{
-			Sender:    config.SenderEmail,
+			Sender:    s.Config.SenderEmail,
 			Recipient: a.Email,
 			Subject:   subject,
 			Body:      body,
@@ -198,7 +205,7 @@ func (s *emailService) SendWelcomeEmail(ctx context.Context,
 	})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: user.Email,
 		Subject:   subject,
 		Body:      body,
@@ -265,7 +272,7 @@ func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 	})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: analysis.User.Email,
 		Subject:   subject,
 		Body:      body,
@@ -340,7 +347,7 @@ func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 			})
 
 		cfg := email.EmailConfig{
-			Sender:    config.SenderEmail,
+			Sender:    s.Config.SenderEmail,
 			Recipient: a.Email,
 			Subject:   subject,
 			Body:      body,
@@ -392,7 +399,7 @@ func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 		})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: ticket.Email,
 		Subject:   subject,
 		Body:      body,
@@ -433,7 +440,7 @@ func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 		return fmt.Errorf("Failed to check reset token: %v", err)
 	}
 
-	frontendURL := config.FrontendURL
+	frontendURL := s.Config.FrontendURL
 	resetLink := fmt.Sprintf("%s/reset-password?token=%s", frontendURL, token)
 
 	language := "en"
@@ -451,7 +458,7 @@ func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: userEmail,
 		Subject:   subject,
 		Body:      body,
@@ -500,7 +507,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 	})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: userEmail,
 		Subject:   subject,
 		Body:      body,
@@ -539,7 +546,7 @@ func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 		return fmt.Errorf("Failed to check email update request: %v", err)
 	}
 
-	frontendURL := config.FrontendURL
+	frontendURL := s.Config.FrontendURL
 	confirmLink := fmt.Sprintf("%s/confirm-email-update?token=%s",
 		frontendURL, token)
 
@@ -561,7 +568,7 @@ func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 		})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: newEmail,
 		Subject:   subject,
 		Body:      body,
@@ -633,7 +640,7 @@ func (s *emailService) sendAdminComposedEmail(ctx context.Context,
 		})
 
 	cfg := email.EmailConfig{
-		Sender:    config.SenderEmail,
+		Sender:    s.Config.SenderEmail,
 		Recipient: recipientEmail,
 		Subject:   safeSubject,
 		Body:      emailBody,

@@ -47,11 +47,13 @@ func BuildTemplateService(db db.Database,
 }
 
 func BuildSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService) *sample.SampleHandler {
-	return sample.NewSampleHandler(svc, templateSvc)
+	templateSvc services.TemplateService,
+	cfg sample.Config) *sample.SampleHandler {
+	return sample.NewSampleHandler(svc, templateSvc, cfg)
 }
 
 func BuildAdminSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService) *sample.SampleHandler {
-	return sample.NewAdminSampleHandler(svc, templateSvc)
+	templateSvc services.TemplateService,
+	cfg sample.Config) *sample.SampleHandler {
+	return sample.NewAdminSampleHandler(svc, templateSvc, cfg)
 }

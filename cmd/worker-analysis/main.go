@@ -16,6 +16,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/queue"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/workers"
+	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
@@ -128,7 +129,10 @@ func main() {
 		FastaniListAcineto: cfg.FastaniListAcineto,
 	}
 	analysisRunnerSvc := container.BuildAnalysisRunnerService(
-		mainDB, toolsConfig, taskQueue, rootDir, logging.FileLogger,
+		mainDB, toolsConfig, taskQueue, services.AnalysisRunnerConfig{
+			RootDir:             rootDir,
+			AnalysisConcurrency: cfg.AnalysisConcurrency,
+		}, logging.FileLogger,
 	)
 
 	// Handler

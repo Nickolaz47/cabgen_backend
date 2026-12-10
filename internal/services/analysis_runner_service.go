@@ -13,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
@@ -42,13 +41,18 @@ type AnalysisRunnerService interface {
 	Run(ctx context.Context, analysisID uuid.UUID) error
 }
 
+type AnalysisRunnerConfig struct {
+	RootDir             string
+	AnalysisConcurrency int
+}
+
 type analysisRunnerService struct {
 	Repo        repositories.AnalysisRepository
 	Pipeline    pipeline.CabgenPipeline
 	Commander   pipeline.Commander
 	AsynqClient TaskQueue
 	Logger      *zap.Logger
-	RootDir     string
+	Config      AnalysisRunnerConfig
 }
 
 func NewAnalysisRunnerService(
@@ -56,20 +60,24 @@ func NewAnalysisRunnerService(
 	pipeline pipeline.CabgenPipeline,
 	commander pipeline.Commander,
 	asynqClient TaskQueue,
-	logger *zap.Logger, rootDir string) AnalysisRunnerService {
+	logger *zap.Logger,
+	cfg AnalysisRunnerConfig) AnalysisRunnerService {
+	if cfg.AnalysisConcurrency <= 0 {
+		cfg.AnalysisConcurrency = 1
+	}
 	return &analysisRunnerService{
 		Repo:        repo,
 		Pipeline:    pipeline,
 		Commander:   commander,
 		AsynqClient: asynqClient,
 		Logger:      logger,
-		RootDir:     rootDir,
+		Config:      cfg,
 	}
 }
 
 func (s *analysisRunnerService) prepareFolders(ctx context.Context,
 	userID, sampleID, analysisID string) (*AnalysisRunnerFolders, error) {
-	rootDir := filepath.Join(s.RootDir, "uploads", "users", userID,
+	rootDir := filepath.Join(s.Config.RootDir, "uploads", "users", userID,
 		"samples", sampleID, "analyses", analysisID)
 
 	qcDir := filepath.Join(rootDir, "qc")
@@ -109,7 +117,7 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 	)
 
 	fastq1Path, ok := utils.ResolveSampleFilePath(
-		s.RootDir,
+		s.Config.RootDir,
 		analysis.UserID.String(),
 		analysis.SampleID.String(),
 		*analysis.Sample.Fastq1,
@@ -126,7 +134,7 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 		return pipeline.ErrFileNotFound
 	}
 	fastq2Path, ok := utils.ResolveSampleFilePath(
-		s.RootDir,
+		s.Config.RootDir,
 		analysis.UserID.String(),
 		analysis.SampleID.String(),
 		*analysis.Sample.Fastq2,
@@ -186,12 +194,12 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 	// Using 80% of total cores
 	threads := int(math.Round(
 		(float64(runtime.NumCPU()) * 0.8) /
-			float64(config.AnalysisConcurrency)))
+			float64(s.Config.AnalysisConcurrency)))
 	var assemblyPath *string
 
 	if analysis.Sample.Fasta != nil {
 		resolved, ok := utils.ResolveSampleFilePath(
-			s.RootDir,
+			s.Config.RootDir,
 			analysis.UserID.String(),
 			analysis.SampleID.String(),
 			*analysis.Sample.Fasta,
@@ -229,7 +237,7 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 		s.updateStep(ctx, analysis, models.StepUnicycler)
 
 		fastq1Path, ok := utils.ResolveSampleFilePath(
-			s.RootDir,
+			s.Config.RootDir,
 			analysis.UserID.String(),
 			analysis.SampleID.String(),
 			*analysis.Sample.Fastq1,
@@ -246,7 +254,7 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			return pipeline.ErrFileNotFound
 		}
 		fastq2Path, ok := utils.ResolveSampleFilePath(
-			s.RootDir,
+			s.Config.RootDir,
 			analysis.UserID.String(),
 			analysis.SampleID.String(),
 			*analysis.Sample.Fastq2,
@@ -467,7 +475,7 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 		genomeSize > 0 {
 		s.updateStep(ctx, analysis, models.StepCoverage)
 		fastq1Path, ok := utils.ResolveSampleFilePath(
-			s.RootDir,
+			s.Config.RootDir,
 			analysis.UserID.String(),
 			analysis.SampleID.String(),
 			*analysis.Sample.Fastq1,
@@ -484,7 +492,7 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 			return pipeline.ErrFileNotFound
 		}
 		fastq2Path, ok := utils.ResolveSampleFilePath(
-			s.RootDir,
+			s.Config.RootDir,
 			analysis.UserID.String(),
 			analysis.SampleID.String(),
 			*analysis.Sample.Fastq2,
@@ -585,7 +593,7 @@ func (s *analysisRunnerService) finalizeAnalysis(ctx context.Context,
 
 func (s *analysisRunnerService) zipAnalysisResults(ctx context.Context,
 	analysis *models.Analysis) {
-	analysisFolder := filepath.Join(s.RootDir, "uploads", "users",
+	analysisFolder := filepath.Join(s.Config.RootDir, "uploads", "users",
 		analysis.UserID.String(), "samples", analysis.SampleID.String(),
 		"analyses", analysis.ID.String())
 
@@ -631,7 +639,7 @@ func (s *analysisRunnerService) persistAssemblyForReuse(ctx context.Context,
 		return true
 	}
 
-	sampleDir := filepath.Join(s.RootDir, "uploads", "users",
+	sampleDir := filepath.Join(s.Config.RootDir, "uploads", "users",
 		analysis.UserID.String(), "samples", analysis.SampleID.String())
 	samplePath := filepath.Join(sampleDir, *analysis.Sample.Fasta)
 	if _, err := os.Stat(samplePath); err == nil {

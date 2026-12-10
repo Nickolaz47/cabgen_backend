@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/health"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -12,8 +11,6 @@ import (
 )
 
 func TestHealth(t *testing.T) {
-	handler := health.NewHealthHandler()
-
 	tests := []struct {
 		name     string
 		status   models.PlatformStatus
@@ -28,9 +25,7 @@ func TestHealth(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origStatus := config.PlatformStatus
-			config.PlatformStatus = tt.status
-			defer func() { config.PlatformStatus = origStatus }()
+			handler := health.NewHealthHandler(health.Config{PlatformStatus: tt.status})
 
 			c, w := testutils.SetupGinContext(
 				http.MethodGet, "/api/health", "",

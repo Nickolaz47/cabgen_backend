@@ -8,7 +8,9 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildEmailService(db db.Database, logger *zap.Logger) services.EmailService {
+func BuildEmailService(db db.Database, smtpCfg email.SMTPConfig,
+	emailCfg services.EmailServiceConfig,
+	logger *zap.Logger) services.EmailService {
 	userRepo := repositories.NewUserRepo(db)
 	analysisRepo := repositories.NewAnalysisRepository(db)
 	ticketRepo := repositories.NewTicketRepo(db)
@@ -16,7 +18,7 @@ func BuildEmailService(db db.Database, logger *zap.Logger) services.EmailService
 		userRepo, analysisRepo, ticketRepo,
 		repositories.NewPasswordResetRepo(db),
 		repositories.NewEmailUpdateRepo(db),
-		email.CreateDefaultSender(), logger,
+		email.CreateDefaultSender(smtpCfg), logger, emailCfg,
 	)
 
 	return emailSvc

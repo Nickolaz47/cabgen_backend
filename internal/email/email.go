@@ -1,7 +1,6 @@
 package email
 
 import (
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	gomail "gopkg.in/mail.v2"
 )
 
@@ -34,16 +33,24 @@ func (s *SMTPEmailSender) Send(message *gomail.Message) error {
 	return dialer.DialAndSend(message)
 }
 
-func CreateDefaultSender() *SMTPEmailSender {
-	username := config.SenderLogin
+type SMTPConfig struct {
+	SenderEmail    string
+	SenderLogin    string
+	SenderPassword string
+	Host           string
+	Port           int
+}
+
+func CreateDefaultSender(cfg SMTPConfig) *SMTPEmailSender {
+	username := cfg.SenderLogin
 	if username == "" {
-		username = config.SenderEmail
+		username = cfg.SenderEmail
 	}
 	return &SMTPEmailSender{
 		Username: username,
-		Password: config.SenderPassword,
-		Host:     config.SMTPHost,
-		Port:     config.SMTPPort,
+		Password: cfg.SenderPassword,
+		Host:     cfg.Host,
+		Port:     cfg.Port,
 	}
 }
 

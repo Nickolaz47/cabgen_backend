@@ -23,6 +23,11 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+var testEmailServiceCfg = services.EmailServiceConfig{
+	SenderEmail: "sender@example.com",
+	FrontendURL: "http://localhost:3000",
+}
+
 func TestSendAdminAlertEmail(t *testing.T) {
 	ctx := context.Background()
 	userID := uuid.New()
@@ -42,7 +47,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminAlertEmail(ctx, userID)
 
 		assert.NoError(t, err)
@@ -59,7 +64,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminAlertEmail(ctx, userID)
 
 		assert.NoError(t, err)
@@ -79,7 +84,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminAlertEmail(ctx, userID)
 
 		assert.Error(t, err)
@@ -102,7 +107,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminAlertEmail(ctx, userID)
 
 		assert.NoError(t, err)
@@ -125,7 +130,7 @@ func TestSendWelcomeEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendWelcomeEmail(ctx, userID)
 
 		assert.NoError(t, err)
@@ -142,7 +147,7 @@ func TestSendWelcomeEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendWelcomeEmail(ctx, userID)
 
 		assert.NoError(t, err)
@@ -161,7 +166,7 @@ func TestSendWelcomeEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendWelcomeEmail(ctx, userID)
 
 		assert.Error(t, err)
@@ -186,7 +191,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAnalysisDoneEmail(ctx, analysisID)
 
 		assert.NoError(t, err)
@@ -204,7 +209,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAnalysisDoneEmail(ctx, analysisID)
 
 		assert.NoError(t, err)
@@ -221,7 +226,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAnalysisDoneEmail(ctx, analysisID)
 
 		assert.NoError(t, err)
@@ -240,7 +245,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, analysisRepo, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAnalysisDoneEmail(ctx, analysisID)
 
 		assert.Error(t, err)
@@ -275,7 +280,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminTicketEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
@@ -293,7 +298,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminTicketEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
@@ -315,7 +320,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminTicketEmail(ctx, ticketID)
 
 		assert.Error(t, err)
@@ -340,7 +345,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendAdminTicketEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
@@ -368,7 +373,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendFinishedTicketEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
@@ -385,7 +390,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendFinishedTicketEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
@@ -404,7 +409,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendFinishedTicketEmail(ctx, ticketID)
 
 		assert.Error(t, err)
@@ -424,7 +429,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendPasswordResetEmail(ctx, userEmail, userName, token)
 
 		assert.NoError(t, err)
@@ -441,7 +446,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendPasswordResetEmail(ctx, userEmail, userName, token)
 
 		assert.NoError(t, err)
@@ -455,7 +460,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, resetRepo, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendPasswordResetEmail(ctx, userEmail, userName, token)
 
 		assert.Error(t, err)
@@ -473,7 +478,7 @@ func TestSendUserDeletedEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendUserDeletedEmail(ctx, userEmail, userName)
 
 		assert.NoError(t, err)
@@ -490,7 +495,7 @@ func TestSendUserDeletedEmail(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(userRepo, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendUserDeletedEmail(ctx, userEmail, userName)
 
 		assert.NoError(t, err)
@@ -504,7 +509,7 @@ func TestSendUserDeletedEmail(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, nil, nil, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, nil, nil, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendUserDeletedEmail(ctx, userEmail, userName)
 
 		assert.Error(t, err)
@@ -526,7 +531,7 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, nil, updateRepo, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, nil, updateRepo, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendEmailUpdateConfirmation(ctx, userEmail, userName,
 			oldEmail, newEmail, token)
 
@@ -544,7 +549,7 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		sender := &mocks.MockEmailSender{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, nil, updateRepo, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, nil, updateRepo, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendEmailUpdateConfirmation(ctx, userEmail, userName,
 			oldEmail, newEmail, token)
 
@@ -558,7 +563,7 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewEmailService(nil, nil, nil, nil, &mocks.MockEmailUpdateRepository{}, sender, mockLogger)
+		svc := services.NewEmailService(nil, nil, nil, nil, &mocks.MockEmailUpdateRepository{}, sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendEmailUpdateConfirmation(ctx, userEmail, userName,
 			oldEmail, newEmail, token)
 
@@ -591,7 +596,7 @@ func TestSendCustomEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
 		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
-			sender, mockLogger)
+			sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendCustomEmail(ctx, userID, subject, body)
 
 		assert.NoError(t, err)
@@ -609,7 +614,7 @@ func TestSendCustomEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
 		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
-			sender, mockLogger)
+			sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendCustomEmail(ctx, userID, subject, body)
 
 		assert.NoError(t, err)
@@ -627,7 +632,7 @@ func TestSendCustomEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		svc := services.NewEmailService(userRepo, nil, nil, nil, nil,
-			sender, mockLogger)
+			sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendCustomEmail(ctx, userID, subject, body)
 
 		assert.Error(t, err)
@@ -645,7 +650,7 @@ func TestSendDirectEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
 		svc := services.NewEmailService(nil, nil, nil, nil, nil,
-			sender, mockLogger)
+			sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendDirectEmail(ctx, recipient, "en", "Hello", "Message.")
 
 		assert.NoError(t, err)
@@ -657,7 +662,7 @@ func TestSendDirectEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		svc := services.NewEmailService(nil, nil, nil, nil, nil,
-			sender, mockLogger)
+			sender, mockLogger, testEmailServiceCfg)
 		err := svc.SendDirectEmail(ctx, recipient, "en", "Hello", "Message.")
 
 		assert.Error(t, err)

@@ -110,7 +110,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return tableInputs(), nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, tmpl)
+		handler := sample.NewSampleHandler(svc, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -135,7 +135,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 					Invalid: []string{"city", "foo"}}
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -160,7 +160,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 					Row: 2, Col: "city"}
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -184,7 +184,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return nil, services.ErrEmptyTable
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -208,7 +208,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return nil, services.ErrInvalidTable
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -232,7 +232,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return nil, errors.New("boom")
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -258,7 +258,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return inputs, nil
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -289,7 +289,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return tableInputs(), nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, tmpl)
+		handler := sample.NewSampleHandler(svc, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -312,7 +312,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 				return nil, nil
 			},
 		}
-		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl)
+		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -330,7 +330,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 
 	t.Run("Error - Missing File", func(t *testing.T) {
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			nil)
+			nil, sample.Config{})
 
 		var buf bytes.Buffer
 		mw := multipart.NewWriter(&buf)
@@ -351,7 +351,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 
 	t.Run("Error - Unsupported File", func(t *testing.T) {
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			nil)
+			nil, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.csv",
 			[]byte("city;country\nMarica;BRA"))
@@ -370,7 +370,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 
 	t.Run("Error - Corrupt File", func(t *testing.T) {
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			nil)
+			nil, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			[]byte("not a workbook"))
@@ -389,7 +389,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 
 	t.Run("Error - Unauthorized", func(t *testing.T) {
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			nil)
+			nil, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -413,7 +413,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			tmpl)
+			tmpl, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -453,7 +453,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 				return tableInputs(), nil
 			},
 		}
-		handler := sample.NewAdminSampleHandler(svc, tmpl)
+		handler := sample.NewAdminSampleHandler(svc, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipartWithUser(t, "samples.xlsx",
 			tableXlsxBytes(t), targetUserID.String())
@@ -472,7 +472,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 
 	t.Run("Error - Missing User ID", func(t *testing.T) {
 		handler := sample.NewAdminSampleHandler(
-			&mocks.MockSampleService{}, nil)
+			&mocks.MockSampleService{}, nil, sample.Config{})
 
 		buf, ctype := tableMultipart(t, "samples.xlsx",
 			tableXlsxBytes(t))
@@ -491,7 +491,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 
 	t.Run("Error - Invalid User ID", func(t *testing.T) {
 		handler := sample.NewAdminSampleHandler(
-			&mocks.MockSampleService{}, nil)
+			&mocks.MockSampleService{}, nil, sample.Config{})
 
 		buf, ctype := tableMultipartWithUser(t, "samples.xlsx",
 			tableXlsxBytes(t), "not-a-uuid")
@@ -525,7 +525,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 				return tableInputs(), nil
 			},
 		}
-		handler := sample.NewSampleHandler(svc, tmpl)
+		handler := sample.NewSampleHandler(svc, tmpl, sample.Config{})
 
 		buf, ctype := tableMultipartWithUser(t, "samples.xlsx",
 			tableXlsxBytes(t), targetUserID.String())

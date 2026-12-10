@@ -14,7 +14,9 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/container"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	sampleHandlerPkg "github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	publicAuthHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
+	healthHandlerPkg "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/health"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/migrations"
@@ -182,7 +184,9 @@ func main() {
 		logging.FileLogger)
 
 	// Public handlers
-	healthHandler := container.BuildHealthHandler()
+	healthHandler := container.BuildHealthHandler(healthHandlerPkg.Config{
+		PlatformStatus: cfg.PlatformStatus,
+	})
 	pubAuthHandler := container.BuildPublicAuthHandler(authSvc,
 		publicAuthHandler.Config{
 			Auth:           authCfg,
@@ -193,10 +197,15 @@ func main() {
 	metricsHandler := container.BuildMetricsHandler(metricsSvc)
 	userMetricsHandler := container.BuildUserMetricsHandler(metricsSvc)
 
+	sampleCfg := sampleHandlerPkg.Config{
+		MaxUploadSize: cfg.MaxUploadSize,
+	}
+
 	// Common handlers
 	authHandler := container.BuildCommonAuthHandler(authSvc)
 	userHandler := container.BuildUserHandler(userSvc, authCfg)
-	sampleHandler := container.BuildSampleHandler(sampleSvc, templateSvc)
+	sampleHandler := container.BuildSampleHandler(sampleSvc, templateSvc,
+		sampleCfg)
 	analysisHandler := container.BuildAnalysisHandler(analysisSvc)
 
 	labRepo := repositories.NewLaboratoryRepo(mainDB)
@@ -227,7 +236,7 @@ func main() {
 	adminHealthServiceHandler := container.BuildAdminHealthServiceHandler(
 		healthServiceSvc)
 	adminSampleHandler := container.BuildAdminSampleHandler(sampleSvc,
-		templateSvc)
+		templateSvc, sampleCfg)
 	adminAnalysisHandler := container.BuildAdminAnalysisHandler(analysisSvc)
 	adminTicketHandler := container.BuildAdminTicketHandler(ticketSvc)
 	adminMetricsHandler := container.BuildAdminMetricsHandler(metricsSvc)

@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -33,27 +32,42 @@ const (
 	ScopeAll               // no filter, returns all data
 )
 
+const defaultMaxUploadSize int64 = 10240 << 20
+
+type Config struct {
+	MaxUploadSize int64
+}
+
 type SampleHandler struct {
 	Service         services.SampleService
 	TemplateService services.TemplateService
 	Scope           Scope
+	Config          Config
 }
 
 func NewSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService) *SampleHandler {
+	templateSvc services.TemplateService, cfg Config) *SampleHandler {
+	if cfg.MaxUploadSize <= 0 {
+		cfg.MaxUploadSize = defaultMaxUploadSize
+	}
 	return &SampleHandler{
 		Service:         svc,
 		TemplateService: templateSvc,
 		Scope:           ScopeSelf,
+		Config:          cfg,
 	}
 }
 
 func NewAdminSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService) *SampleHandler {
+	templateSvc services.TemplateService, cfg Config) *SampleHandler {
+	if cfg.MaxUploadSize <= 0 {
+		cfg.MaxUploadSize = defaultMaxUploadSize
+	}
 	return &SampleHandler{
 		Service:         svc,
 		TemplateService: templateSvc,
 		Scope:           ScopeAll,
+		Config:          cfg,
 	}
 }
 
@@ -519,7 +533,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 	seenFastqFiles := make(map[string]struct{}, 2)
 	var fastq1Hash, fastq2Hash [sha256.Size]byte
 	var hasFastq1Hash, hasFastq2Hash bool
-	budget := config.MaxUploadSize
+	budget := h.Config.MaxUploadSize
 
 	cleanup := func() {
 		if err := utils.CleanupFiles(saved); err != nil &&
@@ -652,7 +666,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, responses.APIResponse{
 				Error: responses.GetResponseWithData(localizer,
 					responses.SampleFileTooLarge,
-					map[string]any{"Param": config.MaxUploadSize >> 20}),
+					map[string]any{"Param": h.Config.MaxUploadSize >> 20}),
 			})
 			return
 		}

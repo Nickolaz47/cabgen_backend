@@ -7,10 +7,12 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/container"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/email"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/workers"
+	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
@@ -42,7 +44,19 @@ func main() {
 	defer logging.FileLogger.Sync()
 
 	// Email Service
-	emailSvc := container.BuildEmailService(mainDB, logging.FileLogger)
+	smtpCfg := email.SMTPConfig{
+		SenderEmail:    cfg.SenderEmail,
+		SenderLogin:    cfg.SenderLogin,
+		SenderPassword: cfg.SenderPassword,
+		Host:           cfg.SMTPHost,
+		Port:           cfg.SMTPPort,
+	}
+	emailCfg := services.EmailServiceConfig{
+		SenderEmail: cfg.SenderEmail,
+		FrontendURL: cfg.FrontendURL,
+	}
+	emailSvc := container.BuildEmailService(mainDB, smtpCfg, emailCfg,
+		logging.FileLogger)
 
 	// Handler
 	emailHandler := workers.NewEmailTaskHandler(emailSvc, logging.FileLogger)

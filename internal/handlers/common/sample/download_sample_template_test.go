@@ -36,7 +36,7 @@ func TestDownloadSampleTemplate(t *testing.T) {
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			tmpl)
+			tmpl, sample.Config{})
 
 		c, w := testutils.SetupGinContext(http.MethodGet,
 			"/api/samples/template", "", nil, nil)
@@ -68,7 +68,7 @@ func TestDownloadSampleTemplate(t *testing.T) {
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},
-			tmpl)
+			tmpl, sample.Config{})
 
 		c, w := testutils.SetupGinContext(http.MethodGet,
 			"/api/samples/template", "", nil, nil)

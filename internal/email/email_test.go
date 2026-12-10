@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -79,48 +78,29 @@ func TestSendEmail(t *testing.T) {
 }
 
 func TestCreateDefaultSender(t *testing.T) {
-	origSenderEmail := config.SenderEmail
-	origSenderPassword := config.SenderPassword
-	origSMTPHost := config.SMTPHost
-	origSMTPPort := config.SMTPPort
+	cfg := SMTPConfig{
+		SenderEmail:    "cabgen@mail.com",
+		SenderPassword: "sender_password",
+		Host:           "smtp.mail.com",
+		Port:           587,
+	}
 
-	expectedSenderEmail := "cabgen@mail.com"
-	expectedSenderPassword := "sender_password"
-	expectedSMTPHost := "smtp.mail.com"
-	expectedSMTPPort := 587
-
-	config.SenderEmail = expectedSenderEmail
-	config.SenderPassword = expectedSenderPassword
-	config.SMTPHost = expectedSMTPHost
-	config.SMTPPort = expectedSMTPPort
-	defer func() {
-		config.SenderEmail = origSenderEmail
-		config.SenderPassword = origSenderPassword
-		config.SMTPHost = origSMTPHost
-		config.SMTPPort = origSMTPPort
-	}()
-
-	result := CreateDefaultSender()
+	result := CreateDefaultSender(cfg)
 
 	assert.NotEmpty(t, result)
-	assert.Equal(t, expectedSenderEmail, result.Username)
-	assert.Equal(t, expectedSenderPassword, result.Password)
-	assert.Equal(t, expectedSMTPHost, result.Host)
-	assert.Equal(t, expectedSMTPPort, result.Port)
+	assert.Equal(t, cfg.SenderEmail, result.Username)
+	assert.Equal(t, cfg.SenderPassword, result.Password)
+	assert.Equal(t, cfg.Host, result.Host)
+	assert.Equal(t, cfg.Port, result.Port)
 }
 
 func TestCreateDefaultSender_Login(t *testing.T) {
-	origSenderEmail := config.SenderEmail
-	origSenderLogin := config.SenderLogin
-	defer func() {
-		config.SenderEmail = origSenderEmail
-		config.SenderLogin = origSenderLogin
-	}()
+	cfg := SMTPConfig{
+		SenderEmail: "cabgen@fiocruz.br",
+		SenderLogin: "svc-account@fiocruz.br",
+	}
+	assert.Equal(t, "svc-account@fiocruz.br", CreateDefaultSender(cfg).Username)
 
-	config.SenderEmail = "cabgen@fiocruz.br"
-	config.SenderLogin = "svc-account@fiocruz.br"
-	assert.Equal(t, "svc-account@fiocruz.br", CreateDefaultSender().Username)
-
-	config.SenderLogin = ""
-	assert.Equal(t, "cabgen@fiocruz.br", CreateDefaultSender().Username)
+	cfg.SenderLogin = ""
+	assert.Equal(t, "cabgen@fiocruz.br", CreateDefaultSender(cfg).Username)
 }
