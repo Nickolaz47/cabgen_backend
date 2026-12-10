@@ -8,14 +8,19 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
 )
 
-func createAdminUser(ctx context.Context, database db.Database) error {
+type SetupConfig struct {
+	RootDir       string
+	AdminPassword string
+}
+
+func createAdminUser(ctx context.Context, database db.Database,
+	adminPassword string) error {
 	userRepo := repositories.NewUserRepo(database)
 	hasher := security.NewPasswordHasher()
 
@@ -28,7 +33,6 @@ func createAdminUser(ctx context.Context, database db.Database) error {
 		return nil
 	}
 
-	adminPassword := config.AdminPassword
 	if adminPassword == "" {
 		return errors.New("admin password is empty")
 	}
@@ -161,13 +165,10 @@ func seedHealthServices(ctx context.Context, database db.Database,
 	return nil
 }
 
-func Setup(database db.Database) error {
+func Setup(database db.Database, cfg SetupConfig) error {
 	ctx := context.Background()
 
-	rootDir, err := GetProjectRoot()
-	if err != nil {
-		return err
-	}
+	rootDir := cfg.RootDir
 
 	countriesJSON := filepath.Join(rootDir, "jsons/countries.json")
 	if err := seedFromJSON(ctx, "countries",
@@ -215,7 +216,7 @@ func Setup(database db.Database) error {
 		return err
 	}
 
-	if err := createAdminUser(ctx, database); err != nil {
+	if err := createAdminUser(ctx, database, cfg.AdminPassword); err != nil {
 		return err
 	}
 

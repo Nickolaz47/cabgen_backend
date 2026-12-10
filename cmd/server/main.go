@@ -34,20 +34,16 @@ func main() {
 		syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
 
-	// Root dir
-	rootDir, err := utils.GetProjectRoot()
+	// Load env
+	cfg, err := config.LoadEnvVariables("")
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	// Load env
-	if err := config.LoadEnvVariables(""); err != nil {
-		log.Fatal(err)
-	}
+	rootDir := cfg.AppRoot
 
 	// Setup database
 	mainDriver := "postgres"
-	mainDSN := config.DatabaseConnectionString
+	mainDSN := cfg.DatabaseConnectionString
 
 	mainDB, err := db.NewDatabase(ctx, mainDriver, mainDSN)
 	if err != nil {
@@ -63,13 +59,13 @@ func main() {
 	}
 
 	// Asynq Client
-	asynqClient, err := queue.NewAsynqClient(config.RedisURL)
+	asynqClient, err := queue.NewAsynqClient(cfg.RedisURL)
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	// Asynq Inspector
-	asynqInspector, err := queue.NewAsynqInspector(config.RedisURL)
+	asynqInspector, err := queue.NewAsynqInspector(cfg.RedisURL)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -81,7 +77,10 @@ func main() {
 	translation.LoadTranslation()
 
 	// Seeder
-	if err := utils.Setup(mainDB); err != nil {
+	if err := utils.Setup(mainDB, utils.SetupConfig{
+		RootDir:       cfg.AppRoot,
+		AdminPassword: cfg.AdminPassword,
+	}); err != nil {
 		log.Fatal(err)
 	}
 
@@ -96,7 +95,7 @@ func main() {
 	r := gin.New()
 
 	corsConfig := cors.Config{}
-	corsConfig.AllowOrigins = []string{config.FrontendURL}
+	corsConfig.AllowOrigins = []string{cfg.FrontendURL}
 	corsConfig.AllowMethods = []string{
 		"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD",
 	}
@@ -112,7 +111,7 @@ func main() {
 	corsConfig.AllowCredentials = true
 	corsConfig.MaxAge = 12 * time.Hour
 
-	if config.Environment != "dev" && config.Environment != "" {
+	if cfg.Environment != "dev" && cfg.Environment != "" {
 		gin.SetMode(gin.ReleaseMode)
 	} else {
 		gin.SetMode(gin.DebugMode)
@@ -253,7 +252,7 @@ func main() {
 	admin.SetupAdminEmailRoutes(adminRouter, adminEmailHandler)
 
 	srv := &http.Server{
-		Addr:              fmt.Sprintf(":%d", config.Port),
+		Addr:              fmt.Sprintf(":%d", cfg.Port),
 		Handler:           r,
 		ReadTimeout:       15 * time.Minute,
 		WriteTimeout:      15 * time.Minute,

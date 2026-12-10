@@ -18,13 +18,14 @@ import (
 
 func main() {
 	// Load env
-	if err := config.LoadEnvVariables(""); err != nil {
+	cfg, err := config.LoadEnvVariables("")
+	if err != nil {
 		log.Fatal(err)
 	}
 
 	// Setup database
 	mainDriver := "postgres"
-	mainDSN := config.DatabaseConnectionString
+	mainDSN := cfg.DatabaseConnectionString
 
 	mainDB, err := db.NewDatabase(context.Background(), mainDriver, mainDSN)
 	if err != nil {
@@ -60,7 +61,7 @@ func main() {
 	mux.Handle(tasks.TaskTypeDirectEmail, emailHandler)
 
 	// Redis
-	redisOpt := asynq.RedisClientOpt{Addr: config.RedisURL}
+	redisOpt := asynq.RedisClientOpt{Addr: cfg.RedisURL}
 	srv := asynq.NewServer(
 		redisOpt,
 		asynq.Config{
@@ -73,7 +74,7 @@ func main() {
 	)
 
 	logging.FileLogger.Info("Starting CABGen Email Worker...",
-		zap.String("redis_addr", config.RedisURL),
+		zap.String("redis_addr", cfg.RedisURL),
 		zap.Int("concurrency", 10),
 	)
 

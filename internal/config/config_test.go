@@ -3,7 +3,6 @@ package config_test
 import (
 	"os"
 	"path/filepath"
-	"strconv"
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
@@ -108,61 +107,55 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		cfg, err := config.LoadEnvVariables(testEnvFile)
 		assert.NoError(t, err)
 
-		assert.Contains(t, config.DatabaseConnectionString, "sslmode=require")
-		assert.Equal(t, expectedAppRoot, os.Getenv("APP_ROOT"), "expected app roots to be equal")
+		assert.Contains(t, cfg.DatabaseConnectionString, "sslmode=require")
+		assert.Equal(t, expectedAppRoot, cfg.AppRoot, "expected app roots to be equal")
 		assert.Equal(t, expectedDbHost, os.Getenv("DB_HOST"), "expected db hosts to be equal")
 		assert.Equal(t, expectedUser, os.Getenv("DB_USER"), "expected users to be equal")
 		assert.Equal(t, expectedPassword, os.Getenv("DB_PASSWORD"), "expected passwords to be equal")
 		assert.Equal(t, expectedDbName, os.Getenv("DB_NAME"), "expected database names to be equal")
-		assert.Equal(t, expectedFrontendUrl, os.Getenv("FRONTEND_URL"), "expected URLs to be equal")
+		assert.Equal(t, expectedFrontendUrl, cfg.FrontendURL, "expected URLs to be equal")
 		assert.Equal(t, expectedAccessSecret, os.Getenv("ACCESS_SECRET_KEY"), "expected secrets to be equal")
 		assert.Equal(t, expectedRefreshSecret, os.Getenv("REFRESH_SECRET_KEY"), "expected secrets to be equal")
-		assert.Equal(t, expectedAdminPassword, os.Getenv("ADMIN_PASSWORD"), "expected passwords to be equal")
-		assert.Equal(t, expectedEnvironment, os.Getenv("ENVIRONMENT"), "expected environments to be equal")
-		assert.Equal(t, expectedAPIHost, os.Getenv("API_HOST"), "expected hosts to be equal")
-		assert.Equal(t, expectedSenderEmail, os.Getenv("SENDER_EMAIL"), "expected sender emails to be equal")
-		assert.Equal(t, expectedSenderPassword, os.Getenv("SENDER_PASSWORD"), "expected sender passwords to be equal")
-		assert.Equal(t, expectedSMTPHost, os.Getenv("SMTP_HOST"), "expected smtp hosts to be equal")
-		assert.Equal(t, expectedRedisURL, os.Getenv("REDIS_URL"), "expected redis urls to be equal")
-		assert.Equal(t, expectedFastQCPath, os.Getenv("FASTQC_PATH"), "expected fastqc paths to be equal")
-		assert.Equal(t, expectedAbricatePath, os.Getenv("ABRICATE_PATH"), "expected abricate paths to be equal")
-		assert.Equal(t, expectedMlstPath, os.Getenv("MLST_PATH"), "expected mlst paths to be equal")
-		assert.Equal(t, expectedCheckMPath, os.Getenv("CHECKM_PATH"), "expected checkm paths to be equal")
-		assert.Equal(t, expectedCheckMDataPath, os.Getenv("CHECKM_DATA_PATH"), "expected checkm data paths to be equal")
-		assert.Equal(t, expectedKraken2Path, os.Getenv("KRAKEN2_PATH"), "expected kraken2 paths to be equal")
-		assert.Equal(t, expectedKrakenDBPath, os.Getenv("KRAKEN_DB_PATH"), "expected kraken db paths to be equal")
-		assert.Equal(t, expectedBaktaDBPath, os.Getenv("BAKTA_DB_PATH"), "expected bakta db paths to be equal")
-		assert.Equal(t, expectedUnicyclerPath, os.Getenv("UNICYCLER_PATH"), "expected unicycler paths to be equal")
-		assert.Equal(t, expectedFastaniPath, os.Getenv("FASTANI_PATH"), "expected fastani paths to be equal")
-		assert.Equal(t, expectedSpadesPath, os.Getenv("SPADES_PATH"), "expected spades paths to be equal")
-		assert.Equal(t, expectedResfinderDBPath, os.Getenv("RESFINDER_DB_PATH"), "expected resfinder db paths to be equal")
-		assert.Equal(t, expectedPoliDbPseudo, os.Getenv("POLI_DB_PSEUDO"), "expected poli db pseudo to be equal")
-		assert.Equal(t, expectedPoliDbKleb, os.Getenv("POLI_DB_KLEB"), "expected poli db kleb to be equal")
-		assert.Equal(t, expectedPoliDbEntero, os.Getenv("POLI_DB_ENTERO"), "expected poli db entero to be equal")
-		assert.Equal(t, expectedPoliDbAcineto, os.Getenv("POLI_DB_ACINETO"), "expected poli db acineto to be equal")
-		assert.Equal(t, expectedOtherDbPseudo, os.Getenv("OTHER_DB_PSEUDO"), "expected other db pseudo to be equal")
-		assert.Equal(t, expectedOtherDbKleb, os.Getenv("OTHER_DB_KLEB"), "expected other db kleb to be equal")
-		assert.Equal(t, expectedOtherDbEntero, os.Getenv("OTHER_DB_ENTERO"), "expected other db entero to be equal")
-		assert.Equal(t, expectedOtherDbAcineto, os.Getenv("OTHER_DB_ACINETO"), "expected other db acineto to be equal")
-		assert.Equal(t, expectedFastaniListKleb, os.Getenv("FASTANI_LIST_KLEB"), "expected fastani list kleb to be equal")
-		assert.Equal(t, expectedFastaniListEntero, os.Getenv("FASTANI_LIST_ENTERO"), "expected fastani list entero to be equal")
-		assert.Equal(t, expectedFastaniListAcineto, os.Getenv("FASTANI_LIST_ACINETO"), "expected fastani list acineto to be equal")
-		assert.Equal(t, expectedAnalysisConcurrency, config.AnalysisConcurrency, "expected analysis concurrency to be equal")
-
-		Port, err := strconv.Atoi(os.Getenv("PORT"))
-		assert.NoError(t, err)
-		assert.Equal(t, expectedPort, Port, "expected ports to be equal")
-
-		SMTPPort, err := strconv.Atoi(os.Getenv("SMTP_PORT"))
-		assert.NoError(t, err)
-		assert.Equal(t, expectedSMTPPort, SMTPPort, "expected ports to be equal")
+		assert.Equal(t, expectedAdminPassword, cfg.AdminPassword, "expected passwords to be equal")
+		assert.Equal(t, expectedEnvironment, cfg.Environment, "expected environments to be equal")
+		assert.Equal(t, expectedAPIHost, cfg.APIHost, "expected hosts to be equal")
+		assert.Equal(t, expectedSenderEmail, cfg.SenderEmail, "expected sender emails to be equal")
+		assert.Equal(t, expectedSenderPassword, cfg.SenderPassword, "expected sender passwords to be equal")
+		assert.Equal(t, expectedSMTPHost, cfg.SMTPHost, "expected smtp hosts to be equal")
+		assert.Equal(t, expectedRedisURL, cfg.RedisURL, "expected redis urls to be equal")
+		assert.Equal(t, expectedFastQCPath, cfg.FastQCPath, "expected fastqc paths to be equal")
+		assert.Equal(t, expectedAbricatePath, cfg.AbricatePath, "expected abricate paths to be equal")
+		assert.Equal(t, expectedMlstPath, cfg.MlstPath, "expected mlst paths to be equal")
+		assert.Equal(t, expectedCheckMPath, cfg.CheckMPath, "expected checkm paths to be equal")
+		assert.Equal(t, expectedCheckMDataPath, cfg.CheckMDataPath, "expected checkm data paths to be equal")
+		assert.Equal(t, expectedKraken2Path, cfg.Kraken2Path, "expected kraken2 paths to be equal")
+		assert.Equal(t, expectedKrakenDBPath, cfg.KrakenDBPath, "expected kraken db paths to be equal")
+		assert.Equal(t, expectedBaktaDBPath, cfg.BaktaDBPath, "expected bakta db paths to be equal")
+		assert.Equal(t, expectedUnicyclerPath, cfg.UnicyclerPath, "expected unicycler paths to be equal")
+		assert.Equal(t, expectedFastaniPath, cfg.FastaniPath, "expected fastani paths to be equal")
+		assert.Equal(t, expectedSpadesPath, cfg.SpadesPath, "expected spades paths to be equal")
+		assert.Equal(t, expectedResfinderDBPath, cfg.ResfinderDBPath, "expected resfinder db paths to be equal")
+		assert.Equal(t, expectedPoliDbPseudo, cfg.PoliDbPseudo, "expected poli db pseudo to be equal")
+		assert.Equal(t, expectedPoliDbKleb, cfg.PoliDbKleb, "expected poli db kleb to be equal")
+		assert.Equal(t, expectedPoliDbEntero, cfg.PoliDbEntero, "expected poli db entero to be equal")
+		assert.Equal(t, expectedPoliDbAcineto, cfg.PoliDbAcineto, "expected poli db acineto to be equal")
+		assert.Equal(t, expectedOtherDbPseudo, cfg.OtherDbPseudo, "expected other db pseudo to be equal")
+		assert.Equal(t, expectedOtherDbKleb, cfg.OtherDbKleb, "expected other db kleb to be equal")
+		assert.Equal(t, expectedOtherDbEntero, cfg.OtherDbEntero, "expected other db entero to be equal")
+		assert.Equal(t, expectedOtherDbAcineto, cfg.OtherDbAcineto, "expected other db acineto to be equal")
+		assert.Equal(t, expectedFastaniListKleb, cfg.FastaniListKleb, "expected fastani list kleb to be equal")
+		assert.Equal(t, expectedFastaniListEntero, cfg.FastaniListEntero, "expected fastani list entero to be equal")
+		assert.Equal(t, expectedFastaniListAcineto, cfg.FastaniListAcineto, "expected fastani list acineto to be equal")
+		assert.Equal(t, expectedAnalysisConcurrency, cfg.AnalysisConcurrency, "expected analysis concurrency to be equal")
+		assert.Equal(t, expectedPort, cfg.Port, "expected ports to be equal")
+		assert.Equal(t, expectedSMTPPort, cfg.SMTPPort, "expected ports to be equal")
 	})
 
 	t.Run("Error - No default env file", func(t *testing.T) {
-		err := config.LoadEnvVariables("")
+		_, err := config.LoadEnvVariables("")
 		assert.Error(t, err)
 	})
 
@@ -192,7 +185,7 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		_, err := config.LoadEnvVariables(testEnvFile)
 
 		assert.Error(t, err)
 		assert.ErrorContains(t, err, "SECRET_ACCESS_KEY")
@@ -223,10 +216,10 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		cfg, err := config.LoadEnvVariables(testEnvFile)
 
 		assert.NoError(t, err)
-		assert.Contains(t, config.DatabaseConnectionString, "sslmode=disable")
+		assert.Contains(t, cfg.DatabaseConnectionString, "sslmode=disable")
 	})
 
 	t.Run("Success - Max upload size set", func(t *testing.T) {
@@ -245,10 +238,10 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		cfg, err := config.LoadEnvVariables(testEnvFile)
 
 		assert.NoError(t, err)
-		assert.Equal(t, int64(2048)<<20, config.MaxUploadSize)
+		assert.Equal(t, int64(2048)<<20, cfg.MaxUploadSize)
 	})
 
 	t.Run("Success - Max upload size default", func(t *testing.T) {
@@ -266,10 +259,10 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		cfg, err := config.LoadEnvVariables(testEnvFile)
 
 		assert.NoError(t, err)
-		assert.Equal(t, int64(10240)<<20, config.MaxUploadSize)
+		assert.Equal(t, int64(10240)<<20, cfg.MaxUploadSize)
 	})
 
 	t.Run("Error - Invalid max upload size", func(t *testing.T) {
@@ -288,7 +281,7 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		_, err := config.LoadEnvVariables(testEnvFile)
 
 		assert.Error(t, err)
 		assert.ErrorContains(t, err, "MAX_UPLOAD_SIZE_MB")
@@ -298,7 +291,7 @@ func TestLoadEnvVariables(t *testing.T) {
 		tempDir := t.TempDir()
 		testEnvFile := filepath.Join(tempDir, "test.env")
 
-		err := config.LoadEnvVariables(testEnvFile)
+		_, err := config.LoadEnvVariables(testEnvFile)
 		assert.Error(t, err)
 	})
 
@@ -327,7 +320,7 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		_, err := config.LoadEnvVariables(testEnvFile)
 		assert.Error(t, err)
 	})
 
@@ -358,7 +351,32 @@ func TestLoadEnvVariables(t *testing.T) {
 
 		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
 
-		err := config.LoadEnvVariables(testEnvFile)
+		_, err := config.LoadEnvVariables(testEnvFile)
 		assert.Error(t, err)
+	})
+
+	t.Run("Success - AppRoot falls back to project root when APP_ROOT is empty", func(t *testing.T) {
+		os.Unsetenv("PORT")
+		os.Unsetenv("SMTP_PORT")
+		os.Unsetenv("APP_ROOT")
+		defer func() {
+			os.Unsetenv("PORT")
+			os.Unsetenv("SMTP_PORT")
+			os.Unsetenv("APP_ROOT")
+		}()
+
+		envContent := `
+			PORT=8080
+			SMTP_PORT=587
+		`
+		tempDir := t.TempDir()
+		testEnvFile := filepath.Join(tempDir, "test.env")
+
+		testutils.WriteMockEnvFile(t, testEnvFile, envContent)
+
+		cfg, err := config.LoadEnvVariables(testEnvFile)
+		assert.NoError(t, err)
+		assert.NotEmpty(t, cfg.AppRoot)
+		assert.DirExists(t, cfg.AppRoot)
 	})
 }

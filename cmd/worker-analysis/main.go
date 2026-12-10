@@ -23,37 +23,33 @@ import (
 )
 
 func main() {
-	// Root dir
-	rootDir, err := utils.GetProjectRoot()
+	// Load env
+	cfg, err := config.LoadEnvVariables("")
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	// Load env
-	if err := config.LoadEnvVariables(""); err != nil {
-		log.Fatal(err)
-	}
+	rootDir := cfg.AppRoot
 
 	// Fail fast: refuse to start without all DB paths configured.
 	// In dev, only log — mounts may be empty on purpose.
-	inDev := config.Environment == "dev" || config.Environment == ""
+	inDev := cfg.Environment == "dev" || cfg.Environment == ""
 	dbPaths := []struct{ name, path string }{
-		{"RESFINDER_DB_PATH", config.ResfinderDBPath},
-		{"KRAKEN_DB_PATH", config.KrakenDBPath},
-		{"BAKTA_DB_PATH", config.BaktaDBPath},
-		{"CHECKM_DATA_PATH", config.CheckMDataPath},
-		{"FASTANI_PATH", config.FastaniPath},
-		{"POLI_DB_PSEUDO", config.PoliDbPseudo},
-		{"POLI_DB_KLEB", config.PoliDbKleb},
-		{"POLI_DB_ENTERO", config.PoliDbEntero},
-		{"POLI_DB_ACINETO", config.PoliDbAcineto},
-		{"OTHER_DB_PSEUDO", config.OtherDbPseudo},
-		{"OTHER_DB_KLEB", config.OtherDbKleb},
-		{"OTHER_DB_ENTERO", config.OtherDbEntero},
-		{"OTHER_DB_ACINETO", config.OtherDbAcineto},
-		{"FASTANI_LIST_KLEB", config.FastaniListKleb},
-		{"FASTANI_LIST_ENTERO", config.FastaniListEntero},
-		{"FASTANI_LIST_ACINETO", config.FastaniListAcineto},
+		{"RESFINDER_DB_PATH", cfg.ResfinderDBPath},
+		{"KRAKEN_DB_PATH", cfg.KrakenDBPath},
+		{"BAKTA_DB_PATH", cfg.BaktaDBPath},
+		{"CHECKM_DATA_PATH", cfg.CheckMDataPath},
+		{"FASTANI_PATH", cfg.FastaniPath},
+		{"POLI_DB_PSEUDO", cfg.PoliDbPseudo},
+		{"POLI_DB_KLEB", cfg.PoliDbKleb},
+		{"POLI_DB_ENTERO", cfg.PoliDbEntero},
+		{"POLI_DB_ACINETO", cfg.PoliDbAcineto},
+		{"OTHER_DB_PSEUDO", cfg.OtherDbPseudo},
+		{"OTHER_DB_KLEB", cfg.OtherDbKleb},
+		{"OTHER_DB_ENTERO", cfg.OtherDbEntero},
+		{"OTHER_DB_ACINETO", cfg.OtherDbAcineto},
+		{"FASTANI_LIST_KLEB", cfg.FastaniListKleb},
+		{"FASTANI_LIST_ENTERO", cfg.FastaniListEntero},
+		{"FASTANI_LIST_ACINETO", cfg.FastaniListAcineto},
 	}
 
 	missing := 0
@@ -79,7 +75,7 @@ func main() {
 
 	// Setup database
 	mainDriver := "postgres"
-	mainDSN := config.DatabaseConnectionString
+	mainDSN := cfg.DatabaseConnectionString
 
 	mainDB, err := db.NewDatabase(context.Background(), mainDriver, mainDSN)
 	if err != nil {
@@ -93,13 +89,13 @@ func main() {
 	defer logging.FileLogger.Sync()
 
 	// Asynq Client
-	asynqClient, err := queue.NewAsynqClient(config.RedisURL)
+	asynqClient, err := queue.NewAsynqClient(cfg.RedisURL)
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	// One async dependency for the runner (enqueue/delete)
-	asynqInspector, err := queue.NewAsynqInspector(config.RedisURL)
+	asynqInspector, err := queue.NewAsynqInspector(cfg.RedisURL)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -107,29 +103,29 @@ func main() {
 
 	// Analysis Runner Service
 	toolsConfig := pipeline.ToolsConfig{
-		FastQCPath:         config.FastQCPath,
-		UnicyclerPath:      config.UnicyclerPath,
-		SpadesPath:         config.SpadesPath,
-		CheckMPath:         config.CheckMPath,
-		CheckMDataPath:     config.CheckMDataPath,
-		Kraken2Path:        config.Kraken2Path,
-		KrakenDBPath:       config.KrakenDBPath,
-		BaktaDBPath:        config.BaktaDBPath,
-		FastANIPath:        config.FastaniPath,
-		AbricatePath:       config.AbricatePath,
-		MLSTPath:           config.MlstPath,
-		ResfinderDBPath:    config.ResfinderDBPath,
-		PoliDbPseudo:       config.PoliDbPseudo,
-		PoliDbKleb:         config.PoliDbKleb,
-		PoliDbEntero:       config.PoliDbEntero,
-		PoliDbAcineto:      config.PoliDbAcineto,
-		OtherDbPseudo:      config.OtherDbPseudo,
-		OtherDbKleb:        config.OtherDbKleb,
-		OtherDbEntero:      config.OtherDbEntero,
-		OtherDbAcineto:     config.OtherDbAcineto,
-		FastaniListKleb:    config.FastaniListKleb,
-		FastaniListEntero:  config.FastaniListEntero,
-		FastaniListAcineto: config.FastaniListAcineto,
+		FastQCPath:         cfg.FastQCPath,
+		UnicyclerPath:      cfg.UnicyclerPath,
+		SpadesPath:         cfg.SpadesPath,
+		CheckMPath:         cfg.CheckMPath,
+		CheckMDataPath:     cfg.CheckMDataPath,
+		Kraken2Path:        cfg.Kraken2Path,
+		KrakenDBPath:       cfg.KrakenDBPath,
+		BaktaDBPath:        cfg.BaktaDBPath,
+		FastANIPath:        cfg.FastaniPath,
+		AbricatePath:       cfg.AbricatePath,
+		MLSTPath:           cfg.MlstPath,
+		ResfinderDBPath:    cfg.ResfinderDBPath,
+		PoliDbPseudo:       cfg.PoliDbPseudo,
+		PoliDbKleb:         cfg.PoliDbKleb,
+		PoliDbEntero:       cfg.PoliDbEntero,
+		PoliDbAcineto:      cfg.PoliDbAcineto,
+		OtherDbPseudo:      cfg.OtherDbPseudo,
+		OtherDbKleb:        cfg.OtherDbKleb,
+		OtherDbEntero:      cfg.OtherDbEntero,
+		OtherDbAcineto:     cfg.OtherDbAcineto,
+		FastaniListKleb:    cfg.FastaniListKleb,
+		FastaniListEntero:  cfg.FastaniListEntero,
+		FastaniListAcineto: cfg.FastaniListAcineto,
 	}
 	analysisRunnerSvc := container.BuildAnalysisRunnerService(
 		mainDB, toolsConfig, taskQueue, rootDir, logging.FileLogger,
@@ -146,11 +142,11 @@ func main() {
 	recoverOrphanedAnalyses(mainDB.DB(), logging.FileLogger)
 
 	// Redis
-	redisOpt := asynq.RedisClientOpt{Addr: config.RedisURL}
+	redisOpt := asynq.RedisClientOpt{Addr: cfg.RedisURL}
 	srv := asynq.NewServer(
 		redisOpt,
 		asynq.Config{
-			Concurrency: config.AnalysisConcurrency,
+			Concurrency: cfg.AnalysisConcurrency,
 			Queues: map[string]int{
 				tasks.QueueAnalysis: 1,
 			},
@@ -159,8 +155,8 @@ func main() {
 	)
 
 	logging.FileLogger.Info("Starting CABGen Analysis Worker...",
-		zap.String("redis_addr", config.RedisURL),
-		zap.Int("concurrency", config.AnalysisConcurrency))
+		zap.String("redis_addr", cfg.RedisURL),
+		zap.Int("concurrency", cfg.AnalysisConcurrency))
 
 	queue.RunServerWithGracefulShutdown(srv, mux, logging.FileLogger)
 }
