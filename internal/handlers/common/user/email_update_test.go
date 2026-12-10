@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -32,7 +33,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 				return nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/request-email-update", body,
@@ -51,7 +52,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 
 	t.Run("Error - Missing user in context", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/request-email-update", body,
@@ -70,7 +71,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	for _, tt := range data.RequestEmailUpdateTests {
 		t.Run(tt.Name, func(t *testing.T) {
 			svc := &mocks.MockUserService{}
-			handler := user.NewUserHandler(svc)
+			handler := user.NewUserHandler(svc, auth.Config{})
 
 			c, w := testutils.SetupGinContext(
 				http.MethodPost, "/api/users/me/request-email-update", tt.Body,
@@ -86,7 +87,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 
 	t.Run("Error - Emails do not match", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		invalidBody := `{"new_email":"new@example.com","confirm_new_email":"other@example.com"}`
 		c, w := testutils.SetupGinContext(
@@ -106,7 +107,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 				return services.ErrEmailSame
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/request-email-update", body,
@@ -130,7 +131,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 				return services.ErrDuplicateTask
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/request-email-update", body,
@@ -154,7 +155,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/request-email-update", body,
@@ -187,7 +188,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 				return nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/confirm-email-update", body,
@@ -206,7 +207,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 
 	t.Run("Error - Missing user in context", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/confirm-email-update", body,
@@ -225,7 +226,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 	for _, tt := range data.ConfirmEmailUpdateTests {
 		t.Run(tt.Name, func(t *testing.T) {
 			svc := &mocks.MockUserService{}
-			handler := user.NewUserHandler(svc)
+			handler := user.NewUserHandler(svc, auth.Config{})
 
 			c, w := testutils.SetupGinContext(
 				http.MethodPost, "/api/users/me/confirm-email-update", tt.Body,
@@ -246,7 +247,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 				return services.ErrInvalidEmailUpdateToken
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/confirm-email-update", body,
@@ -270,7 +271,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 				return services.ErrExpiredEmailUpdateToken
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/confirm-email-update", body,

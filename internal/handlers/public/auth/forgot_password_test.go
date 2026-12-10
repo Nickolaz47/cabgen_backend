@@ -33,7 +33,7 @@ func TestForgotPassword(t *testing.T) {
 				return nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ForgotPassword(c)
 
 		expected := testutils.ToJSON(
@@ -53,7 +53,7 @@ func TestForgotPassword(t *testing.T) {
 				nil, nil,
 			)
 			svc := &mocks.MockAuthService{}
-			handler := handlerAuth.NewAuthHandler(svc)
+			handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 			handler.ForgotPassword(c)
 
 			assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -72,7 +72,7 @@ func TestForgotPassword(t *testing.T) {
 				return services.ErrInternal
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ForgotPassword(c)
 
 		expected := testutils.ToJSON(

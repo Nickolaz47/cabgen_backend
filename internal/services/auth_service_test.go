@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -51,7 +52,7 @@ func TestRegister(t *testing.T) {
 		enqueuer := &mocks.MockTaskQueue{}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 
 		expected := models.UserResponse{
 			Name:        input.Name,
@@ -101,7 +102,7 @@ func TestRegister(t *testing.T) {
 		enqueuer := &mocks.MockTaskQueue{}
 		mockLogger, _ := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 
 		_, err := svc.Register(ctx, input, lang)
 
@@ -118,7 +119,7 @@ func TestRegister(t *testing.T) {
 		}
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrConflictEmail, err)
@@ -134,7 +135,7 @@ func TestRegister(t *testing.T) {
 		}
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrInternal, err)
@@ -153,7 +154,7 @@ func TestRegister(t *testing.T) {
 		}
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrConflictUsername, err)
@@ -172,7 +173,7 @@ func TestRegister(t *testing.T) {
 		}
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrInternal, err)
@@ -186,7 +187,7 @@ func TestRegister(t *testing.T) {
 
 		userRepo := &mocks.MockUserRepository{}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, badInput, lang)
 
 		assert.Equal(t, services.ErrEmailMismatch, err)
@@ -200,7 +201,7 @@ func TestRegister(t *testing.T) {
 
 		userRepo := &mocks.MockUserRepository{}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, badInput, lang)
 
 		assert.Equal(t, services.ErrPasswordMismatch, err)
@@ -228,7 +229,7 @@ func TestRegister(t *testing.T) {
 		}
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Error(t, err)
@@ -256,7 +257,7 @@ func TestRegister(t *testing.T) {
 		hasher := &mocks.MockHasher{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrInvalidCountryCode, err)
@@ -283,7 +284,7 @@ func TestRegister(t *testing.T) {
 		hasher := &mocks.MockHasher{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Error(t, err)
@@ -309,7 +310,7 @@ func TestRegister(t *testing.T) {
 		enqueuer := &mocks.MockTaskQueue{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		_, err := svc.Register(ctx, input, lang)
 
 		assert.Equal(t, services.ErrInternal, err)
@@ -353,7 +354,7 @@ func TestRegister(t *testing.T) {
 
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, failingEnqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, failingEnqueuer, mockLogger)
 
 		result, err := svc.Register(ctx, input, lang)
 
@@ -385,7 +386,7 @@ func TestLogin(t *testing.T) {
 		hasher := &mocks.MockHasher{}
 		provider := &mocks.MockTokenProvider{}
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, nil)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, nil)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.NoError(t, err)
@@ -404,7 +405,7 @@ func TestLogin(t *testing.T) {
 		provider := &mocks.MockTokenProvider{}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -425,7 +426,7 @@ func TestLogin(t *testing.T) {
 		provider := &mocks.MockTokenProvider{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -448,7 +449,7 @@ func TestLogin(t *testing.T) {
 		provider := &mocks.MockTokenProvider{}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -473,7 +474,7 @@ func TestLogin(t *testing.T) {
 		provider := &mocks.MockTokenProvider{}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -508,7 +509,7 @@ func TestLogin(t *testing.T) {
 		provider := &mocks.MockTokenProvider{}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -534,7 +535,7 @@ func TestLogin(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -565,7 +566,7 @@ func TestLogin(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, hasher, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
@@ -594,7 +595,7 @@ func TestRefresh(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAuthService(nil, nil, nil, nil, provider, nil, nil)
+		svc := services.NewAuthService(nil, nil, nil, nil, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, nil)
 		result, _, err := svc.Refresh(ctx, tokenStr)
 
 		assert.NoError(t, err)
@@ -610,7 +611,7 @@ func TestRefresh(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(nil, nil, nil, nil, provider, nil, mockLogger)
+		svc := services.NewAuthService(nil, nil, nil, nil, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Refresh(ctx, tokenStr)
 
 		assert.Error(t, err)
@@ -632,7 +633,7 @@ func TestRefresh(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(nil, nil, nil, nil, provider, nil, mockLogger)
+		svc := services.NewAuthService(nil, nil, nil, nil, provider, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, _, err := svc.Refresh(ctx, tokenStr)
 
 		assert.Error(t, err)
@@ -678,7 +679,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.NoError(t, err)
@@ -693,7 +694,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.NoError(t, err)
@@ -708,7 +709,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -737,7 +738,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.NoError(t, err)
@@ -765,7 +766,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -798,7 +799,7 @@ func TestForgotPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, enqueuer, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -855,7 +856,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.NoError(t, err)
@@ -870,7 +871,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -886,7 +887,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -908,7 +909,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(nil, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -929,7 +930,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -950,7 +951,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -976,7 +977,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
@@ -1005,7 +1006,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, nil, mockLogger)
+		svc := services.NewAuthService(userRepo, nil, resetRepo, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)

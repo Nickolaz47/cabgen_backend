@@ -36,6 +36,7 @@ type authService struct {
 	PasswordResetRepo repositories.PasswordResetRepository
 	Hasher            security.PasswordHasher
 	TokenProvider     auth.TokenProvider
+	AuthConfig        auth.Config
 	Tasks             TaskQueue
 	Logger            *zap.Logger
 }
@@ -46,6 +47,7 @@ func NewAuthService(
 	passwordResetRepo repositories.PasswordResetRepository,
 	hasher security.PasswordHasher,
 	tokenProvider auth.TokenProvider,
+	authCfg auth.Config,
 	taskQueue TaskQueue,
 	logger *zap.Logger,
 ) AuthService {
@@ -55,6 +57,7 @@ func NewAuthService(
 		PasswordResetRepo: passwordResetRepo,
 		Hasher:            hasher,
 		TokenProvider:     tokenProvider,
+		AuthConfig:        authCfg,
 		Tasks:             taskQueue,
 		Logger:            logger,
 	}
@@ -238,7 +241,7 @@ func (s *authService) Login(
 		return nil, "", ErrInternal
 	}
 
-	accessKey, err := auth.GetSecretKey(auth.Access)
+	accessKey, err := s.AuthConfig.GetSecretKey(auth.Access)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GetSecretKeyError, err,
@@ -246,7 +249,7 @@ func (s *authService) Login(
 		return nil, "", ErrInternal
 	}
 
-	refreshKey, err := auth.GetSecretKey(auth.Refresh)
+	refreshKey, err := s.AuthConfig.GetSecretKey(auth.Refresh)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GetSecretKeyError, err,
@@ -273,11 +276,11 @@ func (s *authService) Login(
 	}
 
 	return &models.Cookies{
-		AccessCookie: auth.CreateCookie(
+		AccessCookie: s.AuthConfig.CreateCookie(
 			auth.Access, accessToken, "/",
 			auth.AccessCookieExpiration, http.SameSiteLaxMode,
 		),
-		RefreshCookie: auth.CreateCookie(
+		RefreshCookie: s.AuthConfig.CreateCookie(
 			auth.Refresh, refreshToken,
 			"/api/auth/refresh", auth.RefreshCookieExpiration,
 			http.SameSiteStrictMode,
@@ -286,7 +289,7 @@ func (s *authService) Login(
 }
 
 func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
-	refreshSecret, err := auth.GetSecretKey(auth.Refresh)
+	refreshSecret, err := s.AuthConfig.GetSecretKey(auth.Refresh)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.GetSecretKeyError, err,
@@ -302,7 +305,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		return nil, "", ErrUnauthorized
 	}
 
-	accessSecret, err := auth.GetSecretKey(auth.Access)
+	accessSecret, err := s.AuthConfig.GetSecretKey(auth.Access)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.GetSecretKeyError, err,
@@ -319,7 +322,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		return nil, "", ErrInternal
 	}
 
-	return auth.CreateCookie(
+	return s.AuthConfig.CreateCookie(
 		auth.Access, accessToken,
 		"/", auth.AccessCookieExpiration, http.SameSiteLaxMode,
 	), userToken.UserRole, nil

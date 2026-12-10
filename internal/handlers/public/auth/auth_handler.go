@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -14,12 +13,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type AuthHandler struct {
-	Service services.AuthService
+type Config struct {
+	Auth           auth.Config
+	PlatformStatus models.PlatformStatus
 }
 
-func NewAuthHandler(svc services.AuthService) *AuthHandler {
-	return &AuthHandler{Service: svc}
+type AuthHandler struct {
+	Service services.AuthService
+	Config  Config
+}
+
+func NewAuthHandler(svc services.AuthService, cfg Config) *AuthHandler {
+	return &AuthHandler{Service: svc, Config: cfg}
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
@@ -79,7 +84,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	if config.PlatformStatus == models.PlatformStatusAdminOnly &&
+	if h.Config.PlatformStatus == models.PlatformStatusAdminOnly &&
 		role != models.Admin {
 		c.JSON(http.StatusServiceUnavailable,
 			responses.APIResponse{
@@ -123,9 +128,9 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 		return
 	}
 
-	if config.PlatformStatus == models.PlatformStatusAdminOnly &&
+	if h.Config.PlatformStatus == models.PlatformStatusAdminOnly &&
 		role != models.Admin {
-		clearAuthCookies(c)
+		h.clearAuthCookies(c)
 		c.JSON(http.StatusServiceUnavailable,
 			responses.APIResponse{
 				Error: responses.GetResponse(localizer, responses.AdminOnlyMessage),
@@ -140,20 +145,17 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 			responses.TokenRenewed)})
 }
 
-func clearAuthCookies(c *gin.Context) {
-	http.SetCookie(c.Writer, auth.DeleteCookie(auth.Access, "/"))
-	http.SetCookie(c.Writer, auth.DeleteCookie(auth.Refresh, "/api/auth/refresh"))
+func (h *AuthHandler) clearAuthCookies(c *gin.Context) {
+	http.SetCookie(c.Writer, h.Config.Auth.DeleteCookie(auth.Access, "/"))
+	http.SetCookie(c.Writer,
+		h.Config.Auth.DeleteCookie(auth.Refresh, "/api/auth/refresh"))
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventLogout, nil)
 
-	accessCookie := auth.DeleteCookie(auth.Access, "/")
-	refreshCookie := auth.DeleteCookie(auth.Refresh, "/api/auth/refresh")
-
-	http.SetCookie(c.Writer, accessCookie)
-	http.SetCookie(c.Writer, refreshCookie)
+	h.clearAuthCookies(c)
 
 	c.JSON(http.StatusOK,
 		responses.APIResponse{

@@ -10,9 +10,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/container"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	publicAuthHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/migrations"
@@ -117,6 +119,18 @@ func main() {
 		gin.SetMode(gin.DebugMode)
 	}
 
+	// Auth & Platform Config
+	authCfg := auth.Config{
+		Environment: cfg.Environment,
+		APIHost:     cfg.APIHost,
+		AccessKey:   cfg.AccessKey,
+		RefreshKey:  cfg.RefreshKey,
+	}
+	platformCfg := middlewares.PlatformStatusConfig{
+		PlatformStatus: cfg.PlatformStatus,
+		Auth:           authCfg,
+	}
+
 	// Audit Service (needed by the audit middleware below)
 	auditSvc := container.BuildAuditService(mainDB, logging.FileLogger)
 
@@ -125,8 +139,10 @@ func main() {
 		middlewares.RequestIDMiddleware(),
 		middlewares.LoggerMiddleware(logging.ConsoleLogger, logging.FileLogger),
 		middlewares.I18nMiddleware(),
-		middlewares.OriginCheckMiddleware(),
-		middlewares.PlatformAccessMiddleware(),
+		middlewares.OriginCheckMiddleware(middlewares.OriginCheckConfig{
+			FrontendURL: cfg.FrontendURL,
+		}),
+		middlewares.PlatformAccessMiddleware(platformCfg),
 		middlewares.AuditMiddleware(auditSvc),
 		gin.Recovery(),
 	)
@@ -134,7 +150,7 @@ func main() {
 	api := r.Group("/api")
 
 	// Services
-	authSvc := container.BuildAuthService(mainDB, taskQueue,
+	authSvc := container.BuildAuthService(mainDB, taskQueue, authCfg,
 		logging.FileLogger)
 
 	userSvc := container.BuildUserService(mainDB, taskQueue,
@@ -167,7 +183,11 @@ func main() {
 
 	// Public handlers
 	healthHandler := container.BuildHealthHandler()
-	pubAuthHandler := container.BuildPublicAuthHandler(authSvc)
+	pubAuthHandler := container.BuildPublicAuthHandler(authSvc,
+		publicAuthHandler.Config{
+			Auth:           authCfg,
+			PlatformStatus: cfg.PlatformStatus,
+		})
 	pubCountryHandler := container.BuildPublicCountryHandler(countrySvc)
 	contactHandler := container.BuildTicketHandler(ticketSvc)
 	metricsHandler := container.BuildMetricsHandler(metricsSvc)
@@ -175,7 +195,7 @@ func main() {
 
 	// Common handlers
 	authHandler := container.BuildCommonAuthHandler(authSvc)
-	userHandler := container.BuildUserHandler(userSvc)
+	userHandler := container.BuildUserHandler(userSvc, authCfg)
 	sampleHandler := container.BuildSampleHandler(sampleSvc, templateSvc)
 	analysisHandler := container.BuildAnalysisHandler(analysisSvc)
 
@@ -215,7 +235,8 @@ func main() {
 	adminEmailHandler := container.BuildAdminEmailHandler(adminEmailSvc)
 
 	// Public routes
-	publicRouter := api.Group("", middlewares.AdminOnlyPublicBlockMiddleware())
+	publicRouter := api.Group("",
+		middlewares.AdminOnlyPublicBlockMiddleware(platformCfg))
 	public.SetupCountryRoutes(publicRouter, pubCountryHandler)
 	public.SetupHealthRoute(publicRouter, healthHandler)
 	public.SetupPublicAuthRoutes(publicRouter, pubAuthHandler)
@@ -223,19 +244,19 @@ func main() {
 	public.SetupMetricsRoutes(publicRouter, metricsHandler)
 
 	// Common routes
-	commonRouter := api.Group("", middlewares.AuthMiddleware(),
-		middlewares.AdminOnlyMiddleware())
+	commonRouter := api.Group("", middlewares.AuthMiddleware(authCfg),
+		middlewares.AdminOnlyMiddleware(platformCfg))
 	common.SetupCommonAuthRoutes(commonRouter, authHandler)
 	common.SetupUserRoutes(commonRouter, userHandler)
 	common.SetupSampleRoutes(commonRouter, sampleHandler)
-	common.SetupAnalysisRoutes(commonRouter, analysisHandler)
+	common.SetupAnalysisRoutes(commonRouter, analysisHandler, platformCfg)
 	common.SetupSelectOptionRoutes(commonRouter, selectOptionHandler)
 	common.SetupUserMetricsRoutes(commonRouter, userMetricsHandler)
 	common.SetupCityRoutes(commonRouter, cityHandler)
 
 	// Admin routes
-	adminRouter := api.Group("/admin", middlewares.AuthMiddleware(),
-		middlewares.AdminMiddleware(), middlewares.AdminOnlyMiddleware())
+	adminRouter := api.Group("/admin", middlewares.AuthMiddleware(authCfg),
+		middlewares.AdminMiddleware(), middlewares.AdminOnlyMiddleware(platformCfg))
 	admin.SetupAdminUserRoutes(adminRouter, adminUserHandler)
 	admin.SetupAdminSequencerRoutes(adminRouter, adminSequencerHandler)
 	admin.SetupAdminLaboratoryRoutes(adminRouter, adminLaboratoryHandler)
@@ -245,7 +266,8 @@ func main() {
 	admin.SetupAdminMicroorganismRoutes(adminRouter, adminMicroHandler)
 	admin.SetupAdminHealthServiceRoutes(adminRouter, adminHealthServiceHandler)
 	admin.SetupAdminSampleRoutes(adminRouter, adminSampleHandler)
-	admin.SetupAdminAnalysisRoutes(adminRouter, adminAnalysisHandler)
+	admin.SetupAdminAnalysisRoutes(adminRouter, adminAnalysisHandler,
+		platformCfg)
 	admin.SetupAdminTicketRoutes(adminRouter, adminTicketHandler)
 	admin.SetupAdminMetricsRoutes(adminRouter, adminMetricsHandler)
 	admin.SetupAdminAuditRoutes(adminRouter, adminAuditHandler)

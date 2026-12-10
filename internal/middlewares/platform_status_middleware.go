@@ -5,13 +5,17 @@ import (
 	"slices"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
+
+type PlatformStatusConfig struct {
+	PlatformStatus models.PlatformStatus
+	Auth           auth.Config
+}
 
 var (
 	maintenancePublicPaths = []string{
@@ -23,7 +27,7 @@ var (
 		"/api/auth/login", "/api/auth/logout", "/api/auth/refresh")
 )
 
-func PlatformAccessMiddleware() gin.HandlerFunc {
+func PlatformAccessMiddleware(cfg PlatformStatusConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
 
@@ -33,9 +37,9 @@ func PlatformAccessMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		if config.PlatformStatus == models.PlatformStatusMaintenance &&
+		if cfg.PlatformStatus == models.PlatformStatusMaintenance &&
 			!containsPath(maintenancePublicPaths, path) {
-			clearAuthCookies(c)
+			clearAuthCookies(c, cfg.Auth)
 			c.JSON(http.StatusServiceUnavailable,
 				responses.APIResponse{Message: models.PlatformStatusMaintenance.String()})
 			c.Abort()
@@ -51,9 +55,9 @@ func adminOnlyMessage(c *gin.Context) string {
 	return responses.GetResponse(localizer, responses.AdminOnlyMessage)
 }
 
-func AdminOnlyPublicBlockMiddleware() gin.HandlerFunc {
+func AdminOnlyPublicBlockMiddleware(cfg PlatformStatusConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if config.PlatformStatus != models.PlatformStatusAdminOnly {
+		if cfg.PlatformStatus != models.PlatformStatusAdminOnly {
 			c.Next()
 			return
 		}
@@ -63,23 +67,23 @@ func AdminOnlyPublicBlockMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		clearAuthCookies(c)
+		clearAuthCookies(c, cfg.Auth)
 		c.JSON(http.StatusServiceUnavailable,
 			responses.APIResponse{Error: adminOnlyMessage(c)})
 		c.Abort()
 	}
 }
 
-func AdminOnlyMiddleware() gin.HandlerFunc {
+func AdminOnlyMiddleware(cfg PlatformStatusConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if config.PlatformStatus != models.PlatformStatusAdminOnly {
+		if cfg.PlatformStatus != models.PlatformStatusAdminOnly {
 			c.Next()
 			return
 		}
 
 		userToken, ok := validations.GetUserTokenFromContext(c)
 		if !ok || userToken.UserRole != models.Admin {
-			clearAuthCookies(c)
+			clearAuthCookies(c, cfg.Auth)
 			c.JSON(http.StatusServiceUnavailable,
 				responses.APIResponse{Error: adminOnlyMessage(c)})
 			c.Abort()
@@ -90,15 +94,15 @@ func AdminOnlyMiddleware() gin.HandlerFunc {
 	}
 }
 
-func clearAuthCookies(c *gin.Context) {
-	http.SetCookie(c.Writer, auth.DeleteCookie(auth.Access, "/"))
-	http.SetCookie(c.Writer, auth.DeleteCookie(auth.Refresh,
+func clearAuthCookies(c *gin.Context, authCfg auth.Config) {
+	http.SetCookie(c.Writer, authCfg.DeleteCookie(auth.Access, "/"))
+	http.SetCookie(c.Writer, authCfg.DeleteCookie(auth.Refresh,
 		"/api/auth/refresh"))
 }
 
-func AnalysisDisabledMiddleware() gin.HandlerFunc {
+func AnalysisDisabledMiddleware(cfg PlatformStatusConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if config.PlatformStatus != models.PlatformStatusAnalysisDisabled {
+		if cfg.PlatformStatus != models.PlatformStatusAnalysisDisabled {
 			c.Next()
 			return
 		}

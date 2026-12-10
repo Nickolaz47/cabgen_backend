@@ -35,7 +35,7 @@ func TestLogout(t *testing.T) {
 	c.Request.AddCookie(accessCookie)
 	c.Request.AddCookie(refreshCookie)
 
-	handler := authHandler.NewAuthHandler(nil)
+	handler := authHandler.NewAuthHandler(nil, authHandler.Config{})
 	handler.Logout(c)
 
 	var responseAccess, responseRefresh *http.Cookie

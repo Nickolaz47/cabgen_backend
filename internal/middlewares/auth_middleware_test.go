@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -31,17 +30,14 @@ func TestAuthMiddleware(t *testing.T) {
 		mockLoginUser.UserRole,
 	)
 
-	origSecret := config.AccessKey
-	config.AccessKey = []byte("super-test-secret")
-	defer func() {
-		config.AccessKey = origSecret
-	}()
-
-	secret, _ := auth.GetSecretKey(auth.Access)
+	authCfg := auth.Config{
+		AccessKey: []byte("super-test-secret"),
+	}
+	secret, _ := authCfg.GetSecretKey(auth.Access)
 
 	t.Run("Success", func(t *testing.T) {
 		w, r := testutils.SetupMiddlewareContext()
-		testutils.AddMiddlewares(r, middlewares.AuthMiddleware())
+		testutils.AddMiddlewares(r, middlewares.AuthMiddleware(authCfg))
 
 		r.GET("/", func(c *gin.Context) {
 			rawUserToken, exists := c.Get(validations.UserTokenKey)
@@ -70,7 +66,7 @@ func TestAuthMiddleware(t *testing.T) {
 		mockAccessToken, _ := tokenProvider.GenerateToken(
 			mockToken, secret, auth.AccessTokenExpiration,
 		)
-		mockAccessCookie := auth.CreateCookie(
+		mockAccessCookie := authCfg.CreateCookie(
 			auth.Access, mockAccessToken,
 			"/", auth.AccessTokenExpiration, http.SameSiteLaxMode,
 		)
@@ -97,7 +93,7 @@ func TestAuthMiddleware(t *testing.T) {
 
 	t.Run("Injects user_id into context", func(t *testing.T) {
 		w, r := testutils.SetupMiddlewareContext()
-		testutils.AddMiddlewares(r, middlewares.AuthMiddleware())
+		testutils.AddMiddlewares(r, middlewares.AuthMiddleware(authCfg))
 
 		var ctxUserID string
 		r.GET("/", func(c *gin.Context) {
@@ -110,7 +106,7 @@ func TestAuthMiddleware(t *testing.T) {
 		mockAccessToken, _ := tokenProvider.GenerateToken(
 			mockToken, secret, auth.AccessTokenExpiration,
 		)
-		req.AddCookie(auth.CreateCookie(
+		req.AddCookie(authCfg.CreateCookie(
 			auth.Access, mockAccessToken, "/",
 			auth.AccessTokenExpiration, http.SameSiteLaxMode,
 		))
@@ -122,7 +118,7 @@ func TestAuthMiddleware(t *testing.T) {
 
 	t.Run("Expired token", func(t *testing.T) {
 		w, r := testutils.SetupMiddlewareContext()
-		testutils.AddMiddlewares(r, middlewares.AuthMiddleware())
+		testutils.AddMiddlewares(r, middlewares.AuthMiddleware(authCfg))
 
 		r.GET("/", func(c *gin.Context) {
 			c.Status(http.StatusOK)
@@ -133,7 +129,7 @@ func TestAuthMiddleware(t *testing.T) {
 		mockAccessToken, _ := tokenProvider.GenerateToken(
 			mockToken, secret, time.Microsecond,
 		)
-		mockAccessCookie := auth.CreateCookie(
+		mockAccessCookie := authCfg.CreateCookie(
 			auth.Access, mockAccessToken,
 			"/", time.Microsecond, http.SameSiteLaxMode,
 		)
@@ -146,7 +142,7 @@ func TestAuthMiddleware(t *testing.T) {
 
 	t.Run("Any token error", func(t *testing.T) {
 		w, r := testutils.SetupMiddlewareContext()
-		testutils.AddMiddlewares(r, middlewares.AuthMiddleware())
+		testutils.AddMiddlewares(r, middlewares.AuthMiddleware(authCfg))
 
 		r.GET("/", func(c *gin.Context) {
 			c.Status(http.StatusOK)
@@ -157,7 +153,7 @@ func TestAuthMiddleware(t *testing.T) {
 		mockAccessToken, _ := tokenProvider.GenerateToken(
 			mockToken, secret[:10], auth.AccessTokenExpiration,
 		)
-		mockAccessCookie := auth.CreateCookie(
+		mockAccessCookie := authCfg.CreateCookie(
 			auth.Access, mockAccessToken,
 			"/", auth.AccessTokenExpiration, http.SameSiteLaxMode,
 		)

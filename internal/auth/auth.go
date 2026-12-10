@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/gin-gonic/gin"
 
@@ -29,20 +28,27 @@ func (c Cookie) String() string {
 	return string(c)
 }
 
-func resolveCookieSecurity() (host string, secure bool) {
-	if config.Environment == "prod" {
-		return config.APIHost, true
+type Config struct {
+	Environment string
+	APIHost     string
+	AccessKey   []byte
+	RefreshKey  []byte
+}
+
+func (c Config) resolveCookieSecurity() (host string, secure bool) {
+	if c.Environment == "prod" {
+		return c.APIHost, true
 	}
 	return "localhost", false
 }
 
-func GetSecretKey(cookieName Cookie) ([]byte, error) {
+func (c Config) GetSecretKey(cookieName Cookie) ([]byte, error) {
 	var secret []byte
 	switch cookieName {
 	case Access:
-		secret = config.AccessKey
+		secret = c.AccessKey
 	case Refresh:
-		secret = config.RefreshKey
+		secret = c.RefreshKey
 	default:
 		return nil, errors.New("invalid cookie name")
 	}
@@ -50,9 +56,9 @@ func GetSecretKey(cookieName Cookie) ([]byte, error) {
 	return secret, nil
 }
 
-func CreateCookie(cookieName Cookie, cookieContent, path string,
+func (c Config) CreateCookie(cookieName Cookie, cookieContent, path string,
 	expiration time.Duration, sameSite http.SameSite) *http.Cookie {
-	host, secure := resolveCookieSecurity()
+	host, secure := c.resolveCookieSecurity()
 
 	return &http.Cookie{
 		Name:     cookieName.String(),
@@ -66,8 +72,8 @@ func CreateCookie(cookieName Cookie, cookieContent, path string,
 	}
 }
 
-func DeleteCookie(cookieName Cookie, path string) *http.Cookie {
-	host, secure := resolveCookieSecurity()
+func (c Config) DeleteCookie(cookieName Cookie, path string) *http.Cookie {
+	host, secure := c.resolveCookieSecurity()
 
 	return &http.Cookie{
 		Name:     cookieName.String(),

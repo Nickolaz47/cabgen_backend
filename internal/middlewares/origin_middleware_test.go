@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/gin-gonic/gin"
@@ -15,13 +14,11 @@ import (
 func TestOriginCheckMiddleware(t *testing.T) {
 	testutils.SetupTestContext()
 
-	original := config.FrontendURL
-	config.FrontendURL = "http://localhost:5173"
-	defer func() { config.FrontendURL = original }()
+	cfg := middlewares.OriginCheckConfig{FrontendURL: "http://localhost:5173"}
 
 	setup := func(method, origin string) *httptest.ResponseRecorder {
 		w, r := testutils.SetupMiddlewareContext()
-		testutils.AddMiddlewares(r, middlewares.OriginCheckMiddleware())
+		testutils.AddMiddlewares(r, middlewares.OriginCheckMiddleware(cfg))
 		r.GET("/", func(c *gin.Context) { c.Status(http.StatusOK) })
 		r.POST("/", func(c *gin.Context) { c.Status(http.StatusOK) })
 

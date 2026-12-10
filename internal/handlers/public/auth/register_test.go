@@ -48,7 +48,7 @@ func TestRegister(t *testing.T) {
 				return &mockResponse, nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(map[string]any{
@@ -75,7 +75,7 @@ func TestRegister(t *testing.T) {
 				return &mockResponse, nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		assert.Equal(t, http.StatusCreated, w.Code)
@@ -88,7 +88,7 @@ func TestRegister(t *testing.T) {
 				nil, nil,
 			)
 			svc := &mocks.MockAuthService{}
-			handler := handlerAuth.NewAuthHandler(svc)
+			handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 			handler.Register(c)
 
 			assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -109,7 +109,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrConflictEmail
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(
@@ -135,7 +135,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrConflictUsername
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(
@@ -161,7 +161,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrEmailMismatch
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(
@@ -186,7 +186,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrPasswordMismatch
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(
@@ -212,7 +212,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrInvalidCountryCode
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(
@@ -237,7 +237,7 @@ func TestRegister(t *testing.T) {
 				return nil, services.ErrInternal
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Register(c)
 
 		expected := testutils.ToJSON(

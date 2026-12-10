@@ -4,12 +4,10 @@ import (
 	"encoding/base64"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,61 +18,43 @@ import (
 
 func TestResolveCookieSecurity(t *testing.T) {
 	t.Run("Prod", func(t *testing.T) {
-		origEnv := config.Environment
-		origHost := config.APIHost
-		defer func() {
-			config.Environment = origEnv
-			config.APIHost = origHost
-		}()
-
 		expected := "https://cabgen.com/api"
+		cfg := Config{
+			Environment: "prod",
+			APIHost:     expected,
+		}
 
-		config.Environment = "prod"
-		config.APIHost = expected
-
-		host, isSecure := resolveCookieSecurity()
+		host, isSecure := cfg.resolveCookieSecurity()
 
 		assert.Equal(t, expected, host)
 		assert.True(t, isSecure)
 	})
 
 	t.Run("Dev", func(t *testing.T) {
-		origEnv := config.Environment
-		origHost := config.APIHost
-		defer func() {
-			config.Environment = origEnv
-			config.APIHost = origHost
-		}()
+		cfg := Config{
+			Environment: "dev",
+			APIHost:     "https://ignored.com",
+		}
 
-		expected := "localhost"
+		host, isSecure := cfg.resolveCookieSecurity()
 
-		config.Environment = "dev"
-		config.APIHost = expected
-
-		host, isSecure := resolveCookieSecurity()
-
-		assert.Equal(t, expected, host)
+		assert.Equal(t, "localhost", host)
 		assert.False(t, isSecure)
 	})
 }
 
 func TestCreateCookie(t *testing.T) {
-	defer func() {
-		os.Unsetenv("API_HOST")
-		os.Unsetenv("ENVIRONMENT")
-	}()
-
-	host := "localhost"
-
-	os.Setenv("API_HOST", host)
-	os.Setenv("ENVIRONMENT", "dev")
+	cfg := Config{
+		Environment: "dev",
+		APIHost:     "localhost",
+	}
 
 	content := "content"
 	path := "/"
 	expiration := 1 * time.Second
 
 	now := time.Now().Add(time.Second)
-	cookie := CreateCookie(
+	cookie := cfg.CreateCookie(
 		Access,
 		content,
 		path,
@@ -86,12 +66,12 @@ func TestCreateCookie(t *testing.T) {
 	assert.Equal(t, content, cookie.Value)
 	assert.Equal(t, path, cookie.Path)
 	assert.LessOrEqual(t, now, cookie.Expires)
-	assert.Equal(t, host, cookie.Domain)
+	assert.Equal(t, "localhost", cookie.Domain)
 	assert.True(t, cookie.HttpOnly)
 	assert.False(t, cookie.Secure)
 	assert.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
 
-	strictCookie := CreateCookie(
+	strictCookie := cfg.CreateCookie(
 		Refresh,
 		content,
 		path,
@@ -103,25 +83,19 @@ func TestCreateCookie(t *testing.T) {
 }
 
 func TestDeleteCookie(t *testing.T) {
-	defer func() {
-		os.Unsetenv("API_HOST")
-		os.Unsetenv("ENVIRONMENT")
-	}()
-
-	host := "localhost"
-
-	os.Setenv("API_HOST", host)
-	os.Setenv("ENVIRONMENT", "dev")
-
+	cfg := Config{
+		Environment: "dev",
+		APIHost:     "localhost",
+	}
 	path := "/"
 
-	cookie := DeleteCookie(Access, path)
+	cookie := cfg.DeleteCookie(Access, path)
 
 	assert.Equal(t, Access, cookie.Name)
 	assert.Empty(t, cookie.Value)
 	assert.Equal(t, path, cookie.Path)
 	assert.Equal(t, -1, cookie.MaxAge)
-	assert.Equal(t, host, cookie.Domain)
+	assert.Equal(t, "localhost", cookie.Domain)
 	assert.True(t, cookie.HttpOnly)
 	assert.False(t, cookie.Secure)
 	assert.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
@@ -285,36 +259,31 @@ func TestValidateToken(t *testing.T) {
 }
 
 func TestGetSecretKey(t *testing.T) {
-	origAccessKey := config.AccessKey
-	origRefreshKey := config.RefreshKey
-	defer func() {
-		config.AccessKey = origAccessKey
-		config.RefreshKey = origRefreshKey
-	}()
-
 	accessSecret := []byte("access_secret")
 	refreshSecret := []byte("refresh_secret")
-	config.AccessKey = accessSecret
-	config.RefreshKey = refreshSecret
+	cfg := Config{
+		AccessKey:  accessSecret,
+		RefreshKey: refreshSecret,
+	}
 
 	t.Run("Access Cookie", func(t *testing.T) {
-		secret, err := GetSecretKey(Access)
+		secret, err := cfg.GetSecretKey(Access)
 
 		assert.NoError(t, err)
-		assert.Equal(t, []byte(accessSecret), secret)
+		assert.Equal(t, accessSecret, secret)
 	})
 
 	t.Run("Refresh Cookie", func(t *testing.T) {
-		secret, err := GetSecretKey(Refresh)
+		secret, err := cfg.GetSecretKey(Refresh)
 
 		assert.NoError(t, err)
-		assert.Equal(t, []byte(refreshSecret), secret)
+		assert.Equal(t, refreshSecret, secret)
 	})
 
 	t.Run("Invalid Cookie", func(t *testing.T) {
 		var Invalid Cookie = "Invalid"
 
-		secret, err := GetSecretKey(Invalid)
+		secret, err := cfg.GetSecretKey(Invalid)
 
 		assert.Empty(t, secret)
 		assert.Error(t, err)

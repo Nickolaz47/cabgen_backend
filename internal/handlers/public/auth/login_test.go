@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -54,7 +53,7 @@ func TestLogin(t *testing.T) {
 				}, models.Admin, nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Login(c)
 
 		cookies := w.Result().Cookies()
@@ -83,7 +82,7 @@ func TestLogin(t *testing.T) {
 				nil, nil,
 			)
 			svc := &mocks.MockAuthService{}
-			handler := handlerAuth.NewAuthHandler(svc)
+			handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 			handler.Login(c)
 
 			assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -101,7 +100,7 @@ func TestLogin(t *testing.T) {
 				return nil, "", services.ErrInvalidCredentials
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Login(c)
 
 		expected := testutils.ToJSON(
@@ -122,7 +121,7 @@ func TestLogin(t *testing.T) {
 				return nil, "", services.ErrDisabledUser
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Login(c)
 
 		expected := testutils.ToJSON(
@@ -143,7 +142,7 @@ func TestLogin(t *testing.T) {
 				return nil, "", services.ErrInternal
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.Login(c)
 
 		expected := testutils.ToJSON(
@@ -156,10 +155,6 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("AdminOnly - allows admin", func(t *testing.T) {
-		origStatus := config.PlatformStatus
-		config.PlatformStatus = models.PlatformStatusAdminOnly
-		defer func() { config.PlatformStatus = origStatus }()
-
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/auth/login",
 			testutils.ToJSON(mockLogin), nil, nil,
@@ -172,7 +167,9 @@ func TestLogin(t *testing.T) {
 				}, models.Admin, nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{
+			PlatformStatus: models.PlatformStatusAdminOnly,
+		})
 		handler.Login(c)
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -180,10 +177,6 @@ func TestLogin(t *testing.T) {
 	})
 
 	t.Run("AdminOnly - blocks non-admin", func(t *testing.T) {
-		origStatus := config.PlatformStatus
-		config.PlatformStatus = models.PlatformStatusAdminOnly
-		defer func() { config.PlatformStatus = origStatus }()
-
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/auth/login",
 			testutils.ToJSON(mockLogin), nil, nil,
@@ -196,7 +189,9 @@ func TestLogin(t *testing.T) {
 				}, models.Collaborator, nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{
+			PlatformStatus: models.PlatformStatusAdminOnly,
+		})
 		handler.Login(c)
 
 		assert.Equal(t, http.StatusServiceUnavailable, w.Code)

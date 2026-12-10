@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -53,7 +54,7 @@ func TestUpdateUser(t *testing.T) {
 				return &updateResponse, nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -87,7 +88,7 @@ func TestUpdateUser(t *testing.T) {
 
 	t.Run("Error - Missing user in context", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -110,7 +111,7 @@ func TestUpdateUser(t *testing.T) {
 	for _, tt := range data.UpdateUserTests {
 		t.Run(tt.Name, func(t *testing.T) {
 			svc := &mocks.MockUserService{}
-			handler := user.NewUserHandler(svc)
+			handler := user.NewUserHandler(svc, auth.Config{})
 
 			c, w := testutils.SetupGinContext(
 				http.MethodPut,
@@ -141,7 +142,7 @@ func TestUpdateUser(t *testing.T) {
 				return nil, services.ErrConflictUsername
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -177,7 +178,7 @@ func TestUpdateUser(t *testing.T) {
 				return nil, services.ErrInvalidCountryCode
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -210,7 +211,7 @@ func TestUpdateUser(t *testing.T) {
 				return nil, services.ErrNotFound
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -241,7 +242,7 @@ func TestUpdateUser(t *testing.T) {
 				return nil, services.ErrInternal
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,
@@ -277,7 +278,7 @@ func TestUpdateUser(t *testing.T) {
 				return &updateResponse, nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPut,

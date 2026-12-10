@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -40,13 +39,11 @@ func TestPlatformAccessMiddleware(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origStatus := config.PlatformStatus
-			config.PlatformStatus = tt.status
-			defer func() { config.PlatformStatus = origStatus }()
+			cfg := middlewares.PlatformStatusConfig{PlatformStatus: tt.status}
 			handlerCalled = false
 
 			c, w := testutils.SetupGinContext(tt.method, tt.path, "", nil, nil)
-			middlewares.PlatformAccessMiddleware()(c)
+			middlewares.PlatformAccessMiddleware(cfg)(c)
 			if !c.IsAborted() {
 				handler(c)
 			}
@@ -84,13 +81,11 @@ func TestAdminOnlyPublicBlockMiddleware(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origStatus := config.PlatformStatus
-			config.PlatformStatus = tt.status
-			defer func() { config.PlatformStatus = origStatus }()
+			cfg := middlewares.PlatformStatusConfig{PlatformStatus: tt.status}
 			handlerCalled = false
 
 			c, w := testutils.SetupGinContext(http.MethodGet, tt.path, "", nil, nil)
-			middlewares.AdminOnlyPublicBlockMiddleware()(c)
+			middlewares.AdminOnlyPublicBlockMiddleware(cfg)(c)
 			if !c.IsAborted() {
 				handler(c)
 			}
@@ -124,9 +119,7 @@ func TestAdminOnlyMiddleware(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origStatus := config.PlatformStatus
-			config.PlatformStatus = tt.status
-			defer func() { config.PlatformStatus = origStatus }()
+			cfg := middlewares.PlatformStatusConfig{PlatformStatus: tt.status}
 			handlerCalled = false
 
 			path := "/api/samples"
@@ -138,7 +131,7 @@ func TestAdminOnlyMiddleware(t *testing.T) {
 				c.Set(validations.UserTokenKey, &models.UserToken{UserRole: tt.role})
 			}
 
-			middlewares.AdminOnlyMiddleware()(c)
+			middlewares.AdminOnlyMiddleware(cfg)(c)
 			if !c.IsAborted() {
 				handler(c)
 			}
@@ -174,13 +167,11 @@ func TestAnalysisDisabledMiddleware(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			origStatus := config.PlatformStatus
-			config.PlatformStatus = tt.status
-			defer func() { config.PlatformStatus = origStatus }()
+			cfg := middlewares.PlatformStatusConfig{PlatformStatus: tt.status}
 			handlerCalled = false
 
 			c, w := testutils.SetupGinContext(tt.method, "/api/analyses", "", nil, nil)
-			middlewares.AnalysisDisabledMiddleware()(c)
+			middlewares.AnalysisDisabledMiddleware(cfg)(c)
 			if !c.IsAborted() {
 				handler(c)
 			}

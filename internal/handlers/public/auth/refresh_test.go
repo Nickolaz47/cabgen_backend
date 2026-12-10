@@ -49,7 +49,7 @@ func TestRefresh(t *testing.T) {
 				return newCookie, models.Admin, nil
 			},
 		}
-		handler := authHandler.NewAuthHandler(svc)
+		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})
 		handler.Refresh(c)
 
 		cookies := w.Result().Cookies()
@@ -77,7 +77,7 @@ func TestRefresh(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{}
-		handler := authHandler.NewAuthHandler(svc)
+		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})
 		handler.Refresh(c)
 
 		expected := testutils.ToJSON(
@@ -101,7 +101,7 @@ func TestRefresh(t *testing.T) {
 				return nil, "", services.ErrUnauthorized
 			},
 		}
-		handler := authHandler.NewAuthHandler(svc)
+		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})
 		handler.Refresh(c)
 
 		expected := testutils.ToJSON(
@@ -127,7 +127,7 @@ func TestRefresh(t *testing.T) {
 				return nil, "", services.ErrInternal
 			},
 		}
-		handler := authHandler.NewAuthHandler(svc)
+		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})
 		handler.Refresh(c)
 
 		expected := testutils.ToJSON(map[string]string{
@@ -136,5 +136,28 @@ func TestRefresh(t *testing.T) {
 
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+	})
+
+	t.Run("AdminOnly - blocks non-admin", func(t *testing.T) {
+		c, w := testutils.SetupGinContext(
+			http.MethodPost,
+			"/api/auth/refresh",
+			"", nil, nil,
+		)
+		c.Request.AddCookie(accessCookie)
+		c.Request.AddCookie(refreshCookie)
+
+		svc := &mocks.MockAuthService{
+			RefreshFunc: func(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
+				return accessCookie, models.Collaborator, nil
+			},
+		}
+		handler := authHandler.NewAuthHandler(svc, authHandler.Config{
+			PlatformStatus: models.PlatformStatusAdminOnly,
+		})
+		handler.Refresh(c)
+
+		assert.Equal(t, http.StatusServiceUnavailable, w.Code)
+		assert.NotEmpty(t, w.Header().Get("Set-Cookie"))
 	})
 }

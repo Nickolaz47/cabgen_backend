@@ -3,13 +3,16 @@ package middlewares
 import (
 	"net/http"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/config"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
-func OriginCheckMiddleware() gin.HandlerFunc {
+type OriginCheckConfig struct {
+	FrontendURL string
+}
+
+func OriginCheckMiddleware(cfg OriginCheckConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		switch c.Request.Method {
 		case http.MethodGet, http.MethodHead, http.MethodOptions:
@@ -18,7 +21,7 @@ func OriginCheckMiddleware() gin.HandlerFunc {
 		}
 
 		origin := c.GetHeader("Origin")
-		if origin != "" && origin != config.FrontendURL {
+		if origin != "" && origin != cfg.FrontendURL {
 			localizer := translation.GetLocalizerFromContext(c)
 			c.JSON(http.StatusForbidden, responses.APIResponse{
 				Error: responses.GetResponse(localizer,

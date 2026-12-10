@@ -35,7 +35,7 @@ func TestResetPassword(t *testing.T) {
 				return nil
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ResetPassword(c)
 
 		expected := testutils.ToJSON(
@@ -54,7 +54,7 @@ func TestResetPassword(t *testing.T) {
 				nil, nil,
 			)
 			svc := &mocks.MockAuthService{}
-			handler := handlerAuth.NewAuthHandler(svc)
+			handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 			handler.ResetPassword(c)
 
 			assert.Equal(t, http.StatusBadRequest, w.Code)
@@ -73,7 +73,7 @@ func TestResetPassword(t *testing.T) {
 				return services.ErrInvalidToken
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ResetPassword(c)
 
 		expected := testutils.ToJSON(
@@ -97,7 +97,7 @@ func TestResetPassword(t *testing.T) {
 				return services.ErrExpiredToken
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ResetPassword(c)
 
 		expected := testutils.ToJSON(
@@ -120,7 +120,7 @@ func TestResetPassword(t *testing.T) {
 				return services.ErrInternal
 			},
 		}
-		handler := handlerAuth.NewAuthHandler(svc)
+		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
 		handler.ResetPassword(c)
 
 		expected := testutils.ToJSON(

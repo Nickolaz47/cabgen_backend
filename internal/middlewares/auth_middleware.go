@@ -12,12 +12,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func AuthMiddleware() gin.HandlerFunc {
+func AuthMiddleware(cfg auth.Config) gin.HandlerFunc {
 	tokenProvider := auth.NewTokenProvider()
 	return func(c *gin.Context) {
 		localizer := translation.GetLocalizerFromContext(c)
 
-		accessSecret, err := auth.GetSecretKey(auth.Access)
+		accessSecret, err := cfg.GetSecretKey(auth.Access)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError,
 				responses.APIResponse{Error: responses.GetResponse(localizer,

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -32,7 +33,7 @@ func TestUpdatePassword(t *testing.T) {
 				return nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/update-password", body,
@@ -53,7 +54,7 @@ func TestUpdatePassword(t *testing.T) {
 
 	t.Run("Error - Missing user in context", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/update-password", body,
@@ -73,7 +74,7 @@ func TestUpdatePassword(t *testing.T) {
 	for _, tt := range data.UpdatePasswordTests {
 		t.Run(tt.Name, func(t *testing.T) {
 			svc := &mocks.MockUserService{}
-			handler := user.NewUserHandler(svc)
+			handler := user.NewUserHandler(svc, auth.Config{})
 
 			c, w := testutils.SetupGinContext(
 				http.MethodPost, "/api/users/me/update-password", tt.Body,
@@ -94,7 +95,7 @@ func TestUpdatePassword(t *testing.T) {
 				return services.ErrCurrentPasswordMismatch
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/update-password", body,
@@ -118,7 +119,7 @@ func TestUpdatePassword(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/users/me/update-password", body,

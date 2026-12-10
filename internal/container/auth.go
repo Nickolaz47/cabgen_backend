@@ -11,24 +11,24 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildAuthService(mainDB db.Database,
-	taskQueue services.TaskQueue, logger *zap.Logger) services.AuthService {
+func BuildAuthService(mainDB db.Database, taskQueue services.TaskQueue,
+	authCfg auth.Config, logger *zap.Logger) services.AuthService {
 	countryRepo := repositories.NewCountryRepo(mainDB)
 	userRepo := repositories.NewUserRepo(mainDB)
 	passwordResetRepo := repositories.NewPasswordResetRepo(mainDB)
 	hasher := security.NewPasswordHasher()
 	provider := auth.NewTokenProvider()
 	authService := services.NewAuthService(
-		userRepo, countryRepo, passwordResetRepo, hasher, provider,
+		userRepo, countryRepo, passwordResetRepo, hasher, provider, authCfg,
 		taskQueue, logger,
 	)
 
 	return authService
 }
 
-func BuildPublicAuthHandler(
-	svc services.AuthService) *publicAuthHandler.AuthHandler {
-	return publicAuthHandler.NewAuthHandler(svc)
+func BuildPublicAuthHandler(svc services.AuthService,
+	cfg publicAuthHandler.Config) *publicAuthHandler.AuthHandler {
+	return publicAuthHandler.NewAuthHandler(svc, cfg)
 }
 
 func BuildCommonAuthHandler(

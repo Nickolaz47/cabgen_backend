@@ -1,6 +1,7 @@
 package container
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	adminUser "github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
@@ -37,8 +38,9 @@ func BuildAdminUserService(db db.Database, taskQueue services.TaskQueue,
 	return adminUserService
 }
 
-func BuildUserHandler(svc services.UserService) *user.UserHandler {
-	return user.NewUserHandler(svc)
+func BuildUserHandler(svc services.UserService,
+	authCfg auth.Config) *user.UserHandler {
+	return user.NewUserHandler(svc, authCfg)
 }
 
 func BuildAdminUserHandler(svc services.AdminUserService) *adminUser.AdminUserHandler {

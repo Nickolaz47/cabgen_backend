@@ -14,11 +14,13 @@ import (
 )
 
 type UserHandler struct {
-	Service services.UserService
+	Service    services.UserService
+	AuthConfig auth.Config
 }
 
-func NewUserHandler(svc services.UserService) *UserHandler {
-	return &UserHandler{Service: svc}
+func NewUserHandler(svc services.UserService,
+	authCfg auth.Config) *UserHandler {
+	return &UserHandler{Service: svc, AuthConfig: authCfg}
 }
 
 func (h *UserHandler) GetOwnUser(c *gin.Context) {
@@ -113,8 +115,9 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 		return
 	}
 
-	accessCookie := auth.DeleteCookie(auth.Access, "/")
-	refreshCookie := auth.DeleteCookie(auth.Refresh, "/api/auth/refresh")
+	accessCookie := h.AuthConfig.DeleteCookie(auth.Access, "/")
+	refreshCookie := h.AuthConfig.DeleteCookie(auth.Refresh,
+		"/api/auth/refresh")
 	http.SetCookie(c.Writer, accessCookie)
 	http.SetCookie(c.Writer, refreshCookie)
 

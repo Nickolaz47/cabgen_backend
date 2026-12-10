@@ -7,8 +7,10 @@ import (
 )
 
 func SetupAdminAnalysisRoutes(r *gin.RouterGroup,
-	handler *analysis.AdminAnalysisHandler) {
-	analysisRouter := r.Group("/analyses", middlewares.AnalysisDisabledMiddleware())
+	handler *analysis.AdminAnalysisHandler,
+	platformCfg middlewares.PlatformStatusConfig) {
+	analysisRouter := r.Group("/analyses",
+		middlewares.AnalysisDisabledMiddleware(platformCfg))
 
 	analysisRouter.GET("", handler.GetAnalyses)
 	analysisRouter.GET("/:analysisId", handler.GetAnalysisByID)

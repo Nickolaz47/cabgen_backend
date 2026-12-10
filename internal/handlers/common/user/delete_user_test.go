@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -27,7 +28,7 @@ func TestDeleteUser(t *testing.T) {
 				return nil
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodDelete, "/api/users/me", "",
@@ -48,7 +49,7 @@ func TestDeleteUser(t *testing.T) {
 
 	t.Run("Error - Missing user in context", func(t *testing.T) {
 		svc := &mocks.MockUserService{}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodDelete, "/api/users/me", "",
@@ -71,7 +72,7 @@ func TestDeleteUser(t *testing.T) {
 				return services.ErrUserPartOfNetwork
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodDelete, "/api/users/me", "",
@@ -96,7 +97,7 @@ func TestDeleteUser(t *testing.T) {
 				return services.ErrNotFound
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodDelete, "/api/users/me", "",
@@ -119,7 +120,7 @@ func TestDeleteUser(t *testing.T) {
 				return services.ErrInternal
 			},
 		}
-		handler := user.NewUserHandler(svc)
+		handler := user.NewUserHandler(svc, auth.Config{})
 
 		c, w := testutils.SetupGinContext(
 			http.MethodDelete, "/api/users/me", "",
