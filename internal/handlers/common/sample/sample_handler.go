@@ -32,7 +32,14 @@ const (
 	ScopeAll               // no filter, returns all data
 )
 
+const statusClientClosedRequest = 499
 const defaultMaxUploadSize int64 = 10240 << 20
+
+type stagedUpload struct {
+	tmpPath  string
+	dstPath  string
+	promoted bool
+}
 
 type Config struct {
 	MaxUploadSize int64
@@ -529,14 +536,22 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 	}
 
 	var attachmentInput models.SampleAttachmentInput
-	var saved []string
+	var staged []stagedUpload
 	seenFastqFiles := make(map[string]struct{}, 2)
 	var fastq1Hash, fastq2Hash [sha256.Size]byte
 	var hasFastq1Hash, hasFastq2Hash bool
 	budget := h.Config.MaxUploadSize
 
+	// Remove only unpromoted temp files so aborted/concurrent uploads cannot 
+	// delete committed files.
 	cleanup := func() {
-		if err := utils.CleanupFiles(saved); err != nil &&
+		pending := make([]string, 0, len(staged))
+		for _, s := range staged {
+			if !s.promoted {
+				pending = append(pending, s.tmpPath)
+			}
+		}
+		if err := utils.CleanupFiles(pending); err != nil &&
 			logging.ConsoleLogger != nil {
 			logging.ConsoleLogger.Sugar().
 				Warnf("upload cleanup failed: %v", err)
@@ -556,6 +571,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 						"sample_id":  rawID,
 						"error_type": "client_disconnected",
 					})
+				c.AbortWithStatus(statusClientClosedRequest)
 				return
 			}
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
@@ -601,10 +617,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			seenFastqFiles[fileName] = struct{}{}
 		}
 
-		dstPath := filepath.Join(uploadDir, fileName)
-		saved = append(saved, dstPath)
-
-		out, err := os.Create(dstPath)
+		out, err := os.CreateTemp(uploadDir, ".upload-*")
 		if err != nil {
 			cleanup()
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
@@ -615,6 +628,8 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			})
 			return
 		}
+		dstPath := filepath.Join(uploadDir, fileName)
+		staged = append(staged, stagedUpload{tmpPath: out.Name(), dstPath: dstPath})
 
 		content := io.Reader(part)
 		if strings.HasSuffix(strings.ToLower(fileName), ".gz") {
@@ -651,6 +666,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 						"sample_id":  rawID,
 						"error_type": "client_disconnected",
 					})
+				c.AbortWithStatus(statusClientClosedRequest)
 				return
 			}
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
@@ -710,6 +726,21 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 			Error: responses.GetResponse(localizer, errMsg),
 		})
 		return
+	}
+
+	// Promote staged temp files to final paths only after AttachFiles 
+	// validates and persists metadata.
+	for i := range staged {
+		if err := os.Rename(staged[i].tmpPath, staged[i].dstPath); err != nil {
+			cleanup()
+			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
+			c.JSON(http.StatusInternalServerError, responses.APIResponse{
+				Error: responses.GetResponse(localizer,
+					responses.GenericInternalServerError),
+			})
+			return
+		}
+		staged[i].promoted = true
 	}
 
 	validations.SetAuditEvent(c, event, map[string]string{"sample_id": rawID})

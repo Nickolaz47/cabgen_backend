@@ -555,7 +555,6 @@ func (s *analysisRunnerService) finalizeAnalysis(ctx context.Context,
 	analysis *models.Analysis, results *models.AnalysisResults, runErr error) {
 	finished := time.Now()
 	analysis.FinishedAt = &finished
-	analysis.Step = ""
 
 	results.Versions = versions
 
@@ -565,6 +564,7 @@ func (s *analysisRunnerService) finalizeAnalysis(ctx context.Context,
 		analysis.ErrorMessage = &msg
 	} else {
 		analysis.Status = models.AnalysisStatusDone
+		analysis.Step = ""
 	}
 
 	jsonData, err := json.Marshal(results)

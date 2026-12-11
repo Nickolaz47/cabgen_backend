@@ -2,6 +2,7 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
@@ -287,11 +288,16 @@ func (a *Analysis) ToResponse(language string) AnalysisResponse {
 		msg := *a.ErrorMessage
 		for errVal, translations := range errorMessageTranslations {
 			if errVal.Error() == msg {
-				if translated, ok := translations[lang]; ok {
-					errorMsg = &translated
-				} else {
-					errorMsg = a.ErrorMessage
+				translated, ok := translations[lang]
+				if !ok {
+					translated = msg
 				}
+				// Prefix the failed step on generic user/timeout errors across 
+				// all pipeline stages.
+				if a.Step != "" && pipeline.ExtractUserError(errVal) != nil {
+					translated = fmt.Sprintf("%s: %s", a.Step, translated)
+				}
+				errorMsg = &translated
 				break
 			}
 		}

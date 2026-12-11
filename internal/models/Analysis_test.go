@@ -117,6 +117,68 @@ func TestAnalysisToResponseTranslation(t *testing.T) {
 		result := mock.ToResponse("en")
 		assert.Nil(t, result.ErrorMessage)
 	})
+
+	t.Run("Prefixes failed step on generic user and timeout errors across steps", func(t *testing.T) {
+		cases := []struct {
+			step models.AnalysisStep
+			err  error
+			lang string
+			want string
+		}{
+			{models.StepFastQC, pipeline.ErrFileNotFound, "pt",
+				"FastQC: Arquivo de entrada não encontrado."},
+			{models.StepUnicycler, pipeline.ErrFileNotFound, "pt",
+				"Unicycler: Arquivo de entrada não encontrado."},
+			{models.StepBakta, pipeline.ErrInvalidFasta, "en",
+				"Bakta: The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers."},
+			{models.StepCheckM2, pipeline.ErrNoGenesFound, "es",
+				"CheckM2: No se identificaron genes bacterianos en el genoma. Verifique que el archivo subido corresponda a un genoma bacteriano."},
+			{models.StepKraken2, pipeline.ErrEmptyReads, "pt",
+				"Kraken2: Nenhum read encontrado no arquivo de entrada."},
+			{models.StepAbricate, pipeline.ErrCorruptedInput, "en",
+				"Abricate: The input file is corrupted or truncated."},
+			{models.StepCoverage, pipeline.ErrAnalysisTimeout, "pt",
+				"Coverage: A análise excedeu o tempo limite de execução. Crie uma nova análise ou entre em contato com o suporte."},
+		}
+		for _, tc := range cases {
+			msg := tc.err.Error()
+			mock := testmodels.CreateMockAnalysis()
+			mock.Step = tc.step
+			mock.ErrorMessage = &msg
+
+			result := mock.ToResponse(tc.lang)
+			assert.NotNil(t, result.ErrorMessage)
+			assert.Equal(t, tc.want, *result.ErrorMessage)
+			assert.Equal(t, tc.step, result.Step)
+		}
+	})
+
+	t.Run("Does not double-prefix step-specific errors", func(t *testing.T) {
+		cases := []struct {
+			step models.AnalysisStep
+			err  error
+			lang string
+			want string
+		}{
+			{models.StepFastQC, pipeline.ErrFastQC, "pt",
+				"A etapa do FastQC falhou. Crie uma nova análise."},
+			{models.StepUnicycler, pipeline.ErrUnicycler, "en",
+				"The Unicycler step failed. Create a new analysis."},
+			{models.StepBakta, pipeline.ErrBakta, "es",
+				"El paso de Bakta falló. Cree un nuevo análisis."},
+		}
+		for _, tc := range cases {
+			msg := tc.err.Error()
+			mock := testmodels.CreateMockAnalysis()
+			mock.Step = tc.step
+			mock.ErrorMessage = &msg
+
+			result := mock.ToResponse(tc.lang)
+			assert.NotNil(t, result.ErrorMessage)
+			assert.Equal(t, tc.want, *result.ErrorMessage)
+			assert.Equal(t, tc.step, result.Step)
+		}
+	})
 }
 
 func TestAnalysisStatusCanTransitionTo(t *testing.T) {

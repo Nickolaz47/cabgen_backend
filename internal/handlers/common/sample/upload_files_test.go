@@ -822,6 +822,70 @@ func TestUploadFilesValidations(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Empty(t, entries)
 	})
+
+	t.Run("Error - Failed Upload Preserves Existing File", func(t *testing.T) {
+		dir := t.TempDir()
+		existingPath := filepath.Join(dir, "reads_R1.fastq")
+		err := os.WriteFile(existingPath, []byte("existing-r1-content"), 0o600)
+		assert.NoError(t, err)
+
+		buf, mw := createFormFile("fastq1", "reads_R1.fastq")
+		svc := uploadMock(mockUserID, dir, services.ErrMissingFastq2)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		content, err := os.ReadFile(existingPath)
+		assert.NoError(t, err)
+		assert.Equal(t, "existing-r1-content", string(content))
+
+		entries, err := os.ReadDir(dir)
+		assert.NoError(t, err)
+		assert.Len(t, entries, 1)
+		assert.Equal(t, "reads_R1.fastq", entries[0].Name())
+	})
+
+	t.Run("Error - Client Disconnected Returns 499", func(t *testing.T) {
+		dir := t.TempDir()
+		existingPath := filepath.Join(dir, "reads_R1.fastq")
+		err := os.WriteFile(existingPath, []byte("existing-r1-content"), 0o600)
+		assert.NoError(t, err)
+
+		var truncated bytes.Buffer
+		mw := multipart.NewWriter(&truncated)
+		fw, _ := mw.CreateFormFile("fastq1", "reads_R1.fastq")
+		_, _ = fw.Write([]byte("partial"))
+		// Intentionally omit mw.Close() so NextPart returns unexpected EOF.
+
+		svc := uploadMock(mockUserID, dir, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", &truncated, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		ctx, cancel := context.WithCancel(c.Request.Context())
+		cancel()
+		c.Request = c.Request.WithContext(ctx)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+
+		handler.UploadFiles(c)
+
+		assert.Equal(t, 499, w.Code)
+		content, err := os.ReadFile(existingPath)
+		assert.NoError(t, err)
+		assert.Equal(t, "existing-r1-content", string(content))
+
+		entries, err := os.ReadDir(dir)
+		assert.NoError(t, err)
+		assert.Len(t, entries, 1)
+	})
 }
 
 func uploadMock(userID uuid.UUID, dir string,

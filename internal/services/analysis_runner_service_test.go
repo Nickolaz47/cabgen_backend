@@ -208,7 +208,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			pipeline.ErrFastQC.Error())
 		assert.NotContains(t, *updated.ErrorMessage, "fastqc crashed")
 		assert.Contains(t, steps, models.StepFastQC)
-		assert.Empty(t, updated.Step)
+		assert.Equal(t, models.StepFastQC, updated.Step)
 	})
 
 	t.Run("Error - FastQC Input Error Preserved", func(t *testing.T) {
@@ -576,7 +576,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		assert.NotContains(t, *updated.ErrorMessage,
 			"spades missing")
 		assert.Contains(t, steps, models.StepUnicycler)
-		assert.Empty(t, updated.Step)
+		assert.Equal(t, models.StepUnicycler, updated.Step)
 	})
 
 	t.Run("Error - Enqueue", func(t *testing.T) {
@@ -1096,7 +1096,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 		assert.NotContains(t, *updated.ErrorMessage,
 			"abricate segfault")
 		assert.Contains(t, steps, models.StepAbricate)
-		assert.Empty(t, updated.Step)
+		assert.Equal(t, models.StepAbricate, updated.Step)
 	})
 
 	t.Run("Error - CheckM2", func(t *testing.T) {
@@ -1145,7 +1145,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 		assert.NotContains(t, *updated.ErrorMessage,
 			"checkm2 db corrupt")
 		assert.Contains(t, steps, models.StepCheckM2)
-		assert.Empty(t, updated.Step)
+		assert.Equal(t, models.StepCheckM2, updated.Step)
 	})
 
 	t.Run("Error - ProcessResfinder", func(t *testing.T) {
@@ -1191,7 +1191,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 		assert.Equal(t, models.AnalysisStatusFailed, updated.Status)
 		assert.NotNil(t, updated.ErrorMessage)
 		assert.Contains(t, steps, models.StepAbricate)
-		assert.Empty(t, updated.Step)
+		assert.Equal(t, models.StepAbricate, updated.Step)
 	})
 
 	t.Run("Warning - CalculateCoverage", func(t *testing.T) {
@@ -1615,10 +1615,11 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 
 	t.Run("Unwraps user errors and classifies timeout vs infra", func(t *testing.T) {
 		tests := []struct {
-			name    string
-			ctxFn   func() context.Context
-			setup   func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline
-			wantMsg string
+			name     string
+			ctxFn    func() context.Context
+			setup    func(rootDir string, mock *models.Analysis) pipeline.CabgenPipeline
+			wantMsg  string
+			wantStep models.AnalysisStep
 		}{
 			{
 				name: "FastQC wrapped corrupted input unwraps to bare sentinel",
@@ -1633,7 +1634,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrCorruptedInput.Error(),
+				wantMsg:  pipeline.ErrCorruptedInput.Error(),
+				wantStep: models.StepFastQC,
 			},
 			{
 				name: "Unicycler wrapped missing file unwraps without leaking path",
@@ -1648,7 +1650,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrFileNotFound.Error(),
+				wantMsg:  pipeline.ErrFileNotFound.Error(),
+				wantStep: models.StepUnicycler,
 			},
 			{
 				name: "Bakta wrapped invalid fasta unwraps",
@@ -1662,7 +1665,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrInvalidFasta.Error(),
+				wantMsg:  pipeline.ErrInvalidFasta.Error(),
+				wantStep: models.StepBakta,
 			},
 			{
 				name: "CheckM2 wrapped no genes found unwraps",
@@ -1676,7 +1680,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrNoGenesFound.Error(),
+				wantMsg:  pipeline.ErrNoGenesFound.Error(),
+				wantStep: models.StepCheckM2,
 			},
 			{
 				name: "Kraken2 wrapped empty reads unwraps",
@@ -1690,7 +1695,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrEmptyReads.Error(),
+				wantMsg:  pipeline.ErrEmptyReads.Error(),
+				wantStep: models.StepKraken2,
 			},
 			{
 				name: "ABRicate wrapped invalid fasta unwraps",
@@ -1704,7 +1710,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrInvalidFasta.Error(),
+				wantMsg:  pipeline.ErrInvalidFasta.Error(),
+				wantStep: models.StepAbricate,
 			},
 			{
 				name: "Genome with no input files returns ErrFileNotFound",
@@ -1733,7 +1740,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrAnalysisTimeout.Error(),
+				wantMsg:  pipeline.ErrAnalysisTimeout.Error(),
+				wantStep: models.StepUnicycler,
 			},
 			{
 				name: "Infra error falls back to standard step error",
@@ -1747,7 +1755,8 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 						},
 					}
 				},
-				wantMsg: pipeline.ErrUnicycler.Error(),
+				wantMsg:  pipeline.ErrUnicycler.Error(),
+				wantStep: models.StepUnicycler,
 			},
 		}
 
@@ -1773,6 +1782,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 				assert.ErrorIs(t, err, pipeline.ErrAnalysisRun)
 				if assert.NotNil(t, updated) {
 					assert.Equal(t, models.AnalysisStatusFailed, updated.Status)
+					assert.Equal(t, tc.wantStep, updated.Step)
 					if assert.NotNil(t, updated.ErrorMessage) {
 						assert.Equal(t, tc.wantMsg, *updated.ErrorMessage)
 					}
