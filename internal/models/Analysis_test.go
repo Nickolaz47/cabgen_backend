@@ -55,7 +55,8 @@ func TestAnalysisToResponseTranslation(t *testing.T) {
 
 		result := mock.ToResponse("es")
 		assert.NotNil(t, result.ErrorMessage)
-		assert.Equal(t, "El archivo de entrada está corrupto o truncado.",
+		assert.Equal(t,
+			"El archivo de entrada está corrupto o truncado. Verifique la integridad del archivo y vuelva a subirlo.",
 			*result.ErrorMessage)
 	})
 
@@ -65,18 +66,24 @@ func TestAnalysisToResponseTranslation(t *testing.T) {
 			lang string
 			want string
 		}{
+			{pipeline.ErrFileNotFound, "en",
+				"Input file not found. Please upload the sample files again and create a new analysis."},
+			{pipeline.ErrInvalidFormat, "pt",
+				"Formato de arquivo inválido. Verifique se o arquivo está em formato FASTQ ou FASTA válido e faça o upload novamente."},
+			{pipeline.ErrInvalidFormat, "es",
+				"Formato de archivo inválido. Verifique que el archivo esté en un formato FASTQ o FASTA válido y vuelva a subirlo."},
 			{pipeline.ErrMismatchedReadPairs, "pt",
-				"Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento."},
+				"Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento e faça o upload novamente."},
 			{pipeline.ErrMismatchedReadPairs, "es",
-				"Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento."},
+				"Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento y vuelva a subirlos."},
 			{pipeline.ErrReadsTooShort, "en",
-				"The sequencing reads are too short for genome assembly."},
+				"The sequencing reads are too short for genome assembly. Check read quality (e.g., via FastQC) or upload an assembled genome (FASTA)."},
 			{pipeline.ErrReadsTooShort, "pt",
-				"Os reads enviados são curtos demais para a montagem do genoma."},
+				"Os reads enviados são curtos demais para a montagem do genoma. Verifique os reads (ex.: via FastQC) ou envie um genoma já montado (FASTA)."},
 			{pipeline.ErrEmptyAssembly, "es",
 				"El ensamblaje del genoma no produjo contigs. Verifique la calidad y la cobertura de los reads."},
 			{pipeline.ErrInvalidFasta, "pt",
-				"O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados."},
+				"O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados. Corrija o arquivo FASTA e faça o upload novamente."},
 			{pipeline.ErrNoGenesFound, "es",
 				"No se identificaron genes bacterianos en el genoma. Verifique que el archivo subido corresponda a un genoma bacteriano."},
 			{pipeline.ErrAnalysisTimeout, "en",
@@ -126,17 +133,17 @@ func TestAnalysisToResponseTranslation(t *testing.T) {
 			want string
 		}{
 			{models.StepFastQC, pipeline.ErrFileNotFound, "pt",
-				"FastQC: Arquivo de entrada não encontrado."},
+				"FastQC: Arquivo de entrada não encontrado. Envie novamente os arquivos da amostra e crie uma nova análise."},
 			{models.StepUnicycler, pipeline.ErrFileNotFound, "pt",
-				"Unicycler: Arquivo de entrada não encontrado."},
+				"Unicycler: Arquivo de entrada não encontrado. Envie novamente os arquivos da amostra e crie uma nova análise."},
 			{models.StepBakta, pipeline.ErrInvalidFasta, "en",
-				"Bakta: The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers."},
+				"Bakta: The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers. Fix the FASTA file and upload it again."},
 			{models.StepCheckM2, pipeline.ErrNoGenesFound, "es",
 				"CheckM2: No se identificaron genes bacterianos en el genoma. Verifique que el archivo subido corresponda a un genoma bacteriano."},
 			{models.StepKraken2, pipeline.ErrEmptyReads, "pt",
-				"Kraken2: Nenhum read encontrado no arquivo de entrada."},
+				"Kraken2: Nenhum read encontrado no arquivo de entrada. Verifique se os arquivos FASTQ não estão vazios e faça o upload novamente."},
 			{models.StepAbricate, pipeline.ErrCorruptedInput, "en",
-				"Abricate: The input file is corrupted or truncated."},
+				"Abricate: The input file is corrupted or truncated. Verify the file integrity and upload it again."},
 			{models.StepCoverage, pipeline.ErrAnalysisTimeout, "pt",
 				"Coverage: A análise excedeu o tempo limite de execução. Crie uma nova análise ou entre em contato com o suporte."},
 		}

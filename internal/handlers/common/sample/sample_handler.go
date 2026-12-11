@@ -542,7 +542,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 	var hasFastq1Hash, hasFastq2Hash bool
 	budget := h.Config.MaxUploadSize
 
-	// Remove only unpromoted temp files so aborted/concurrent uploads cannot 
+	// Remove only unpromoted temp files so aborted/concurrent uploads cannot
 	// delete committed files.
 	cleanup := func() {
 		pending := make([]string, 0, len(staged))
@@ -728,7 +728,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 		return
 	}
 
-	// Promote staged temp files to final paths only after AttachFiles 
+	// Promote staged temp files to final paths only after AttachFiles
 	// validates and persists metadata.
 	for i := range staged {
 		if err := os.Rename(staged[i].tmpPath, staged[i].dstPath); err != nil {

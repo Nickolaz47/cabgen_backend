@@ -15,34 +15,34 @@ const MaxAnalysesCreateBatch = 100
 
 var errorMessageTranslations = map[error]map[string]string{
 	pipeline.ErrFileNotFound: {
-		"en": "Input file not found.",
-		"pt": "Arquivo de entrada não encontrado.",
-		"es": "Archivo de entrada no encontrado.",
+		"en": "Input file not found. Please upload the sample files again and create a new analysis.",
+		"pt": "Arquivo de entrada não encontrado. Envie novamente os arquivos da amostra e crie uma nova análise.",
+		"es": "Archivo de entrada no encontrado. Vuelva a subir los archivos de la muestra y cree un nuevo análisis.",
 	},
 	pipeline.ErrCorruptedInput: {
-		"en": "The input file is corrupted or truncated.",
-		"pt": "O arquivo de entrada está corrompido ou truncado.",
-		"es": "El archivo de entrada está corrupto o truncado.",
+		"en": "The input file is corrupted or truncated. Verify the file integrity and upload it again.",
+		"pt": "O arquivo de entrada está corrompido ou truncado. Verifique a integridade do arquivo e faça o upload novamente.",
+		"es": "El archivo de entrada está corrupto o truncado. Verifique la integridad del archivo y vuelva a subirlo.",
 	},
 	pipeline.ErrEmptyReads: {
-		"en": "No reads found in the input file.",
-		"pt": "Nenhum read encontrado no arquivo de entrada.",
-		"es": "No se encontraron reads en el archivo de entrada.",
+		"en": "No reads found in the input file. Verify that the FASTQ files are not empty and upload them again.",
+		"pt": "Nenhum read encontrado no arquivo de entrada. Verifique se os arquivos FASTQ não estão vazios e faça o upload novamente.",
+		"es": "No se encontraron reads en el archivo de entrada. Verifique que los archivos FASTQ no estén vacíos y vuelva a subirlos.",
 	},
 	pipeline.ErrInvalidFormat: {
-		"en": "Invalid file format.",
-		"pt": "Formato de arquivo inválido.",
-		"es": "Formato de archivo inválido.",
+		"en": "Invalid file format. Verify that the file is in a valid FASTQ or FASTA format and upload it again.",
+		"pt": "Formato de arquivo inválido. Verifique se o arquivo está em formato FASTQ ou FASTA válido e faça o upload novamente.",
+		"es": "Formato de archivo inválido. Verifique que el archivo esté en un formato FASTQ o FASTA válido y vuelva a subirlo.",
 	},
 	pipeline.ErrMismatchedReadPairs: {
-		"en": "The R1 and R2 read files are mismatched or incomplete. Verify that both paired-end files belong to the same sequencing run.",
-		"pt": "Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento.",
-		"es": "Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento.",
+		"en": "The R1 and R2 read files are mismatched or incomplete. Verify that both paired-end files belong to the same sequencing run and upload them again.",
+		"pt": "Os arquivos de reads R1 e R2 estão incompatíveis ou incompletos. Verifique se ambos pertencem ao mesmo pareamento e faça o upload novamente.",
+		"es": "Los archivos de reads R1 y R2 son incompatibles o están incompletos. Verifique que ambos pertenezcan al mismo pareamiento y vuelva a subirlos.",
 	},
 	pipeline.ErrReadsTooShort: {
-		"en": "The sequencing reads are too short for genome assembly.",
-		"pt": "Os reads enviados são curtos demais para a montagem do genoma.",
-		"es": "Los reads enviados son demasiado cortos para el ensamblaje del genoma.",
+		"en": "The sequencing reads are too short for genome assembly. Check read quality (e.g., via FastQC) or upload an assembled genome (FASTA).",
+		"pt": "Os reads enviados são curtos demais para a montagem do genoma. Verifique os reads (ex.: via FastQC) ou envie um genoma já montado (FASTA).",
+		"es": "Los reads enviados son demasiado cortos para el ensamblaje del genoma. Verifique los reads (p. ej., mediante FastQC) o suba un genoma ya ensamblado (FASTA).",
 	},
 	pipeline.ErrEmptyAssembly: {
 		"en": "Genome assembly produced no contigs. Check read quality and sequencing depth.",
@@ -50,9 +50,9 @@ var errorMessageTranslations = map[error]map[string]string{
 		"es": "El ensamblaje del genoma no produjo contigs. Verifique la calidad y la cobertura de los reads.",
 	},
 	pipeline.ErrInvalidFasta: {
-		"en": "The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers.",
-		"pt": "O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados.",
-		"es": "El archivo FASTA no es válido, está vacío o contiene secuencias inválidas o encabezados duplicados.",
+		"en": "The FASTA file is invalid, empty, or contains invalid sequences or duplicate headers. Fix the FASTA file and upload it again.",
+		"pt": "O arquivo FASTA é inválido, está vazio ou contém sequências inválidas ou cabeçalhos duplicados. Corrija o arquivo FASTA e faça o upload novamente.",
+		"es": "El archivo FASTA no es válido, está vacío o contiene secuencias inválidas o encabezados duplicados. Corrija el archivo FASTA y vuelva a subirlo.",
 	},
 	pipeline.ErrNoGenesFound: {
 		"en": "No bacterial genes were identified in the genome. Verify that the uploaded file is a bacterial genome assembly.",
@@ -292,7 +292,7 @@ func (a *Analysis) ToResponse(language string) AnalysisResponse {
 				if !ok {
 					translated = msg
 				}
-				// Prefix the failed step on generic user/timeout errors across 
+				// Prefix the failed step on generic user/timeout errors across
 				// all pipeline stages.
 				if a.Step != "" && pipeline.ExtractUserError(errVal) != nil {
 					translated = fmt.Sprintf("%s: %s", a.Step, translated)
