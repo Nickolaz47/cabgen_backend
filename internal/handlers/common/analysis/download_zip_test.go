@@ -39,11 +39,13 @@ func TestDownloadZip(t *testing.T) {
 		}
 
 		handler := analysis.NewAnalysisHandler(svc)
+		auditInput := &models.AuditInput{}
 
 		router := gin.New()
 		router.GET("/api/analysis/:analysisId/download/zip",
 			func(c *gin.Context) {
 				c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+				c.Set(validations.AuditKey, auditInput)
 				handler.DownloadZip(c)
 			})
 
@@ -59,6 +61,15 @@ func TestDownloadZip(t *testing.T) {
 		assert.Equal(t, "test", w.Body.String())
 		assert.Equal(t, "attachment; filename=analysis_results.zip",
 			w.Header().Get("Content-Disposition"))
+		assert.Equal(t, models.AuditEventAnalysesDownloadZip,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": mockAnalysis.ID.String(),
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Zip Not Found", func(t *testing.T) {
@@ -81,6 +92,8 @@ func TestDownloadZip(t *testing.T) {
 		c.Params = gin.Params{{Key: "analysisId",
 			Value: mockAnalysis.ID.String()}}
 		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 
 		handler.DownloadZip(c)
 
@@ -90,6 +103,15 @@ func TestDownloadZip(t *testing.T) {
 
 		assert.Equal(t, http.StatusNotFound, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAnalysesDownloadZipFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": mockAnalysis.ID.String(),
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Invalid ID", func(t *testing.T) {
@@ -105,6 +127,8 @@ func TestDownloadZip(t *testing.T) {
 		)
 		c.Params = gin.Params{{Key: "analysisId", Value: "not-a-valid-uuid"}}
 		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 
 		handler.DownloadZip(c)
 
@@ -114,6 +138,15 @@ func TestDownloadZip(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAnalysesDownloadZipFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": "not-a-valid-uuid",
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Unauthorized", func(t *testing.T) {

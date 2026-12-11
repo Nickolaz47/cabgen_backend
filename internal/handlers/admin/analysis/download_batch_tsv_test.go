@@ -12,6 +12,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
@@ -48,6 +49,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 			nil,
 		)
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadBatchTSV(c)
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -55,6 +58,15 @@ func TestDownloadBatchTSV(t *testing.T) {
 			w.Header().Get("Content-Type"))
 		assert.Equal(t, "attachment; filename=cabgen_results.tsv",
 			w.Header().Get("Content-Disposition"))
+		assert.Equal(t, models.AuditEventAdminAnalysesDownloadBatchTSV,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_ids": validUUID + "," + validUUID,
+				}),
+				*auditInput.Metadata)
+		}
 		body := w.Body.String()
 
 		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tacquired_resistance\tvfdb\tplasmid")
@@ -105,6 +117,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 			nil,
 		)
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadBatchTSV(c)
 
 		expected := testutils.ToJSON(map[string]string{
@@ -113,6 +127,15 @@ func TestDownloadBatchTSV(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAdminAnalysesDownloadBatchTSVFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_ids": validUUID + "," + validUUID,
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {

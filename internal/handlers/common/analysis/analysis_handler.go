@@ -371,12 +371,14 @@ func (h *AnalysisHandler) DeleteAnalysis(c *gin.Context) {
 
 func (h *AnalysisHandler) DownloadZip(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
-	validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZip, nil)
 	rawID := c.Param("analysisId")
+	metadata := map[string]string{"analysis_id": rawID}
+	validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZip, metadata)
 
 	id, err := uuid.Parse(rawID)
 	if err != nil {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed, map[string]string{"analysis_id": rawID})
+		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed,
+			metadata)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{
 			Error: responses.GetResponse(localizer, responses.InvalidURLID),
 		})
@@ -385,7 +387,8 @@ func (h *AnalysisHandler) DownloadZip(c *gin.Context) {
 
 	userToken, ok := validations.GetUserTokenFromContext(c)
 	if !ok {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed, map[string]string{"analysis_id": rawID})
+		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed,
+			metadata)
 		c.JSON(http.StatusUnauthorized, responses.APIResponse{
 			Error: responses.GetResponse(localizer,
 				responses.UnauthorizedError),
@@ -396,7 +399,8 @@ func (h *AnalysisHandler) DownloadZip(c *gin.Context) {
 	zipPath, err := h.Service.DownloadZip(c.Request.Context(), id,
 		userToken.ID)
 	if err != nil {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed, nil)
+		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadZipFailed,
+			metadata)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponse(localizer, errMsg),
@@ -422,9 +426,18 @@ func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 		return
 	}
 
+	analysisIDs := make([]string, len(downloadInput.IDs))
+	for i, id := range downloadInput.IDs {
+		analysisIDs[i] = id.String()
+	}
+	metadata := map[string]string{
+		"analysis_ids": strings.Join(analysisIDs, ","),
+	}
+
 	userToken, ok := validations.GetUserTokenFromContext(c)
 	if !ok {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSVFailed, nil)
+		validations.SetAuditEvent(c,
+			models.AuditEventAnalysesDownloadBatchTSVFailed, metadata)
 		c.JSON(http.StatusUnauthorized, responses.APIResponse{
 			Error: responses.GetResponse(localizer,
 				responses.UnauthorizedError),
@@ -435,7 +448,8 @@ func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	analyses, err := h.Service.DownloadBatchTSV(c.Request.Context(),
 		downloadInput.IDs, userToken.ID, language)
 	if err != nil {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSVFailed, nil)
+		validations.SetAuditEvent(c,
+			models.AuditEventAnalysesDownloadBatchTSVFailed, metadata)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponse(localizer, errMsg),
@@ -445,13 +459,17 @@ func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 
 	tsvBytes, err := utils.GenerateMetricsTSV(analyses)
 	if err != nil {
-		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSVFailed, nil)
+		validations.SetAuditEvent(c,
+			models.AuditEventAnalysesDownloadBatchTSVFailed, metadata)
 		c.JSON(http.StatusInternalServerError, responses.APIResponse{
 			Error: responses.GetResponse(localizer,
 				responses.GenericInternalServerError),
 		})
 		return
 	}
+
+	validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSV,
+		metadata)
 
 	c.Header("Content-Disposition", "attachment; filename=cabgen_results.tsv")
 	c.Data(http.StatusOK, "text/tab-separated-values; charset=utf-8", tsvBytes)

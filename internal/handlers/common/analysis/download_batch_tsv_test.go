@@ -50,6 +50,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 		)
 		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 
 		handler.DownloadBatchTSV(c)
 
@@ -58,6 +60,15 @@ func TestDownloadBatchTSV(t *testing.T) {
 			w.Header().Get("Content-Type"))
 		assert.Equal(t, "attachment; filename=cabgen_results.tsv",
 			w.Header().Get("Content-Disposition"))
+		assert.Equal(t, models.AuditEventAnalysesDownloadBatchTSV,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_ids": validUUID + "," + validUUID,
+				}),
+				*auditInput.Metadata)
+		}
 		body := w.Body.String()
 
 		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tacquired_resistance\tvfdb\tplasmid")
@@ -132,6 +143,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 		)
 		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 
 		handler.DownloadBatchTSV(c)
 
@@ -141,6 +154,15 @@ func TestDownloadBatchTSV(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAnalysesDownloadBatchTSVFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_ids": validUUID + "," + validUUID,
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {

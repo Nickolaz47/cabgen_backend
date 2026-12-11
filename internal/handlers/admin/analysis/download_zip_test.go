@@ -8,10 +8,12 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
+	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -35,10 +37,12 @@ func TestDownloadZip(t *testing.T) {
 		}
 
 		handler := analysis.NewAdminAnalysisHandler(svc)
+		auditInput := &models.AuditInput{}
 
 		router := gin.New()
 		router.GET("/api/admin/analysis/:analysisId/download/zip",
 			func(c *gin.Context) {
+				c.Set(validations.AuditKey, auditInput)
 				handler.DownloadZip(c)
 			})
 
@@ -54,6 +58,15 @@ func TestDownloadZip(t *testing.T) {
 		assert.Equal(t, "test", w.Body.String())
 		assert.Equal(t, "attachment; filename=analysis_results.zip",
 			w.Header().Get("Content-Disposition"))
+		assert.Equal(t, models.AuditEventAdminAnalysesDownloadZip,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": mockAnalysis.ID.String(),
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Zip Not Found", func(t *testing.T) {
@@ -75,6 +88,8 @@ func TestDownloadZip(t *testing.T) {
 		)
 		c.Params = gin.Params{{Key: "analysisId",
 			Value: mockAnalysis.ID.String()}}
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadZip(c)
 
 		expected := testutils.ToJSON(map[string]string{
@@ -83,6 +98,15 @@ func TestDownloadZip(t *testing.T) {
 
 		assert.Equal(t, http.StatusNotFound, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAdminAnalysesDownloadZipFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": mockAnalysis.ID.String(),
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Invalid ID", func(t *testing.T) {
@@ -97,6 +121,8 @@ func TestDownloadZip(t *testing.T) {
 			nil,
 		)
 		c.Params = gin.Params{{Key: "analysisId", Value: "not-a-valid-uuid"}}
+		auditInput := &models.AuditInput{}
+		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadZip(c)
 
 		expected := testutils.ToJSON(map[string]string{
@@ -105,6 +131,15 @@ func TestDownloadZip(t *testing.T) {
 
 		assert.Equal(t, http.StatusBadRequest, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAdminAnalysesDownloadZipFailed,
+			auditInput.Event)
+		if assert.NotNil(t, auditInput.Metadata) {
+			assert.JSONEq(t,
+				testutils.ToJSON(map[string]string{
+					"analysis_id": "not-a-valid-uuid",
+				}),
+				*auditInput.Metadata)
+		}
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {

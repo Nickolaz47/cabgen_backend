@@ -381,14 +381,16 @@ func (h *AdminAnalysisHandler) DeleteAnalysis(c *gin.Context) {
 
 func (h *AdminAnalysisHandler) DownloadZip(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
-	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesDownloadZip, nil)
 	rawID := c.Param("analysisId")
+	metadata := map[string]string{"analysis_id": rawID}
+	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesDownloadZip,
+		metadata)
 
 	id, err := uuid.Parse(rawID)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesDownloadZipFailed,
-			nil)
+			metadata)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{
 			Error: responses.GetResponse(localizer, responses.InvalidURLID),
 		})
@@ -399,7 +401,7 @@ func (h *AdminAnalysisHandler) DownloadZip(c *gin.Context) {
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesDownloadZipFailed,
-			nil)
+			metadata)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponse(localizer, errMsg),
@@ -429,12 +431,20 @@ func (h *AdminAnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 		return
 	}
 
+	analysisIDs := make([]string, len(downloadInput.IDs))
+	for i, id := range downloadInput.IDs {
+		analysisIDs[i] = id.String()
+	}
+	metadata := map[string]string{
+		"analysis_ids": strings.Join(analysisIDs, ","),
+	}
+
 	analyses, err := h.Service.DownloadBatchTSV(c.Request.Context(),
 		downloadInput.IDs, uuid.Nil, language)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesDownloadBatchTSVFailed,
-			nil)
+			metadata)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponse(localizer, errMsg),
@@ -446,13 +456,17 @@ func (h *AdminAnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesDownloadBatchTSVFailed,
-			nil)
+			metadata)
 		c.JSON(http.StatusInternalServerError, responses.APIResponse{
 			Error: responses.GetResponse(localizer,
 				responses.GenericInternalServerError),
 		})
 		return
 	}
+
+	validations.SetAuditEvent(c,
+		models.AuditEventAdminAnalysesDownloadBatchTSV,
+		metadata)
 
 	c.Header("Content-Disposition", "attachment; filename=cabgen_results.tsv")
 	c.Data(http.StatusOK, "text/tab-separated-values; charset=utf-8", tsvBytes)
