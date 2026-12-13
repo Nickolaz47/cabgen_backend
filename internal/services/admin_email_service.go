@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
@@ -48,7 +48,7 @@ func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
 			logging.AsynqTaskError, err,
 			zap.String("user_id", userID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	info, err := s.TaskQueue.EnqueueContext(ctx, task,
@@ -59,7 +59,7 @@ func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
 			logging.RedisDispatchError, err,
 			zap.String("user_id", userID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
@@ -75,20 +75,20 @@ func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
 func (s *adminEmailService) SendToUser(ctx context.Context,
 	userID uuid.UUID, input models.AdminSendEmailInput) error {
 	if _, err := s.UserRepo.GetUserByID(ctx, userID); err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AdminEmailService", "SendToUser",
 				logging.ExternalRepositoryNotFoundError, err,
 				zap.String("user_id", userID.String()),
 			)...)
-			return ErrUserNotFound
+			return apperrors.ErrUserNotFound
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AdminEmailService", "SendToUser",
 			logging.DatabaseError, err,
 			zap.String("user_id", userID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	_, err := s.enqueueCustomEmail(ctx, userID, input)
@@ -106,15 +106,15 @@ func (s *adminEmailService) SendToAllUsers(ctx context.Context,
 			"AdminEmailService", "SendToAllUsers",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if len(users) == 0 {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AdminEmailService", "SendToAllUsers",
-			logging.ExternalRepositoryNotFoundError, ErrNotFound,
+			logging.ExternalRepositoryNotFoundError, apperrors.ErrNotFound,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	var scheduled []*asynq.TaskInfo
@@ -143,7 +143,7 @@ func (s *adminEmailService) SendDirect(ctx context.Context,
 			"AdminEmailService", "SendDirect",
 			logging.AsynqTaskError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	info, err := s.TaskQueue.EnqueueContext(ctx, task,
@@ -153,7 +153,7 @@ func (s *adminEmailService) SendDirect(ctx context.Context,
 			"AdminEmailService", "SendDirect",
 			logging.RedisDispatchError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,

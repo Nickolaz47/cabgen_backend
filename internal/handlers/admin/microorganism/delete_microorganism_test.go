@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/gin-gonic/gin"
@@ -76,7 +76,7 @@ func TestDeleteMicroorganism(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 

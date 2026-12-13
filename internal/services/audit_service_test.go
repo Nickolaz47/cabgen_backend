@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -81,7 +82,7 @@ func TestAuditFindAll(t *testing.T) {
 			models.AuditFilter{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, auditLogs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -158,7 +159,7 @@ func TestAuditCreate(t *testing.T) {
 		})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }
@@ -202,7 +203,7 @@ func TestFindAuditSelectOptions(t *testing.T) {
 		opts, err := service.FindAuditSelectOptions(ctx)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, opts)
 		assert.Equal(t, 1, logs.Len())
 	})

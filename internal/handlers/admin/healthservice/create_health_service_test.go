@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -108,7 +108,7 @@ func TestCreateHealthService(t *testing.T) {
 			CreateFunc: func(
 				ctx context.Context, input models.HealthServiceCreateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
-				return nil, services.ErrConflict
+				return nil, apperrors.ErrConflict
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)
@@ -133,7 +133,7 @@ func TestCreateHealthService(t *testing.T) {
 			CreateFunc: func(
 				ctx context.Context, input models.HealthServiceCreateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)

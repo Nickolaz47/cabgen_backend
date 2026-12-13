@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -330,7 +331,7 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 			context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, columns)
 		assert.Empty(t, columnHeaders)
 		assert.Equal(t, 1, logs.Len())
@@ -353,7 +354,7 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 			context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, columns)
 		assert.Empty(t, columnHeaders)
 		assert.Equal(t, 1, logs.Len())
@@ -375,7 +376,7 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 			context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, columns)
 		assert.Empty(t, columnHeaders)
 		assert.Equal(t, 1, logs.Len())
@@ -426,7 +427,7 @@ func TestTemplateServiceCreateTemplateTable(t *testing.T) {
 		f, err := svc.CreateTemplateTable(context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, f)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -596,7 +597,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		var tvErr *services.TableValueError
+		var tvErr *apperrors.TableValueError
 		if assert.ErrorAs(t, err, &tvErr) {
 			assert.Equal(t, 2, tvErr.Row)
 			assert.Equal(t, "collection_date", tvErr.Col)
@@ -682,7 +683,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		assert.ErrorIs(t, err, services.ErrInvalidTable)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidTable)
 		assert.Nil(t, inputs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -697,7 +698,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		assert.ErrorIs(t, err, services.ErrEmptyTable)
+		assert.ErrorIs(t, err, apperrors.ErrEmptyTable)
 		assert.Nil(t, inputs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -718,7 +719,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		var thErr *services.TableHeadersError
+		var thErr *apperrors.TableHeadersError
 		if assert.ErrorAs(t, err, &thErr) {
 			assert.Equal(t, []string{"city"}, thErr.Invalid)
 		}
@@ -737,7 +738,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		var thErr *services.TableHeadersError
+		var thErr *apperrors.TableHeadersError
 		if assert.ErrorAs(t, err, &thErr) {
 			assert.Equal(t, []string{"foo"}, thErr.Invalid)
 		}
@@ -757,7 +758,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		var tvErr *services.TableValueError
+		var tvErr *apperrors.TableValueError
 		if assert.ErrorAs(t, err, &tvErr) {
 			assert.Equal(t, 2, tvErr.Row)
 			assert.Equal(t, "city", tvErr.Col)
@@ -781,7 +782,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		assert.ErrorIs(t, err, services.ErrTooManyRows)
+		assert.ErrorIs(t, err, apperrors.ErrTooManyRows)
 		assert.Nil(t, inputs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -844,7 +845,7 @@ func TestTemplateServiceValidateTemplateTable(t *testing.T) {
 		inputs, err := svc.ValidateTemplateTable(context.Background(), "pt",
 			f)
 
-		var tvErr *services.TableValueError
+		var tvErr *apperrors.TableValueError
 		if assert.ErrorAs(t, err, &tvErr) {
 			assert.Equal(t, 2, tvErr.Row)
 			assert.Equal(t, "country_code", tvErr.Col)

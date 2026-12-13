@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"go.uber.org/zap"
 )
@@ -48,7 +48,7 @@ func (s *countryService) FindAll(ctx context.Context, language string) (
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "FindAll", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]models.SelectOption, len(countries))
@@ -61,18 +61,18 @@ func (s *countryService) FindAll(ctx context.Context, language string) (
 func (s *countryService) FindByCode(ctx context.Context, code string) (
 	*models.CountryAdminDetailResponse, error) {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "FindByCode", logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "FindByCode", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := country.ToAdminDetailResponse()
@@ -86,7 +86,7 @@ func (s *countryService) FindByName(ctx context.Context, name,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "FindByName", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]models.SelectOption, len(countries))
@@ -103,25 +103,25 @@ func (s *countryService) Create(ctx context.Context, input models.CountryCreateI
 	}
 
 	existingCountry, err := s.Repo.GetCountryDuplicate(ctx, input.Names, "")
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Create", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingCountry != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Create", logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateCountry(ctx, &country); err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Create", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := country.ToAdminDetailResponse()
@@ -131,53 +131,53 @@ func (s *countryService) Create(ctx context.Context, input models.CountryCreateI
 func (s *countryService) Update(ctx context.Context, code string,
 	input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 	existingCountry, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "Update", logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Update", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplyCountryUpdate(existingCountry, &input)
 
 	if input.Code != nil && *input.Code != existingCountry.Code {
 		_, err := s.Repo.GetCountryByCode(ctx, *input.Code)
-		if !errors.Is(err, repositories.ErrNotFound) {
+		if !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if err == nil {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetCountryDuplicate(ctx, input.Names, code)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"CountryService", "Update", logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -185,7 +185,7 @@ func (s *countryService) Update(ctx context.Context, code string,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Update", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := existingCountry.ToAdminDetailResponse()
@@ -194,25 +194,25 @@ func (s *countryService) Update(ctx context.Context, code string,
 
 func (s *countryService) Delete(ctx context.Context, code string) error {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"CountryService", "Delete", logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Delete", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteCountry(ctx, country); err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"CountryService", "Delete", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -75,7 +75,7 @@ func TestGetSequencerByID(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.SequencerAdminTableResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)

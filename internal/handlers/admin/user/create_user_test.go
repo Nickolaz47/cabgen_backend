@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -149,7 +149,7 @@ func TestCreateUser(t *testing.T) {
 				input models.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
-				return nil, services.ErrConflictEmail
+				return nil, apperrors.ErrConflictEmail
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -183,7 +183,7 @@ func TestCreateUser(t *testing.T) {
 				input models.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
-				return nil, services.ErrConflictUsername
+				return nil, apperrors.ErrConflictUsername
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -220,7 +220,7 @@ func TestCreateUser(t *testing.T) {
 				input models.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)

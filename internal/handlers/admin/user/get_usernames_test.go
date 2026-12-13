@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -42,7 +42,7 @@ func TestGetUsernames(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindAllUsernamesFunc: func(ctx context.Context) ([]string, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)

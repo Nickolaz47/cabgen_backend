@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -53,7 +53,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{}
@@ -61,7 +61,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 		svc := newAdminEmailService(userRepo, enqueuer)
 		err := svc.SendToUser(ctx, userID, input)
 
-		assert.ErrorIs(t, err, services.ErrUserNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
 		assert.False(t, enqueuer.EnqueueCalled)
 	})
 
@@ -83,7 +83,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 		svc := newAdminEmailService(userRepo, enqueuer)
 		err := svc.SendToUser(ctx, userID, input)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 	})
 }
 
@@ -128,7 +128,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 		svc := newAdminEmailService(userRepo, enqueuer)
 		err := svc.SendToAllUsers(ctx, input)
 
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.False(t, enqueuer.EnqueueCalled)
 	})
 
@@ -155,7 +155,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 		svc := newAdminEmailService(userRepo, enqueuer)
 		err := svc.SendToAllUsers(ctx, input)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		// two succeeded before the third failed; both must be rolled back
 		assert.Equal(t, 3, enqueuer.EnqueueCount)
 		assert.True(t, enqueuer.DeleteCalled)
@@ -192,6 +192,6 @@ func TestAdminEmailSendDirect(t *testing.T) {
 		svc := newAdminEmailService(&mocks.MockUserRepository{}, enqueuer)
 		err := svc.SendDirect(ctx, input, "en")
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 	})
 }

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -44,7 +44,7 @@ func TestUserFindByID(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -54,7 +54,7 @@ func TestUserFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New(), lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -73,7 +73,7 @@ func TestUserFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New(), lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -137,7 +137,7 @@ func TestUserDelete(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -147,7 +147,7 @@ func TestUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -169,7 +169,7 @@ func TestUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
 		assert.Equal(t, tasks.QueueEmail, taskQueue.DeleteQueue)
@@ -200,7 +200,7 @@ func TestUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), networkUser.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUserPartOfNetwork)
+		assert.ErrorIs(t, err, apperrors.ErrUserPartOfNetwork)
 		assert.False(t, deleted)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -226,7 +226,7 @@ func TestUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
 		assert.Equal(t, tasks.QueueEmail, taskQueue.DeleteQueue)
@@ -266,7 +266,7 @@ func TestUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), user.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.False(t, unassigned, "tickets must not be unassigned when enqueue fails")
 		assert.False(t, deleted, "user must not be deleted when enqueue fails")
 		assert.False(t, taskQueue.DeleteCalled)
@@ -299,11 +299,11 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -328,7 +328,7 @@ func TestUserUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -338,7 +338,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -357,7 +357,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -374,7 +374,7 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -384,7 +384,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictUsername)
+		assert.ErrorIs(t, err, apperrors.ErrConflictUsername)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -401,7 +401,7 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -411,7 +411,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -424,18 +424,18 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -445,7 +445,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -458,11 +458,11 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -479,7 +479,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -492,11 +492,11 @@ func TestUserUpdate(t *testing.T) {
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return errors.New("database error")
@@ -516,7 +516,7 @@ func TestUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -621,14 +621,14 @@ func TestUpdatePassword(t *testing.T) {
 		err := service.UpdatePassword(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrCurrentPasswordMismatch)
+		assert.ErrorIs(t, err, apperrors.ErrCurrentPasswordMismatch)
 	})
 
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, _ := testutils.NewMockLogger(zap.ErrorLevel)
@@ -637,7 +637,7 @@ func TestUpdatePassword(t *testing.T) {
 		err := service.UpdatePassword(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 }
 
@@ -658,7 +658,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			},
 			GetUserByEmailFunc: func(ctx context.Context,
 				email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -719,7 +719,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			},
 			GetUserByEmailFunc: func(ctx context.Context,
 				email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		emailUpdateRepo := &mocks.MockEmailUpdateRepository{
@@ -735,7 +735,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
 		assert.Equal(t, tasks.QueueEmail, taskQueue.DeleteQueue)
@@ -750,7 +750,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			},
 			GetUserByEmailFunc: func(ctx context.Context,
 				email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		emailUpdateRepo := &mocks.MockEmailUpdateRepository{
@@ -771,7 +771,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 		assert.False(t, taskEnqueuer.DeleteCalled,
 			"nothing to roll back when the enqueue itself failed")
@@ -785,7 +785,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			},
 			GetUserByEmailFunc: func(ctx context.Context,
 				email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		emailUpdateRepo := &mocks.MockEmailUpdateRepository{
@@ -806,7 +806,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrDuplicateTask)
+		assert.ErrorIs(t, err, apperrors.ErrDuplicateTask)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -814,7 +814,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, _ := testutils.NewMockLogger(zap.ErrorLevel)
@@ -823,7 +823,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Email Same", func(t *testing.T) {
@@ -844,7 +844,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			sameEmailInput)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrEmailSame)
+		assert.ErrorIs(t, err, apperrors.ErrEmailSame)
 	})
 
 	t.Run("Error - Email Already Exists", func(t *testing.T) {
@@ -863,7 +863,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictEmail)
+		assert.ErrorIs(t, err, apperrors.ErrConflictEmail)
 	})
 
 	t.Run("Error - Get User By Email Internal", func(t *testing.T) {
@@ -883,7 +883,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		err := service.RequestEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }
@@ -931,7 +931,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		emailUpdateRepo := &mocks.MockEmailUpdateRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				t string) (*models.EmailUpdateRequest, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -939,7 +939,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		err := service.ConfirmEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidEmailUpdateToken)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidEmailUpdateToken)
 	})
 
 	t.Run("Error - Token User Mismatch", func(t *testing.T) {
@@ -957,7 +957,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		err := service.ConfirmEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidEmailUpdateToken)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidEmailUpdateToken)
 	})
 
 	t.Run("Error - Expired Token", func(t *testing.T) {
@@ -975,7 +975,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		err := service.ConfirmEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrExpiredEmailUpdateToken)
+		assert.ErrorIs(t, err, apperrors.ErrExpiredEmailUpdateToken)
 	})
 
 	t.Run("Error - Get User Internal", func(t *testing.T) {
@@ -997,7 +997,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		err := service.ConfirmEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1023,7 +1023,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		err := service.ConfirmEmailUpdate(context.Background(), user.ID, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -303,7 +304,7 @@ func TestGetSampleByID(t *testing.T) {
 
 		resultSample, err := sampleRepo.GetSampleByID(ctx, uuid.New())
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, resultSample)
 	})
 
@@ -407,7 +408,7 @@ func TestUpdateSample(t *testing.T) {
 
 		err := sampleRepo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -436,7 +437,7 @@ func TestDeleteSample(t *testing.T) {
 		assert.NoError(t, err)
 
 		result, err := sampleRepo.GetSampleByID(ctx, mockSample.ID)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 	})
 
@@ -446,7 +447,7 @@ func TestDeleteSample(t *testing.T) {
 
 		err := sampleRepo.DeleteSample(ctx, &models.Sample{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -475,7 +476,7 @@ func TestDeleteUserCascadeSamples(t *testing.T) {
 	assert.NoError(t, err)
 
 	result, err := sampleRepo.GetSampleByID(ctx, mockSample.ID)
-	assert.ErrorIs(t, err, repositories.ErrNotFound)
+	assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	assert.Nil(t, result)
 }
 

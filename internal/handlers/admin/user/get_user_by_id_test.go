@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -67,7 +67,7 @@ func TestGetUserByID(t *testing.T) {
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -89,7 +89,7 @@ func TestGetUserByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)

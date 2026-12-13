@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -79,7 +79,7 @@ func TestUpdateCountry(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
 			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -106,7 +106,7 @@ func TestUpdateCountry(t *testing.T) {
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
 			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
-				return nil, services.ErrConflict
+				return nil, apperrors.ErrConflict
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -133,7 +133,7 @@ func TestUpdateCountry(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
 			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)

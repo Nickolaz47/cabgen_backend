@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -51,7 +51,7 @@ func TestOriginFindAll(t *testing.T) {
 		result, err := service.FindAll(context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -81,7 +81,7 @@ func TestOriginFindByID(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -91,7 +91,7 @@ func TestOriginFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -109,7 +109,7 @@ func TestOriginFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -150,7 +150,7 @@ func TestOriginFindByName(t *testing.T) {
 		result, err := service.FindByName(context.Background(), "hum", "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -165,7 +165,7 @@ func TestOriginCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return nil
@@ -192,7 +192,7 @@ func TestOriginCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -210,7 +210,7 @@ func TestOriginCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -218,7 +218,7 @@ func TestOriginCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return errors.New("database error")
@@ -231,7 +231,7 @@ func TestOriginCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -266,7 +266,7 @@ func TestOriginUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -276,7 +276,7 @@ func TestOriginUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, models.OriginUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -297,7 +297,7 @@ func TestOriginUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -308,7 +308,7 @@ func TestOriginUpdate(t *testing.T) {
 				return &models.Origin{ID: id}, nil
 			},
 			GetOriginDuplicateFunc: func(ctx context.Context, names map[string]string, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateOriginFunc: func(ctx context.Context, origin *models.Origin) error {
 				return errors.New("database error")
@@ -321,7 +321,7 @@ func TestOriginUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, models.OriginUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -347,7 +347,7 @@ func TestOriginDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -357,7 +357,7 @@ func TestOriginDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -377,7 +377,7 @@ func TestOriginDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

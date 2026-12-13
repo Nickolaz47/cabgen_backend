@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -104,7 +104,7 @@ func TestGetUsers(t *testing.T) {
 			FindFunc: func(ctx context.Context,
 				filter models.AdminUserFilter, offset int,
 				language string) ([]models.AdminUserResponse, int, error) {
-				return nil, 0, services.ErrInternal
+				return nil, 0, apperrors.ErrInternal
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)

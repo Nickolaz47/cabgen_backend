@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -69,7 +69,7 @@ func TestForgotPassword(t *testing.T) {
 		svc := &mocks.MockAuthService{
 			ForgotPasswordFunc: func(ctx context.Context,
 				input models.ForgotPasswordInput) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})

@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -56,7 +56,7 @@ func TestHealthServiceFindAll(t *testing.T) {
 		healthServices, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, healthServices)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -90,7 +90,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -100,7 +100,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), healthService.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -119,7 +119,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), healthService.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -166,7 +166,7 @@ func TestHealthServiceFindByName(t *testing.T) {
 		result, err := service.FindByName(context.Background(), "Hosp")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -199,7 +199,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		}
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
 				return nil
@@ -227,7 +227,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (
 				*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		repo := &mocks.MockHealthServiceRepository{}
@@ -237,7 +237,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -256,7 +256,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -278,7 +278,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -295,7 +295,7 @@ func TestHealthServiceCreate(t *testing.T) {
 			GetHealthServiceDuplicateFunc: func(
 				ctx context.Context, name string, ID uuid.UUID) (
 				*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateHealthServiceFunc: func(
 				ctx context.Context, healthService *models.HealthService) error {
@@ -308,7 +308,7 @@ func TestHealthServiceCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -329,7 +329,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
 				return nil
@@ -351,7 +351,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -360,7 +360,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -380,7 +380,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -391,12 +391,12 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -405,7 +405,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -416,7 +416,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 				return &models.HealthService{ID: id}, nil
 			},
 			GetHealthServiceDuplicateFunc: func(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateHealthServiceFunc: func(ctx context.Context, healthService *models.HealthService) error {
 				return errors.New("database error")
@@ -433,7 +433,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -461,7 +461,7 @@ func TestHealthServiceDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
@@ -470,7 +470,7 @@ func TestHealthServiceDelete(t *testing.T) {
 		err := service.Delete(context.Background(), id)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -489,7 +489,7 @@ func TestHealthServiceDelete(t *testing.T) {
 		err := service.Delete(context.Background(), id)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/stretchr/testify/assert"
 )
@@ -23,23 +23,23 @@ func TestHandleTableError(t *testing.T) {
 		wantMsg    string
 		wantData   map[string]any
 	}{
-		{"TableHeaders", &services.TableHeadersError{
+		{"TableHeaders", &apperrors.TableHeadersError{
 			Invalid: []string{"city", "foo"}}, http.StatusBadRequest,
 			responses.SampleTableHeadersError,
 			map[string]any{"Param": "city, foo"}},
-		{"TableValue", &services.TableValueError{Row: 2, Col: "city"},
+		{"TableValue", &apperrors.TableValueError{Row: 2, Col: "city"},
 			http.StatusBadRequest, responses.SampleTableValueError,
 			map[string]any{"Row": 2, "Col": "city"}},
 		{"WrappedTableHeaders",
 			fmt.Errorf("validate: %w",
-				&services.TableHeadersError{Invalid: []string{"city"}}),
+				&apperrors.TableHeadersError{Invalid: []string{"city"}}),
 			http.StatusBadRequest, responses.SampleTableHeadersError,
 			map[string]any{"Param": "city"}},
-		{"EmptyTable", services.ErrEmptyTable, http.StatusBadRequest,
+		{"EmptyTable", apperrors.ErrEmptyTable, http.StatusBadRequest,
 			responses.SampleTableEmptyError, nil},
-		{"InvalidTable", services.ErrInvalidTable, http.StatusBadRequest,
+		{"InvalidTable", apperrors.ErrInvalidTable, http.StatusBadRequest,
 			responses.SampleTableReadError, nil},
-		{"TooManyRows", services.ErrTooManyRows, http.StatusBadRequest,
+		{"TooManyRows", apperrors.ErrTooManyRows, http.StatusBadRequest,
 			responses.SampleTableTooManyRowsError,
 			map[string]any{"Param": 1000}},
 		{"Default", errors.New("unknown"),
@@ -59,7 +59,7 @@ func TestHandleTableError(t *testing.T) {
 }
 
 func TestHandleSampleErrorDuplicateFastqFiles(t *testing.T) {
-	status, msg := handlererrors.HandleSampleError(services.ErrDuplicateFastqFiles)
+	status, msg := handlererrors.HandleSampleError(apperrors.ErrDuplicateFastqFiles)
 	assert.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, responses.SampleDuplicateFastqFiles, msg)
 }

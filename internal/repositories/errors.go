@@ -3,17 +3,13 @@ package repositories
 import (
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/jackc/pgx/v5"
-)
-
-var (
-	ErrNotFound     = errors.New("record not found")
-	ErrInvalidValue = errors.New("invalid value")
 )
 
 func mapErrNotFound(err error) error {
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	return err
@@ -25,7 +21,7 @@ func mapExecRows(rows int64, err error) error {
 	}
 
 	if rows == 0 {
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	return nil

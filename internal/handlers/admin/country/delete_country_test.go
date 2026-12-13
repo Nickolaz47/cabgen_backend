@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -48,7 +48,7 @@ func TestDeleteCountry(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
 			DeleteFunc: func(ctx context.Context, code string) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -72,7 +72,7 @@ func TestDeleteCountry(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
 			DeleteFunc: func(ctx context.Context, code string) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)

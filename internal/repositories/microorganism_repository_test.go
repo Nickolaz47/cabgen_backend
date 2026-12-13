@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -172,7 +173,7 @@ func TestGetMicroorganismByID(t *testing.T) {
 		result, err := repo.GetMicroorganismByID(ctx, uuid.New())
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -307,7 +308,7 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 		)
 
 		assert.Nil(t, micro)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -318,7 +319,7 @@ func TestGetMicroorganismDuplicate(t *testing.T) {
 		)
 
 		assert.Nil(t, micro)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("DB Error", func(t *testing.T) {
@@ -420,7 +421,7 @@ func TestUpdateMicroorganism(t *testing.T) {
 
 		err := repo.UpdateMicroorganism(ctx, &microToUpdate)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -458,13 +459,13 @@ func TestDeleteMicroorganism(t *testing.T) {
 		result, err := repo.GetMicroorganismByID(ctx, micro.ID)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := repo.DeleteMicroorganism(ctx, &models.Microorganism{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {

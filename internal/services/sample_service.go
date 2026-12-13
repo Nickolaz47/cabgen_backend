@@ -6,9 +6,9 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -106,7 +106,7 @@ func (s *sampleService) PrepareSampleFolder(ctx context.Context,
 			logging.CreateFolderError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return "", ErrCreateFolder
+		return "", apperrors.ErrCreateFolder
 	}
 
 	return basePath, nil
@@ -115,8 +115,8 @@ func (s *sampleService) PrepareSampleFolder(ctx context.Context,
 func (s *sampleService) GetSampleForUpload(ctx context.Context,
 	sampleID uuid.UUID) (*models.Sample, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, repositories.ErrNotFound) {
-		return nil, ErrNotFound
+	if errors.Is(err, apperrors.ErrNotFound) {
+		return nil, apperrors.ErrNotFound
 	}
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -124,7 +124,7 @@ func (s *sampleService) GetSampleForUpload(ctx context.Context,
 			logging.DatabaseError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	return sample, nil
 }
@@ -139,7 +139,7 @@ func (s *sampleService) FindAll(ctx context.Context, input string,
 			"SampleService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, 0, ErrInternal
+		return nil, 0, apperrors.ErrInternal
 	}
 
 	responses := make([]models.SampleResponse, len(samples))
@@ -154,19 +154,19 @@ func (s *sampleService) FindByID(
 	ctx context.Context, sampleID, userID uuid.UUID,
 	language string) (*models.SampleResponse, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "FindByID", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleService", "FindByID",
 			logging.DatabaseError, err, zap.String("sample_id", sampleID.String()))...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != sample.UserID {
@@ -174,7 +174,7 @@ func (s *sampleService) FindByID(
 			"SampleService", "FindByID", logging.Unauthorized, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return nil, ErrUnauthorized
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	response := sample.ToResponse(language)
@@ -196,7 +196,7 @@ func (s *sampleService) Create(
 				"SampleService", "Create",
 				logging.DatabaseError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := sample.ToResponse(language)
@@ -207,151 +207,151 @@ func (s *sampleService) buildSample(ctx context.Context,
 	input models.SampleCreateDTO) (*models.Sample, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrInvalidCountryCode
+			return nil, apperrors.ErrInvalidCountryCode
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	user, err := s.UserRepo.GetUserByID(ctx, input.UserID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrUserNotFound
+			return nil, apperrors.ErrUserNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	origin, err := s.OriginRepo.GetOriginByID(ctx, input.OriginID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrOriginNotFound
+			return nil, apperrors.ErrOriginNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	sampleSource, err := s.SampleSourceRepo.GetSampleSourceByID(ctx,
 		input.SampleSourceID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrSampleSourceNotFound
+			return nil, apperrors.ErrSampleSourceNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	microorganism, err := s.MicroorganismRepo.GetMicroorganismByID(ctx,
 		input.MicroorganismID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrMicroorganismNotFound
+			return nil, apperrors.ErrMicroorganismNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	sequencer, err := s.SequencerRepo.GetSequencerByID(ctx,
 		input.SequencerID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrSequencerNotFound
+			return nil, apperrors.ErrSequencerNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	laboratory, err := s.LaboratoryRepo.GetLaboratoryByID(ctx,
 		input.LaboratoryID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrLaboratoryNotFound
+			return nil, apperrors.ErrLaboratoryNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	healthService, err := s.HealthServiceRepo.GetHealthServiceByID(ctx,
 		input.HealthServiceID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"SampleService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrHealthServiceNotFound
+			return nil, apperrors.ErrHealthServiceNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	sample := models.Sample{
@@ -403,7 +403,7 @@ func (s *sampleService) CreateMany(ctx context.Context,
 				"SampleService", "CreateMany",
 				logging.DatabaseError, err,
 			)...)
-		return 0, ErrInternal
+		return 0, apperrors.ErrInternal
 	}
 
 	return len(samples), nil
@@ -413,12 +413,12 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 	sampleID, userID uuid.UUID,
 	input models.SampleAttachmentInput) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "AttachFiles", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -426,7 +426,7 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 			"SampleService", "AttachFiles", logging.DatabaseError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != sample.UserID {
@@ -434,18 +434,18 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 			"SampleService", "AttachFiles", logging.Unauthorized, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrUnauthorized
+		return apperrors.ErrUnauthorized
 	}
 
 	if input.Fastq1 == nil && input.Fastq2 == nil && input.Fasta == nil {
-		return ErrMissingFiles
+		return apperrors.ErrMissingFiles
 	} else if input.Fastq1 != nil && input.Fastq2 == nil {
-		return ErrMissingFastq2
+		return apperrors.ErrMissingFastq2
 	} else if input.Fastq1 == nil && input.Fastq2 != nil {
-		return ErrMissingFastq1
+		return apperrors.ErrMissingFastq1
 	} else if input.Fastq1 != nil && input.Fastq2 != nil &&
 		*input.Fastq1 == *input.Fastq2 {
-		return ErrDuplicateFastqFiles
+		return apperrors.ErrDuplicateFastqFiles
 	}
 
 	oldFastq1 := sample.Fastq1
@@ -460,7 +460,7 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 			logging.DatabaseError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	// Keep old filenames still referenced by an active field, and remove
@@ -501,14 +501,14 @@ func (s *sampleService) Update(
 	input models.SampleUpdateDTO,
 	language string) (*models.SampleResponse, error) {
 	existingSample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"SampleService", "Update",
 				logging.DatabaseNotFoundError, err,
 				zap.String("sample_id", sampleID.String()),
 			)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 	if err != nil {
 		s.Logger.Error("Service Error",
@@ -517,7 +517,7 @@ func (s *sampleService) Update(
 				logging.DatabaseError, err,
 				zap.String("sample_id", sampleID.String()),
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != existingSample.UserID {
@@ -525,20 +525,20 @@ func (s *sampleService) Update(
 			"SampleService", "Update", logging.Unauthorized, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return nil, ErrUnauthorized
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrInvalidCountryCode
+				return nil, apperrors.ErrInvalidCountryCode
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -546,7 +546,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.CountryID = country.ID
 		existingSample.Country = *country
@@ -555,14 +555,14 @@ func (s *sampleService) Update(
 	if input.UserID != nil {
 		user, err := s.UserRepo.GetUserByID(ctx, *input.UserID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrUserNotFound
+				return nil, apperrors.ErrUserNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -570,7 +570,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.UserID = user.ID
 		existingSample.User = *user
@@ -579,14 +579,14 @@ func (s *sampleService) Update(
 	if input.OriginID != nil {
 		origin, err := s.OriginRepo.GetOriginByID(ctx, *input.OriginID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrOriginNotFound
+				return nil, apperrors.ErrOriginNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -594,7 +594,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.OriginID = origin.ID
 		existingSample.Origin = *origin
@@ -604,14 +604,14 @@ func (s *sampleService) Update(
 		sampleSource, err := s.SampleSourceRepo.GetSampleSourceByID(ctx,
 			*input.SampleSourceID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrSampleSourceNotFound
+				return nil, apperrors.ErrSampleSourceNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -619,7 +619,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.SampleSourceID = sampleSource.ID
 		existingSample.SampleSource = *sampleSource
@@ -629,14 +629,14 @@ func (s *sampleService) Update(
 		microorganism, err := s.MicroorganismRepo.GetMicroorganismByID(ctx,
 			*input.MicroorganismID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrMicroorganismNotFound
+				return nil, apperrors.ErrMicroorganismNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -644,7 +644,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.MicroorganismID = microorganism.ID
 		existingSample.Microorganism = *microorganism
@@ -654,14 +654,14 @@ func (s *sampleService) Update(
 		sequencer, err := s.SequencerRepo.GetSequencerByID(ctx,
 			*input.SequencerID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrSequencerNotFound
+				return nil, apperrors.ErrSequencerNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -669,7 +669,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.SequencerID = sequencer.ID
 		existingSample.Sequencer = *sequencer
@@ -679,14 +679,14 @@ func (s *sampleService) Update(
 		laboratory, err := s.LaboratoryRepo.GetLaboratoryByID(ctx,
 			*input.LaboratoryID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrLaboratoryNotFound
+				return nil, apperrors.ErrLaboratoryNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -694,7 +694,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.LaboratoryID = laboratory.ID
 		existingSample.Laboratory = *laboratory
@@ -704,14 +704,14 @@ func (s *sampleService) Update(
 		healthService, err := s.HealthServiceRepo.GetHealthServiceByID(ctx,
 			*input.HealthServiceID)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"SampleService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 						zap.String("sample_id", sampleID.String()),
 					)...)
-				return nil, ErrHealthServiceNotFound
+				return nil, apperrors.ErrHealthServiceNotFound
 			}
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
@@ -719,7 +719,7 @@ func (s *sampleService) Update(
 					logging.ExternalRepositoryError, err,
 					zap.String("sample_id", sampleID.String()),
 				)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		existingSample.HealthServiceID = healthService.ID
 		existingSample.HealthService = *healthService
@@ -734,7 +734,7 @@ func (s *sampleService) Update(
 				logging.DatabaseError, err,
 				zap.String("sample_id", sampleID.String()),
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := existingSample.ToResponse(language)
@@ -744,12 +744,12 @@ func (s *sampleService) Update(
 func (s *sampleService) Delete(ctx context.Context,
 	sampleID, userID uuid.UUID) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"SampleService", "Delete", logging.DatabaseNotFoundError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -757,7 +757,7 @@ func (s *sampleService) Delete(ctx context.Context,
 			"SampleService", "Delete", logging.DatabaseError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != sample.UserID {
@@ -765,7 +765,7 @@ func (s *sampleService) Delete(ctx context.Context,
 			"SampleService", "Delete", logging.Unauthorized, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrUnauthorized
+		return apperrors.ErrUnauthorized
 	}
 
 	if err := s.Repo.DeleteSample(ctx, sample); err != nil {
@@ -773,7 +773,7 @@ func (s *sampleService) Delete(ctx context.Context,
 			"SampleService", "Delete", logging.DatabaseError, err,
 			zap.String("sample_id", sampleID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	uploadDir := s.getSampleFolderPath(sample.UserID, sampleID)

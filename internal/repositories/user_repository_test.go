@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -234,7 +235,7 @@ func TestGetUserByID(t *testing.T) {
 		user, err := userRepo.GetUserByID(ctx, uuid.New())
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -275,7 +276,7 @@ func TestGetUserByUsername(t *testing.T) {
 		user, err := userRepo.GetUserByUsername(ctx, "unknown")
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -316,7 +317,7 @@ func TestGetUserByEmail(t *testing.T) {
 		user, err := userRepo.GetUserByEmail(ctx, "unknown@mail.com")
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -366,7 +367,7 @@ func TestExistsByEmail(t *testing.T) {
 		user, err := userRepo.ExistsByEmail(ctx, &mockUser.Email, mockUser.ID)
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -374,14 +375,14 @@ func TestExistsByEmail(t *testing.T) {
 		user, err := userRepo.ExistsByEmail(ctx, &email, uuid.Nil)
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Empty input", func(t *testing.T) {
 		user, err := userRepo.ExistsByEmail(ctx, nil, uuid.New())
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrInvalidValue)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidValue)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -391,7 +392,7 @@ func TestExistsByEmail(t *testing.T) {
 
 		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.NotErrorIs(t, err, repositories.ErrNotFound)
+		assert.NotErrorIs(t, err, apperrors.ErrNotFound)
 	})
 }
 
@@ -438,7 +439,7 @@ func TestExistsByUsername(t *testing.T) {
 		)
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -446,14 +447,14 @@ func TestExistsByUsername(t *testing.T) {
 		user, err := userRepo.ExistsByUsername(ctx, &username, uuid.Nil)
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Empty input", func(t *testing.T) {
 		user, err := userRepo.ExistsByUsername(ctx, nil, uuid.New())
 
 		assert.Nil(t, user)
-		assert.ErrorIs(t, err, repositories.ErrInvalidValue)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidValue)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -464,7 +465,7 @@ func TestExistsByUsername(t *testing.T) {
 
 		assert.Nil(t, user)
 		assert.Error(t, err)
-		assert.NotErrorIs(t, err, repositories.ErrNotFound)
+		assert.NotErrorIs(t, err, apperrors.ErrNotFound)
 	})
 }
 
@@ -574,7 +575,7 @@ func TestUpdateUser(t *testing.T) {
 
 		err := userRepo.UpdateUser(ctx, &missingUser)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -607,13 +608,13 @@ func TestDeleteUser(t *testing.T) {
 
 		result, err := userRepo.GetUserByID(ctx, mockUser.ID)
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := userRepo.DeleteUser(ctx, &models.User{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {

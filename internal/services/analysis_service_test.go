@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -58,7 +58,7 @@ func TestAnalysisFindAll(t *testing.T) {
 		result, _, err := svc.FindAll(ctx, uuid.Nil, models.AnalysisFilter{}, 0, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -107,7 +107,7 @@ func TestAnalysisFindManyByIDs(t *testing.T) {
 			models.AnalysesByBatch+1), mock.User.ID, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrExceededDownloadLimit)
+		assert.ErrorIs(t, err, apperrors.ErrExceededDownloadLimit)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -128,7 +128,7 @@ func TestAnalysisFindManyByIDs(t *testing.T) {
 			mock.User.ID, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -160,7 +160,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -170,7 +170,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		result, err := svc.FindByID(ctx, mock.ID, mock.UserID, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 
@@ -199,7 +199,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		result, err := svc.FindByID(ctx, mock.ID, uuid.New(), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -208,7 +208,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 
@@ -218,7 +218,7 @@ func TestAnalysisFindByID(t *testing.T) {
 		result, err := svc.FindByID(ctx, mock.ID, mock.UserID, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -353,7 +353,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.False(t, created,
 			"analysis must not be created when enqueue fails")
@@ -366,7 +366,7 @@ func TestAnalysisCreate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -376,7 +376,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSampleNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSampleNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -396,7 +396,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -421,7 +421,7 @@ func TestAnalysisCreate(t *testing.T) {
 		}, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFiles)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -450,7 +450,7 @@ func TestAnalysisCreate(t *testing.T) {
 			result, err := svc.Create(ctx, errorInput, "en")
 
 			assert.Error(t, err)
-			assert.ErrorIs(t, err, services.ErrMissingFastq1)
+			assert.ErrorIs(t, err, apperrors.ErrMissingFastq1)
 			assert.Nil(t, result)
 			assert.Equal(t, 1, logs.Len())
 		})
@@ -480,7 +480,7 @@ func TestAnalysisCreate(t *testing.T) {
 			result, err := svc.Create(ctx, errorInput, "en")
 
 			assert.Error(t, err)
-			assert.ErrorIs(t, err, services.ErrMissingFastq2)
+			assert.ErrorIs(t, err, apperrors.ErrMissingFastq2)
 			assert.Nil(t, result)
 			assert.Equal(t, 1, logs.Len())
 		})
@@ -508,7 +508,7 @@ func TestAnalysisCreate(t *testing.T) {
 			result, err := svc.Create(ctx, input, "en")
 
 			assert.Error(t, err)
-			assert.ErrorIs(t, err, services.ErrMissingFastq1)
+			assert.ErrorIs(t, err, apperrors.ErrMissingFastq1)
 			assert.Nil(t, result)
 			assert.Equal(t, 1, logs.Len())
 		})
@@ -533,7 +533,7 @@ func TestAnalysisCreate(t *testing.T) {
 		}, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFiles)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -559,7 +559,7 @@ func TestAnalysisCreate(t *testing.T) {
 		}, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFastq2)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFastq2)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -631,7 +631,7 @@ func TestAnalysisCreate(t *testing.T) {
 		}, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFiles)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -647,7 +647,7 @@ func TestAnalysisCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -657,7 +657,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUserNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -683,7 +683,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -715,7 +715,7 @@ func TestAnalysisCreate(t *testing.T) {
 		result, err := svc.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
@@ -727,7 +727,7 @@ func TestAnalysisCreate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			CountAnalysesBySampleFunc: func(ctx context.Context,
 				sampleID uuid.UUID) (int64, error) {
-				return services.MaxAnalysesPerSample, nil
+				return apperrors.MaxAnalysesPerSample, nil
 			},
 		}
 		sampleRepo := &mocks.MockSampleRepository{
@@ -748,7 +748,7 @@ func TestAnalysisCreate(t *testing.T) {
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, userRepo, nil, mockLogger, t.TempDir())
 		result, err := svc.Create(ctx, input, "en")
 
-		assert.ErrorIs(t, err, services.ErrAnalysisSampleLimit)
+		assert.ErrorIs(t, err, apperrors.ErrAnalysisSampleLimit)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -778,7 +778,7 @@ func TestAnalysisCreate(t *testing.T) {
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, userRepo, nil, mockLogger, t.TempDir())
 		result, err := svc.Create(ctx, input, "en")
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -894,7 +894,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		result, err := svc.CreateBatch(ctx, newInput(sampleIDs...), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrExceededAnalysisBatch)
+		assert.ErrorIs(t, err, apperrors.ErrExceededAnalysisBatch)
 		assert.Empty(t, result)
 		assert.False(t, enqueuer.EnqueueCalled)
 		assert.Equal(t, 1, logs.Len())
@@ -911,8 +911,8 @@ func TestAnalysisCreateBatch(t *testing.T) {
 			newInput(firstSample.ID, firstSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrDuplicateSample)
-		var batchErr *services.AnalysisBatchSampleError
+		assert.ErrorIs(t, err, apperrors.ErrDuplicateSample)
+		var batchErr *apperrors.AnalysisBatchSampleError
 		assert.ErrorAs(t, err, &batchErr)
 		assert.Equal(t, firstSample.ID, batchErr.SampleID)
 		assert.Empty(t, result)
@@ -925,7 +925,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{}
@@ -936,7 +936,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		result, err := svc.CreateBatch(ctx, newInput(firstSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSampleNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSampleNotFound)
 		assert.Empty(t, result)
 		assert.False(t, enqueuer.EnqueueCalled)
 		assert.Equal(t, 1, logs.Len())
@@ -962,8 +962,8 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		result, err := svc.CreateBatch(ctx, newInput(firstSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFiles)
-		var batchErr *services.AnalysisBatchSampleError
+		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
+		var batchErr *apperrors.AnalysisBatchSampleError
 		assert.ErrorAs(t, err, &batchErr)
 		assert.Equal(t, firstSample.ID, batchErr.SampleID)
 		assert.Equal(t, firstSample.OriginCode, batchErr.SampleName)
@@ -976,7 +976,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			CountAnalysesBySampleFunc: func(_ context.Context,
 				_ uuid.UUID) (int64, error) {
-				return services.MaxAnalysesPerSample, nil
+				return apperrors.MaxAnalysesPerSample, nil
 			},
 		}
 		enqueuer := &mocks.MockTaskQueue{}
@@ -987,8 +987,8 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		result, err := svc.CreateBatch(ctx, newInput(firstSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrAnalysisSampleLimit)
-		var batchErr *services.AnalysisBatchSampleError
+		assert.ErrorIs(t, err, apperrors.ErrAnalysisSampleLimit)
+		var batchErr *apperrors.AnalysisBatchSampleError
 		assert.ErrorAs(t, err, &batchErr)
 		assert.Equal(t, firstSample.ID, batchErr.SampleID)
 		assert.Equal(t, firstSample.OriginCode, batchErr.SampleName)
@@ -1032,7 +1032,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 			secondSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.False(t, batchCreated)
 		assert.True(t, enqueuer.DeleteCalled)
@@ -1071,7 +1071,7 @@ func TestAnalysisCreateBatch(t *testing.T) {
 			secondSample.ID), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.True(t, enqueuer.DeleteCalled)
 		assert.Equal(t, 2, enqueuer.DeleteCallCount)
@@ -1292,7 +1292,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		result, err := svc.Update(ctx, mock.ID, updateInputFailed, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.False(t, writeCalled,
 			"status must not be written when enqueue fails")
@@ -1313,7 +1313,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		result, err := svc.Update(ctx, mock.ID, updateInputRunning, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidStatusTransition)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidStatusTransition)
 		assert.Nil(t, result)
 	})
 
@@ -1321,7 +1321,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1331,7 +1331,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		result, err := svc.Update(ctx, mock.ID, updateInputPending, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1350,7 +1350,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		result, err := svc.Update(ctx, mock.ID, updateInputPending, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1374,7 +1374,7 @@ func TestAnalysisUpdate(t *testing.T) {
 		result, err := svc.Update(ctx, mock.ID, updateInputFailed, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
@@ -1462,7 +1462,7 @@ func TestAnalysisDelete(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context,
 				analysisID uuid.UUID) (*models.Analysis, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1472,7 +1472,7 @@ func TestAnalysisDelete(t *testing.T) {
 		err := svc.Delete(ctx, mock.ID, mock.UserID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1490,7 +1490,7 @@ func TestAnalysisDelete(t *testing.T) {
 		err := svc.Delete(ctx, mock.ID, uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1508,7 +1508,7 @@ func TestAnalysisDelete(t *testing.T) {
 		err := svc.Delete(ctx, mock.ID, mock.UserID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1529,7 +1529,7 @@ func TestAnalysisDelete(t *testing.T) {
 		err := svc.Delete(ctx, runningMock.ID, runningMock.UserID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrDeleteRunningAnalysis)
+		assert.ErrorIs(t, err, apperrors.ErrDeleteRunningAnalysis)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1551,7 +1551,7 @@ func TestAnalysisDelete(t *testing.T) {
 		err := svc.Delete(ctx, mock.ID, mock.UserID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }
@@ -1593,11 +1593,11 @@ func TestAnalysisDownloadZip(t *testing.T) {
 
 		svc := services.NewAnalysisService(newRepo(func() (*models.Analysis,
 			error) {
-			return nil, repositories.ErrNotFound
+			return nil, apperrors.ErrNotFound
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, uuid.New(), uuid.Nil)
 
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1610,7 +1610,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, uuid.New(), uuid.Nil)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1625,7 +1625,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, mock.ID, uuid.New())
 
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1641,7 +1641,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, mock.ID, mock.UserID)
 
-		assert.ErrorIs(t, err, services.ErrZipNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrZipNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1657,7 +1657,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, mock.ID, mock.UserID)
 
-		assert.ErrorIs(t, err, services.ErrZipNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrZipNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1674,7 +1674,7 @@ func TestAnalysisDownloadZip(t *testing.T) {
 		}), nil, nil, nil, mockLogger, t.TempDir())
 		_, err := svc.DownloadZip(ctx, mock.ID, mock.UserID)
 
-		assert.ErrorIs(t, err, services.ErrZipNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrZipNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 }
@@ -1718,7 +1718,7 @@ func TestAnalysisDownloadBatchTSV(t *testing.T) {
 		svc := services.NewAnalysisService(analysisRepo, nil, nil, nil, mockLogger, t.TempDir())
 		responses, err := svc.DownloadBatchTSV(ctx, ids, mock.UserID, "en")
 
-		assert.ErrorIs(t, err, services.ErrExceededDownloadLimit)
+		assert.ErrorIs(t, err, apperrors.ErrExceededDownloadLimit)
 		assert.Nil(t, responses)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1738,7 +1738,7 @@ func TestAnalysisDownloadBatchTSV(t *testing.T) {
 		responses, err := svc.DownloadBatchTSV(ctx,
 			[]uuid.UUID{mock.ID, fastqcMock.ID}, mock.UserID, "en")
 
-		assert.ErrorIs(t, err, services.ErrFastQCDownload)
+		assert.ErrorIs(t, err, apperrors.ErrFastQCDownload)
 		assert.Nil(t, responses)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1756,7 +1756,7 @@ func TestAnalysisDownloadBatchTSV(t *testing.T) {
 		responses, err := svc.DownloadBatchTSV(ctx,
 			[]uuid.UUID{mock.ID}, mock.UserID, "en")
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, responses)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1794,7 +1794,7 @@ func TestAnalysisDownloadDashboardTSV(t *testing.T) {
 		svc := services.NewAnalysisService(failRepo, nil, nil, nil, mockLogger, t.TempDir())
 		analyses, err := svc.DownloadDashboardTSV(ctx)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, analyses)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1811,7 +1811,7 @@ func TestAnalysisDownloadDashboardTSV(t *testing.T) {
 		svc := services.NewAnalysisService(emptyRepo, nil, nil, nil, mockLogger, t.TempDir())
 		analyses, err := svc.DownloadDashboardTSV(ctx)
 
-		assert.ErrorIs(t, err, services.ErrNoDashboardData)
+		assert.ErrorIs(t, err, apperrors.ErrNoDashboardData)
 		assert.Nil(t, analyses)
 		assert.Equal(t, 1, logs.Len())
 	})

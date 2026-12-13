@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -74,7 +74,7 @@ func TestDeleteHealthService(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)
@@ -99,7 +99,7 @@ func TestDeleteHealthService(t *testing.T) {
 	t.Run("Error - Internal", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)

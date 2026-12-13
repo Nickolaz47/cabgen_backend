@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -69,7 +69,7 @@ func TestDeleteUser(t *testing.T) {
 	t.Run("Error - Part of Network", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrUserPartOfNetwork
+				return apperrors.ErrUserPartOfNetwork
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -94,7 +94,7 @@ func TestDeleteUser(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -117,7 +117,7 @@ func TestDeleteUser(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})

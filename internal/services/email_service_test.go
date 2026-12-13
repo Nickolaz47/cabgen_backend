@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -58,7 +58,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -141,7 +141,7 @@ func TestSendWelcomeEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -220,7 +220,7 @@ func TestSendAnalysisDoneEmail(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Analysis, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -291,7 +291,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		userRepo := &mocks.MockUserRepository{}
@@ -384,7 +384,7 @@ func TestSendFinishedTicketEmail(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -440,7 +440,7 @@ func TestSendPasswordResetEmail(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				token string) (*models.PasswordReset, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -543,7 +543,7 @@ func TestSendEmailUpdateConfirmation(t *testing.T) {
 		updateRepo := &mocks.MockEmailUpdateRepository{
 			GetByTokenFunc: func(ctx context.Context,
 				token string) (*models.EmailUpdateRequest, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}
@@ -607,7 +607,7 @@ func TestSendCustomEmail(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (
 				*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		sender := &mocks.MockEmailSender{}

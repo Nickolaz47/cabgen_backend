@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/gin-gonic/gin"
@@ -63,7 +63,7 @@ func TestDeleteSampleSource(t *testing.T) {
 	t.Run("Sample source not found", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := samplesource.NewAdminSampleSourceHandler(svc)
@@ -87,7 +87,7 @@ func TestDeleteSampleSource(t *testing.T) {
 	t.Run("DB error", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := samplesource.NewAdminSampleSourceHandler(svc)

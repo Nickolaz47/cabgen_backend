@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -83,7 +83,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		repo := &mocks.MockAnalysisRepository{
 			GetAnalysisByIDFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Analysis, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
@@ -129,7 +129,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, uuid.New())
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -158,7 +158,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 

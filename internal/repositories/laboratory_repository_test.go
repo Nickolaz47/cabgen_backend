@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -130,7 +131,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -221,7 +222,7 @@ func TestGetLaboratoryDuplicate(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
@@ -230,7 +231,7 @@ func TestGetLaboratoryDuplicate(t *testing.T) {
 
 		assert.Nil(t, lab)
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -331,13 +332,13 @@ func TestDeleteLaboratory(t *testing.T) {
 
 		assert.Nil(t, result)
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := labRepo.DeleteLaboratory(ctx, &models.Laboratory{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {

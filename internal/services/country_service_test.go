@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -49,7 +49,7 @@ func TestCountryFindAll(t *testing.T) {
 		result, err := service.FindAll(context.Background(), "pt")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -78,7 +78,7 @@ func TestCountryFindByCode(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -88,7 +88,7 @@ func TestCountryFindByCode(t *testing.T) {
 		result, err := service.FindByCode(context.Background(), "BRA")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -106,7 +106,7 @@ func TestCountryFindByCode(t *testing.T) {
 		result, err := service.FindByCode(context.Background(), "BRA")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -146,7 +146,7 @@ func TestCountriesFindByName(t *testing.T) {
 		result, err := service.FindByName(context.Background(), "bra", "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -161,7 +161,7 @@ func TestCountryCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryDuplicateFunc: func(ctx context.Context, names models.JSONMap, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateCountryFunc: func(ctx context.Context, country *models.Country) error {
 				return nil
@@ -188,7 +188,7 @@ func TestCountryCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -196,7 +196,7 @@ func TestCountryCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryDuplicateFunc: func(ctx context.Context, names models.JSONMap, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateCountryFunc: func(ctx context.Context, country *models.Country) error {
 				return errors.New("database error")
@@ -209,7 +209,7 @@ func TestCountryCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -242,7 +242,7 @@ func TestCountryUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -252,7 +252,7 @@ func TestCountryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), "BRA", models.CountryUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -273,7 +273,7 @@ func TestCountryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), "BRA", input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -294,7 +294,7 @@ func TestCountryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), "BRA", models.CountryUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -320,7 +320,7 @@ func TestCountryDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		repo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -330,7 +330,7 @@ func TestCountryDelete(t *testing.T) {
 		err := service.Delete(context.Background(), "BRA")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -350,7 +350,7 @@ func TestCountryDelete(t *testing.T) {
 		err := service.Delete(context.Background(), "BRA")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

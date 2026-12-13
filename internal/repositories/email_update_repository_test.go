@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -143,7 +144,7 @@ func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
 		repo := repositories.NewEmailUpdateRepo(database)
 
 		res, err := repo.GetByToken(ctx, "non-existent-token")
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, res)
 	})
 

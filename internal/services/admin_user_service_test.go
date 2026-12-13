@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -58,7 +58,7 @@ func TestAdminUserFind(t *testing.T) {
 		result, _, err := service.Find(context.Background(), models.AdminUserFilter{}, 0, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -99,7 +99,7 @@ func TestAdminUserFindAllUsernames(t *testing.T) {
 		result, err := service.FindAllUsernames(context.Background())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -128,7 +128,7 @@ func TestAdminUserFindByID(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -138,7 +138,7 @@ func TestAdminUserFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New(), lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -156,7 +156,7 @@ func TestAdminUserFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), uuid.New(), lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -185,7 +185,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context, username string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -195,7 +195,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 		result, err := service.FindByUsername(context.Background(), "invalid", lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -213,7 +213,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 		result, err := service.FindByUsername(context.Background(), "invalid", lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -242,7 +242,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -252,7 +252,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 		result, err := service.FindByEmail(context.Background(), "invalid@mail.com", lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -270,7 +270,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 		result, err := service.FindByEmail(context.Background(), "invalid@mail.com", lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -296,10 +296,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -339,7 +339,7 @@ func TestAdminUserCreate(t *testing.T) {
 				return &models.User{}, nil
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -349,7 +349,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictUsername)
+		assert.ErrorIs(t, err, apperrors.ErrConflictUsername)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -357,7 +357,7 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Conflict Email", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -370,7 +370,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictEmail)
+		assert.ErrorIs(t, err, apperrors.ErrConflictEmail)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -378,16 +378,16 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Country Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -398,7 +398,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -406,10 +406,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Country Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -426,7 +426,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -434,10 +434,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Password hash failed", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -458,7 +458,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -466,10 +466,10 @@ func TestAdminUserCreate(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return errors.New("database error")
@@ -489,7 +489,7 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -522,10 +522,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -550,7 +550,7 @@ func TestAdminUserUpdate(t *testing.T) {
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -560,7 +560,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -578,7 +578,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -592,7 +592,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &models.User{}, nil
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -602,7 +602,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictUsername)
+		assert.ErrorIs(t, err, apperrors.ErrConflictUsername)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -613,7 +613,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -626,7 +626,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflictEmail)
+		assert.ErrorIs(t, err, apperrors.ErrConflictEmail)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -640,7 +640,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return nil, errors.New("database error")
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -650,7 +650,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -661,7 +661,7 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 				return nil, errors.New("database error")
@@ -674,7 +674,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -685,16 +685,16 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -705,7 +705,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -716,10 +716,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -736,7 +736,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -747,10 +747,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -771,7 +771,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -782,10 +782,10 @@ func TestAdminUserUpdate(t *testing.T) {
 				return &existingUser, nil
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateUserFunc: func(ctx context.Context, user *models.User) error {
 				return errors.New("database error")
@@ -805,7 +805,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), userID, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -920,7 +920,7 @@ func TestAdminActivateUser(t *testing.T) {
 		err := service.ActivateUser(context.Background(), user.ID, adminName)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.False(t, updated, "user must not be activated when enqueue fails")
 		assert.False(t, failingEnqueuer.DeleteCalled)
 		assert.Equal(t, 1, logs.Len())
@@ -929,7 +929,7 @@ func TestAdminActivateUser(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -963,7 +963,7 @@ func TestAdminActivateUser(t *testing.T) {
 		err := service.ActivateUser(context.Background(), user.ID, adminName)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
 		assert.Equal(t, tasks.QueueEmail, taskQueue.DeleteQueue)
@@ -994,7 +994,7 @@ func TestAdminDeactivateUser(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1075,7 +1075,7 @@ func TestAdminUserDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1085,7 +1085,7 @@ func TestAdminUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1105,7 +1105,7 @@ func TestAdminUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1128,7 +1128,7 @@ func TestAdminUserDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

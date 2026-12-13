@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -70,7 +70,7 @@ func TestResetPassword(t *testing.T) {
 		svc := &mocks.MockAuthService{
 			ResetPasswordFunc: func(ctx context.Context,
 				input models.ResetPasswordInput) error {
-				return services.ErrInvalidToken
+				return apperrors.ErrInvalidToken
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -94,7 +94,7 @@ func TestResetPassword(t *testing.T) {
 		svc := &mocks.MockAuthService{
 			ResetPasswordFunc: func(ctx context.Context,
 				input models.ResetPasswordInput) error {
-				return services.ErrExpiredToken
+				return apperrors.ErrExpiredToken
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -117,7 +117,7 @@ func TestResetPassword(t *testing.T) {
 		svc := &mocks.MockAuthService{
 			ResetPasswordFunc: func(ctx context.Context,
 				input models.ResetPasswordInput) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})

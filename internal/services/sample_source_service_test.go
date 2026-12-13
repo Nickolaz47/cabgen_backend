@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -56,7 +56,7 @@ func TestSampleSourceFindAll(t *testing.T) {
 		sampleSources, err := service.FindAll(context.Background(), language)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, sampleSources)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -88,7 +88,7 @@ func TestSampleSourceFindByID(t *testing.T) {
 	t.Run("Record not found", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -98,7 +98,7 @@ func TestSampleSourceFindByID(t *testing.T) {
 		sampleSourceFound, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, sampleSourceFound)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -116,7 +116,7 @@ func TestSampleSourceFindByID(t *testing.T) {
 		sampleSourceFound, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, sampleSourceFound)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -161,7 +161,7 @@ func TestSampleSourceFindByNameOrGroup(t *testing.T) {
 		sampleSources, err := service.FindByNameOrGroup(context.Background(), "plasma", "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, sampleSources)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -218,7 +218,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -243,7 +243,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -268,7 +268,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -304,7 +304,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -314,7 +314,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		sampleSource, err := service.Update(context.Background(), uuid.New(), models.SampleSourceUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, sampleSource)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -335,7 +335,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		sampleSource, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, sampleSource)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -356,7 +356,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		sampleSource, err := service.Update(context.Background(), uuid.New(), models.SampleSourceUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, sampleSource)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -381,7 +381,7 @@ func TestSampleSourceDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -391,7 +391,7 @@ func TestSampleSourceDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -411,7 +411,7 @@ func TestSampleSourceDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

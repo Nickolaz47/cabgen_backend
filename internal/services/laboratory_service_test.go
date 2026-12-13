@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -50,7 +50,7 @@ func TestLaboratoryFindAll(t *testing.T) {
 		labs, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, labs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -77,7 +77,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -87,7 +87,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 		lab, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, lab)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -105,7 +105,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 		lab, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, lab)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -142,7 +142,7 @@ func TestLaboratoryFindByNameOrAbbreviation(t *testing.T) {
 		labs, err := service.FindByNameOrAbbreviation(context.Background(), "lab")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, labs)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -187,7 +187,7 @@ func TestLaboratoryCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -205,7 +205,7 @@ func TestLaboratoryCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -223,7 +223,7 @@ func TestLaboratoryCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -264,7 +264,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -274,7 +274,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), uuid.New(), models.LaboratoryUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -295,7 +295,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -316,7 +316,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		result, err := service.Update(context.Background(), uuid.New(), models.LaboratoryUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -342,7 +342,7 @@ func TestLaboratoryDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -352,7 +352,7 @@ func TestLaboratoryDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -369,7 +369,7 @@ func TestLaboratoryDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

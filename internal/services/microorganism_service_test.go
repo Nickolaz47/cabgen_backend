@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -57,7 +57,7 @@ func TestMicroorganismFindAll(t *testing.T) {
 		micros, err := service.FindAll(context.Background(), language)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, micros)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -90,7 +90,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 	t.Run("Record not found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -100,7 +100,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 		microFound, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, microFound)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -118,7 +118,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 		microFound, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, microFound)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -164,7 +164,7 @@ func TestMicroorganismFindBySpecies(t *testing.T) {
 		micros, err := service.FindBySpecies(context.Background(), "meningitidis", "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, micros)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -182,7 +182,7 @@ func TestMicroorganismCreate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return nil
@@ -227,7 +227,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -253,7 +253,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -261,7 +261,7 @@ func TestMicroorganismCreate(t *testing.T) {
 	t.Run("Error - Create", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return errors.New("database error")
@@ -282,7 +282,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -305,7 +305,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 				return &models.Microorganism{ID: uuid.New()}, nil
 			},
 			GetMicroorganismDuplicateFunc: func(ctx context.Context, species string, variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			UpdateMicroorganismFunc: func(ctx context.Context, micro *models.Microorganism) error {
 				return nil
@@ -322,7 +322,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -332,7 +332,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		micro, err := service.Update(context.Background(), uuid.New(), models.MicroorganismUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, micro)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -353,7 +353,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		micro, err := service.Update(context.Background(), id, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrConflict)
+		assert.ErrorIs(t, err, apperrors.ErrConflict)
 		assert.Empty(t, micro)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -374,7 +374,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		micro, err := service.Update(context.Background(), uuid.New(), models.MicroorganismUpdateInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, micro)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -400,7 +400,7 @@ func TestMicroorganismDelete(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -410,7 +410,7 @@ func TestMicroorganismDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -430,7 +430,7 @@ func TestMicroorganismDelete(t *testing.T) {
 		err := service.Delete(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

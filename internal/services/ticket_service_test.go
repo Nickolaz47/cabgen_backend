@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -62,7 +62,7 @@ func TestTicketFindAll(t *testing.T) {
 		result, err := service.FindAll(ctx, models.TicketFilter{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -101,7 +101,7 @@ func TestTicketFindByID(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -111,7 +111,7 @@ func TestTicketFindByID(t *testing.T) {
 		result, err := service.FindByID(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 
@@ -140,7 +140,7 @@ func TestTicketFindByID(t *testing.T) {
 		result, err := service.FindByID(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -206,7 +206,7 @@ func TestTicketCreate(t *testing.T) {
 		result, err := service.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, asynqClient.DeleteCalled)
@@ -236,7 +236,7 @@ func TestTicketCreate(t *testing.T) {
 		result, err := service.Create(ctx, input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.False(t, created, "ticket must not be created when enqueue fails")
 		assert.False(t, asynqClient.DeleteCalled)
@@ -291,7 +291,7 @@ func TestTicketAssign(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -300,7 +300,7 @@ func TestTicketAssign(t *testing.T) {
 		result, err := service.Assign(ctx, ticket.ID, admin.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -318,7 +318,7 @@ func TestTicketAssign(t *testing.T) {
 		result, err := service.Assign(ctx, ticket.ID, admin.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -338,7 +338,7 @@ func TestTicketAssign(t *testing.T) {
 		result, err := service.Assign(ctx, ticket.ID, admin.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrTicketIsNotOpen)
+		assert.ErrorIs(t, err, apperrors.ErrTicketIsNotOpen)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -359,7 +359,7 @@ func TestTicketAssign(t *testing.T) {
 		result, err := service.Assign(ctx, ticket.ID, admin.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -441,7 +441,7 @@ func TestTicketResolve(t *testing.T) {
 		result, err := service.Resolve(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.False(t, updated, "ticket must not be resolved when enqueue fails")
 		assert.False(t, failingEnqueuer.DeleteCalled)
@@ -452,7 +452,7 @@ func TestTicketResolve(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -461,7 +461,7 @@ func TestTicketResolve(t *testing.T) {
 		result, err := service.Resolve(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -479,7 +479,7 @@ func TestTicketResolve(t *testing.T) {
 		result, err := service.Resolve(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -499,7 +499,7 @@ func TestTicketResolve(t *testing.T) {
 		result, err := service.Resolve(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrTicketAlreadyResolvedStatus)
+		assert.ErrorIs(t, err, apperrors.ErrTicketAlreadyResolvedStatus)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -522,7 +522,7 @@ func TestTicketResolve(t *testing.T) {
 		result, err := service.Resolve(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 		assert.True(t, taskQueue.DeleteCalled)
@@ -563,7 +563,7 @@ func TestTicketDelete(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
 			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (
 				*models.Ticket, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -573,7 +573,7 @@ func TestTicketDelete(t *testing.T) {
 		err := service.Delete(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -591,7 +591,7 @@ func TestTicketDelete(t *testing.T) {
 		err := service.Delete(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -611,7 +611,7 @@ func TestTicketDelete(t *testing.T) {
 		err := service.Delete(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrDeleteActiveTicket)
+		assert.ErrorIs(t, err, apperrors.ErrDeleteActiveTicket)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -633,7 +633,7 @@ func TestTicketDelete(t *testing.T) {
 		err := service.Delete(ctx, ticket.ID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

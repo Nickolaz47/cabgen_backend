@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -128,7 +129,7 @@ func TestGetSequencerByID(t *testing.T) {
 		result, err := repo.GetSequencerByID(ctx, uuid.New())
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -202,14 +203,14 @@ func TestGetSequencerDuplicate(t *testing.T) {
 		result, err := repo.GetSequencerDuplicate(ctx, seq.Model, seq.ID)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		result, err := repo.GetSequencerDuplicate(ctx, "MinION", uuid.UUID{})
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -281,7 +282,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 		err := repo.UpdateSequencer(ctx, &toUpdate)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -310,13 +311,13 @@ func TestDeleteSequencer(t *testing.T) {
 		result, err := repo.GetSequencerByID(ctx, seq.ID)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := repo.DeleteSequencer(ctx, &models.Sequencer{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {

@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -111,7 +111,7 @@ func TestCreateAnalyses(t *testing.T) {
 			CreateBatchFunc: func(ctx context.Context,
 				input models.AnalysisCreateBatchDTO,
 				language string) ([]models.AnalysisResponse, error) {
-				return nil, services.ErrExceededAnalysisBatch
+				return nil, apperrors.ErrExceededAnalysisBatch
 			},
 		}
 		handler := analysis.NewAdminAnalysisHandler(svc)
@@ -140,7 +140,7 @@ func TestCreateAnalyses(t *testing.T) {
 			CreateBatchFunc: func(ctx context.Context,
 				input models.AnalysisCreateBatchDTO,
 				language string) ([]models.AnalysisResponse, error) {
-				return nil, services.ErrDuplicateSample
+				return nil, apperrors.ErrDuplicateSample
 			},
 		}
 		handler := analysis.NewAdminAnalysisHandler(svc)
@@ -169,7 +169,7 @@ func TestCreateAnalyses(t *testing.T) {
 			CreateBatchFunc: func(ctx context.Context,
 				input models.AnalysisCreateBatchDTO,
 				language string) ([]models.AnalysisResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := analysis.NewAdminAnalysisHandler(svc)

@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/stretchr/testify/assert"
 )
@@ -26,9 +26,9 @@ func TestHandleCrudError(t *testing.T) {
 		wantStatus int
 		wantMsg    string
 	}{
-		{"Conflict", services.ErrConflict, http.StatusConflict,
+		{"Conflict", apperrors.ErrConflict, http.StatusConflict,
 			responses.CountryAlreadyExistsError},
-		{"NotFound", services.ErrNotFound, http.StatusNotFound,
+		{"NotFound", apperrors.ErrNotFound, http.StatusNotFound,
 			responses.CountryNotFoundError},
 		{"Default", errors.New("unknown"), http.StatusInternalServerError,
 			responses.GenericInternalServerError},
@@ -77,11 +77,11 @@ func TestDomainCrudErrors(t *testing.T) {
 
 	for _, h := range handlers {
 		t.Run(h.name, func(t *testing.T) {
-			status, msg := h.handle(services.ErrConflict)
+			status, msg := h.handle(apperrors.ErrConflict)
 			assert.Equal(t, http.StatusConflict, status)
 			assert.Equal(t, h.conflictMsg, msg)
 
-			status, msg = h.handle(services.ErrNotFound)
+			status, msg = h.handle(apperrors.ErrNotFound)
 			assert.Equal(t, http.StatusNotFound, status)
 			assert.Equal(t, h.notFoundMsg, msg)
 

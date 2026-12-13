@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 )
 
 type CrudErrorMessages struct {
@@ -16,9 +16,9 @@ type CrudErrorMessages struct {
 func HandleCrudError(msgs CrudErrorMessages) func(err error) (int, string) {
 	return func(err error) (int, string) {
 		switch {
-		case errors.Is(err, services.ErrConflict):
+		case errors.Is(err, apperrors.ErrConflict):
 			return http.StatusConflict, msgs.Conflict
-		case errors.Is(err, services.ErrNotFound):
+		case errors.Is(err, apperrors.ErrNotFound):
 			return http.StatusNotFound, msgs.NotFound
 		default:
 			return http.StatusInternalServerError,

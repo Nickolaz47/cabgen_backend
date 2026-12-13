@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -52,7 +52,7 @@ func (s *originService) FindAll(ctx context.Context, language string) ([]models.
 			"OriginService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.OriginAdminTableResponse, len(origins))
@@ -65,12 +65,12 @@ func (s *originService) FindAll(ctx context.Context, language string) ([]models.
 
 func (s *originService) FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "FindByID",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -78,7 +78,7 @@ func (s *originService) FindByID(ctx context.Context, ID uuid.UUID) (*models.Ori
 			"OriginService", "FindByID",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := origin.ToAdminDetailResponse()
@@ -92,7 +92,7 @@ func (s *originService) FindByName(ctx context.Context, name, language string) (
 			"OriginService", "FindByName",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.OriginAdminTableResponse, len(origins))
@@ -110,12 +110,12 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 	}
 
 	existingOrigin, err := s.Repo.GetOriginDuplicate(ctx, origin.Names, uuid.UUID{})
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingOrigin != nil {
@@ -123,7 +123,7 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 			"OriginService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateOrigin(ctx, &origin); err != nil {
@@ -131,7 +131,7 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 			"OriginService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := origin.ToAdminDetailResponse()
@@ -140,12 +140,12 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 
 func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
 	existingOrigin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -153,19 +153,19 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 			"OriginService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplyOriginUpdate(existingOrigin, &input)
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetOriginDuplicate(ctx, input.Names, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"OriginService", "Update",
 				logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -173,7 +173,7 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 				"OriginService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -182,7 +182,7 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 			"OriginService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := existingOrigin.ToAdminDetailResponse()
@@ -191,12 +191,12 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 
 func (s *originService) Delete(ctx context.Context, ID uuid.UUID) error {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"OriginService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -204,7 +204,7 @@ func (s *originService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"OriginService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteOrigin(ctx, origin); err != nil {
@@ -212,7 +212,7 @@ func (s *originService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"OriginService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

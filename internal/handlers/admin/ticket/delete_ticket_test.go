@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/gin-gonic/gin"
@@ -64,7 +64,7 @@ func TestDeleteTicket(t *testing.T) {
 	t.Run("Error - Ticket In Progress", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			DeleteFunc: func(ctx context.Context, id uuid.UUID) error {
-				return services.ErrDeleteActiveTicket
+				return apperrors.ErrDeleteActiveTicket
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)
@@ -88,7 +88,7 @@ func TestDeleteTicket(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			DeleteFunc: func(ctx context.Context, id uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)
@@ -112,7 +112,7 @@ func TestDeleteTicket(t *testing.T) {
 	t.Run("Error - Internal Server Error", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			DeleteFunc: func(ctx context.Context, id uuid.UUID) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -222,7 +223,7 @@ func (h *AnalysisHandler) CreateAnalysis(c *gin.Context) {
 		code, errMsg := handlererrors.HandleAnalysisError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponseWithData(localizer, errMsg,
-				map[string]any{"Param": services.MaxAnalysesPerSample}),
+				map[string]any{"Param": apperrors.MaxAnalysesPerSample}),
 		})
 		return
 	}

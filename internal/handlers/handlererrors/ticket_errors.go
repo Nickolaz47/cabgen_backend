@@ -4,19 +4,19 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 )
 
 func HandleTicketError(err error) (int, string) {
 	switch {
-	case errors.Is(err, services.ErrNotFound):
+	case errors.Is(err, apperrors.ErrNotFound):
 		return http.StatusNotFound, responses.TicketNotFoundError
-	case errors.Is(err, services.ErrDeleteActiveTicket):
+	case errors.Is(err, apperrors.ErrDeleteActiveTicket):
 		return http.StatusBadRequest, responses.TicketDeleteInProgressError
-	case errors.Is(err, services.ErrTicketAlreadyResolvedStatus):
+	case errors.Is(err, apperrors.ErrTicketAlreadyResolvedStatus):
 		return http.StatusBadRequest, responses.TicketAlreadyResolvedError
-	case errors.Is(err, services.ErrTicketIsNotOpen):
+	case errors.Is(err, apperrors.ErrTicketIsNotOpen):
 		return http.StatusBadRequest, responses.TickedIsNotOpenError
 	default:
 		return http.StatusInternalServerError, responses.GenericInternalServerError

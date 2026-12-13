@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/email"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/gin-gonic/gin"
@@ -115,7 +115,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 		svc := newMockAdminEmailService(
 			func(ctx context.Context, id uuid.UUID,
 				input models.AdminSendEmailInput) error {
-				return services.ErrUserNotFound
+				return apperrors.ErrUserNotFound
 			}, nil, nil)
 		handler := email.NewAdminEmailHandler(svc)
 
@@ -141,7 +141,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 		svc := newMockAdminEmailService(
 			func(ctx context.Context, id uuid.UUID,
 				input models.AdminSendEmailInput) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			}, nil, nil)
 		handler := email.NewAdminEmailHandler(svc)
 
@@ -224,7 +224,7 @@ func TestAdminEmailBroadcast(t *testing.T) {
 		svc := newMockAdminEmailService(nil,
 			func(ctx context.Context,
 				input models.AdminSendEmailInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			}, nil)
 		handler := email.NewAdminEmailHandler(svc)
 
@@ -250,7 +250,7 @@ func TestAdminEmailBroadcast(t *testing.T) {
 		svc := newMockAdminEmailService(nil,
 			func(ctx context.Context,
 				input models.AdminSendEmailInput) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			}, nil)
 		handler := email.NewAdminEmailHandler(svc)
 
@@ -335,7 +335,7 @@ func TestAdminEmailSendDirect(t *testing.T) {
 		svc := newMockAdminEmailService(nil, nil,
 			func(ctx context.Context,
 				input models.AdminDirectEmailInput, language string) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			})
 		handler := email.NewAdminEmailHandler(svc)
 

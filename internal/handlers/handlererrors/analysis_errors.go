@@ -5,44 +5,44 @@ import (
 	"html/template"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/gin-gonic/gin"
 )
 
 func HandleAnalysisError(err error) (int, string) {
 	switch {
-	case errors.Is(err, services.ErrNotFound):
+	case errors.Is(err, apperrors.ErrNotFound):
 		return http.StatusNotFound, responses.AnalysisNotFoundError
-	case errors.Is(err, services.ErrExceededDownloadLimit):
+	case errors.Is(err, apperrors.ErrExceededDownloadLimit):
 		return http.StatusBadRequest, responses.AnalysisExceededLimitError
-	case errors.Is(err, services.ErrFastQCDownload):
+	case errors.Is(err, apperrors.ErrFastQCDownload):
 		return http.StatusBadRequest, responses.AnalysisFastQCDownloadError
-	case errors.Is(err, services.ErrNoDashboardData):
+	case errors.Is(err, apperrors.ErrNoDashboardData):
 		return http.StatusNotFound, responses.AnalysisDashboardNoData
-	case errors.Is(err, services.ErrZipNotFound):
+	case errors.Is(err, apperrors.ErrZipNotFound):
 		return http.StatusNotFound, responses.AnalysisZipNotFound
-	case errors.Is(err, services.ErrUnauthorized):
+	case errors.Is(err, apperrors.ErrUnauthorized):
 		return http.StatusUnauthorized, responses.UnauthorizedError
-	case errors.Is(err, services.ErrSampleNotFound):
+	case errors.Is(err, apperrors.ErrSampleNotFound):
 		return http.StatusNotFound, responses.SampleNotFoundError
-	case errors.Is(err, services.ErrUserNotFound):
+	case errors.Is(err, apperrors.ErrUserNotFound):
 		return http.StatusNotFound, responses.UserNotFoundError
-	case errors.Is(err, services.ErrMissingFiles):
+	case errors.Is(err, apperrors.ErrMissingFiles):
 		return http.StatusBadRequest, responses.SampleMissingFiles
-	case errors.Is(err, services.ErrMissingFastq1):
+	case errors.Is(err, apperrors.ErrMissingFastq1):
 		return http.StatusBadRequest, responses.SampleMissingFastq1
-	case errors.Is(err, services.ErrMissingFastq2):
+	case errors.Is(err, apperrors.ErrMissingFastq2):
 		return http.StatusBadRequest, responses.SampleMissingFastq2
-	case errors.Is(err, services.ErrDeleteRunningAnalysis):
+	case errors.Is(err, apperrors.ErrDeleteRunningAnalysis):
 		return http.StatusBadRequest, responses.AnalysisDeleteRunningError
-	case errors.Is(err, services.ErrInvalidStatusTransition):
+	case errors.Is(err, apperrors.ErrInvalidStatusTransition):
 		return http.StatusBadRequest, responses.AnalysisInvalidStatus
-	case errors.Is(err, services.ErrAnalysisSampleLimit):
+	case errors.Is(err, apperrors.ErrAnalysisSampleLimit):
 		return http.StatusBadRequest, responses.AnalysisSampleLimitError
-	case errors.Is(err, services.ErrExceededAnalysisBatch):
+	case errors.Is(err, apperrors.ErrExceededAnalysisBatch):
 		return http.StatusBadRequest, responses.AnalysisExceededBatchError
-	case errors.Is(err, services.ErrDuplicateSample):
+	case errors.Is(err, apperrors.ErrDuplicateSample):
 		return http.StatusBadRequest, responses.AnalysisDuplicateSampleError
 	default:
 		return http.StatusInternalServerError,
@@ -51,7 +51,7 @@ func HandleAnalysisError(err error) (int, string) {
 }
 
 func HandleAnalysisBatchError(err error) (int, string, map[string]any) {
-	var batchErr *services.AnalysisBatchSampleError
+	var batchErr *apperrors.AnalysisBatchSampleError
 	if !errors.As(err, &batchErr) {
 		status, messageID := HandleAnalysisError(err)
 		return status, messageID, nil
@@ -63,23 +63,23 @@ func HandleAnalysisBatchError(err error) (int, string, map[string]any) {
 	}
 
 	switch {
-	case errors.Is(batchErr.Err, services.ErrSampleNotFound):
+	case errors.Is(batchErr.Err, apperrors.ErrSampleNotFound):
 		return http.StatusNotFound,
 			responses.AnalysisBatchSampleNotFound, data
-	case errors.Is(batchErr.Err, services.ErrMissingFiles):
+	case errors.Is(batchErr.Err, apperrors.ErrMissingFiles):
 		return http.StatusBadRequest,
 			responses.AnalysisBatchMissingFiles, data
-	case errors.Is(batchErr.Err, services.ErrMissingFastq1):
+	case errors.Is(batchErr.Err, apperrors.ErrMissingFastq1):
 		return http.StatusBadRequest,
 			responses.AnalysisBatchMissingFastq1, data
-	case errors.Is(batchErr.Err, services.ErrMissingFastq2):
+	case errors.Is(batchErr.Err, apperrors.ErrMissingFastq2):
 		return http.StatusBadRequest,
 			responses.AnalysisBatchMissingFastq2, data
-	case errors.Is(batchErr.Err, services.ErrAnalysisSampleLimit):
-		data["Param"] = services.MaxAnalysesPerSample
+	case errors.Is(batchErr.Err, apperrors.ErrAnalysisSampleLimit):
+		data["Param"] = apperrors.MaxAnalysesPerSample
 		return http.StatusBadRequest,
 			responses.AnalysisBatchSampleLimit, data
-	case errors.Is(batchErr.Err, services.ErrDuplicateSample):
+	case errors.Is(batchErr.Err, apperrors.ErrDuplicateSample):
 		return http.StatusBadRequest,
 			responses.AnalysisBatchDuplicateSample, data
 	default:

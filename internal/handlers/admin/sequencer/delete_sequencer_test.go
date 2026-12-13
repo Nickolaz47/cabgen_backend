@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -67,7 +67,7 @@ func TestDeleteSequencer(t *testing.T) {
 	t.Run("Sequencer not found", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -89,7 +89,7 @@ func TestDeleteSequencer(t *testing.T) {
 	t.Run("DB Error", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			DeleteFunc: func(ctx context.Context, ID uuid.UUID) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)

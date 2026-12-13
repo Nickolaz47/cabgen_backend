@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -170,7 +170,7 @@ func TestAdminUpdateSample(t *testing.T) {
 			UpdateFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleUpdateDTO,
 				language string) (*models.SampleResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -202,7 +202,7 @@ func TestAdminUpdateSample(t *testing.T) {
 			UpdateFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleUpdateDTO,
 				language string) (*models.SampleResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 

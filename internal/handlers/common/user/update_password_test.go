@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -92,7 +92,7 @@ func TestUpdatePassword(t *testing.T) {
 		svc := &mocks.MockUserService{
 			UpdatePasswordFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.UpdatePasswordInput) error {
-				return services.ErrCurrentPasswordMismatch
+				return apperrors.ErrCurrentPasswordMismatch
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -116,7 +116,7 @@ func TestUpdatePassword(t *testing.T) {
 		svc := &mocks.MockUserService{
 			UpdatePasswordFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.UpdatePasswordInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})

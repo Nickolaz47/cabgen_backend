@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -144,7 +145,7 @@ func TestGetHealthServiceByID(t *testing.T) {
 		result, err := hServicesRepo.GetHealthServiceByID(ctx, uuid.New())
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -228,7 +229,7 @@ func TestGetHealthServiceDuplicate(t *testing.T) {
 			ctx, mockHServ.Name, mockHServ.ID)
 
 		assert.Nil(t, serv)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
@@ -237,7 +238,7 @@ func TestGetHealthServiceDuplicate(t *testing.T) {
 			ctx, name, uuid.UUID{})
 
 		assert.Nil(t, serv)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("DB error", func(t *testing.T) {
@@ -341,7 +342,7 @@ func TestUpdateHealthService(t *testing.T) {
 
 		err := hServicesRepo.UpdateHealthService(ctx, &hServToUpdate)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -373,14 +374,14 @@ func TestDeleteHealthService(t *testing.T) {
 		result, err := hServicesRepo.GetHealthServiceByID(ctx, hServ.ID)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := hServicesRepo.DeleteHealthService(ctx,
 			&models.HealthService{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {

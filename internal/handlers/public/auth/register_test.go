@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -106,7 +106,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrConflictEmail
+				return nil, apperrors.ErrConflictEmail
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -132,7 +132,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrConflictUsername
+				return nil, apperrors.ErrConflictUsername
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -158,7 +158,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrEmailMismatch
+				return nil, apperrors.ErrEmailMismatch
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -183,7 +183,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrPasswordMismatch
+				return nil, apperrors.ErrPasswordMismatch
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -209,7 +209,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrInvalidCountryCode
+				return nil, apperrors.ErrInvalidCountryCode
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -234,7 +234,7 @@ func TestRegister(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RegisterFunc: func(ctx context.Context, input models.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})

@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -107,7 +107,7 @@ func TestAssignTicket(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			AssignFunc: func(ctx context.Context, ticketID, adminID uuid.UUID) (
 				*models.TicketResponse, error) {
-				return nil, services.ErrTicketIsNotOpen
+				return nil, apperrors.ErrTicketIsNotOpen
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)
@@ -133,7 +133,7 @@ func TestAssignTicket(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			AssignFunc: func(ctx context.Context, ticketID, adminID uuid.UUID) (
 				*models.TicketResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)
@@ -159,7 +159,7 @@ func TestAssignTicket(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			AssignFunc: func(ctx context.Context, ticketID, adminID uuid.UUID) (
 				*models.TicketResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := ticket.NewAdminTicketHandler(svc)

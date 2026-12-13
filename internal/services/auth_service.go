@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -77,33 +77,33 @@ func (s *authService) Register(
 	existingUser, err := s.UserRepo.ExistsByEmail(
 		ctx, &input.Email, uuid.Nil,
 	)
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	if existingUser != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseConflictEmailError, err,
 			zap.String("auth_identity", input.Email),
 		)...)
-		return nil, ErrConflictEmail
+		return nil, apperrors.ErrConflictEmail
 	}
 
 	existingUser, err = s.UserRepo.ExistsByUsername(ctx, &input.Username, uuid.Nil)
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	if existingUser != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.DatabaseConflictUsernameError, err,
 			zap.String("auth_identity", input.Username),
 		)...)
-		return nil, ErrConflictUsername
+		return nil, apperrors.ErrConflictUsername
 	}
 
 	if ok := validations.IsEmailMatch(
@@ -112,7 +112,7 @@ func (s *authService) Register(
 			"AuthService", "Register", logging.EmailMismatchError, err,
 			zap.String("auth_identity", input.Email),
 		)...)
-		return nil, ErrEmailMismatch
+		return nil, apperrors.ErrEmailMismatch
 	}
 
 	if ok := validations.IsPasswordMatch(
@@ -122,7 +122,7 @@ func (s *authService) Register(
 			"AuthService", "Register", logging.PasswordMismatchError, err,
 			zap.String("auth_identity", input.Email),
 		)...)
-		return nil, ErrPasswordMismatch
+		return nil, apperrors.ErrPasswordMismatch
 	}
 
 	hashedPassword, err := s.Hasher.Hash(input.Password)
@@ -130,21 +130,21 @@ func (s *authService) Register(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.HasherError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"AuthService", "Register", logging.ExternalRepositoryNotFoundError, err,
 			)...)
-			return nil, ErrInvalidCountryCode
+			return nil, apperrors.ErrInvalidCountryCode
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.ExternalRepositoryError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	user := models.User{
@@ -167,7 +167,7 @@ func (s *authService) Register(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.GenerateIDError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	user.ID = id
 
@@ -176,7 +176,7 @@ func (s *authService) Register(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.AsynqTaskError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	info, err := s.Tasks.EnqueueContext(ctx, task,
@@ -185,7 +185,7 @@ func (s *authService) Register(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Register", logging.RedisDispatchError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 		"AuthService", "Register", logging.TaskEnqueuedSuccess,
@@ -199,7 +199,7 @@ func (s *authService) Register(
 		)...)
 		DeleteScheduledTask(ctx, s.Tasks, s.Logger,
 			"AuthService", "Register", tasks.QueueEmail, info.ID)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	user.Country = *country
@@ -211,17 +211,17 @@ func (s *authService) Login(
 	ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
 	existingUser, err := s.UserRepo.GetUserByUsername(ctx, input.Username)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "Login", logging.UsernameNotFoundError, err,
 				zap.String("auth_identity", input.Username),
 			)...)
-			return nil, "", ErrInvalidCredentials
+			return nil, "", apperrors.ErrInvalidCredentials
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.DatabaseError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	if !existingUser.IsActive {
@@ -229,7 +229,7 @@ func (s *authService) Login(
 			"AuthService", "Login", logging.DisabledUserError, err,
 			zap.String("auth_identity", input.Username),
 		)...)
-		return nil, "", ErrDisabledUser
+		return nil, "", apperrors.ErrDisabledUser
 	}
 
 	if err = s.Hasher.CheckPassword(existingUser.Password,
@@ -239,12 +239,12 @@ func (s *authService) Login(
 				"AuthService", "Login", logging.WrongPasswordError, err,
 				zap.String("auth_identity", input.Username),
 			)...)
-			return nil, "", ErrInvalidCredentials
+			return nil, "", apperrors.ErrInvalidCredentials
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.HasherError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	accessKey, err := s.AuthConfig.GetSecretKey(auth.Access)
@@ -252,7 +252,7 @@ func (s *authService) Login(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GetSecretKeyError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	refreshKey, err := s.AuthConfig.GetSecretKey(auth.Refresh)
@@ -260,7 +260,7 @@ func (s *authService) Login(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GetSecretKeyError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	accessToken, err := s.TokenProvider.GenerateToken(
@@ -269,7 +269,7 @@ func (s *authService) Login(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GenerateTokenError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	refreshToken, err := s.TokenProvider.GenerateToken(
@@ -278,7 +278,7 @@ func (s *authService) Login(
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Login", logging.GenerateTokenError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	return &models.Cookies{
@@ -300,7 +300,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.GetSecretKeyError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	userToken, err := s.TokenProvider.ValidateToken(tokenStr, refreshSecret)
@@ -308,7 +308,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.ValidateTokenError, err,
 		)...)
-		return nil, "", ErrUnauthorized
+		return nil, "", apperrors.ErrUnauthorized
 	}
 
 	accessSecret, err := s.AuthConfig.GetSecretKey(auth.Access)
@@ -316,7 +316,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.GetSecretKeyError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	accessToken, err := s.TokenProvider.GenerateToken(
@@ -325,7 +325,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "Refresh", logging.GenerateTokenError, err,
 		)...)
-		return nil, "", ErrInternal
+		return nil, "", apperrors.ErrInternal
 	}
 
 	return s.AuthConfig.CreateCookie(
@@ -338,7 +338,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 	input models.ForgotPasswordInput) error {
 	user, err := s.UserRepo.GetUserByEmail(ctx, input.Email)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Info("Forgot password requested for non-existent email",
 				logging.ServiceInfoLogging(ctx,
 					"AuthService", "ForgotPassword", "EMAIL_UNKNOWN",
@@ -348,7 +348,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ForgotPassword", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	// Enqueue first: enqueue failure leaves no partially created state
@@ -357,7 +357,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ForgotPassword", logging.HasherError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	expiresAt := time.Now().Add(15 * time.Minute)
@@ -368,7 +368,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 			"AuthService", "ForgotPassword", logging.AsynqTaskError,
 			err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	info, err := s.Tasks.EnqueueContext(ctx, task,
@@ -378,7 +378,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 			"AuthService", "ForgotPassword",
 			logging.RedisDispatchError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 		"AuthService", "ForgotPassword",
@@ -408,7 +408,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 		)...)
 		DeleteScheduledTask(ctx, s.Tasks, s.Logger,
 			"AuthService", "ForgotPassword", tasks.QueueEmail, info.ID)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -418,16 +418,16 @@ func (s *authService) ResetPassword(ctx context.Context,
 	input models.ResetPasswordInput) error {
 	reset, err := s.PasswordResetRepo.GetByToken(ctx, input.Token)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "ResetPassword", logging.DatabaseNotFoundError,
 				err)...)
-			return ErrInvalidToken
+			return apperrors.ErrInvalidToken
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ResetPassword", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if reset.IsExpired() {
@@ -439,21 +439,21 @@ func (s *authService) ResetPassword(ctx context.Context,
 				logging.DeletePasswordResetTokenError, err,
 			)...)
 		}
-		return ErrExpiredToken
+		return apperrors.ErrExpiredToken
 	}
 
 	user, err := s.UserRepo.GetUserByEmail(ctx, reset.Email)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"AuthService", "ResetPassword", logging.DatabaseNotFoundError,
 				err, zap.String("auth_identity", reset.Email))...)
-			return ErrNotFound
+			return apperrors.ErrNotFound
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ResetPassword", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	hashedPassword, err := s.Hasher.Hash(input.NewPassword)
@@ -461,7 +461,7 @@ func (s *authService) ResetPassword(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ResetPassword", logging.HasherError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	user.Password = hashedPassword
@@ -470,7 +470,7 @@ func (s *authService) ResetPassword(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuthService", "ResetPassword", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.PasswordResetRepo.DeleteTokensByEmail(ctx,

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -104,7 +105,7 @@ func TestGetCountryByID(t *testing.T) {
 		country, err := countryRepo.GetCountryByID(ctx, mockCountry.ID+999)
 
 		assert.Nil(t, country)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -136,7 +137,7 @@ func TestGetCountryByCode(t *testing.T) {
 		country, err := countryRepo.GetCountryByCode(ctx, "ARG")
 
 		assert.Nil(t, country)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -222,7 +223,7 @@ func TestGetCountryDuplicate(t *testing.T) {
 		)
 
 		assert.Nil(t, country)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -234,7 +235,7 @@ func TestGetCountryDuplicate(t *testing.T) {
 		country, err := repo.GetCountryDuplicate(ctx, names, "")
 
 		assert.Nil(t, country)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -322,7 +323,7 @@ func TestUpdateCountry(t *testing.T) {
 
 		err := repo.UpdateCountry(ctx, &countryToUpdate)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -349,13 +350,13 @@ func TestDeleteCountry(t *testing.T) {
 		result, err := repo.GetCountryByCode(ctx, country.Code)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := repo.DeleteCountry(ctx, &models.Country{ID: country.ID + 999})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {

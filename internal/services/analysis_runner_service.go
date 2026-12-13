@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
@@ -90,7 +90,7 @@ func (s *analysisRunnerService) prepareFolders(ctx context.Context,
 				"AnalysisRunnerService", "prepareFolders",
 				logging.CreateFolderError, err,
 			)...)
-			return nil, ErrCreateFolder
+			return nil, apperrors.ErrCreateFolder
 		}
 	}
 
@@ -668,7 +668,7 @@ func (s *analysisRunnerService) persistAssemblyForReuse(ctx context.Context,
 func (s *analysisRunnerService) Run(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisRunnerService", "Run", logging.OrphanTaskSkip,
 			fmt.Errorf("analysis %s no longer exists", analysisID),
@@ -681,7 +681,7 @@ func (s *analysisRunnerService) Run(ctx context.Context,
 			"AnalysisRunnerService", "Run",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if analysis.Status != models.AnalysisStatusPending {
@@ -704,7 +704,7 @@ func (s *analysisRunnerService) Run(ctx context.Context,
 			"AnalysisRunnerService", "Run",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	var results models.AnalysisResults

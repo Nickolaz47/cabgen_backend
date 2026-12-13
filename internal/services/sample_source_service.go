@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -49,7 +49,7 @@ func (s *sampleSourceService) FindAll(ctx context.Context, language string) ([]m
 			"SampleSourceService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.SampleSourceAdminTableResponse, len(sampleSources))
@@ -61,12 +61,12 @@ func (s *sampleSourceService) FindAll(ctx context.Context, language string) ([]m
 
 func (s *sampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "FindByID",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -74,7 +74,7 @@ func (s *sampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*mode
 			"SampleSourceService", "FindByID",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := sampleSource.ToAdminDetailResponse()
@@ -88,7 +88,7 @@ func (s *sampleSourceService) FindByNameOrGroup(ctx context.Context, input, lang
 			"SampleSourceService", "FindByNameOrGroup",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.SampleSourceAdminTableResponse, len(sampleSources))
@@ -106,12 +106,12 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 	}
 
 	existingSampleSource, err := s.Repo.GetSampleSourceDuplicate(ctx, sampleSource.Names, uuid.UUID{})
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingSampleSource != nil {
@@ -119,7 +119,7 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 			"SampleSourceService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateSampleSource(ctx, &sampleSource); err != nil {
@@ -127,7 +127,7 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 			"SampleSourceService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := sampleSource.ToAdminDetailResponse()
@@ -136,12 +136,12 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 
 func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	existingSampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -149,19 +149,19 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 			"SampleSourceService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplySampleSourceUpdate(existingSampleSource, &input)
 
 	if input.Names != nil {
 		duplicate, err := s.Repo.GetSampleSourceDuplicate(ctx, input.Names, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"SampleSourceService", "Update",
 				logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -169,7 +169,7 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 				"SampleSourceService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -178,7 +178,7 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 			"SampleSourceService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := existingSampleSource.ToAdminDetailResponse()
@@ -187,12 +187,12 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 
 func (s *sampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SampleSourceService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -200,7 +200,7 @@ func (s *sampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"SampleSourceService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteSampleSource(ctx, sampleSource); err != nil {
@@ -208,7 +208,7 @@ func (s *sampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"SampleSourceService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

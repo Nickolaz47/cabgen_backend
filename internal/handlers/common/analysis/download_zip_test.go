@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -76,7 +76,7 @@ func TestDownloadZip(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadZipFunc: func(ctx context.Context, id uuid.UUID,
 				userID uuid.UUID) (string, error) {
-				return "", services.ErrZipNotFound
+				return "", apperrors.ErrZipNotFound
 			},
 		}
 
@@ -177,7 +177,7 @@ func TestDownloadZip(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadZipFunc: func(ctx context.Context, id uuid.UUID,
 				userID uuid.UUID) (string, error) {
-				return "", services.ErrNotFound
+				return "", apperrors.ErrNotFound
 			},
 		}
 
@@ -208,7 +208,7 @@ func TestDownloadZip(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadZipFunc: func(ctx context.Context, id uuid.UUID,
 				userID uuid.UUID) (string, error) {
-				return "", services.ErrInternal
+				return "", apperrors.ErrInternal
 			},
 		}
 

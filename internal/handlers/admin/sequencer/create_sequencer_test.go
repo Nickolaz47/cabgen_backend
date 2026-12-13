@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -77,7 +77,7 @@ func TestCreateSequencer(t *testing.T) {
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			CreateFunc: func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
-				return nil, services.ErrConflict
+				return nil, apperrors.ErrConflict
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -100,7 +100,7 @@ func TestCreateSequencer(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			CreateFunc: func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)

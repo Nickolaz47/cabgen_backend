@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -104,7 +104,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.RequestEmailUpdateInput) error {
-				return services.ErrEmailSame
+				return apperrors.ErrEmailSame
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -128,7 +128,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.RequestEmailUpdateInput) error {
-				return services.ErrDuplicateTask
+				return apperrors.ErrDuplicateTask
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -152,7 +152,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.RequestEmailUpdateInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -244,7 +244,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		svc := &mocks.MockUserService{
 			ConfirmEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.ConfirmEmailUpdateInput) error {
-				return services.ErrInvalidEmailUpdateToken
+				return apperrors.ErrInvalidEmailUpdateToken
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -268,7 +268,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 		svc := &mocks.MockUserService{
 			ConfirmEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input models.ConfirmEmailUpdateInput) error {
-				return services.ErrExpiredEmailUpdateToken
+				return apperrors.ErrExpiredEmailUpdateToken
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})

@@ -6,9 +6,9 @@ import (
 	"os"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -100,7 +100,7 @@ func TestGetAnalysisByID(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
 				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -126,7 +126,7 @@ func TestGetAnalysisByID(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
 				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -253,7 +253,7 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
 				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -323,7 +323,7 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
 				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)

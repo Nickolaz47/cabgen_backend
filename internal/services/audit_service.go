@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"go.uber.org/zap"
@@ -47,7 +48,7 @@ func (s *auditService) FindAll(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuditService", "FindAll", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]models.AuditResponse, len(auditLogs))
@@ -64,7 +65,7 @@ func (s *auditService) FindAuditSelectOptions(ctx context.Context) (
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuditService", "FindAuditSelectOptions", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	userOptions := make([]models.SelectOption, len(users))
@@ -95,7 +96,7 @@ func (s *auditService) Create(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuditService", "Create", logging.CreateAuditError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

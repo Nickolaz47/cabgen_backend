@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -436,7 +437,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSamplesFunc: func(ctx context.Context, input string, userID uuid.UUID, limit, offset int) ([]models.Sample, int64, error) {
-				return nil, 0, services.ErrInternal
+				return nil, 0, apperrors.ErrInternal
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{}
@@ -448,7 +449,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		result, err := svc.GetMetrics(ctx)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -572,7 +573,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 		result, err := svc.GetUserMetrics(ctx, userID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -593,7 +594,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 		result, err := svc.GetUserMetrics(ctx, userID)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -127,7 +128,7 @@ func TestGetOriginByID(t *testing.T) {
 		resultOrigin, err := originRepo.GetOriginByID(ctx, uuid.New())
 
 		assert.Empty(t, resultOrigin)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -218,7 +219,7 @@ func TestGetOriginDuplicate(t *testing.T) {
 		origin, err := originRepo.GetOriginDuplicate(ctx, mockOrigin.Names, mockOrigin.ID)
 
 		assert.Nil(t, origin)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
@@ -226,7 +227,7 @@ func TestGetOriginDuplicate(t *testing.T) {
 		origin, err := originRepo.GetOriginDuplicate(ctx, names, uuid.UUID{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, origin)
 	})
 
@@ -322,14 +323,14 @@ func TestDeleteOrigin(t *testing.T) {
 
 		result, err := originRepo.GetOriginByID(ctx, origin.ID)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Empty(t, result)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := originRepo.DeleteOrigin(ctx, &models.Origin{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {

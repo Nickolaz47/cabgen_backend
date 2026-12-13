@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -81,7 +81,7 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 	t.Run("Database error", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
 			FindByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := samplesource.NewAdminSampleSourceHandler(svc)

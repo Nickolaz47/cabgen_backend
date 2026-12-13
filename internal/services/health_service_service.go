@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -55,7 +55,7 @@ func (s *healthServiceService) FindAll(ctx context.Context) (
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "FindAll", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.HealthServiceAdminTableResponse,
@@ -70,18 +70,18 @@ func (s *healthServiceService) FindAll(ctx context.Context) (
 func (s *healthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.HealthServiceAdminTableResponse, error) {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"HealthServiceService", "FindByID", logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "FindByID", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := healthService.ToAdminTableResponse()
@@ -95,7 +95,7 @@ func (s *healthServiceService) FindByName(ctx context.Context, name string) (
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "FindByName", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.HealthServiceAdminTableResponse,
@@ -111,20 +111,20 @@ func (s *healthServiceService) Create(
 	*models.HealthServiceAdminTableResponse, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"HealthServiceService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, ErrInvalidCountryCode
+			return nil, apperrors.ErrInvalidCountryCode
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"HealthServiceService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	healthService := models.HealthService{
@@ -142,11 +142,11 @@ func (s *healthServiceService) Create(
 	existingHealthService, err := s.Repo.GetHealthServiceDuplicate(
 		ctx, healthService.Name, uuid.UUID{},
 	)
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Create", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingHealthService != nil {
@@ -154,14 +154,14 @@ func (s *healthServiceService) Create(
 			"HealthServiceService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateHealthService(ctx, &healthService); err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Create", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := healthService.ToAdminTableResponse()
@@ -172,12 +172,12 @@ func (s *healthServiceService) Update(
 	ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	existingHealthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -185,16 +185,16 @@ func (s *healthServiceService) Update(
 			"HealthServiceService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if input.Name != nil {
 		duplicate, err := s.Repo.GetHealthServiceDuplicate(ctx, *input.Name, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"HealthServiceService", "Update", logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -202,27 +202,27 @@ func (s *healthServiceService) Update(
 				"HealthServiceService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
 	if input.CountryCode != nil {
 		country, err := s.CountryRepo.GetCountryByCode(ctx, *input.CountryCode)
 		if err != nil {
-			if errors.Is(err, repositories.ErrNotFound) {
+			if errors.Is(err, apperrors.ErrNotFound) {
 				s.Logger.Error("Service Error",
 					logging.ServiceLogging(ctx,
 						"HealthServiceService", "Update",
 						logging.ExternalRepositoryNotFoundError, err,
 					)...)
-				return nil, ErrInvalidCountryCode
+				return nil, apperrors.ErrInvalidCountryCode
 			}
 
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"HealthServiceService", "Update",
 				logging.ExternalRepositoryError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		existingHealthService.CountryID = country.ID
@@ -237,7 +237,7 @@ func (s *healthServiceService) Update(
 				"HealthServiceService", "Update",
 				logging.DatabaseError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := existingHealthService.ToAdminTableResponse()
@@ -246,26 +246,26 @@ func (s *healthServiceService) Update(
 
 func (s *healthServiceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Delete", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteHealthService(ctx, healthService); err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"HealthServiceService", "Delete", logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

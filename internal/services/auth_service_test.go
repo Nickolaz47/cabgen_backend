@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -32,10 +32,10 @@ func TestRegister(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				return nil
@@ -81,10 +81,10 @@ func TestRegister(t *testing.T) {
 		var createdUser *models.User
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				createdUser = user
@@ -122,7 +122,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrConflictEmail, err)
+		assert.Equal(t, apperrors.ErrConflictEmail, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -138,7 +138,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrInternal, err)
+		assert.Equal(t, apperrors.ErrInternal, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -146,7 +146,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Username already exists", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, _ uuid.UUID) (*models.User, error) {
 				return &models.User{}, nil
@@ -157,7 +157,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrConflictUsername, err)
+		assert.Equal(t, apperrors.ErrConflictUsername, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -165,7 +165,7 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - ExistsByUsername Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string, _ uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, _ uuid.UUID) (*models.User, error) {
 				return nil, errors.New("database error")
@@ -176,7 +176,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrInternal, err)
+		assert.Equal(t, apperrors.ErrInternal, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -190,7 +190,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, badInput, lang)
 
-		assert.Equal(t, services.ErrEmailMismatch, err)
+		assert.Equal(t, apperrors.ErrEmailMismatch, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -204,7 +204,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, nil, nil, nil, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, badInput, lang)
 
-		assert.Equal(t, services.ErrPasswordMismatch, err)
+		assert.Equal(t, apperrors.ErrPasswordMismatch, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -233,7 +233,7 @@ func TestRegister(t *testing.T) {
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -241,16 +241,16 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - Invalid Country Code", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -260,7 +260,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, nil, mockLogger)
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrInvalidCountryCode, err)
+		assert.Equal(t, apperrors.ErrInvalidCountryCode, err)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -268,10 +268,10 @@ func TestRegister(t *testing.T) {
 	t.Run("Error - GetCountryByCode Internal", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByUsernameFunc: func(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByEmailFunc: func(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -288,7 +288,7 @@ func TestRegister(t *testing.T) {
 		result, err := svc.Register(ctx, input, lang)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -313,7 +313,7 @@ func TestRegister(t *testing.T) {
 		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 		_, err := svc.Register(ctx, input, lang)
 
-		assert.Equal(t, services.ErrInternal, err)
+		assert.Equal(t, apperrors.ErrInternal, err)
 		assert.True(t, enqueuer.DeleteCalled)
 		assert.Equal(t, tasks.QueueEmail, enqueuer.DeleteQueue)
 		assert.Equal(t, 1, logs.Len())
@@ -324,11 +324,11 @@ func TestRegister(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			ExistsByEmailFunc: func(ctx context.Context, email *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			ExistsByUsernameFunc: func(ctx context.Context, username *string,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 			CreateUserFunc: func(ctx context.Context, user *models.User) error {
 				created = true
@@ -358,7 +358,7 @@ func TestRegister(t *testing.T) {
 
 		result, err := svc.Register(ctx, input, lang)
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.False(t, created, "user must not be created when enqueue fails")
 		assert.False(t, failingEnqueuer.DeleteCalled)
@@ -397,7 +397,7 @@ func TestLogin(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByUsernameFunc: func(ctx context.Context,
 				username string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -409,7 +409,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCredentials)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCredentials)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -430,7 +430,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -453,7 +453,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrDisabledUser)
+		assert.ErrorIs(t, err, apperrors.ErrDisabledUser)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -478,7 +478,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCredentials)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCredentials)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 
@@ -513,7 +513,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -539,7 +539,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -570,7 +570,7 @@ func TestLogin(t *testing.T) {
 		result, _, err := svc.Login(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -615,7 +615,7 @@ func TestRefresh(t *testing.T) {
 		result, _, err := svc.Refresh(ctx, tokenStr)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -637,7 +637,7 @@ func TestRefresh(t *testing.T) {
 		result, _, err := svc.Refresh(ctx, tokenStr)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -689,7 +689,7 @@ func TestForgotPassword(t *testing.T) {
 	t.Run("Success - User Not Found", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
@@ -713,7 +713,7 @@ func TestForgotPassword(t *testing.T) {
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -770,7 +770,7 @@ func TestForgotPassword(t *testing.T) {
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.True(t, enqueuer.DeleteCalled)
 		assert.Equal(t, "task-123", enqueuer.DeleteWith)
 		assert.Equal(t, 1, logs.Len())
@@ -803,7 +803,7 @@ func TestForgotPassword(t *testing.T) {
 		err := svc.ForgotPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.False(t, tokenCreated,
 			"token must not be created when enqueue fails")
 		assert.False(t, enqueuer.DeleteCalled)
@@ -866,7 +866,7 @@ func TestResetPassword(t *testing.T) {
 	t.Run("Error - Token Not Found", func(t *testing.T) {
 		resetRepo := &mocks.MockPasswordResetRepository{
 			GetByTokenFunc: func(ctx context.Context, token string) (*models.PasswordReset, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -875,7 +875,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidToken)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidToken)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -891,7 +891,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -913,7 +913,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrExpiredToken)
+		assert.ErrorIs(t, err, apperrors.ErrExpiredToken)
 		assert.Equal(t, 0, logs.Len())
 	})
 
@@ -925,7 +925,7 @@ func TestResetPassword(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUserByEmailFunc: func(ctx context.Context, email string) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
@@ -934,7 +934,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -955,7 +955,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -981,7 +981,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1010,7 +1010,7 @@ func TestResetPassword(t *testing.T) {
 		err := svc.ResetPassword(ctx, input)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 }

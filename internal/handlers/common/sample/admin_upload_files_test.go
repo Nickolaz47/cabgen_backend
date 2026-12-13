@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -138,7 +138,7 @@ func TestAdminUploadFiles(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			GetSampleForUploadFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Sample, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -168,7 +168,7 @@ func TestAdminUploadFiles(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			GetSampleForUploadFunc: func(_ context.Context,
 				_ uuid.UUID) (*models.Sample, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -233,7 +233,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -269,7 +269,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -296,7 +296,7 @@ func TestAdminUploadFiles(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrNotFound
+				return apperrors.ErrNotFound
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -336,7 +336,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrMissingFastq1
+				return apperrors.ErrMissingFastq1
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -379,7 +379,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrMissingFastq2
+				return apperrors.ErrMissingFastq2
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -422,7 +422,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrMissingFiles
+				return apperrors.ErrMissingFiles
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -462,7 +462,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			PrepareSampleFolderFunc: func(_ context.Context, userID,
 				sampleID uuid.UUID) (
 				string, error) {
-				return dir, services.ErrInternal
+				return dir, apperrors.ErrInternal
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -506,7 +506,7 @@ func TestAdminUploadFiles(t *testing.T) {
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
 				userID uuid.UUID, input models.SampleAttachmentInput) error {
-				return services.ErrInternal
+				return apperrors.ErrInternal
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})

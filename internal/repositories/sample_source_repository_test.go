@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -159,7 +160,7 @@ func TestGetSampleSourceByID(t *testing.T) {
 		result, err := repo.GetSampleSourceByID(ctx, uuid.New())
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -260,7 +261,7 @@ func TestGetSampleSourceDuplicate(t *testing.T) {
 		)
 
 		assert.Nil(t, sampleSource)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -274,7 +275,7 @@ func TestGetSampleSourceDuplicate(t *testing.T) {
 		)
 
 		assert.Nil(t, sampleSource)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("DB Error", func(t *testing.T) {
@@ -363,7 +364,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 		err := repo.UpdateSampleSource(ctx, &sampleSourceToUpdate)
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {
@@ -396,13 +397,13 @@ func TestDeleteSampleSource(t *testing.T) {
 		result, err := repo.GetSampleSourceByID(ctx, sampleSource.ID)
 
 		assert.Nil(t, result)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - Record not found", func(t *testing.T) {
 		err := repo.DeleteSampleSource(ctx, &models.SampleSource{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error - DB error", func(t *testing.T) {

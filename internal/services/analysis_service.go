@@ -6,29 +6,15 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 )
-
-const MaxAnalysesPerSample = 2
-
-// AnalysisBatchSampleError carries the sample that caused a batch creation
-// failure, while keeping errors.Is compatible with the original sentinel.
-type AnalysisBatchSampleError struct {
-	SampleID   uuid.UUID
-	SampleName string
-	Err        error
-}
-
-func (e *AnalysisBatchSampleError) Error() string { return e.Err.Error() }
-
-func (e *AnalysisBatchSampleError) Unwrap() error { return e.Err }
 
 type AnalysisRepository interface {
 	GetAnalyses(ctx context.Context, userID uuid.UUID,
@@ -132,7 +118,7 @@ func sampleDisplayName(sample *models.Sample) string {
 
 func wrapBatchSampleError(err error, sampleID uuid.UUID,
 	sample *models.Sample) error {
-	return &AnalysisBatchSampleError{
+	return &apperrors.AnalysisBatchSampleError{
 		SampleID:   sampleID,
 		SampleName: sampleDisplayName(sample),
 		Err:        err,
@@ -144,20 +130,20 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 	*models.Analysis, *models.Sample, *models.User, error) {
 	sample, err := s.SampleRepo.GetSampleByID(ctx, sampleID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, nil, nil, ErrSampleNotFound
+			return nil, nil, nil, apperrors.ErrSampleNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AnalysisService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, nil, nil, ErrInternal
+		return nil, nil, nil, apperrors.ErrInternal
 	}
 
 	if sample.Fastq1 == nil && sample.Fastq2 == nil &&
@@ -165,9 +151,9 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AnalysisService", "Create",
-				logging.MissingFileError, ErrMissingFiles,
+				logging.MissingFileError, apperrors.ErrMissingFiles,
 			)...)
-		return nil, sample, nil, ErrMissingFiles
+		return nil, sample, nil, apperrors.ErrMissingFiles
 	}
 
 	switch analysisType {
@@ -176,17 +162,17 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",
-					logging.MissingFileError, ErrMissingFastq1,
+					logging.MissingFileError, apperrors.ErrMissingFastq1,
 				)...)
-			return nil, sample, nil, ErrMissingFastq1
+			return nil, sample, nil, apperrors.ErrMissingFastq1
 		}
 		if sample.Fastq2 == nil {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",
-					logging.MissingFileError, ErrMissingFastq2,
+					logging.MissingFileError, apperrors.ErrMissingFastq2,
 				)...)
-			return nil, sample, nil, ErrMissingFastq2
+			return nil, sample, nil, apperrors.ErrMissingFastq2
 		}
 	case models.AnalysisTypeGenome:
 		if (sample.Fastq1 == nil || sample.Fastq2 == nil) &&
@@ -194,28 +180,28 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",
-					logging.MissingFileError, ErrMissingFiles,
+					logging.MissingFileError, apperrors.ErrMissingFiles,
 				)...)
-			return nil, sample, nil, ErrMissingFiles
+			return nil, sample, nil, apperrors.ErrMissingFiles
 		}
 	}
 
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error",
 				logging.ServiceLogging(ctx,
 					"AnalysisService", "Create",
 					logging.ExternalRepositoryNotFoundError, err,
 				)...)
-			return nil, sample, nil, ErrUserNotFound
+			return nil, sample, nil, apperrors.ErrUserNotFound
 		}
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
 				"AnalysisService", "Create",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, sample, nil, ErrInternal
+		return nil, sample, nil, apperrors.ErrInternal
 	}
 
 	analysisToCreate := models.Analysis{
@@ -231,15 +217,15 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 			"AnalysisService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, sample, nil, ErrInternal
+		return nil, sample, nil, apperrors.ErrInternal
 	}
 
-	if count >= MaxAnalysesPerSample {
+	if count >= apperrors.MaxAnalysesPerSample {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "Create",
-			logging.AnalysisSampleLimitError, ErrAnalysisSampleLimit,
+			logging.AnalysisSampleLimitError, apperrors.ErrAnalysisSampleLimit,
 		)...)
-		return nil, sample, nil, ErrAnalysisSampleLimit
+		return nil, sample, nil, apperrors.ErrAnalysisSampleLimit
 	}
 
 	id, err := uuid.NewV7()
@@ -247,7 +233,7 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "Create", logging.GenerateIDError, err,
 		)...)
-		return nil, sample, nil, ErrInternal
+		return nil, sample, nil, apperrors.ErrInternal
 	}
 	analysisToCreate.ID = id
 
@@ -264,7 +250,7 @@ func (s *analysisService) FindAll(ctx context.Context, userID uuid.UUID,
 			"AnalysisService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, 0, ErrInternal
+		return nil, 0, apperrors.ErrInternal
 	}
 
 	responses := make([]models.AnalysisResponse, len(analyses))
@@ -281,9 +267,9 @@ func (s *analysisService) FindManyByIDs(ctx context.Context,
 	if len(analysisIDs) > models.AnalysesByBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "FindManyByIDs",
-			logging.ExceededDownloadLimitError, ErrExceededDownloadLimit,
+			logging.ExceededDownloadLimitError, apperrors.ErrExceededDownloadLimit,
 		)...)
-		return nil, ErrExceededDownloadLimit
+		return nil, apperrors.ErrExceededDownloadLimit
 	}
 
 	if len(analysisIDs) == 0 {
@@ -296,7 +282,7 @@ func (s *analysisService) FindManyByIDs(ctx context.Context,
 			"AnalysisService", "FindManyByIDs",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	var responses []models.AnalysisResponse
@@ -310,19 +296,19 @@ func (s *analysisService) FindByID(ctx context.Context, analysisID,
 	userID uuid.UUID, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "FindByID", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "FindByID",
 			logging.DatabaseError, err, zap.String("analysis_id", analysisID.String()))...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != analysis.UserID {
@@ -330,7 +316,7 @@ func (s *analysisService) FindByID(ctx context.Context, analysisID,
 			"AnalysisService", "FindByID", logging.Unauthorized, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return nil, ErrUnauthorized
+		return nil, apperrors.ErrUnauthorized
 	}
 
 	response := analysis.ToResponse(language)
@@ -352,7 +338,7 @@ func (s *analysisService) Create(ctx context.Context,
 			"AnalysisService", "Create", logging.AsynqTaskError,
 			err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	info, err := s.Tasks.EnqueueContext(ctx, task,
@@ -362,7 +348,7 @@ func (s *analysisService) Create(ctx context.Context,
 			"AnalysisService", "Create",
 			logging.RedisDispatchError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 		"AnalysisService", "Create",
@@ -380,7 +366,7 @@ func (s *analysisService) Create(ctx context.Context,
 			)...)
 		DeleteScheduledTask(ctx, s.Tasks, s.Logger,
 			"AnalysisService", "Create", tasks.QueueAnalysis, info.ID)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	analysis.Sample = *sample
@@ -396,9 +382,9 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 	if len(input.SampleIDs) > models.MaxAnalysesCreateBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "CreateBatch",
-			logging.ExceededAnalysisBatchError, ErrExceededAnalysisBatch,
+			logging.ExceededAnalysisBatchError, apperrors.ErrExceededAnalysisBatch,
 		)...)
-		return nil, ErrExceededAnalysisBatch
+		return nil, apperrors.ErrExceededAnalysisBatch
 	}
 
 	seenSampleIDs := make(map[uuid.UUID]struct{}, len(input.SampleIDs))
@@ -406,10 +392,10 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 		if _, exists := seenSampleIDs[sampleID]; exists {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"AnalysisService", "CreateBatch",
-				logging.AnalysisRunError, ErrDuplicateSample,
+				logging.AnalysisRunError, apperrors.ErrDuplicateSample,
 				zap.String("sample_id", sampleID.String()),
 			)...)
-			return nil, wrapBatchSampleError(ErrDuplicateSample, sampleID,
+			return nil, wrapBatchSampleError(apperrors.ErrDuplicateSample, sampleID,
 				nil)
 		}
 		seenSampleIDs[sampleID] = struct{}{}
@@ -440,7 +426,7 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 				zap.String("analysis_id", analysesToCreate[i].ID.String()),
 			)...)
 			s.rollbackScheduledTasks(ctx, scheduled)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		info, err := s.Tasks.EnqueueContext(ctx, task,
@@ -452,7 +438,7 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 				zap.String("analysis_id", analysesToCreate[i].ID.String()),
 			)...)
 			s.rollbackScheduledTasks(ctx, scheduled)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 			"AnalysisService", "CreateBatch",
@@ -472,7 +458,7 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 				logging.DatabaseError, err,
 			)...)
 		s.rollbackScheduledTasks(ctx, scheduled)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]models.AnalysisResponse, len(analysesToCreate))
@@ -489,12 +475,12 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 	input models.AdminAnalysisUpdateInput, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "Update", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -502,12 +488,12 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 			"AnalysisService", "Update", logging.DatabaseError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if input.Status != nil &&
 		!analysis.Status.CanTransitionTo(*input.Status) {
-		return nil, ErrInvalidStatusTransition
+		return nil, apperrors.ErrInvalidStatusTransition
 	}
 
 	validations.ApplyAnalysisUpdate(analysis, &input)
@@ -523,7 +509,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 				err,
 				zap.String("analysis_id", analysisID.String()),
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		info, err = s.Tasks.EnqueueContext(ctx, task,
@@ -534,7 +520,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 				logging.RedisDispatchError, err,
 				zap.String("analysis_id", analysisID.String()),
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 			"AnalysisService", "Update",
@@ -552,7 +538,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 				err,
 				zap.String("analysis_id", analysisID.String()),
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		info, err = s.Tasks.EnqueueContext(ctx, task,
@@ -563,7 +549,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 				logging.RedisDispatchError, err,
 				zap.String("analysis_id", analysisID.String()),
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 		s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 			"AnalysisService", "Update",
@@ -586,7 +572,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 			DeleteScheduledTask(ctx, s.Tasks, s.Logger,
 				"AnalysisService", "Update", queue, info.ID)
 		}
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	// Cancel the previously scheduled run only after the new status is
@@ -611,12 +597,12 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 func (s *analysisService) Delete(ctx context.Context,
 	analysisID, userID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "Delete", logging.DatabaseNotFoundError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -624,7 +610,7 @@ func (s *analysisService) Delete(ctx context.Context,
 			"AnalysisService", "Delete", logging.DatabaseError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != analysis.UserID {
@@ -632,7 +618,7 @@ func (s *analysisService) Delete(ctx context.Context,
 			"AnalysisService", "Delete", logging.Unauthorized, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return ErrUnauthorized
+		return apperrors.ErrUnauthorized
 	}
 
 	if analysis.Status == models.AnalysisStatusRunning {
@@ -640,7 +626,7 @@ func (s *analysisService) Delete(ctx context.Context,
 			"AnalysisService", "Delete", logging.DatabaseError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return ErrDeleteRunningAnalysis
+		return apperrors.ErrDeleteRunningAnalysis
 	}
 
 	if err := s.Repo.DeleteAnalysis(ctx, analysis); err != nil {
@@ -648,7 +634,7 @@ func (s *analysisService) Delete(ctx context.Context,
 			"AnalysisService", "Delete", logging.DatabaseError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	uploadDir := s.getAnalysisFolderPath(analysis.UserID, analysis.SampleID,
@@ -666,13 +652,13 @@ func (s *analysisService) Delete(ctx context.Context,
 func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 	userID uuid.UUID) (string, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadZip", logging.DatabaseNotFoundError,
 			err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return "", ErrNotFound
+		return "", apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -680,7 +666,7 @@ func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 			"AnalysisService", "DownloadZip", logging.DatabaseError, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return "", ErrInternal
+		return "", apperrors.ErrInternal
 	}
 
 	if userID != uuid.Nil && userID != analysis.UserID {
@@ -688,7 +674,7 @@ func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 			"AnalysisService", "DownloadZip", logging.Unauthorized, err,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return "", ErrUnauthorized
+		return "", apperrors.ErrUnauthorized
 	}
 
 	zipPath := ""
@@ -700,19 +686,19 @@ func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 	if zipPath == "" {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadZip", logging.MissingFileError,
-			ErrZipNotFound,
+			apperrors.ErrZipNotFound,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return "", ErrZipNotFound
+		return "", apperrors.ErrZipNotFound
 	}
 
 	if _, err := os.Stat(zipPath); err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadZip", logging.MissingFileError,
-			ErrZipNotFound,
+			apperrors.ErrZipNotFound,
 			zap.String("analysis_id", analysisID.String()),
 		)...)
-		return "", ErrZipNotFound
+		return "", apperrors.ErrZipNotFound
 	}
 
 	return zipPath, nil
@@ -724,9 +710,9 @@ func (s *analysisService) DownloadBatchTSV(ctx context.Context,
 	if len(analysisIDs) > models.AnalysesByBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadBatchTSV",
-			logging.ExceededDownloadLimitError, ErrExceededDownloadLimit,
+			logging.ExceededDownloadLimitError, apperrors.ErrExceededDownloadLimit,
 		)...)
-		return nil, ErrExceededDownloadLimit
+		return nil, apperrors.ErrExceededDownloadLimit
 	}
 
 	if len(analysisIDs) == 0 {
@@ -739,16 +725,16 @@ func (s *analysisService) DownloadBatchTSV(ctx context.Context,
 			"AnalysisService", "DownloadBatchTSV",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	for _, a := range analyses {
 		if a.Type == models.AnalysisTypeFastQC {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"AnalysisService", "DownloadBatchTSV",
-				logging.ExceededDownloadLimitError, ErrFastQCDownload,
+				logging.ExceededDownloadLimitError, apperrors.ErrFastQCDownload,
 			)...)
-			return nil, ErrFastQCDownload
+			return nil, apperrors.ErrFastQCDownload
 		}
 	}
 
@@ -767,15 +753,15 @@ func (s *analysisService) DownloadDashboardTSV(ctx context.Context) (
 			"AnalysisService", "DownloadDashboardTSV",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if len(analyses) == 0 {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadDashboardTSV",
-			logging.DatabaseNotFoundError, ErrNoDashboardData,
+			logging.DatabaseNotFoundError, apperrors.ErrNoDashboardData,
 		)...)
-		return nil, ErrNoDashboardData
+		return nil, apperrors.ErrNoDashboardData
 	}
 
 	return analyses, nil

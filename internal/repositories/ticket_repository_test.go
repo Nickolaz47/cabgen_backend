@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -274,7 +275,7 @@ func TestGetTicketByID(t *testing.T) {
 
 		result, err := ticketRepo.GetTicketByID(ctx, uuid.New())
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 	})
 
@@ -432,7 +433,7 @@ func TestUpdateTicket(t *testing.T) {
 			Language: "en",
 		})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -472,7 +473,7 @@ func TestDeleteTicket(t *testing.T) {
 		assert.NoError(t, err)
 
 		result, err := ticketRepo.GetTicketByID(ctx, ticket.ID)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 	})
 
@@ -482,7 +483,7 @@ func TestDeleteTicket(t *testing.T) {
 
 		err := ticketRepo.DeleteTicket(ctx, &models.Ticket{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {

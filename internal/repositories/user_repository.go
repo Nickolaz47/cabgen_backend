@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
@@ -145,7 +146,7 @@ func (r *UserRepository) GetUserByEmail(ctx context.Context,
 func (r *UserRepository) ExistsByEmail(
 	ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 	if email == nil {
-		return nil, ErrInvalidValue
+		return nil, apperrors.ErrInvalidValue
 	}
 
 	queries := r.DB.Queries()
@@ -169,7 +170,7 @@ func (r *UserRepository) ExistsByEmail(
 func (r *UserRepository) ExistsByUsername(
 	ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
 	if username == nil {
-		return nil, ErrInvalidValue
+		return nil, apperrors.ErrInvalidValue
 	}
 
 	queries := r.DB.Queries()

@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -50,7 +50,7 @@ func (s *sequencerService) FindAll(ctx context.Context) ([]models.SequencerAdmin
 			"SequencerService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.SequencerAdminTableResponse, len(sequencers))
@@ -65,12 +65,12 @@ func (s *sequencerService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID) (*models.SequencerAdminTableResponse, error) {
 	sequencer, err := s.Repo.GetSequencerByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SequencerService", "FindByID",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -78,7 +78,7 @@ func (s *sequencerService) FindByID(
 			"SequencerService", "FindByID",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := sequencer.ToAdminTableResponse()
@@ -94,7 +94,7 @@ func (s *sequencerService) FindByBrandOrModel(
 			"SequencerService", "FindByBrandOrModel",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.SequencerAdminTableResponse, len(sequencers))
@@ -115,12 +115,12 @@ func (s *sequencerService) Create(
 	}
 
 	existingSequencer, err := s.Repo.GetSequencerDuplicate(ctx, sequencer.Model, uuid.UUID{})
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SequencerService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingSequencer != nil {
@@ -128,7 +128,7 @@ func (s *sequencerService) Create(
 			"SequencerService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateSequencer(ctx, &sequencer); err != nil {
@@ -136,7 +136,7 @@ func (s *sequencerService) Create(
 			"SequencerService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := sequencer.ToAdminTableResponse()
@@ -148,12 +148,12 @@ func (s *sequencerService) Update(
 	ID uuid.UUID,
 	input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
 	existingSequencer, err := s.Repo.GetSequencerByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SequencerService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -161,19 +161,19 @@ func (s *sequencerService) Update(
 			"SequencerService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplySequencerUpdate(existingSequencer, &input)
 
 	if input.Model != nil {
 		duplicate, err := s.Repo.GetSequencerDuplicate(ctx, *input.Model, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"SequencerService", "Update",
 				logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -181,7 +181,7 @@ func (s *sequencerService) Update(
 				"SequencerService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -190,7 +190,7 @@ func (s *sequencerService) Update(
 			"SequencerService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := existingSequencer.ToAdminTableResponse()
@@ -199,12 +199,12 @@ func (s *sequencerService) Update(
 
 func (s *sequencerService) Delete(ctx context.Context, ID uuid.UUID) error {
 	sequencer, err := s.Repo.GetSequencerByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"SequencerService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -212,7 +212,7 @@ func (s *sequencerService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"SequencerService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteSequencer(ctx, sequencer); err != nil {
@@ -220,7 +220,7 @@ func (s *sequencerService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"SequencerService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

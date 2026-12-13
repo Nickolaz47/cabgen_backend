@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
@@ -62,7 +62,7 @@ func (s *ticketService) FindAll(ctx context.Context, filter models.TicketFilter)
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "FindAll", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]models.TicketResponse, len(tickets))
@@ -77,19 +77,19 @@ func (s *ticketService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "FindByID", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ID.String()),
 			)...)
-			return nil, ErrNotFound
+			return nil, apperrors.ErrNotFound
 		}
 
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "FindByID", logging.DatabaseError, err,
 			zap.String("ticket_id", ID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := ticket.ToResponse()
@@ -114,7 +114,7 @@ func (s *ticketService) Create(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Create", logging.GenerateIDError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	ticket.ID = id
 
@@ -123,7 +123,7 @@ func (s *ticketService) Create(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Create", logging.AsynqTaskError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	info, err := s.AsynqClient.EnqueueContext(ctx, task,
@@ -132,7 +132,7 @@ func (s *ticketService) Create(ctx context.Context,
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Create", logging.RedisDispatchError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 		"TicketService", "Create", logging.TaskEnqueuedSuccess,
@@ -146,7 +146,7 @@ func (s *ticketService) Create(ctx context.Context,
 		)...)
 		DeleteScheduledTask(ctx, s.AsynqClient, s.Logger,
 			"TicketService", "Create", tasks.QueueEmail, info.ID)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := ticket.ToResponse()
@@ -157,18 +157,18 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 	adminID uuid.UUID) (*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Assign", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),
 			)...)
-			return nil, ErrNotFound
+			return nil, apperrors.ErrNotFound
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Assign", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if ticket.Status != models.TicketStatusOpen {
@@ -176,7 +176,7 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 			"TicketService", "Assign", logging.TicketStatusError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrTicketIsNotOpen
+		return nil, apperrors.ErrTicketIsNotOpen
 	}
 
 	ticket.AdminID = &adminID
@@ -187,7 +187,7 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 			"TicketService", "Assign", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	updatedTicket, err := s.Repo.GetTicketByID(ctx, ticket.ID)
@@ -196,7 +196,7 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 			"TicketService", "Assign", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := updatedTicket.ToResponse()
@@ -207,25 +207,25 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Resolve", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),
 			)...)
-			return nil, ErrNotFound
+			return nil, apperrors.ErrNotFound
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Resolve", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if ticket.Status == models.TicketStatusResolved {
 		s.Logger.Warn("Business Rule Violation", logging.ServiceLogging(ctx,
 			"TicketService", "Resolve", logging.TicketStatusError,
-			ErrTicketAlreadyResolvedStatus)...)
-		return nil, ErrTicketAlreadyResolvedStatus
+			apperrors.ErrTicketAlreadyResolvedStatus)...)
+		return nil, apperrors.ErrTicketAlreadyResolvedStatus
 	}
 
 	ticket.Status = models.TicketStatusResolved
@@ -236,7 +236,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 			"TicketService", "Resolve", logging.AsynqTaskError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	info, err := s.AsynqClient.EnqueueContext(ctx, task,
@@ -246,7 +246,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 			"TicketService", "Resolve", logging.RedisDispatchError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 	s.Logger.Info("Redis Task Info", logging.ServiceInfoLogging(ctx,
 		"TicketService", "Resolve", logging.TaskEnqueuedSuccess,
@@ -262,7 +262,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 		)...)
 		DeleteScheduledTask(ctx, s.AsynqClient, s.Logger,
 			"TicketService", "Resolve", tasks.QueueEmail, info.ID)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	response := ticket.ToResponse()
@@ -272,18 +272,18 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 func (s *ticketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 				"TicketService", "Delete", logging.DatabaseNotFoundError, err,
 				zap.String("ticket_id", ticketID.String()),
 			)...)
-			return ErrNotFound
+			return apperrors.ErrNotFound
 		}
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Delete", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if ticket.Status == models.TicketStatusInProgress {
@@ -292,7 +292,7 @@ func (s *ticketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
 			"TicketService", "Delete", logging.DeleteActiveTicketError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return ErrDeleteActiveTicket
+		return apperrors.ErrDeleteActiveTicket
 	}
 
 	if err := s.Repo.DeleteTicket(ctx, ticket); err != nil {
@@ -300,7 +300,7 @@ func (s *ticketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
 			"TicketService", "Delete", logging.DatabaseError, err,
 			zap.String("ticket_id", ticketID.String()),
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

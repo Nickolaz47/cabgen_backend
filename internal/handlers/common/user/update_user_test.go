@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -139,7 +139,7 @@ func TestUpdateUser(t *testing.T) {
 				input models.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
-				return nil, services.ErrConflictUsername
+				return nil, apperrors.ErrConflictUsername
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -175,7 +175,7 @@ func TestUpdateUser(t *testing.T) {
 				input models.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
-				return nil, services.ErrInvalidCountryCode
+				return nil, apperrors.ErrInvalidCountryCode
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -208,7 +208,7 @@ func TestUpdateUser(t *testing.T) {
 				input models.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
-				return nil, services.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -239,7 +239,7 @@ func TestUpdateUser(t *testing.T) {
 				input models.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})

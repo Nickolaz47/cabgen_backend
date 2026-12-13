@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	authHandler "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -98,7 +98,7 @@ func TestRefresh(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RefreshFunc: func(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
-				return nil, "", services.ErrUnauthorized
+				return nil, "", apperrors.ErrUnauthorized
 			},
 		}
 		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})
@@ -124,7 +124,7 @@ func TestRefresh(t *testing.T) {
 
 		svc := &mocks.MockAuthService{
 			RefreshFunc: func(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
-				return nil, "", services.ErrInternal
+				return nil, "", apperrors.ErrInternal
 			},
 		}
 		handler := authHandler.NewAuthHandler(svc, authHandler.Config{})

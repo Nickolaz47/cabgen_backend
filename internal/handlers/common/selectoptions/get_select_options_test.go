@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/selectoptions"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -70,7 +70,7 @@ func TestGetEnumSelects(t *testing.T) {
 		svc := &mocks.MockSelectOptionsService{
 			FindAllEnumSelectsFunc: func(ctx context.Context, language string) (
 				*models.EnumSelectsResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := selectoptions.NewSelectOptionsHandler(svc)
@@ -131,7 +131,7 @@ func TestGetFormSelects(t *testing.T) {
 		svc := &mocks.MockSelectOptionsService{
 			FindAllFormSelectsFunc: func(ctx context.Context, language string) (
 				*models.FormSelectsResponse, error) {
-				return nil, services.ErrInternal
+				return nil, apperrors.ErrInternal
 			},
 		}
 		handler := selectoptions.NewSelectOptionsHandler(svc)

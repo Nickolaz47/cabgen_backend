@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -131,7 +131,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
 				[]models.SampleCreateInput, error) {
-				return nil, &services.TableHeadersError{
+				return nil, &apperrors.TableHeadersError{
 					Invalid: []string{"city", "foo"}}
 			},
 		}
@@ -156,7 +156,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
 				[]models.SampleCreateInput, error) {
-				return nil, &services.TableValueError{
+				return nil, &apperrors.TableValueError{
 					Row: 2, Col: "city"}
 			},
 		}
@@ -181,7 +181,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
 				[]models.SampleCreateInput, error) {
-				return nil, services.ErrEmptyTable
+				return nil, apperrors.ErrEmptyTable
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
@@ -205,7 +205,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
 				[]models.SampleCreateInput, error) {
-				return nil, services.ErrInvalidTable
+				return nil, apperrors.ErrInvalidTable
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{}, tmpl, sample.Config{})
@@ -279,7 +279,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateManyFunc: func(ctx context.Context,
 				inputs []models.SampleCreateDTO) (int, error) {
-				return 0, services.ErrSampleSourceNotFound
+				return 0, apperrors.ErrSampleSourceNotFound
 			},
 		}
 		tmpl := &mocks.MockTemplateService{
@@ -409,7 +409,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
 				[]models.SampleCreateInput, error) {
-				return nil, services.ErrTooManyRows
+				return nil, apperrors.ErrTooManyRows
 			},
 		}
 		handler := sample.NewSampleHandler(&mocks.MockSampleService{},

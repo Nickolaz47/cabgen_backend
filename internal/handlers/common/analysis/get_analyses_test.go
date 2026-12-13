@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -75,7 +75,7 @@ func TestGetAnalyses(t *testing.T) {
 			FindAllFunc: func(ctx context.Context,
 				userID uuid.UUID, filter models.AnalysisFilter, offset int,
 				language string) ([]models.AnalysisResponse, int, error) {
-				return nil, 0, services.ErrInternal
+				return nil, 0, apperrors.ErrInternal
 			},
 		}
 

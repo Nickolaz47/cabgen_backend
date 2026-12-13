@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -45,7 +46,7 @@ func createAdminUser(ctx context.Context, database db.Database,
 	countryRepo := repositories.NewCountryRepo(database)
 	country, err := countryRepo.GetCountryByCode(ctx, "BRA")
 	if err != nil {
-		if errors.Is(err, repositories.ErrNotFound) {
+		if errors.Is(err, apperrors.ErrNotFound) {
 			return errors.New("BRA country not found, did you run the country seed?")
 		}
 		return fmt.Errorf("cannot fetch country BRA: %w", err)

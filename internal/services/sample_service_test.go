@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"errors"
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -72,7 +72,7 @@ func TestSampleFindAll(t *testing.T) {
 		result, _, err := svc.FindAll(context.Background(), "", uuid.Nil, 0, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Empty(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -105,7 +105,7 @@ func TestSampleFindByID(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -117,7 +117,7 @@ func TestSampleFindByID(t *testing.T) {
 			uuid.Nil, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 
@@ -148,7 +148,7 @@ func TestSampleFindByID(t *testing.T) {
 			uuid.New(), "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -169,7 +169,7 @@ func TestSampleFindByID(t *testing.T) {
 			uuid.Nil, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -272,7 +272,7 @@ func TestSampleCreate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -283,7 +283,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -304,7 +304,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -315,7 +315,7 @@ func TestSampleCreate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -326,7 +326,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUserNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -348,7 +348,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -359,7 +359,7 @@ func TestSampleCreate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -370,7 +370,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrOriginNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrOriginNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -392,7 +392,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -403,7 +403,7 @@ func TestSampleCreate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -414,7 +414,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSampleSourceNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSampleSourceNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -436,7 +436,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -447,7 +447,7 @@ func TestSampleCreate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -459,7 +459,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMicroorganismNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrMicroorganismNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -482,7 +482,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -494,7 +494,7 @@ func TestSampleCreate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -506,7 +506,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSequencerNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSequencerNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -530,7 +530,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -542,7 +542,7 @@ func TestSampleCreate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -554,7 +554,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrLaboratoryNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrLaboratoryNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -578,7 +578,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -590,7 +590,7 @@ func TestSampleCreate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -602,7 +602,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrHealthServiceNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrHealthServiceNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -626,7 +626,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -649,7 +649,7 @@ func TestSampleCreate(t *testing.T) {
 		result, err := svc.Create(context.Background(), input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -713,7 +713,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -725,7 +725,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -745,7 +745,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -763,7 +763,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFiles)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
 	})
 
 	t.Run("Error - Missing Fastq2", func(t *testing.T) {
@@ -780,7 +780,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{Fastq1: &fastq1})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFastq2)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFastq2)
 	})
 
 	t.Run("Error - Missing Fastq1", func(t *testing.T) {
@@ -797,7 +797,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{Fastq2: &fastq2})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMissingFastq1)
+		assert.ErrorIs(t, err, apperrors.ErrMissingFastq1)
 	})
 
 	t.Run("Error - DB Internal", func(t *testing.T) {
@@ -820,7 +820,7 @@ func TestSampleAttachFiles(t *testing.T) {
 			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -919,7 +919,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
 			models.SampleAttachmentInput{Fastq1: &same, Fastq2: &same})
 
-		assert.ErrorIs(t, err, services.ErrDuplicateFastqFiles)
+		assert.ErrorIs(t, err, apperrors.ErrDuplicateFastqFiles)
 	})
 
 	t.Run("Success - Cleanup keeps reused filename and removes old replaced file", func(t *testing.T) {
@@ -986,7 +986,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -997,7 +997,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		result, err := svc.GetSampleForUpload(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 0, logs.Len())
 	})
@@ -1017,7 +1017,7 @@ func TestGetSampleForUpload(t *testing.T) {
 		result, err := svc.GetSampleForUpload(context.Background(), uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1113,7 +1113,7 @@ func TestSampleUpdate(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1125,7 +1125,7 @@ func TestSampleUpdate(t *testing.T) {
 			input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1146,7 +1146,7 @@ func TestSampleUpdate(t *testing.T) {
 			input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1167,7 +1167,7 @@ func TestSampleUpdate(t *testing.T) {
 			input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1185,7 +1185,7 @@ func TestSampleUpdate(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				c string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1197,7 +1197,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithCountry, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1227,7 +1227,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithCountry, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1245,7 +1245,7 @@ func TestSampleUpdate(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
 			GetUserByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.User, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1257,7 +1257,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithUser, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUserNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1287,7 +1287,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithUser, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1305,7 +1305,7 @@ func TestSampleUpdate(t *testing.T) {
 		originRepo := &mocks.MockOriginRepository{
 			GetOriginByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Origin, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1317,7 +1317,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithOrigin, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrOriginNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrOriginNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1347,7 +1347,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithOrigin, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1365,7 +1365,7 @@ func TestSampleUpdate(t *testing.T) {
 		ssRepo := &mocks.MockSampleSourceRepository{
 			GetSampleSourceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.SampleSource, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1377,7 +1377,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithSS, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSampleSourceNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSampleSourceNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1407,7 +1407,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithSS, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1425,7 +1425,7 @@ func TestSampleUpdate(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
 			GetMicroorganismByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Microorganism, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1437,7 +1437,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithMicro, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrMicroorganismNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrMicroorganismNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1467,7 +1467,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithMicro, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1485,7 +1485,7 @@ func TestSampleUpdate(t *testing.T) {
 		seqRepo := &mocks.MockSequencerRepository{
 			GetSequencerByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sequencer, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1497,7 +1497,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithSeq, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrSequencerNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrSequencerNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1527,7 +1527,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithSeq, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1545,7 +1545,7 @@ func TestSampleUpdate(t *testing.T) {
 		labRepo := &mocks.MockLaboratoryRepository{
 			GetLaboratoryByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Laboratory, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1557,7 +1557,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithLab, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrLaboratoryNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrLaboratoryNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1587,7 +1587,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithLab, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1605,7 +1605,7 @@ func TestSampleUpdate(t *testing.T) {
 		hsRepo := &mocks.MockHealthServiceRepository{
 			GetHealthServiceByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.HealthService, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1617,7 +1617,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithHS, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrHealthServiceNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrHealthServiceNotFound)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1647,7 +1647,7 @@ func TestSampleUpdate(t *testing.T) {
 			inputWithHS, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1672,7 +1672,7 @@ func TestSampleUpdate(t *testing.T) {
 			input, "en")
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Nil(t, result)
 		assert.Equal(t, 1, logs.Len())
 	})
@@ -1704,7 +1704,7 @@ func TestSampleDelete(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
 				ID uuid.UUID) (*models.Sample, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1715,7 +1715,7 @@ func TestSampleDelete(t *testing.T) {
 		err := svc.Delete(context.Background(), uuid.New(), uuid.Nil)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1734,7 +1734,7 @@ func TestSampleDelete(t *testing.T) {
 		err := svc.Delete(context.Background(), mock.ID, uuid.New())
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrUnauthorized)
+		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1757,7 +1757,7 @@ func TestSampleDelete(t *testing.T) {
 		err := svc.Delete(context.Background(), mock.ID, uuid.Nil)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 1, logs.Len())
 	})
 
@@ -1901,7 +1901,7 @@ func TestSampleCreateMany(t *testing.T) {
 		countryRepo := &mocks.MockCountryRepository{
 			GetCountryByCodeFunc: func(ctx context.Context,
 				code string) (*models.Country, error) {
-				return nil, repositories.ErrNotFound
+				return nil, apperrors.ErrNotFound
 			},
 		}
 
@@ -1913,7 +1913,7 @@ func TestSampleCreateMany(t *testing.T) {
 		count, err := svc.CreateMany(context.Background(),
 			[]models.SampleCreateDTO{input, input})
 
-		assert.ErrorIs(t, err, services.ErrInvalidCountryCode)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Equal(t, 0, count)
 		assert.False(t, created)
 		assert.Equal(t, 1, logs.Len())
@@ -1938,7 +1938,7 @@ func TestSampleCreateMany(t *testing.T) {
 		count, err := svc.CreateMany(context.Background(),
 			[]models.SampleCreateDTO{input})
 
-		assert.ErrorIs(t, err, services.ErrInternal)
+		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 0, count)
 		assert.Equal(t, 1, logs.Len())
 	})

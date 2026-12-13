@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -22,18 +22,18 @@ func TestHandleAnalysisError(t *testing.T) {
 		err        error
 		wantStatus int
 	}{
-		{"NotFound", services.ErrNotFound, http.StatusNotFound},
-		{"ExceededDownloadLimit", services.ErrExceededDownloadLimit, http.StatusBadRequest},
-		{"FastQCDownload", services.ErrFastQCDownload, http.StatusBadRequest},
-		{"ZipNotFound", services.ErrZipNotFound, http.StatusNotFound},
-		{"MissingFiles", services.ErrMissingFiles, http.StatusBadRequest},
-		{"Unauthorized", services.ErrUnauthorized, http.StatusUnauthorized},
-		{"SampleNotFound", services.ErrSampleNotFound, http.StatusNotFound},
-		{"UserNotFound", services.ErrUserNotFound, http.StatusNotFound},
-		{"MissingFastq1", services.ErrMissingFastq1, http.StatusBadRequest},
-		{"MissingFastq2", services.ErrMissingFastq2, http.StatusBadRequest},
-		{"DeleteRunningAnalysis", services.ErrDeleteRunningAnalysis, http.StatusBadRequest},
-		{"AnalysisSampleLimit", services.ErrAnalysisSampleLimit, http.StatusBadRequest},
+		{"NotFound", apperrors.ErrNotFound, http.StatusNotFound},
+		{"ExceededDownloadLimit", apperrors.ErrExceededDownloadLimit, http.StatusBadRequest},
+		{"FastQCDownload", apperrors.ErrFastQCDownload, http.StatusBadRequest},
+		{"ZipNotFound", apperrors.ErrZipNotFound, http.StatusNotFound},
+		{"MissingFiles", apperrors.ErrMissingFiles, http.StatusBadRequest},
+		{"Unauthorized", apperrors.ErrUnauthorized, http.StatusUnauthorized},
+		{"SampleNotFound", apperrors.ErrSampleNotFound, http.StatusNotFound},
+		{"UserNotFound", apperrors.ErrUserNotFound, http.StatusNotFound},
+		{"MissingFastq1", apperrors.ErrMissingFastq1, http.StatusBadRequest},
+		{"MissingFastq2", apperrors.ErrMissingFastq2, http.StatusBadRequest},
+		{"DeleteRunningAnalysis", apperrors.ErrDeleteRunningAnalysis, http.StatusBadRequest},
+		{"AnalysisSampleLimit", apperrors.ErrAnalysisSampleLimit, http.StatusBadRequest},
 		{"Default", errors.New("unknown"), http.StatusInternalServerError},
 	}
 

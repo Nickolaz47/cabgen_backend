@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
@@ -375,7 +376,7 @@ func TestGetAnalysisByID(t *testing.T) {
 
 		result, err := repo.GetAnalysisByID(ctx, uuid.New())
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 	})
 
@@ -543,7 +544,7 @@ func TestUpdateAnalysis(t *testing.T) {
 
 		err := repo.UpdateAnalysis(ctx, &models.Analysis{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -585,7 +586,7 @@ func TestAnalysisUpdateSample(t *testing.T) {
 
 		err := repo.UpdateSample(ctx, &models.Sample{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -611,7 +612,7 @@ func TestDeleteAnalysis(t *testing.T) {
 		assert.NoError(t, err)
 
 		result, err := repo.GetAnalysisByID(ctx, analysis.ID)
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, result)
 	})
 
@@ -621,7 +622,7 @@ func TestDeleteAnalysis(t *testing.T) {
 
 		err := repo.DeleteAnalysis(ctx, &models.Analysis{ID: uuid.New()})
 
-		assert.ErrorIs(t, err, repositories.ErrNotFound)
+		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -647,7 +648,7 @@ func TestDeleteSampleCascadeAnalyses(t *testing.T) {
 	assert.NoError(t, err)
 
 	result, err := analysisRepo.GetAnalysisByID(ctx, analysis.ID)
-	assert.ErrorIs(t, err, repositories.ErrNotFound)
+	assert.ErrorIs(t, err, apperrors.ErrNotFound)
 	assert.Nil(t, result)
 }
 

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
@@ -125,7 +126,7 @@ func validateDropdown(raw string, row int, header string,
 
 	v, ok := col.FindRealValue(raw)
 	if !ok {
-		return "", &TableValueError{Row: row, Col: header}
+		return "", &apperrors.TableValueError{Row: row, Col: header}
 	}
 
 	return v, nil
@@ -202,7 +203,7 @@ func (s *templateService) BuildColumns(ctx context.Context,
 				"TemplateService", "CreateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, nil, ErrInternal
+		return nil, nil, apperrors.ErrInternal
 	}
 
 	countries, err := s.CountryService.FindAll(ctx, language)
@@ -212,7 +213,7 @@ func (s *templateService) BuildColumns(ctx context.Context,
 				"TemplateService", "CreateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, nil, ErrInternal
+		return nil, nil, apperrors.ErrInternal
 	}
 
 	selectOptions, err := s.SelectOptionsService.FindAllFormSelects(ctx,
@@ -223,7 +224,7 @@ func (s *templateService) BuildColumns(ctx context.Context,
 				"TemplateService", "CreateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, nil, ErrInternal
+		return nil, nil, apperrors.ErrInternal
 	}
 
 	columns := make([]utils.Column, 0)
@@ -291,7 +292,7 @@ func (s *templateService) CreateTemplateTable(ctx context.Context,
 				"TemplateService", "CreateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	return f, nil
@@ -338,7 +339,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 				"TemplateService", "ValidateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrInvalidTable
+		return nil, apperrors.ErrInvalidTable
 	}
 
 	// Sheet with no rows = empty table
@@ -348,7 +349,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 				"TemplateService", "ValidateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrEmptyTable
+		return nil, apperrors.ErrEmptyTable
 	}
 
 	// More data rows than allowed = rejected
@@ -358,7 +359,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 				"TemplateService", "ValidateTemplateTable",
 				logging.ExternalRepositoryError, err,
 			)...)
-		return nil, ErrTooManyRows
+		return nil, apperrors.ErrTooManyRows
 	}
 
 	// Compare submitted headers against the contract: missing or unknown = error.
@@ -387,7 +388,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 	if len(invalid) > 0 {
 		sort.Strings(invalid)
 		return s.logValidationError(ctx,
-			&TableHeadersError{Invalid: invalid})
+			&apperrors.TableHeadersError{Invalid: invalid})
 	}
 
 	// Index header name -> column position (column order in the sheet is free)
@@ -455,7 +456,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 			b, bErr := strconv.ParseBool(inNetwork)
 			if bErr != nil {
 				return s.logValidationError(ctx,
-					&TableValueError{Row: line, Col: "in_network"})
+					&apperrors.TableValueError{Row: line, Col: "in_network"})
 			}
 			in.InNetwork = &b
 		}
@@ -481,7 +482,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 			u, pErr := uuid.Parse(v)
 			if pErr != nil {
 				return s.logValidationError(ctx,
-					&TableValueError{Row: line, Col: header})
+					&apperrors.TableValueError{Row: line, Col: header})
 			}
 			*target = u
 		}
@@ -491,7 +492,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 			d, ok := parseTableDate(raw)
 			if !ok {
 				return s.logValidationError(ctx,
-					&TableValueError{Row: line, Col: "collection_date"})
+					&apperrors.TableValueError{Row: line, Col: "collection_date"})
 			}
 			in.CollectionDate = d
 		}
@@ -499,7 +500,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 			d, ok := parseTableDate(raw)
 			if !ok {
 				return s.logValidationError(ctx,
-					&TableValueError{Row: line, Col: "run_date"})
+					&apperrors.TableValueError{Row: line, Col: "run_date"})
 			}
 			in.RunDate = d
 		}
@@ -507,7 +508,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 			d, ok := parseTableDate(raw)
 			if !ok {
 				return s.logValidationError(ctx,
-					&TableValueError{Row: line, Col: "date_of_birth"})
+					&apperrors.TableValueError{Row: line, Col: "date_of_birth"})
 			}
 			in.DateOfBirth = &d
 		}

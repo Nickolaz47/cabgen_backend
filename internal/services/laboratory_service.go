@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -49,7 +49,7 @@ func (s *laboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdm
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "FindAll", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.LaboratoryAdminTableResponse, len(labs))
@@ -62,18 +62,18 @@ func (s *laboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdm
 func (s *laboratoryService) FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error) {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
 
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
 			"LaboratoryService", "FindByID", logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "FindByID", logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := lab.ToAdminTableResponse()
@@ -90,7 +90,7 @@ func (s *laboratoryService) FindByNameOrAbbreviation(
 			"LaboratoryService", "FindByNameOrAbbreviation",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponses := make([]models.LaboratoryAdminTableResponse, len(labs))
@@ -110,12 +110,12 @@ func (s *laboratoryService) Create(
 	}
 
 	existingLab, err := s.Repo.GetLaboratoryDuplicate(ctx, lab.Name, uuid.UUID{})
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingLab != nil {
@@ -123,7 +123,7 @@ func (s *laboratoryService) Create(
 			"LaboratoryService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateLaboratory(ctx, &lab); err != nil {
@@ -131,7 +131,7 @@ func (s *laboratoryService) Create(
 			"LaboratoryService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := lab.ToAdminTableResponse()
@@ -143,12 +143,12 @@ func (s *laboratoryService) Update(
 	ID uuid.UUID,
 	input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error) {
 	existingLab, err := s.Repo.GetLaboratoryByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -156,19 +156,19 @@ func (s *laboratoryService) Update(
 			"LaboratoryService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplyLaboratoryUpdate(existingLab, &input)
 
 	if input.Name != nil {
 		duplicate, err := s.Repo.GetLaboratoryDuplicate(ctx, *input.Name, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"LaboratoryService", "Update",
 				logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -176,7 +176,7 @@ func (s *laboratoryService) Update(
 				"LaboratoryService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -185,7 +185,7 @@ func (s *laboratoryService) Update(
 			"LaboratoryService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	tableResponse := existingLab.ToAdminTableResponse()
@@ -194,19 +194,19 @@ func (s *laboratoryService) Update(
 
 func (s *laboratoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"LaboratoryService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteLaboratory(ctx, lab); err != nil {
@@ -214,7 +214,7 @@ func (s *laboratoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 			"LaboratoryService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil

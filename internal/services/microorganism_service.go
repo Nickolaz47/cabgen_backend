@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -65,7 +65,7 @@ func (s *microorganismService) FindAll(
 			"MicroorganismService", "FindAll",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	microResponses := make(
@@ -81,12 +81,12 @@ func (s *microorganismService) FindByID(
 	ctx context.Context, ID uuid.UUID) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "FindByID",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -94,7 +94,7 @@ func (s *microorganismService) FindByID(
 			"MicroorganismService", "FindByID",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := micro.ToAdminDetailResponse()
@@ -110,7 +110,7 @@ func (s *microorganismService) FindBySpecies(
 			"MicroorganismService", "FindBySpecies",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	microResponses := make([]models.MicroorganismAdminTableResponse,
@@ -134,12 +134,12 @@ func (s *microorganismService) Create(
 
 	existingMicro, err := s.Repo.GetMicroorganismDuplicate(ctx, input.Species,
 		input.Variety, uuid.Nil)
-	if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	if existingMicro != nil {
@@ -147,7 +147,7 @@ func (s *microorganismService) Create(
 			"MicroorganismService", "Create",
 			logging.DatabaseConflictError, err,
 		)...)
-		return nil, ErrConflict
+		return nil, apperrors.ErrConflict
 	}
 
 	if err := s.Repo.CreateMicroorganism(ctx, &micro); err != nil {
@@ -155,7 +155,7 @@ func (s *microorganismService) Create(
 			"MicroorganismService", "Create",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailedResponse := micro.ToAdminDetailResponse()
@@ -166,12 +166,12 @@ func (s *microorganismService) Update(
 	ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	existingMicro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Update",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return nil, ErrNotFound
+		return nil, apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -179,7 +179,7 @@ func (s *microorganismService) Update(
 			"MicroorganismService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	validations.ApplyMicroorganismUpdate(existingMicro, &input)
@@ -187,12 +187,12 @@ func (s *microorganismService) Update(
 	if input.Species != nil {
 		duplicate, err := s.Repo.GetMicroorganismDuplicate(ctx,
 			*input.Species, input.Variety, ID)
-		if err != nil && !errors.Is(err, repositories.ErrNotFound) {
+		if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 				"MicroorganismService", "Update",
 				logging.DatabaseError, err,
 			)...)
-			return nil, ErrInternal
+			return nil, apperrors.ErrInternal
 		}
 
 		if duplicate != nil {
@@ -200,7 +200,7 @@ func (s *microorganismService) Update(
 				"MicroorganismService", "Update",
 				logging.DatabaseConflictError, err,
 			)...)
-			return nil, ErrConflict
+			return nil, apperrors.ErrConflict
 		}
 	}
 
@@ -209,7 +209,7 @@ func (s *microorganismService) Update(
 			"MicroorganismService", "Update",
 			logging.DatabaseError, err,
 		)...)
-		return nil, ErrInternal
+		return nil, apperrors.ErrInternal
 	}
 
 	detailResponse := existingMicro.ToAdminDetailResponse()
@@ -219,12 +219,12 @@ func (s *microorganismService) Update(
 func (s *microorganismService) Delete(ctx context.Context,
 	ID uuid.UUID) error {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
-	if errors.Is(err, repositories.ErrNotFound) {
+	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MicroorganismService", "Delete",
 			logging.DatabaseNotFoundError, err,
 		)...)
-		return ErrNotFound
+		return apperrors.ErrNotFound
 	}
 
 	if err != nil {
@@ -232,7 +232,7 @@ func (s *microorganismService) Delete(ctx context.Context,
 			"MicroorganismService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	if err := s.Repo.DeleteMicroorganism(ctx, micro); err != nil {
@@ -240,7 +240,7 @@ func (s *microorganismService) Delete(ctx context.Context,
 			"MicroorganismService", "Delete",
 			logging.DatabaseError, err,
 		)...)
-		return ErrInternal
+		return apperrors.ErrInternal
 	}
 
 	return nil
