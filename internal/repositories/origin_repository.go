@@ -9,28 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type OriginRepository interface {
-	GetOrigins(ctx context.Context) ([]models.Origin, error)
-	GetActiveOrigins(ctx context.Context) ([]models.Origin, error)
-	GetOriginByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
-	GetOriginsByName(ctx context.Context, name, lang string) ([]models.Origin,
-		error)
-	GetOriginDuplicate(ctx context.Context, names map[string]string,
-		ID uuid.UUID) (*models.Origin, error)
-	CreateOrigin(ctx context.Context, origin *models.Origin) error
-	UpdateOrigin(ctx context.Context, origin *models.Origin) error
-	DeleteOrigin(ctx context.Context, origin *models.Origin) error
-}
-
-type originRepo struct {
+type OriginRepository struct {
 	DB db.Database
 }
 
-func NewOriginRepo(db db.Database) OriginRepository {
-	return &originRepo{DB: db}
+func NewOriginRepo(db db.Database) *OriginRepository {
+	return &OriginRepository{DB: db}
 }
 
-func (r *originRepo) toDomain(sqlcOrigin sqlc.Origin) (models.Origin, error) {
+func (r *OriginRepository) toDomain(sqlcOrigin sqlc.Origin) (models.Origin, error) {
 	names, err := fromJSON(sqlcOrigin.Names)
 	if err != nil {
 		return models.Origin{}, err
@@ -43,7 +30,7 @@ func (r *originRepo) toDomain(sqlcOrigin sqlc.Origin) (models.Origin, error) {
 	}, nil
 }
 
-func (r *originRepo) GetOrigins(ctx context.Context) ([]models.Origin, error) {
+func (r *OriginRepository) GetOrigins(ctx context.Context) ([]models.Origin, error) {
 	queries := r.DB.Queries()
 
 	sqlcOrigins, err := queries.GetOrigins(ctx)
@@ -54,7 +41,7 @@ func (r *originRepo) GetOrigins(ctx context.Context) ([]models.Origin, error) {
 	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
-func (r *originRepo) GetActiveOrigins(ctx context.Context) (
+func (r *OriginRepository) GetActiveOrigins(ctx context.Context) (
 	[]models.Origin, error) {
 	queries := r.DB.Queries()
 
@@ -66,7 +53,7 @@ func (r *originRepo) GetActiveOrigins(ctx context.Context) (
 	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
-func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (
+func (r *OriginRepository) GetOriginByID(ctx context.Context, ID uuid.UUID) (
 	*models.Origin, error) {
 	queries := r.DB.Queries()
 
@@ -83,7 +70,7 @@ func (r *originRepo) GetOriginByID(ctx context.Context, ID uuid.UUID) (
 	return &origin, nil
 }
 
-func (r *originRepo) GetOriginsByName(ctx context.Context, name, lang string) (
+func (r *OriginRepository) GetOriginsByName(ctx context.Context, name, lang string) (
 	[]models.Origin, error) {
 	queries := r.DB.Queries()
 
@@ -96,7 +83,7 @@ func (r *originRepo) GetOriginsByName(ctx context.Context, name, lang string) (
 	return toDomainSliceErr(sqlcOrigins, r.toDomain)
 }
 
-func (r *originRepo) GetOriginDuplicate(ctx context.Context,
+func (r *OriginRepository) GetOriginDuplicate(ctx context.Context,
 	names map[string]string, ID uuid.UUID) (*models.Origin, error) {
 	queries := r.DB.Queries()
 
@@ -122,7 +109,7 @@ func (r *originRepo) GetOriginDuplicate(ctx context.Context,
 	return &origin, nil
 }
 
-func (r *originRepo) CreateOrigin(ctx context.Context,
+func (r *OriginRepository) CreateOrigin(ctx context.Context,
 	origin *models.Origin) error {
 	queries := r.DB.Queries()
 
@@ -144,7 +131,7 @@ func (r *originRepo) CreateOrigin(ctx context.Context,
 	return nil
 }
 
-func (r *originRepo) UpdateOrigin(ctx context.Context,
+func (r *OriginRepository) UpdateOrigin(ctx context.Context,
 	origin *models.Origin) error {
 	queries := r.DB.Queries()
 
@@ -162,7 +149,7 @@ func (r *originRepo) UpdateOrigin(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *originRepo) DeleteOrigin(ctx context.Context,
+func (r *OriginRepository) DeleteOrigin(ctx context.Context,
 	origin *models.Origin) error {
 	queries := r.DB.Queries()
 

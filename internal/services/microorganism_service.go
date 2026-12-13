@@ -12,6 +12,20 @@ import (
 	"go.uber.org/zap"
 )
 
+type MicroorganismRepository interface {
+	GetMicroorganisms(ctx context.Context) ([]models.Microorganism, error)
+	GetActiveMicroorganisms(ctx context.Context) ([]models.Microorganism, error)
+	GetMicroorganismByID(ctx context.Context,
+		ID uuid.UUID) (*models.Microorganism, error)
+	GetMicroorganismsBySpecies(ctx context.Context,
+		input, lang string) ([]models.Microorganism, error)
+	GetMicroorganismDuplicate(ctx context.Context, species string,
+		variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error)
+	CreateMicroorganism(ctx context.Context, micro *models.Microorganism) error
+	UpdateMicroorganism(ctx context.Context, micro *models.Microorganism) error
+	DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error
+}
+
 type MicroorganismService interface {
 	FindAll(ctx context.Context, language string) (
 		[]models.MicroorganismAdminTableResponse, error)
@@ -28,12 +42,12 @@ type MicroorganismService interface {
 }
 
 type microorganismService struct {
-	Repo   repositories.MicroorganismRepository
+	Repo   MicroorganismRepository
 	Logger *zap.Logger
 }
 
 func NewMicroorganismService(
-	repo repositories.MicroorganismRepository,
+	repo MicroorganismRepository,
 	logger *zap.Logger,
 ) MicroorganismService {
 	return &microorganismService{

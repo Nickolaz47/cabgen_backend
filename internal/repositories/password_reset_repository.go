@@ -9,21 +9,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type PasswordResetRepository interface {
-	CreateToken(ctx context.Context, reset *models.PasswordReset) error
-	GetByToken(ctx context.Context, token string) (*models.PasswordReset, error)
-	DeleteTokensByEmail(ctx context.Context, email string) error
-}
-
-type passwordResetRepository struct {
+type PasswordResetRepository struct {
 	DB db.Database
 }
 
-func NewPasswordResetRepo(db db.Database) PasswordResetRepository {
-	return &passwordResetRepository{DB: db}
+func NewPasswordResetRepo(db db.Database) *PasswordResetRepository {
+	return &PasswordResetRepository{DB: db}
 }
 
-func (r *passwordResetRepository) toDomain(
+func (r *PasswordResetRepository) toDomain(
 	sqlcModel sqlc.PasswordReset) models.PasswordReset {
 	return models.PasswordReset{
 		ID:        sqlcModel.ID,
@@ -34,7 +28,7 @@ func (r *passwordResetRepository) toDomain(
 	}
 }
 
-func (r *passwordResetRepository) CreateToken(ctx context.Context,
+func (r *PasswordResetRepository) CreateToken(ctx context.Context,
 	reset *models.PasswordReset) error {
 	queries := r.DB.Queries()
 
@@ -55,7 +49,7 @@ func (r *passwordResetRepository) CreateToken(ctx context.Context,
 	return nil
 }
 
-func (r *passwordResetRepository) GetByToken(ctx context.Context,
+func (r *PasswordResetRepository) GetByToken(ctx context.Context,
 	token string) (*models.PasswordReset, error) {
 	queries := r.DB.Queries()
 
@@ -69,7 +63,7 @@ func (r *passwordResetRepository) GetByToken(ctx context.Context,
 	return &reset, nil
 }
 
-func (r *passwordResetRepository) DeleteTokensByEmail(ctx context.Context,
+func (r *PasswordResetRepository) DeleteTokensByEmail(ctx context.Context,
 	email string) error {
 	queries := r.DB.Queries()
 

@@ -9,26 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type LaboratoryRepository interface {
-	GetLaboratories(ctx context.Context) ([]models.Laboratory, error)
-	GetActiveLaboratories(ctx context.Context) ([]models.Laboratory, error)
-	GetLaboratoryByID(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error)
-	GetLaboratoriesByNameOrAbbreviation(ctx context.Context, input string) ([]models.Laboratory, error)
-	GetLaboratoryDuplicate(ctx context.Context, name string, ID uuid.UUID) (*models.Laboratory, error)
-	CreateLaboratory(ctx context.Context, lab *models.Laboratory) error
-	UpdateLaboratory(ctx context.Context, lab *models.Laboratory) error
-	DeleteLaboratory(ctx context.Context, lab *models.Laboratory) error
-}
-
-type laboratoryRepo struct {
+type LaboratoryRepository struct {
 	DB db.Database
 }
 
-func NewLaboratoryRepo(db db.Database) LaboratoryRepository {
-	return &laboratoryRepo{DB: db}
+func NewLaboratoryRepo(db db.Database) *LaboratoryRepository {
+	return &LaboratoryRepository{DB: db}
 }
 
-func (r *laboratoryRepo) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
+func (r *LaboratoryRepository) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
 	return models.Laboratory{
 		ID:           sqlcModel.ID,
 		Name:         sqlcModel.Name,
@@ -37,7 +26,7 @@ func (r *laboratoryRepo) toDomain(sqlcModel sqlc.Laboratory) models.Laboratory {
 	}
 }
 
-func (r *laboratoryRepo) GetLaboratories(
+func (r *LaboratoryRepository) GetLaboratories(
 	ctx context.Context) ([]models.Laboratory, error) {
 	queries := r.DB.Queries()
 
@@ -50,7 +39,7 @@ func (r *laboratoryRepo) GetLaboratories(
 	return labs, nil
 }
 
-func (r *laboratoryRepo) GetActiveLaboratories(
+func (r *LaboratoryRepository) GetActiveLaboratories(
 	ctx context.Context) ([]models.Laboratory, error) {
 	queries := r.DB.Queries()
 
@@ -63,7 +52,7 @@ func (r *laboratoryRepo) GetActiveLaboratories(
 	return labs, nil
 }
 
-func (r *laboratoryRepo) GetLaboratoryByID(
+func (r *LaboratoryRepository) GetLaboratoryByID(
 	ctx context.Context, ID uuid.UUID) (*models.Laboratory, error) {
 	queries := r.DB.Queries()
 
@@ -76,7 +65,7 @@ func (r *laboratoryRepo) GetLaboratoryByID(
 	return &lab, nil
 }
 
-func (r *laboratoryRepo) GetLaboratoriesByNameOrAbbreviation(
+func (r *LaboratoryRepository) GetLaboratoriesByNameOrAbbreviation(
 	ctx context.Context, input string) ([]models.Laboratory, error) {
 	queries := r.DB.Queries()
 
@@ -89,7 +78,7 @@ func (r *laboratoryRepo) GetLaboratoriesByNameOrAbbreviation(
 	return labs, nil
 }
 
-func (r *laboratoryRepo) GetLaboratoryDuplicate(ctx context.Context,
+func (r *LaboratoryRepository) GetLaboratoryDuplicate(ctx context.Context,
 	name string, ID uuid.UUID) (*models.Laboratory, error) {
 	queries := r.DB.Queries()
 
@@ -103,7 +92,7 @@ func (r *laboratoryRepo) GetLaboratoryDuplicate(ctx context.Context,
 	return &lab, nil
 }
 
-func (r *laboratoryRepo) CreateLaboratory(ctx context.Context,
+func (r *LaboratoryRepository) CreateLaboratory(ctx context.Context,
 	lab *models.Laboratory) error {
 	queries := r.DB.Queries()
 
@@ -119,7 +108,7 @@ func (r *laboratoryRepo) CreateLaboratory(ctx context.Context,
 	return nil
 }
 
-func (r *laboratoryRepo) UpdateLaboratory(ctx context.Context,
+func (r *LaboratoryRepository) UpdateLaboratory(ctx context.Context,
 	lab *models.Laboratory) error {
 	queries := r.DB.Queries()
 
@@ -131,7 +120,7 @@ func (r *laboratoryRepo) UpdateLaboratory(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *laboratoryRepo) DeleteLaboratory(ctx context.Context,
+func (r *LaboratoryRepository) DeleteLaboratory(ctx context.Context,
 	lab *models.Laboratory) error {
 	queries := r.DB.Queries()
 

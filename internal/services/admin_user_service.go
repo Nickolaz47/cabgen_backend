@@ -41,9 +41,9 @@ type AdminUserService interface {
 }
 
 type adminUserService struct {
-	Repo        repositories.UserRepository
-	CountryRepo repositories.CountryRepository
-	TicketRepo  repositories.TicketRepository
+	Repo        UserRepository
+	CountryRepo CountryRepository
+	TicketRepo  TicketRepository
 	Hasher      security.PasswordHasher
 	AsynqClient TaskQueue
 	Logger      *zap.Logger
@@ -51,9 +51,9 @@ type adminUserService struct {
 }
 
 func NewAdminUserService(
-	repo repositories.UserRepository,
-	countryRepo repositories.CountryRepository,
-	ticketRepo repositories.TicketRepository,
+	repo UserRepository,
+	countryRepo CountryRepository,
+	ticketRepo TicketRepository,
 	hasher security.PasswordHasher,
 	asynqClient TaskQueue,
 	logger *zap.Logger,

@@ -47,7 +47,7 @@ type AnalysisRunnerConfig struct {
 }
 
 type analysisRunnerService struct {
-	Repo        repositories.AnalysisRepository
+	Repo        AnalysisRepository
 	Pipeline    pipeline.CabgenPipeline
 	Commander   pipeline.Commander
 	AsynqClient TaskQueue
@@ -56,7 +56,7 @@ type analysisRunnerService struct {
 }
 
 func NewAnalysisRunnerService(
-	repo repositories.AnalysisRepository,
+	repo AnalysisRepository,
 	pipeline pipeline.CabgenPipeline,
 	commander pipeline.Commander,
 	asynqClient TaskQueue,

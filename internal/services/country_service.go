@@ -11,6 +11,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type CountryRepository interface {
+	GetCountries(ctx context.Context) ([]models.Country, error)
+	GetCountryByID(ctx context.Context, ID uint) (*models.Country, error)
+	GetCountryByCode(ctx context.Context, code string) (*models.Country, error)
+	GetCountriesByName(ctx context.Context, name, lang string) ([]models.Country, error)
+	GetCountryDuplicate(ctx context.Context, names models.JSONMap, code string) (*models.Country, error)
+	CreateCountry(ctx context.Context, country *models.Country) error
+	UpdateCountry(ctx context.Context, country *models.Country) error
+	DeleteCountry(ctx context.Context, country *models.Country) error
+}
+
 type CountryService interface {
 	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
 	FindByCode(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error)
@@ -21,11 +32,11 @@ type CountryService interface {
 }
 
 type countryService struct {
-	Repo   repositories.CountryRepository
+	Repo   CountryRepository
 	Logger *zap.Logger
 }
 
-func NewCountryService(repo repositories.CountryRepository,
+func NewCountryService(repo CountryRepository,
 	logger *zap.Logger) CountryService {
 	return &countryService{Repo: repo, Logger: logger}
 }

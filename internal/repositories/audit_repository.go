@@ -11,21 +11,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type AuditRepository interface {
-	GetAuditLogs(ctx context.Context, auditFilter models.AuditFilter) (
-		[]models.Audit, error)
-	CreateAudit(ctx context.Context, audit *models.Audit) error
-}
-
-type auditRepo struct {
+type AuditRepository struct {
 	DB db.Database
 }
 
-func NewAuditRepository(db db.Database) AuditRepository {
-	return &auditRepo{DB: db}
+func NewAuditRepository(db db.Database) *AuditRepository {
+	return &AuditRepository{DB: db}
 }
 
-func (r *auditRepo) toDomain(a sqlc.Audit, actorID uuid.NullUUID,
+func (r *AuditRepository) toDomain(a sqlc.Audit, actorID uuid.NullUUID,
 	actorUsername pgtype.Text) models.Audit {
 	audit := models.Audit{
 		ID:        a.ID,
@@ -51,7 +45,7 @@ func (r *auditRepo) toDomain(a sqlc.Audit, actorID uuid.NullUUID,
 	return audit
 }
 
-func (r *auditRepo) GetAuditLogs(ctx context.Context,
+func (r *AuditRepository) GetAuditLogs(ctx context.Context,
 	auditFilter models.AuditFilter) ([]models.Audit, error) {
 	queries := r.DB.Queries()
 
@@ -80,7 +74,7 @@ func (r *auditRepo) GetAuditLogs(ctx context.Context,
 	}), nil
 }
 
-func (r *auditRepo) CreateAudit(ctx context.Context, audit *models.Audit) error {
+func (r *AuditRepository) CreateAudit(ctx context.Context, audit *models.Audit) error {
 	queries := r.DB.Queries()
 
 	var metadata []byte

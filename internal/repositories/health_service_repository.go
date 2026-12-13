@@ -9,26 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type HealthServiceRepository interface {
-	GetHealthServices(ctx context.Context) ([]models.HealthService, error)
-	GetActiveHealthServices(ctx context.Context) ([]models.HealthService, error)
-	GetHealthServiceByID(ctx context.Context, ID uuid.UUID) (*models.HealthService, error)
-	GetHealthServicesByName(ctx context.Context, input string) ([]models.HealthService, error)
-	GetHealthServiceDuplicate(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error)
-	CreateHealthService(ctx context.Context, healthService *models.HealthService) error
-	UpdateHealthService(ctx context.Context, healthService *models.HealthService) error
-	DeleteHealthService(ctx context.Context, healthService *models.HealthService) error
-}
-
-type healthServiceRepo struct {
+type HealthServiceRepository struct {
 	DB db.Database
 }
 
-func NewHealthServiceRepo(db db.Database) HealthServiceRepository {
-	return &healthServiceRepo{DB: db}
+func NewHealthServiceRepo(db db.Database) *HealthServiceRepository {
+	return &HealthServiceRepository{DB: db}
 }
 
-func (r *healthServiceRepo) toDomain(sqlcModel sqlc.HealthService,
+func (r *HealthServiceRepository) toDomain(sqlcModel sqlc.HealthService,
 	sqlcModel2 sqlc.Country) (models.HealthService, error) {
 	countryNames, err := fromJSON(sqlcModel2.Names)
 	if err != nil {
@@ -53,7 +42,7 @@ func (r *healthServiceRepo) toDomain(sqlcModel sqlc.HealthService,
 	}, nil
 }
 
-func (r *healthServiceRepo) GetHealthServices(ctx context.Context) (
+func (r *HealthServiceRepository) GetHealthServices(ctx context.Context) (
 	[]models.HealthService, error) {
 	queries := r.DB.Queries()
 
@@ -68,7 +57,7 @@ func (r *healthServiceRepo) GetHealthServices(ctx context.Context) (
 		})
 }
 
-func (r *healthServiceRepo) GetActiveHealthServices(ctx context.Context) (
+func (r *HealthServiceRepository) GetActiveHealthServices(ctx context.Context) (
 	[]models.HealthService, error) {
 	queries := r.DB.Queries()
 
@@ -83,7 +72,7 @@ func (r *healthServiceRepo) GetActiveHealthServices(ctx context.Context) (
 		})
 }
 
-func (r *healthServiceRepo) GetHealthServiceByID(ctx context.Context,
+func (r *HealthServiceRepository) GetHealthServiceByID(ctx context.Context,
 	ID uuid.UUID) (*models.HealthService, error) {
 	queries := r.DB.Queries()
 
@@ -100,7 +89,7 @@ func (r *healthServiceRepo) GetHealthServiceByID(ctx context.Context,
 	return &hs, nil
 }
 
-func (r *healthServiceRepo) GetHealthServicesByName(ctx context.Context,
+func (r *HealthServiceRepository) GetHealthServicesByName(ctx context.Context,
 	input string) ([]models.HealthService, error) {
 	queries := r.DB.Queries()
 
@@ -115,7 +104,7 @@ func (r *healthServiceRepo) GetHealthServicesByName(ctx context.Context,
 		})
 }
 
-func (r *healthServiceRepo) GetHealthServiceDuplicate(ctx context.Context,
+func (r *HealthServiceRepository) GetHealthServiceDuplicate(ctx context.Context,
 	name string, ID uuid.UUID) (*models.HealthService, error) {
 	queries := r.DB.Queries()
 
@@ -136,7 +125,7 @@ func (r *healthServiceRepo) GetHealthServiceDuplicate(ctx context.Context,
 	return &hs, nil
 }
 
-func (r *healthServiceRepo) CreateHealthService(ctx context.Context,
+func (r *HealthServiceRepository) CreateHealthService(ctx context.Context,
 	healthService *models.HealthService) error {
 	queries := r.DB.Queries()
 
@@ -160,7 +149,7 @@ func (r *healthServiceRepo) CreateHealthService(ctx context.Context,
 	return nil
 }
 
-func (r *healthServiceRepo) UpdateHealthService(ctx context.Context,
+func (r *HealthServiceRepository) UpdateHealthService(ctx context.Context,
 	healthService *models.HealthService) error {
 	queries := r.DB.Queries()
 
@@ -180,7 +169,7 @@ func (r *healthServiceRepo) UpdateHealthService(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *healthServiceRepo) DeleteHealthService(ctx context.Context,
+func (r *HealthServiceRepository) DeleteHealthService(ctx context.Context,
 	healthService *models.HealthService) error {
 	queries := r.DB.Queries()
 

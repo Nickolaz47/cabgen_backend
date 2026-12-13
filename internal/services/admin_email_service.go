@@ -23,13 +23,13 @@ type AdminEmailService interface {
 }
 
 type adminEmailService struct {
-	UserRepo  repositories.UserRepository
+	UserRepo  UserRepository
 	TaskQueue TaskQueue
 	Logger    *zap.Logger
 }
 
 func NewAdminEmailService(
-	userRepo repositories.UserRepository, taskQueue TaskQueue,
+	userRepo UserRepository, taskQueue TaskQueue,
 	logger *zap.Logger) AdminEmailService {
 	return &adminEmailService{
 		UserRepo:  userRepo,

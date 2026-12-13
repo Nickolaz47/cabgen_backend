@@ -11,23 +11,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type SampleRepository interface {
-	GetSamples(ctx context.Context, input string,
-		userID uuid.UUID, limit, offset int) ([]models.Sample, int64,
-		error)
-	GetSampleByID(ctx context.Context, ID uuid.UUID) (*models.Sample, error)
-	CreateSample(ctx context.Context, sample *models.Sample) error
-	CreateSamples(ctx context.Context, samples []models.Sample) error
-	UpdateSample(ctx context.Context, sample *models.Sample) error
-	DeleteSample(ctx context.Context, sample *models.Sample) error
-}
-
-type sampleRepo struct {
+type SampleRepository struct {
 	DB db.Database
 }
 
-func NewSampleRepo(db db.Database) SampleRepository {
-	return &sampleRepo{DB: db}
+func NewSampleRepo(db db.Database) *SampleRepository {
+	return &SampleRepository{DB: db}
 }
 
 type sampleAssociations struct {
@@ -42,7 +31,7 @@ type sampleAssociations struct {
 	HealthServiceName    string
 }
 
-func (r *sampleRepo) toDomain(s sqlc.Sample, assoc sampleAssociations) (
+func (r *SampleRepository) toDomain(s sqlc.Sample, assoc sampleAssociations) (
 	models.Sample, error) {
 	originNames, err := fromJSON(assoc.OriginNames)
 	if err != nil {
@@ -126,7 +115,7 @@ func (r *sampleRepo) toDomain(s sqlc.Sample, assoc sampleAssociations) (
 	}, nil
 }
 
-func (r *sampleRepo) genderText(g *models.Gender) pgtype.Text {
+func (r *SampleRepository) genderText(g *models.Gender) pgtype.Text {
 	if g == nil {
 		return pgtype.Text{Valid: false}
 	}
@@ -134,7 +123,7 @@ func (r *sampleRepo) genderText(g *models.Gender) pgtype.Text {
 	return pgtype.Text{String: string(*g), Valid: true}
 }
 
-func (r *sampleRepo) createParams(
+func (r *SampleRepository) createParams(
 	sample *models.Sample) sqlc.CreateSampleParams {
 	return sqlc.CreateSampleParams{
 		ID:              nullUUID(sample.ID),
@@ -160,7 +149,7 @@ func (r *sampleRepo) createParams(
 	}
 }
 
-func (r *sampleRepo) GetSamples(ctx context.Context, input string,
+func (r *SampleRepository) GetSamples(ctx context.Context, input string,
 	userID uuid.UUID, limit, offset int) ([]models.Sample, int64, error) {
 	queries := r.DB.Queries()
 	var total int64
@@ -207,7 +196,7 @@ func (r *sampleRepo) GetSamples(ctx context.Context, input string,
 	return samples, total, nil
 }
 
-func (r *sampleRepo) GetSampleByID(ctx context.Context,
+func (r *SampleRepository) GetSampleByID(ctx context.Context,
 	ID uuid.UUID) (*models.Sample, error) {
 	queries := r.DB.Queries()
 
@@ -234,7 +223,7 @@ func (r *sampleRepo) GetSampleByID(ctx context.Context,
 	return &sample, nil
 }
 
-func (r *sampleRepo) CreateSample(ctx context.Context,
+func (r *SampleRepository) CreateSample(ctx context.Context,
 	sample *models.Sample) error {
 	queries := r.DB.Queries()
 
@@ -250,7 +239,7 @@ func (r *sampleRepo) CreateSample(ctx context.Context,
 	return nil
 }
 
-func (r *sampleRepo) CreateSamples(ctx context.Context,
+func (r *SampleRepository) CreateSamples(ctx context.Context,
 	samples []models.Sample) error {
 	return r.DB.WithTx(ctx, func(q *sqlc.Queries) error {
 		for i := range samples {
@@ -268,7 +257,7 @@ func (r *sampleRepo) CreateSamples(ctx context.Context,
 	})
 }
 
-func (r *sampleRepo) UpdateSample(ctx context.Context,
+func (r *SampleRepository) UpdateSample(ctx context.Context,
 	sample *models.Sample) error {
 	queries := r.DB.Queries()
 
@@ -303,7 +292,7 @@ func (r *sampleRepo) UpdateSample(ctx context.Context,
 	return nil
 }
 
-func (r *sampleRepo) DeleteSample(ctx context.Context,
+func (r *SampleRepository) DeleteSample(ctx context.Context,
 	sample *models.Sample) error {
 	queries := r.DB.Queries()
 

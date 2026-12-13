@@ -20,6 +20,19 @@ import (
 	"go.uber.org/zap"
 )
 
+type UserRepository interface {
+	GetUsers(ctx context.Context, filter models.AdminUserFilter,
+		limit, offset int) ([]models.User, int64, error)
+	GetUserByID(ctx context.Context, ID uuid.UUID) (*models.User, error)
+	GetUserByUsername(ctx context.Context, username string) (*models.User, error)
+	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
+	ExistsByUsername(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error)
+	ExistsByEmail(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error)
+	CreateUser(ctx context.Context, user *models.User) error
+	UpdateUser(ctx context.Context, user *models.User) error
+	DeleteUser(ctx context.Context, user *models.User) error
+}
+
 type UserService interface {
 	FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error)
 	Update(ctx context.Context, ID uuid.UUID, input models.UserUpdateInput, language string) (*models.UserResponse, error)
@@ -30,10 +43,10 @@ type UserService interface {
 }
 
 type userService struct {
-	Repo            repositories.UserRepository
-	CountryRepo     repositories.CountryRepository
-	EmailUpdateRepo repositories.EmailUpdateRepository
-	TicketRepo      repositories.TicketRepository
+	Repo            UserRepository
+	CountryRepo     CountryRepository
+	EmailUpdateRepo EmailUpdateRepository
+	TicketRepo      TicketRepository
 	Hasher          security.PasswordHasher
 	AsynqClient     TaskQueue
 	Logger          *zap.Logger
@@ -41,10 +54,10 @@ type userService struct {
 }
 
 func NewUserService(
-	repo repositories.UserRepository,
-	countryRepo repositories.CountryRepository,
-	emailUpdateRepo repositories.EmailUpdateRepository,
-	ticketRepo repositories.TicketRepository,
+	repo UserRepository,
+	countryRepo CountryRepository,
+	emailUpdateRepo EmailUpdateRepository,
+	ticketRepo TicketRepository,
 	hasher security.PasswordHasher,
 	asynqClient TaskQueue,
 	logger *zap.Logger,

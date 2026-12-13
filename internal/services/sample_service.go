@@ -14,6 +14,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type SampleRepository interface {
+	GetSamples(ctx context.Context, input string,
+		userID uuid.UUID, limit, offset int) ([]models.Sample, int64,
+		error)
+	GetSampleByID(ctx context.Context, ID uuid.UUID) (*models.Sample, error)
+	CreateSample(ctx context.Context, sample *models.Sample) error
+	CreateSamples(ctx context.Context, samples []models.Sample) error
+	UpdateSample(ctx context.Context, sample *models.Sample) error
+	DeleteSample(ctx context.Context, sample *models.Sample) error
+}
+
 type SampleService interface {
 	PrepareSampleFolder(ctx context.Context, userID,
 		sampleID uuid.UUID) (string, error)
@@ -36,29 +47,29 @@ type SampleService interface {
 }
 
 type sampleService struct {
-	Repo              repositories.SampleRepository
-	CountryRepo       repositories.CountryRepository
-	UserRepo          repositories.UserRepository
-	OriginRepo        repositories.OriginRepository
-	SampleSourceRepo  repositories.SampleSourceRepository
-	MicroorganismRepo repositories.MicroorganismRepository
-	SequencerRepo     repositories.SequencerRepository
-	LaboratoryRepo    repositories.LaboratoryRepository
-	HealthServiceRepo repositories.HealthServiceRepository
+	Repo              SampleRepository
+	CountryRepo       CountryRepository
+	UserRepo          UserRepository
+	OriginRepo        OriginRepository
+	SampleSourceRepo  SampleSourceRepository
+	MicroorganismRepo MicroorganismRepository
+	SequencerRepo     SequencerRepository
+	LaboratoryRepo    LaboratoryRepository
+	HealthServiceRepo HealthServiceRepository
 	RootDir           string
 	Logger            *zap.Logger
 }
 
 func NewSampleService(
-	repo repositories.SampleRepository,
-	countryRepo repositories.CountryRepository,
-	userRepo repositories.UserRepository,
-	originRepo repositories.OriginRepository,
-	sampleSourceRepo repositories.SampleSourceRepository,
-	microorganismRepo repositories.MicroorganismRepository,
-	sequencerRepo repositories.SequencerRepository,
-	laboratoryRepo repositories.LaboratoryRepository,
-	healthServiceRepo repositories.HealthServiceRepository,
+	repo SampleRepository,
+	countryRepo CountryRepository,
+	userRepo UserRepository,
+	originRepo OriginRepository,
+	sampleSourceRepo SampleSourceRepository,
+	microorganismRepo MicroorganismRepository,
+	sequencerRepo SequencerRepository,
+	laboratoryRepo LaboratoryRepository,
+	healthServiceRepo HealthServiceRepository,
 	rootDir string,
 	logger *zap.Logger) SampleService {
 	return &sampleService{

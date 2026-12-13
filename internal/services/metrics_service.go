@@ -9,7 +9,6 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
@@ -21,16 +20,16 @@ type MetricsService interface {
 }
 
 type metricsService struct {
-	SampleRepo   repositories.SampleRepository
-	AnalysisRepo repositories.AnalysisRepository
-	UserRepo     repositories.UserRepository
+	SampleRepo   SampleRepository
+	AnalysisRepo AnalysisRepository
+	UserRepo     UserRepository
 	Logger       *zap.Logger
 }
 
 func NewMetricsService(
-	sampleRepo repositories.SampleRepository,
-	analysisRepo repositories.AnalysisRepository,
-	userRepo repositories.UserRepository,
+	sampleRepo SampleRepository,
+	analysisRepo AnalysisRepository,
+	userRepo UserRepository,
 	logger *zap.Logger,
 ) MetricsService {
 	return &metricsService{

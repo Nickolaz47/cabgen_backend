@@ -21,6 +21,12 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+type PasswordResetRepository interface {
+	CreateToken(ctx context.Context, reset *models.PasswordReset) error
+	GetByToken(ctx context.Context, token string) (*models.PasswordReset, error)
+	DeleteTokensByEmail(ctx context.Context, email string) error
+}
+
 type AuthService interface {
 	Register(ctx context.Context, input models.UserRegisterInput,
 		language string) (*models.UserResponse, error)
@@ -31,9 +37,9 @@ type AuthService interface {
 }
 
 type authService struct {
-	UserRepo          repositories.UserRepository
-	CountryRepo       repositories.CountryRepository
-	PasswordResetRepo repositories.PasswordResetRepository
+	UserRepo          UserRepository
+	CountryRepo       CountryRepository
+	PasswordResetRepo PasswordResetRepository
 	Hasher            security.PasswordHasher
 	TokenProvider     auth.TokenProvider
 	AuthConfig        auth.Config
@@ -42,9 +48,9 @@ type authService struct {
 }
 
 func NewAuthService(
-	userRepo repositories.UserRepository,
-	countryRepo repositories.CountryRepository,
-	passwordResetRepo repositories.PasswordResetRepository,
+	userRepo UserRepository,
+	countryRepo CountryRepository,
+	passwordResetRepo PasswordResetRepository,
 	hasher security.PasswordHasher,
 	tokenProvider auth.TokenProvider,
 	authCfg auth.Config,

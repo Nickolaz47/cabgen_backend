@@ -12,6 +12,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type SampleSourceRepository interface {
+	GetSampleSources(ctx context.Context) ([]models.SampleSource, error)
+	GetActiveSampleSources(ctx context.Context) ([]models.SampleSource, error)
+	GetSampleSourceByID(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error)
+	GetSampleSourcesByNameOrGroup(ctx context.Context, input, lang string) ([]models.SampleSource, error)
+	GetSampleSourceDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error)
+	CreateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
+	UpdateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
+	DeleteSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
+}
+
 type SampleSourceService interface {
 	FindAll(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error)
@@ -22,11 +33,11 @@ type SampleSourceService interface {
 }
 
 type sampleSourceService struct {
-	Repo   repositories.SampleSourceRepository
+	Repo   SampleSourceRepository
 	Logger *zap.Logger
 }
 
-func NewSampleSourceService(repo repositories.SampleSourceRepository,
+func NewSampleSourceService(repo SampleSourceRepository,
 	logger *zap.Logger) SampleSourceService {
 	return &sampleSourceService{Repo: repo, Logger: logger}
 }

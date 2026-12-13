@@ -9,28 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type UserRepository interface {
-	GetUsers(ctx context.Context, filter models.AdminUserFilter,
-		limit, offset int) ([]models.User, int64, error)
-	GetUserByID(ctx context.Context, ID uuid.UUID) (*models.User, error)
-	GetUserByUsername(ctx context.Context, username string) (*models.User, error)
-	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
-	ExistsByUsername(ctx context.Context, username *string, ID uuid.UUID) (*models.User, error)
-	ExistsByEmail(ctx context.Context, email *string, ID uuid.UUID) (*models.User, error)
-	CreateUser(ctx context.Context, user *models.User) error
-	UpdateUser(ctx context.Context, user *models.User) error
-	DeleteUser(ctx context.Context, user *models.User) error
-}
-
-type userRepository struct {
+type UserRepository struct {
 	DB db.Database
 }
 
-func NewUserRepo(db db.Database) UserRepository {
-	return &userRepository{DB: db}
+func NewUserRepo(db db.Database) *UserRepository {
+	return &UserRepository{DB: db}
 }
 
-func (r *userRepository) toDomain(u sqlc.User, c sqlc.Country) (
+func (r *UserRepository) toDomain(u sqlc.User, c sqlc.Country) (
 	models.User, error) {
 	countryNames, err := fromJSON(c.Names)
 	if err != nil {
@@ -64,7 +51,7 @@ func (r *userRepository) toDomain(u sqlc.User, c sqlc.Country) (
 	}, nil
 }
 
-func (r *userRepository) GetUsers(ctx context.Context,
+func (r *UserRepository) GetUsers(ctx context.Context,
 	filter models.AdminUserFilter, limit, offset int) (
 	[]models.User, int64, error) {
 	queries := r.DB.Queries()
@@ -104,7 +91,7 @@ func (r *userRepository) GetUsers(ctx context.Context,
 	return users, total, nil
 }
 
-func (r *userRepository) GetUserByID(ctx context.Context,
+func (r *UserRepository) GetUserByID(ctx context.Context,
 	ID uuid.UUID) (*models.User, error) {
 	queries := r.DB.Queries()
 
@@ -121,7 +108,7 @@ func (r *userRepository) GetUserByID(ctx context.Context,
 	return &user, nil
 }
 
-func (r *userRepository) GetUserByUsername(ctx context.Context,
+func (r *UserRepository) GetUserByUsername(ctx context.Context,
 	username string) (*models.User, error) {
 	queries := r.DB.Queries()
 
@@ -138,7 +125,7 @@ func (r *userRepository) GetUserByUsername(ctx context.Context,
 	return &user, nil
 }
 
-func (r *userRepository) GetUserByEmail(ctx context.Context,
+func (r *UserRepository) GetUserByEmail(ctx context.Context,
 	email string) (*models.User, error) {
 	queries := r.DB.Queries()
 
@@ -155,7 +142,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context,
 	return &user, nil
 }
 
-func (r *userRepository) ExistsByEmail(
+func (r *UserRepository) ExistsByEmail(
 	ctx context.Context, email *string, ID uuid.UUID) (*models.User, error) {
 	if email == nil {
 		return nil, ErrInvalidValue
@@ -179,7 +166,7 @@ func (r *userRepository) ExistsByEmail(
 	return &user, nil
 }
 
-func (r *userRepository) ExistsByUsername(
+func (r *UserRepository) ExistsByUsername(
 	ctx context.Context, username *string, ID uuid.UUID) (*models.User, error) {
 	if username == nil {
 		return nil, ErrInvalidValue
@@ -203,7 +190,7 @@ func (r *userRepository) ExistsByUsername(
 	return &user, nil
 }
 
-func (r *userRepository) CreateUser(ctx context.Context,
+func (r *UserRepository) CreateUser(ctx context.Context,
 	user *models.User) error {
 	queries := r.DB.Queries()
 
@@ -236,7 +223,7 @@ func (r *userRepository) CreateUser(ctx context.Context,
 	return nil
 }
 
-func (r *userRepository) UpdateUser(ctx context.Context,
+func (r *UserRepository) UpdateUser(ctx context.Context,
 	user *models.User) error {
 	queries := r.DB.Queries()
 
@@ -267,7 +254,7 @@ func (r *userRepository) UpdateUser(ctx context.Context,
 	return nil
 }
 
-func (r *userRepository) DeleteUser(ctx context.Context,
+func (r *UserRepository) DeleteUser(ctx context.Context,
 	user *models.User) error {
 	queries := r.DB.Queries()
 

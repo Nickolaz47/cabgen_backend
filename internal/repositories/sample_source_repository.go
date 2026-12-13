@@ -9,26 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type SampleSourceRepository interface {
-	GetSampleSources(ctx context.Context) ([]models.SampleSource, error)
-	GetActiveSampleSources(ctx context.Context) ([]models.SampleSource, error)
-	GetSampleSourceByID(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error)
-	GetSampleSourcesByNameOrGroup(ctx context.Context, input, lang string) ([]models.SampleSource, error)
-	GetSampleSourceDuplicate(ctx context.Context, names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error)
-	CreateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
-	UpdateSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
-	DeleteSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
-}
-
-type sampleSourceRepo struct {
+type SampleSourceRepository struct {
 	DB db.Database
 }
 
-func NewSampleSourceRepo(db db.Database) SampleSourceRepository {
-	return &sampleSourceRepo{DB: db}
+func NewSampleSourceRepo(db db.Database) *SampleSourceRepository {
+	return &SampleSourceRepository{DB: db}
 }
 
-func (r *sampleSourceRepo) toDomain(sqlcModel sqlc.SampleSource,
+func (r *SampleSourceRepository) toDomain(sqlcModel sqlc.SampleSource,
 ) (models.SampleSource, error) {
 	names, err := fromJSON(sqlcModel.Names)
 	if err != nil {
@@ -48,7 +37,7 @@ func (r *sampleSourceRepo) toDomain(sqlcModel sqlc.SampleSource,
 	}, nil
 }
 
-func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) (
+func (r *SampleSourceRepository) GetSampleSources(ctx context.Context) (
 	[]models.SampleSource, error) {
 	queries := r.DB.Queries()
 
@@ -60,7 +49,7 @@ func (r *sampleSourceRepo) GetSampleSources(ctx context.Context) (
 	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) (
+func (r *SampleSourceRepository) GetActiveSampleSources(ctx context.Context) (
 	[]models.SampleSource, error) {
 	queries := r.DB.Queries()
 
@@ -72,7 +61,7 @@ func (r *sampleSourceRepo) GetActiveSampleSources(ctx context.Context) (
 	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetSampleSourceByID(ctx context.Context,
+func (r *SampleSourceRepository) GetSampleSourceByID(ctx context.Context,
 	ID uuid.UUID) (*models.SampleSource, error) {
 	queries := r.DB.Queries()
 
@@ -89,7 +78,7 @@ func (r *sampleSourceRepo) GetSampleSourceByID(ctx context.Context,
 	return &sampleSource, nil
 }
 
-func (r *sampleSourceRepo) GetSampleSourcesByNameOrGroup(ctx context.Context,
+func (r *SampleSourceRepository) GetSampleSourcesByNameOrGroup(ctx context.Context,
 	input, lang string) ([]models.SampleSource, error) {
 	queries := r.DB.Queries()
 
@@ -102,7 +91,7 @@ func (r *sampleSourceRepo) GetSampleSourcesByNameOrGroup(ctx context.Context,
 	return toDomainSliceErr(sqlcSampleSources, r.toDomain)
 }
 
-func (r *sampleSourceRepo) GetSampleSourceDuplicate(ctx context.Context,
+func (r *SampleSourceRepository) GetSampleSourceDuplicate(ctx context.Context,
 	names models.JSONMap, ID uuid.UUID) (*models.SampleSource, error) {
 	queries := r.DB.Queries()
 
@@ -128,7 +117,7 @@ func (r *sampleSourceRepo) GetSampleSourceDuplicate(ctx context.Context,
 	return &sampleSource, nil
 }
 
-func (r *sampleSourceRepo) CreateSampleSource(ctx context.Context,
+func (r *SampleSourceRepository) CreateSampleSource(ctx context.Context,
 	sampleSource *models.SampleSource) error {
 	queries := r.DB.Queries()
 
@@ -156,7 +145,7 @@ func (r *sampleSourceRepo) CreateSampleSource(ctx context.Context,
 	return nil
 }
 
-func (r *sampleSourceRepo) UpdateSampleSource(ctx context.Context,
+func (r *SampleSourceRepository) UpdateSampleSource(ctx context.Context,
 	sampleSource *models.SampleSource) error {
 	queries := r.DB.Queries()
 
@@ -180,7 +169,7 @@ func (r *sampleSourceRepo) UpdateSampleSource(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *sampleSourceRepo) DeleteSampleSource(ctx context.Context,
+func (r *SampleSourceRepository) DeleteSampleSource(ctx context.Context,
 	sampleSource *models.SampleSource) error {
 	queries := r.DB.Queries()
 

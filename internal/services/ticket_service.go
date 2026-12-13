@@ -14,6 +14,16 @@ import (
 	"go.uber.org/zap"
 )
 
+type TicketRepository interface {
+	GetTickets(ctx context.Context, filter models.TicketFilter) (
+		[]models.Ticket, error)
+	GetTicketByID(ctx context.Context, id uuid.UUID) (*models.Ticket, error)
+	CreateTicket(ctx context.Context, ticket *models.Ticket) error
+	UpdateTicket(ctx context.Context, ticket *models.Ticket) error
+	DeleteTicket(ctx context.Context, ticket *models.Ticket) error
+	UnassignTicketsByAdminID(ctx context.Context, adminID uuid.UUID) error
+}
+
 type TicketService interface {
 	FindAll(ctx context.Context, filter models.TicketFilter) (
 		[]models.TicketResponse, error)
@@ -28,13 +38,13 @@ type TicketService interface {
 }
 
 type ticketService struct {
-	Repo        repositories.TicketRepository
+	Repo        TicketRepository
 	AsynqClient TaskQueue
 	Logger      *zap.Logger
 }
 
 func NewTicketService(
-	repo repositories.TicketRepository,
+	repo TicketRepository,
 	asynqClient TaskQueue,
 	logger *zap.Logger,
 ) TicketService {

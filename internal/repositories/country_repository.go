@@ -8,26 +8,15 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 )
 
-type CountryRepository interface {
-	GetCountries(ctx context.Context) ([]models.Country, error)
-	GetCountryByID(ctx context.Context, ID uint) (*models.Country, error)
-	GetCountryByCode(ctx context.Context, code string) (*models.Country, error)
-	GetCountriesByName(ctx context.Context, name, lang string) ([]models.Country, error)
-	GetCountryDuplicate(ctx context.Context, names models.JSONMap, code string) (*models.Country, error)
-	CreateCountry(ctx context.Context, country *models.Country) error
-	UpdateCountry(ctx context.Context, country *models.Country) error
-	DeleteCountry(ctx context.Context, country *models.Country) error
-}
-
-type countryRepo struct {
+type CountryRepository struct {
 	DB db.Database
 }
 
-func NewCountryRepo(db db.Database) CountryRepository {
-	return &countryRepo{DB: db}
+func NewCountryRepo(db db.Database) *CountryRepository {
+	return &CountryRepository{DB: db}
 }
 
-func (r *countryRepo) toDomain(sqlcModel sqlc.Country) (models.Country, error) {
+func (r *CountryRepository) toDomain(sqlcModel sqlc.Country) (models.Country, error) {
 	names, err := fromJSON(sqlcModel.Names)
 	if err != nil {
 		return models.Country{}, err
@@ -40,7 +29,7 @@ func (r *countryRepo) toDomain(sqlcModel sqlc.Country) (models.Country, error) {
 	}, nil
 }
 
-func (r *countryRepo) GetCountries(ctx context.Context) (
+func (r *CountryRepository) GetCountries(ctx context.Context) (
 	[]models.Country, error) {
 	queries := r.DB.Queries()
 
@@ -52,7 +41,7 @@ func (r *countryRepo) GetCountries(ctx context.Context) (
 	return toDomainSliceErr(sqlcCountries, r.toDomain)
 }
 
-func (r *countryRepo) GetCountryByID(ctx context.Context, ID uint) (
+func (r *CountryRepository) GetCountryByID(ctx context.Context, ID uint) (
 	*models.Country, error) {
 	queries := r.DB.Queries()
 
@@ -69,7 +58,7 @@ func (r *countryRepo) GetCountryByID(ctx context.Context, ID uint) (
 	return &country, nil
 }
 
-func (r *countryRepo) GetCountryByCode(ctx context.Context, code string) (
+func (r *CountryRepository) GetCountryByCode(ctx context.Context, code string) (
 	*models.Country, error) {
 	queries := r.DB.Queries()
 
@@ -86,7 +75,7 @@ func (r *countryRepo) GetCountryByCode(ctx context.Context, code string) (
 	return &country, nil
 }
 
-func (r *countryRepo) GetCountriesByName(ctx context.Context,
+func (r *CountryRepository) GetCountriesByName(ctx context.Context,
 	name, lang string) ([]models.Country, error) {
 	queries := r.DB.Queries()
 
@@ -99,7 +88,7 @@ func (r *countryRepo) GetCountriesByName(ctx context.Context,
 	return toDomainSliceErr(sqlcCountries, r.toDomain)
 }
 
-func (r *countryRepo) GetCountryDuplicate(ctx context.Context,
+func (r *CountryRepository) GetCountryDuplicate(ctx context.Context,
 	names models.JSONMap, code string) (*models.Country, error) {
 	queries := r.DB.Queries()
 
@@ -125,7 +114,7 @@ func (r *countryRepo) GetCountryDuplicate(ctx context.Context,
 	return &country, nil
 }
 
-func (r *countryRepo) CreateCountry(ctx context.Context,
+func (r *CountryRepository) CreateCountry(ctx context.Context,
 	country *models.Country) error {
 	queries := r.DB.Queries()
 
@@ -147,7 +136,7 @@ func (r *countryRepo) CreateCountry(ctx context.Context,
 	return nil
 }
 
-func (r *countryRepo) UpdateCountry(ctx context.Context,
+func (r *CountryRepository) UpdateCountry(ctx context.Context,
 	country *models.Country) error {
 	queries := r.DB.Queries()
 
@@ -165,7 +154,7 @@ func (r *countryRepo) UpdateCountry(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *countryRepo) DeleteCountry(ctx context.Context,
+func (r *CountryRepository) DeleteCountry(ctx context.Context,
 	country *models.Country) error {
 	queries := r.DB.Queries()
 

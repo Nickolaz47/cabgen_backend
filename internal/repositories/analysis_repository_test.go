@@ -182,7 +182,7 @@ func TestGetAnalyses(t *testing.T) {
 func TestGetAnalysesFilters(t *testing.T) {
 	ctx := context.Background()
 
-	setupFilterData := func(t *testing.T) (db.Database, repositories.AnalysisRepository,
+	setupFilterData := func(t *testing.T) (db.Database, *repositories.AnalysisRepository,
 		uuid.UUID, uuid.UUID, models.Analysis, models.Analysis) {
 		t.Helper()
 

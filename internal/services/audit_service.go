@@ -5,9 +5,14 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"go.uber.org/zap"
 )
+
+type AuditRepository interface {
+	GetAuditLogs(ctx context.Context, auditFilter models.AuditFilter) (
+		[]models.Audit, error)
+	CreateAudit(ctx context.Context, audit *models.Audit) error
+}
 
 type AuditService interface {
 	FindAll(ctx context.Context, auditFilter models.AuditFilter) (
@@ -18,14 +23,14 @@ type AuditService interface {
 }
 
 type auditService struct {
-	AuditRepo repositories.AuditRepository
-	UserRepo  repositories.UserRepository
+	AuditRepo AuditRepository
+	UserRepo  UserRepository
 	Logger    *zap.Logger
 }
 
 func NewAuditService(
-	auditRepo repositories.AuditRepository,
-	userRepo repositories.UserRepository,
+	auditRepo AuditRepository,
+	userRepo UserRepository,
 	logger *zap.Logger,
 ) AuditService {
 	return &auditService{

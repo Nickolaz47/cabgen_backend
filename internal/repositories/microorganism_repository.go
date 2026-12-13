@@ -9,31 +9,17 @@ import (
 	"github.com/google/uuid"
 )
 
-type MicroorganismRepository interface {
-	GetMicroorganisms(ctx context.Context) ([]models.Microorganism, error)
-	GetActiveMicroorganisms(ctx context.Context) ([]models.Microorganism, error)
-	GetMicroorganismByID(ctx context.Context,
-		ID uuid.UUID) (*models.Microorganism, error)
-	GetMicroorganismsBySpecies(ctx context.Context,
-		input, lang string) ([]models.Microorganism, error)
-	GetMicroorganismDuplicate(ctx context.Context, species string,
-		variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error)
-	CreateMicroorganism(ctx context.Context, micro *models.Microorganism) error
-	UpdateMicroorganism(ctx context.Context, micro *models.Microorganism) error
-	DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error
-}
-
-type microorganismRepo struct {
+type MicroorganismRepository struct {
 	DB db.Database
 }
 
-func NewMicroorganismRepository(db db.Database) MicroorganismRepository {
-	return &microorganismRepo{
+func NewMicroorganismRepository(db db.Database) *MicroorganismRepository {
+	return &MicroorganismRepository{
 		DB: db,
 	}
 }
 
-func (r *microorganismRepo) toDomain(sqlcMicroorganism sqlc.Microorganism) (
+func (r *MicroorganismRepository) toDomain(sqlcMicroorganism sqlc.Microorganism) (
 	models.Microorganism, error) {
 	variety, err := fromJSON(sqlcMicroorganism.Variety)
 	if err != nil {
@@ -49,7 +35,7 @@ func (r *microorganismRepo) toDomain(sqlcMicroorganism sqlc.Microorganism) (
 	}, nil
 }
 
-func (r *microorganismRepo) GetMicroorganisms(
+func (r *MicroorganismRepository) GetMicroorganisms(
 	ctx context.Context,
 ) ([]models.Microorganism, error) {
 	queries := r.DB.Queries()
@@ -62,7 +48,7 @@ func (r *microorganismRepo) GetMicroorganisms(
 	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
-func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) (
+func (r *MicroorganismRepository) GetActiveMicroorganisms(ctx context.Context) (
 	[]models.Microorganism, error) {
 	queries := r.DB.Queries()
 
@@ -74,7 +60,7 @@ func (r *microorganismRepo) GetActiveMicroorganisms(ctx context.Context) (
 	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
-func (r *microorganismRepo) GetMicroorganismByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
+func (r *MicroorganismRepository) GetMicroorganismByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
 	queries := r.DB.Queries()
 
 	sqlcMicroorganism, err := queries.GetMicroorganismByID(ctx, ID)
@@ -90,7 +76,7 @@ func (r *microorganismRepo) GetMicroorganismByID(ctx context.Context, ID uuid.UU
 	return &microorganism, nil
 }
 
-func (r *microorganismRepo) GetMicroorganismsBySpecies(ctx context.Context,
+func (r *MicroorganismRepository) GetMicroorganismsBySpecies(ctx context.Context,
 	input, lang string) ([]models.Microorganism, error) {
 	queries := r.DB.Queries()
 
@@ -105,7 +91,7 @@ func (r *microorganismRepo) GetMicroorganismsBySpecies(ctx context.Context,
 	return toDomainSliceErr(sqlcMicroorganisms, r.toDomain)
 }
 
-func (r *microorganismRepo) GetMicroorganismDuplicate(
+func (r *MicroorganismRepository) GetMicroorganismDuplicate(
 	ctx context.Context, species string,
 	variety models.JSONMap, ID uuid.UUID) (*models.Microorganism, error) {
 	queries := r.DB.Queries()
@@ -133,7 +119,7 @@ func (r *microorganismRepo) GetMicroorganismDuplicate(
 	return &microorganism, nil
 }
 
-func (r *microorganismRepo) CreateMicroorganism(ctx context.Context,
+func (r *MicroorganismRepository) CreateMicroorganism(ctx context.Context,
 	micro *models.Microorganism) error {
 	queries := r.DB.Queries()
 
@@ -158,7 +144,7 @@ func (r *microorganismRepo) CreateMicroorganism(ctx context.Context,
 	return nil
 }
 
-func (r *microorganismRepo) UpdateMicroorganism(ctx context.Context,
+func (r *MicroorganismRepository) UpdateMicroorganism(ctx context.Context,
 	micro *models.Microorganism) error {
 	queries := r.DB.Queries()
 
@@ -178,7 +164,7 @@ func (r *microorganismRepo) UpdateMicroorganism(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *microorganismRepo) DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error {
+func (r *MicroorganismRepository) DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error {
 	queries := r.DB.Queries()
 
 	rows, err := queries.DeleteMicroorganism(ctx, micro.ID)

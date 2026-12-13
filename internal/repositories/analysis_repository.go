@@ -11,35 +11,17 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type AnalysisRepository interface {
-	GetAnalyses(ctx context.Context, userID uuid.UUID,
-		filter models.AnalysisFilter, limit, offset int) (
-		[]models.Analysis, int64, error)
-	GetAnalysesByIDs(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID) ([]models.Analysis, error)
-	GetDashboardAnalyses(ctx context.Context) ([]models.Analysis, error)
-	CountAnalysesBySample(ctx context.Context, sampleID uuid.UUID) (int64,
-		error)
-	GetAnalysisByID(ctx context.Context, analysisID uuid.UUID) (
-		*models.Analysis, error)
-	CreateAnalysis(ctx context.Context, analysis *models.Analysis) error
-	CreateBatchAnalyses(ctx context.Context, analyses []models.Analysis) error
-	UpdateAnalysis(ctx context.Context, analysis *models.Analysis) error
-	UpdateSample(ctx context.Context, sample *models.Sample) error
-	DeleteAnalysis(ctx context.Context, analysis *models.Analysis) error
-}
-
-type analysisRepo struct {
+type AnalysisRepository struct {
 	DB db.Database
 }
 
-func NewAnalysisRepository(db db.Database) AnalysisRepository {
-	return &analysisRepo{
+func NewAnalysisRepository(db db.Database) *AnalysisRepository {
+	return &AnalysisRepository{
 		DB: db,
 	}
 }
 
-func (r *analysisRepo) toDomainBase(a sqlc.Analysis) models.Analysis {
+func (r *AnalysisRepository) toDomainBase(a sqlc.Analysis) models.Analysis {
 	return models.Analysis{
 		ID:             a.ID,
 		Type:           models.AnalysisType(a.Type),
@@ -60,7 +42,7 @@ func (r *analysisRepo) toDomainBase(a sqlc.Analysis) models.Analysis {
 	}
 }
 
-func (r *analysisRepo) sampleFromSQLC(s sqlc.Sample) models.Sample {
+func (r *AnalysisRepository) sampleFromSQLC(s sqlc.Sample) models.Sample {
 	var gender *models.Gender
 	if s.Gender.Valid {
 		g := models.Gender(s.Gender.String)
@@ -93,7 +75,7 @@ func (r *analysisRepo) sampleFromSQLC(s sqlc.Sample) models.Sample {
 	}
 }
 
-func (r *analysisRepo) metricsJSON(m json.RawMessage) json.RawMessage {
+func (r *AnalysisRepository) metricsJSON(m json.RawMessage) json.RawMessage {
 	if len(m) == 0 {
 		return json.RawMessage("{}")
 	}
@@ -101,7 +83,7 @@ func (r *analysisRepo) metricsJSON(m json.RawMessage) json.RawMessage {
 	return json.RawMessage(m)
 }
 
-func (r *analysisRepo) createParams(
+func (r *AnalysisRepository) createParams(
 	analysis *models.Analysis) sqlc.CreateAnalysisParams {
 	status := string(analysis.Status)
 	if status == "" {
@@ -126,7 +108,7 @@ func (r *analysisRepo) createParams(
 	}
 }
 
-func (r *analysisRepo) GetAnalyses(ctx context.Context, userID uuid.UUID,
+func (r *AnalysisRepository) GetAnalyses(ctx context.Context, userID uuid.UUID,
 	filter models.AnalysisFilter, limit, offset int) (
 	[]models.Analysis, int64, error) {
 	queries := r.DB.Queries()
@@ -178,7 +160,7 @@ func (r *analysisRepo) GetAnalyses(ctx context.Context, userID uuid.UUID,
 	return analyses, total, nil
 }
 
-func (r *analysisRepo) GetAnalysesByIDs(ctx context.Context,
+func (r *AnalysisRepository) GetAnalysesByIDs(ctx context.Context,
 	analysisIDs []uuid.UUID, userID uuid.UUID) ([]models.Analysis, error) {
 	if len(analysisIDs) == 0 {
 		return []models.Analysis{}, nil
@@ -208,7 +190,7 @@ func (r *analysisRepo) GetAnalysesByIDs(ctx context.Context,
 	}), nil
 }
 
-func (r *analysisRepo) GetDashboardAnalyses(ctx context.Context) (
+func (r *AnalysisRepository) GetDashboardAnalyses(ctx context.Context) (
 	[]models.Analysis, error) {
 	queries := r.DB.Queries()
 
@@ -236,14 +218,14 @@ func (r *analysisRepo) GetDashboardAnalyses(ctx context.Context) (
 		})
 }
 
-func (r *analysisRepo) CountAnalysesBySample(ctx context.Context,
+func (r *AnalysisRepository) CountAnalysesBySample(ctx context.Context,
 	sampleID uuid.UUID) (int64, error) {
 	queries := r.DB.Queries()
 
 	return queries.CountAnalysesBySampleID(ctx, sampleID)
 }
 
-func (r *analysisRepo) GetAnalysisByID(ctx context.Context,
+func (r *AnalysisRepository) GetAnalysisByID(ctx context.Context,
 	analysisID uuid.UUID) (*models.Analysis, error) {
 	queries := r.DB.Queries()
 
@@ -265,7 +247,7 @@ func (r *analysisRepo) GetAnalysisByID(ctx context.Context,
 	return &analysis, nil
 }
 
-func (r *analysisRepo) CreateAnalysis(ctx context.Context,
+func (r *AnalysisRepository) CreateAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
 	queries := r.DB.Queries()
 
@@ -282,7 +264,7 @@ func (r *analysisRepo) CreateAnalysis(ctx context.Context,
 	return nil
 }
 
-func (r *analysisRepo) CreateBatchAnalyses(ctx context.Context,
+func (r *AnalysisRepository) CreateBatchAnalyses(ctx context.Context,
 	analyses []models.Analysis) error {
 	return r.DB.WithTx(ctx, func(q *sqlc.Queries) error {
 		for i := range analyses {
@@ -301,7 +283,7 @@ func (r *analysisRepo) CreateBatchAnalyses(ctx context.Context,
 	})
 }
 
-func (r *analysisRepo) UpdateAnalysis(ctx context.Context,
+func (r *AnalysisRepository) UpdateAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
 	queries := r.DB.Queries()
 
@@ -330,7 +312,7 @@ func (r *analysisRepo) UpdateAnalysis(ctx context.Context,
 	return nil
 }
 
-func (r *analysisRepo) UpdateSample(ctx context.Context,
+func (r *AnalysisRepository) UpdateSample(ctx context.Context,
 	sample *models.Sample) error {
 	queries := r.DB.Queries()
 
@@ -370,7 +352,7 @@ func (r *analysisRepo) UpdateSample(ctx context.Context,
 	return nil
 }
 
-func (r *analysisRepo) DeleteAnalysis(ctx context.Context,
+func (r *AnalysisRepository) DeleteAnalysis(ctx context.Context,
 	analysis *models.Analysis) error {
 	queries := r.DB.Queries()
 

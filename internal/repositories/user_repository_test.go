@@ -63,7 +63,7 @@ func TestGetAllUsers(t *testing.T) {
 	ctx := context.Background()
 	filter := models.AdminUserFilter{}
 
-	setupUsers := func(t *testing.T) (db.Database, repositories.UserRepository,
+	setupUsers := func(t *testing.T) (db.Database, *repositories.UserRepository,
 		models.User, models.User) {
 		t.Helper()
 		database := newTestDB(t)

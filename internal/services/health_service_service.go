@@ -12,6 +12,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type HealthServiceRepository interface {
+	GetHealthServices(ctx context.Context) ([]models.HealthService, error)
+	GetActiveHealthServices(ctx context.Context) ([]models.HealthService, error)
+	GetHealthServiceByID(ctx context.Context, ID uuid.UUID) (*models.HealthService, error)
+	GetHealthServicesByName(ctx context.Context, input string) ([]models.HealthService, error)
+	GetHealthServiceDuplicate(ctx context.Context, name string, ID uuid.UUID) (*models.HealthService, error)
+	CreateHealthService(ctx context.Context, healthService *models.HealthService) error
+	UpdateHealthService(ctx context.Context, healthService *models.HealthService) error
+	DeleteHealthService(ctx context.Context, healthService *models.HealthService) error
+}
+
 type HealthServiceService interface {
 	FindAll(ctx context.Context) ([]models.HealthServiceAdminTableResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.HealthServiceAdminTableResponse, error)
@@ -22,14 +33,14 @@ type HealthServiceService interface {
 }
 
 type healthServiceService struct {
-	Repo        repositories.HealthServiceRepository
-	CountryRepo repositories.CountryRepository
+	Repo        HealthServiceRepository
+	CountryRepo CountryRepository
 	Logger      *zap.Logger
 }
 
 func NewHealthServiceService(
-	repo repositories.HealthServiceRepository,
-	countryRepo repositories.CountryRepository,
+	repo HealthServiceRepository,
+	countryRepo CountryRepository,
 	logger *zap.Logger,
 ) HealthServiceService {
 	return &healthServiceService{

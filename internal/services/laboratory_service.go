@@ -12,6 +12,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type LaboratoryRepository interface {
+	GetLaboratories(ctx context.Context) ([]models.Laboratory, error)
+	GetActiveLaboratories(ctx context.Context) ([]models.Laboratory, error)
+	GetLaboratoryByID(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error)
+	GetLaboratoriesByNameOrAbbreviation(ctx context.Context, input string) ([]models.Laboratory, error)
+	GetLaboratoryDuplicate(ctx context.Context, name string, ID uuid.UUID) (*models.Laboratory, error)
+	CreateLaboratory(ctx context.Context, lab *models.Laboratory) error
+	UpdateLaboratory(ctx context.Context, lab *models.Laboratory) error
+	DeleteLaboratory(ctx context.Context, lab *models.Laboratory) error
+}
+
 type LaboratoryService interface {
 	FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error)
@@ -22,11 +33,11 @@ type LaboratoryService interface {
 }
 
 type laboratoryService struct {
-	Repo   repositories.LaboratoryRepository
+	Repo   LaboratoryRepository
 	Logger *zap.Logger
 }
 
-func NewLaboratoryService(repo repositories.LaboratoryRepository,
+func NewLaboratoryService(repo LaboratoryRepository,
 	logger *zap.Logger) LaboratoryService {
 	return &laboratoryService{Repo: repo, Logger: logger}
 }

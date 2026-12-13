@@ -77,7 +77,7 @@ func TestNewTicketRepo(t *testing.T) {
 func TestGetTickets(t *testing.T) {
 	ctx := context.Background()
 
-	setupTickets := func(t *testing.T) (db.Database, repositories.TicketRepository,
+	setupTickets := func(t *testing.T) (db.Database, *repositories.TicketRepository,
 		models.User, models.User, models.Ticket, models.Ticket, models.Ticket) {
 		t.Helper()
 

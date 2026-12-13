@@ -2,17 +2,16 @@ package container
 
 import (
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/selectoptions"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 )
 
 func BuildSelectOptionHandler(
-	laboratoryRepo repositories.LaboratoryRepository,
-	sequencerRepo repositories.SequencerRepository,
-	healthServiceRepo repositories.HealthServiceRepository,
-	originRepo repositories.OriginRepository,
-	microorganismRepo repositories.MicroorganismRepository,
-	sampleSourceRepo repositories.SampleSourceRepository,
+	laboratoryRepo services.LaboratoryRepository,
+	sequencerRepo services.SequencerRepository,
+	healthServiceRepo services.HealthServiceRepository,
+	originRepo services.OriginRepository,
+	microorganismRepo services.MicroorganismRepository,
+	sampleSourceRepo services.SampleSourceRepository,
 ) *selectoptions.SelectOptionsHandler {
 	service := services.NewSelectOptionsService(
 		laboratoryRepo,

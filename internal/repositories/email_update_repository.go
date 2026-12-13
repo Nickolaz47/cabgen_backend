@@ -10,21 +10,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type EmailUpdateRepository interface {
-	CreateRequest(ctx context.Context, req *models.EmailUpdateRequest) error
-	GetByToken(ctx context.Context, token string) (*models.EmailUpdateRequest, error)
-	DeleteRequestsByUserID(ctx context.Context, userID uuid.UUID) error
-}
-
-type emailUpdateRepository struct {
+type EmailUpdateRepository struct {
 	DB db.Database
 }
 
-func NewEmailUpdateRepo(db db.Database) EmailUpdateRepository {
-	return &emailUpdateRepository{DB: db}
+func NewEmailUpdateRepo(db db.Database) *EmailUpdateRepository {
+	return &EmailUpdateRepository{DB: db}
 }
 
-func (r *emailUpdateRepository) toDomain(
+func (r *EmailUpdateRepository) toDomain(
 	sqlcModel sqlc.EmailUpdateRequest) models.EmailUpdateRequest {
 	return models.EmailUpdateRequest{
 		ID:        sqlcModel.ID,
@@ -37,7 +31,7 @@ func (r *emailUpdateRepository) toDomain(
 	}
 }
 
-func (r *emailUpdateRepository) CreateRequest(ctx context.Context,
+func (r *EmailUpdateRepository) CreateRequest(ctx context.Context,
 	req *models.EmailUpdateRequest) error {
 	queries := r.DB.Queries()
 
@@ -60,7 +54,7 @@ func (r *emailUpdateRepository) CreateRequest(ctx context.Context,
 	return nil
 }
 
-func (r *emailUpdateRepository) GetByToken(ctx context.Context,
+func (r *EmailUpdateRepository) GetByToken(ctx context.Context,
 	token string) (*models.EmailUpdateRequest, error) {
 	queries := r.DB.Queries()
 
@@ -74,7 +68,7 @@ func (r *emailUpdateRepository) GetByToken(ctx context.Context,
 	return &req, nil
 }
 
-func (r *emailUpdateRepository) DeleteRequestsByUserID(ctx context.Context,
+func (r *EmailUpdateRepository) DeleteRequestsByUserID(ctx context.Context,
 	userID uuid.UUID) error {
 	queries := r.DB.Queries()
 

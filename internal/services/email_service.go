@@ -17,6 +17,12 @@ import (
 	"go.uber.org/zap"
 )
 
+type EmailUpdateRepository interface {
+	CreateRequest(ctx context.Context, req *models.EmailUpdateRequest) error
+	GetByToken(ctx context.Context, token string) (*models.EmailUpdateRequest, error)
+	DeleteRequestsByUserID(ctx context.Context, userID uuid.UUID) error
+}
+
 type EmailService interface {
 	SendAdminAlertEmail(ctx context.Context, newUserID uuid.UUID) error
 	SendWelcomeEmail(ctx context.Context, userID uuid.UUID) error
@@ -40,22 +46,22 @@ type EmailServiceConfig struct {
 }
 
 type emailService struct {
-	UserRepo          repositories.UserRepository
-	AnalysisRepo      repositories.AnalysisRepository
-	TicketRepo        repositories.TicketRepository
-	PasswordResetRepo repositories.PasswordResetRepository
-	EmailUpdateRepo   repositories.EmailUpdateRepository
+	UserRepo          UserRepository
+	AnalysisRepo      AnalysisRepository
+	TicketRepo        TicketRepository
+	PasswordResetRepo PasswordResetRepository
+	EmailUpdateRepo   EmailUpdateRepository
 	EmailSender       email.EmailSender
 	Logger            *zap.Logger
 	Config            EmailServiceConfig
 }
 
 func NewEmailService(
-	userRepo repositories.UserRepository,
-	analysisRepo repositories.AnalysisRepository,
-	ticketRepo repositories.TicketRepository,
-	passwordResetRepo repositories.PasswordResetRepository,
-	emailUpdateRepo repositories.EmailUpdateRepository,
+	userRepo UserRepository,
+	analysisRepo AnalysisRepository,
+	ticketRepo TicketRepository,
+	passwordResetRepo PasswordResetRepository,
+	emailUpdateRepo EmailUpdateRepository,
 	emailSender email.EmailSender,
 	logger *zap.Logger,
 	cfg EmailServiceConfig) EmailService {

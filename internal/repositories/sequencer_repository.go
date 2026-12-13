@@ -9,26 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type SequencerRepository interface {
-	GetSequencers(ctx context.Context) ([]models.Sequencer, error)
-	GetActiveSequencers(ctx context.Context) ([]models.Sequencer, error)
-	GetSequencerByID(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error)
-	GetSequencersByBrandOrModel(ctx context.Context, input string) ([]models.Sequencer, error)
-	GetSequencerDuplicate(ctx context.Context, model string, ID uuid.UUID) (*models.Sequencer, error)
-	CreateSequencer(ctx context.Context, sequencer *models.Sequencer) error
-	UpdateSequencer(ctx context.Context, sequencer *models.Sequencer) error
-	DeleteSequencer(ctx context.Context, sequencer *models.Sequencer) error
-}
-
-type sequencerRepo struct {
+type SequencerRepository struct {
 	DB db.Database
 }
 
-func NewSequencerRepo(db db.Database) SequencerRepository {
-	return &sequencerRepo{DB: db}
+func NewSequencerRepo(db db.Database) *SequencerRepository {
+	return &SequencerRepository{DB: db}
 }
 
-func (r *sequencerRepo) toDomain(sqlcModel sqlc.Sequencer) models.Sequencer {
+func (r *SequencerRepository) toDomain(sqlcModel sqlc.Sequencer) models.Sequencer {
 	return models.Sequencer{
 		ID:       sqlcModel.ID,
 		Brand:    sqlcModel.Brand,
@@ -37,7 +26,7 @@ func (r *sequencerRepo) toDomain(sqlcModel sqlc.Sequencer) models.Sequencer {
 	}
 }
 
-func (r *sequencerRepo) GetSequencers(ctx context.Context) (
+func (r *SequencerRepository) GetSequencers(ctx context.Context) (
 	[]models.Sequencer, error) {
 	queries := r.DB.Queries()
 
@@ -50,7 +39,7 @@ func (r *sequencerRepo) GetSequencers(ctx context.Context) (
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetActiveSequencers(ctx context.Context) (
+func (r *SequencerRepository) GetActiveSequencers(ctx context.Context) (
 	[]models.Sequencer, error) {
 	queries := r.DB.Queries()
 
@@ -63,7 +52,7 @@ func (r *sequencerRepo) GetActiveSequencers(ctx context.Context) (
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetSequencerByID(ctx context.Context,
+func (r *SequencerRepository) GetSequencerByID(ctx context.Context,
 	ID uuid.UUID) (*models.Sequencer, error) {
 	queries := r.DB.Queries()
 
@@ -76,7 +65,7 @@ func (r *sequencerRepo) GetSequencerByID(ctx context.Context,
 	return &sequencer, nil
 }
 
-func (r *sequencerRepo) GetSequencersByBrandOrModel(ctx context.Context,
+func (r *SequencerRepository) GetSequencersByBrandOrModel(ctx context.Context,
 	input string) ([]models.Sequencer, error) {
 	queries := r.DB.Queries()
 
@@ -89,7 +78,7 @@ func (r *sequencerRepo) GetSequencersByBrandOrModel(ctx context.Context,
 	return sequencers, nil
 }
 
-func (r *sequencerRepo) GetSequencerDuplicate(ctx context.Context,
+func (r *SequencerRepository) GetSequencerDuplicate(ctx context.Context,
 	model string, ID uuid.UUID) (*models.Sequencer, error) {
 	queries := r.DB.Queries()
 
@@ -105,7 +94,7 @@ func (r *sequencerRepo) GetSequencerDuplicate(ctx context.Context,
 	return &sequencer, nil
 }
 
-func (r *sequencerRepo) CreateSequencer(ctx context.Context,
+func (r *SequencerRepository) CreateSequencer(ctx context.Context,
 	sequencer *models.Sequencer) error {
 	queries := r.DB.Queries()
 
@@ -123,7 +112,7 @@ func (r *sequencerRepo) CreateSequencer(ctx context.Context,
 	return nil
 }
 
-func (r *sequencerRepo) UpdateSequencer(ctx context.Context,
+func (r *SequencerRepository) UpdateSequencer(ctx context.Context,
 	sequencer *models.Sequencer) error {
 	queries := r.DB.Queries()
 
@@ -137,7 +126,7 @@ func (r *sequencerRepo) UpdateSequencer(ctx context.Context,
 	return mapErrNotFound(err)
 }
 
-func (r *sequencerRepo) DeleteSequencer(ctx context.Context,
+func (r *SequencerRepository) DeleteSequencer(ctx context.Context,
 	sequencer *models.Sequencer) error {
 	queries := r.DB.Queries()
 

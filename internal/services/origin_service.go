@@ -12,6 +12,19 @@ import (
 	"go.uber.org/zap"
 )
 
+type OriginRepository interface {
+	GetOrigins(ctx context.Context) ([]models.Origin, error)
+	GetActiveOrigins(ctx context.Context) ([]models.Origin, error)
+	GetOriginByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
+	GetOriginsByName(ctx context.Context, name, lang string) ([]models.Origin,
+		error)
+	GetOriginDuplicate(ctx context.Context, names map[string]string,
+		ID uuid.UUID) (*models.Origin, error)
+	CreateOrigin(ctx context.Context, origin *models.Origin) error
+	UpdateOrigin(ctx context.Context, origin *models.Origin) error
+	DeleteOrigin(ctx context.Context, origin *models.Origin) error
+}
+
 type OriginService interface {
 	FindAll(ctx context.Context, language string) ([]models.OriginAdminTableResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error)
@@ -22,11 +35,11 @@ type OriginService interface {
 }
 
 type originService struct {
-	Repo   repositories.OriginRepository
+	Repo   OriginRepository
 	Logger *zap.Logger
 }
 
-func NewOriginService(repo repositories.OriginRepository,
+func NewOriginService(repo OriginRepository,
 	logger *zap.Logger) OriginService {
 	return &originService{Repo: repo, Logger: logger}
 }

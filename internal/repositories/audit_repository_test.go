@@ -71,7 +71,7 @@ func TestNewAuditRepo(t *testing.T) {
 func TestGetAuditLogs(t *testing.T) {
 	ctx := context.Background()
 
-	setupAudits := func(t *testing.T) (db.Database, repositories.AuditRepository,
+	setupAudits := func(t *testing.T) (db.Database, *repositories.AuditRepository,
 		models.User, models.Audit, models.Audit, models.Audit) {
 		t.Helper()
 

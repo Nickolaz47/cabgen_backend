@@ -10,25 +10,15 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type TicketRepository interface {
-	GetTickets(ctx context.Context, filter models.TicketFilter) (
-		[]models.Ticket, error)
-	GetTicketByID(ctx context.Context, id uuid.UUID) (*models.Ticket, error)
-	CreateTicket(ctx context.Context, ticket *models.Ticket) error
-	UpdateTicket(ctx context.Context, ticket *models.Ticket) error
-	DeleteTicket(ctx context.Context, ticket *models.Ticket) error
-	UnassignTicketsByAdminID(ctx context.Context, adminID uuid.UUID) error
-}
-
-type ticketRepository struct {
+type TicketRepository struct {
 	DB db.Database
 }
 
-func NewTicketRepo(db db.Database) TicketRepository {
-	return &ticketRepository{DB: db}
+func NewTicketRepo(db db.Database) *TicketRepository {
+	return &TicketRepository{DB: db}
 }
 
-func (r *ticketRepository) toDomain(t sqlc.Ticket, adminUserID uuid.NullUUID,
+func (r *TicketRepository) toDomain(t sqlc.Ticket, adminUserID uuid.NullUUID,
 	adminUsername, adminName, adminEmail pgtype.Text) models.Ticket {
 	ticket := models.Ticket{
 		ID:          t.ID,
@@ -56,7 +46,7 @@ func (r *ticketRepository) toDomain(t sqlc.Ticket, adminUserID uuid.NullUUID,
 	return ticket
 }
 
-func (r *ticketRepository) GetTickets(ctx context.Context,
+func (r *TicketRepository) GetTickets(ctx context.Context,
 	filter models.TicketFilter) ([]models.Ticket, error) {
 	queries := r.DB.Queries()
 
@@ -74,7 +64,7 @@ func (r *ticketRepository) GetTickets(ctx context.Context,
 	}), nil
 }
 
-func (r *ticketRepository) GetTicketByID(ctx context.Context,
+func (r *TicketRepository) GetTicketByID(ctx context.Context,
 	id uuid.UUID) (*models.Ticket, error) {
 	queries := r.DB.Queries()
 
@@ -89,7 +79,7 @@ func (r *ticketRepository) GetTicketByID(ctx context.Context,
 	return &ticket, nil
 }
 
-func (r *ticketRepository) CreateTicket(ctx context.Context,
+func (r *TicketRepository) CreateTicket(ctx context.Context,
 	ticket *models.Ticket) error {
 	queries := r.DB.Queries()
 
@@ -115,7 +105,7 @@ func (r *ticketRepository) CreateTicket(ctx context.Context,
 	return nil
 }
 
-func (r *ticketRepository) UpdateTicket(ctx context.Context,
+func (r *TicketRepository) UpdateTicket(ctx context.Context,
 	ticket *models.Ticket) error {
 	queries := r.DB.Queries()
 
@@ -139,7 +129,7 @@ func (r *ticketRepository) UpdateTicket(ctx context.Context,
 	return nil
 }
 
-func (r *ticketRepository) DeleteTicket(ctx context.Context,
+func (r *TicketRepository) DeleteTicket(ctx context.Context,
 	ticket *models.Ticket) error {
 	queries := r.DB.Queries()
 
@@ -148,7 +138,7 @@ func (r *ticketRepository) DeleteTicket(ctx context.Context,
 	return mapExecRows(rows, err)
 }
 
-func (r *ticketRepository) UnassignTicketsByAdminID(ctx context.Context,
+func (r *TicketRepository) UnassignTicketsByAdminID(ctx context.Context,
 	adminID uuid.UUID) error {
 	queries := r.DB.Queries()
 

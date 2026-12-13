@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 )
@@ -18,21 +17,21 @@ type SelectOptionsService interface {
 }
 
 type selectOptionsService struct {
-	laboratoryRepo    repositories.LaboratoryRepository
-	sequencerRepo     repositories.SequencerRepository
-	healthServiceRepo repositories.HealthServiceRepository
-	originRepo        repositories.OriginRepository
-	microorganismRepo repositories.MicroorganismRepository
-	sampleSourceRepo  repositories.SampleSourceRepository
+	laboratoryRepo    LaboratoryRepository
+	sequencerRepo     SequencerRepository
+	healthServiceRepo HealthServiceRepository
+	originRepo        OriginRepository
+	microorganismRepo MicroorganismRepository
+	sampleSourceRepo  SampleSourceRepository
 }
 
 func NewSelectOptionsService(
-	laboratoryRepo repositories.LaboratoryRepository,
-	sequencerRepo repositories.SequencerRepository,
-	healthServiceRepo repositories.HealthServiceRepository,
-	originRepo repositories.OriginRepository,
-	microorganismRepo repositories.MicroorganismRepository,
-	sampleSourceRepo repositories.SampleSourceRepository,
+	laboratoryRepo LaboratoryRepository,
+	sequencerRepo SequencerRepository,
+	healthServiceRepo HealthServiceRepository,
+	originRepo OriginRepository,
+	microorganismRepo MicroorganismRepository,
+	sampleSourceRepo SampleSourceRepository,
 ) SelectOptionsService {
 	return &selectOptionsService{
 		laboratoryRepo:    laboratoryRepo,

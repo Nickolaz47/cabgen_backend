@@ -12,6 +12,17 @@ import (
 	"go.uber.org/zap"
 )
 
+type SequencerRepository interface {
+	GetSequencers(ctx context.Context) ([]models.Sequencer, error)
+	GetActiveSequencers(ctx context.Context) ([]models.Sequencer, error)
+	GetSequencerByID(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error)
+	GetSequencersByBrandOrModel(ctx context.Context, input string) ([]models.Sequencer, error)
+	GetSequencerDuplicate(ctx context.Context, model string, ID uuid.UUID) (*models.Sequencer, error)
+	CreateSequencer(ctx context.Context, sequencer *models.Sequencer) error
+	UpdateSequencer(ctx context.Context, sequencer *models.Sequencer) error
+	DeleteSequencer(ctx context.Context, sequencer *models.Sequencer) error
+}
+
 type SequencerService interface {
 	FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.SequencerAdminTableResponse, error)
@@ -22,11 +33,11 @@ type SequencerService interface {
 }
 
 type sequencerService struct {
-	Repo   repositories.SequencerRepository
+	Repo   SequencerRepository
 	Logger *zap.Logger
 }
 
-func NewSequencerService(repo repositories.SequencerRepository,
+func NewSequencerService(repo SequencerRepository,
 	logger *zap.Logger) SequencerService {
 	return &sequencerService{Repo: repo, Logger: logger}
 }

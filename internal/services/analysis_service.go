@@ -30,6 +30,24 @@ func (e *AnalysisBatchSampleError) Error() string { return e.Err.Error() }
 
 func (e *AnalysisBatchSampleError) Unwrap() error { return e.Err }
 
+type AnalysisRepository interface {
+	GetAnalyses(ctx context.Context, userID uuid.UUID,
+		filter models.AnalysisFilter, limit, offset int) (
+		[]models.Analysis, int64, error)
+	GetAnalysesByIDs(ctx context.Context, analysisIDs []uuid.UUID,
+		userID uuid.UUID) ([]models.Analysis, error)
+	GetDashboardAnalyses(ctx context.Context) ([]models.Analysis, error)
+	CountAnalysesBySample(ctx context.Context, sampleID uuid.UUID) (int64,
+		error)
+	GetAnalysisByID(ctx context.Context, analysisID uuid.UUID) (
+		*models.Analysis, error)
+	CreateAnalysis(ctx context.Context, analysis *models.Analysis) error
+	CreateBatchAnalyses(ctx context.Context, analyses []models.Analysis) error
+	UpdateAnalysis(ctx context.Context, analysis *models.Analysis) error
+	UpdateSample(ctx context.Context, sample *models.Sample) error
+	DeleteAnalysis(ctx context.Context, analysis *models.Analysis) error
+}
+
 type AnalysisService interface {
 	FindAll(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter,
 		offset int, language string) (
@@ -55,9 +73,9 @@ type AnalysisService interface {
 }
 
 type analysisService struct {
-	Repo       repositories.AnalysisRepository
-	SampleRepo repositories.SampleRepository
-	UserRepo   repositories.UserRepository
+	Repo       AnalysisRepository
+	SampleRepo SampleRepository
+	UserRepo   UserRepository
 	Tasks      TaskQueue
 
 	Logger  *zap.Logger
@@ -65,9 +83,9 @@ type analysisService struct {
 }
 
 func NewAnalysisService(
-	repo repositories.AnalysisRepository,
-	sampleRepo repositories.SampleRepository,
-	userRepo repositories.UserRepository,
+	repo AnalysisRepository,
+	sampleRepo SampleRepository,
+	userRepo UserRepository,
 	taskQueue TaskQueue,
 
 	logger *zap.Logger,
