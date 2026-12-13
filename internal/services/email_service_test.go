@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -40,7 +41,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 				*models.User, error) {
 				return &newUser, nil
 			},
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{adminUser}, 0, nil
 			},
 		}
@@ -77,7 +78,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 				*models.User, error) {
 				return &newUser, nil
 			},
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}
@@ -98,7 +99,7 @@ func TestSendAdminAlertEmail(t *testing.T) {
 				*models.User, error) {
 				return &newUser, nil
 			},
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{adminUser}, 0, nil
 			},
 		}
@@ -273,7 +274,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{adminUser}, 0, nil
 			},
 		}
@@ -313,7 +314,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}
@@ -336,7 +337,7 @@ func TestSendAdminTicketEmail(t *testing.T) {
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{adminUser}, 0, nil
 			},
 		}

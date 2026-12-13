@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -193,7 +194,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		service := services.NewMicroorganismService(microRepo, nil)
 		result, err := service.Create(
 			context.Background(),
-			models.MicroorganismCreateInput{
+			dtos.MicroorganismCreateInput{
 				Taxon:    micro.Taxon,
 				Species:  micro.Species,
 				Variety:  micro.Variety,
@@ -218,7 +219,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		service := services.NewMicroorganismService(microRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.MicroorganismCreateInput{
+			dtos.MicroorganismCreateInput{
 				Taxon:    micro.Taxon,
 				Species:  micro.Species,
 				Variety:  micro.Variety,
@@ -244,7 +245,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		service := services.NewMicroorganismService(microRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.MicroorganismCreateInput{
+			dtos.MicroorganismCreateInput{
 				Taxon:    micro.Taxon,
 				Species:  micro.Species,
 				Variety:  micro.Variety,
@@ -273,7 +274,7 @@ func TestMicroorganismCreate(t *testing.T) {
 		service := services.NewMicroorganismService(microRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.MicroorganismCreateInput{
+			dtos.MicroorganismCreateInput{
 				Taxon:    micro.Taxon,
 				Species:  micro.Species,
 				Variety:  micro.Variety,
@@ -293,7 +294,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 	isActive := true
 	species := "Neisseria Updated"
 
-	input := models.MicroorganismUpdateInput{
+	input := dtos.MicroorganismUpdateInput{
 		Species:  &species,
 		Variety:  map[string]string{"pt": "Sorogrupo B", "en": "Serogroup B", "es": "Serogrupo B"},
 		IsActive: &isActive,
@@ -313,7 +314,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		}
 
 		service := services.NewMicroorganismService(microRepo, nil)
-		micro, err := service.Update(context.Background(), uuid.New(), models.MicroorganismUpdateInput{})
+		micro, err := service.Update(context.Background(), uuid.New(), dtos.MicroorganismUpdateInput{})
 
 		assert.NoError(t, err)
 		assert.NotEmpty(t, micro)
@@ -329,7 +330,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewMicroorganismService(microRepo, mockLogger)
-		micro, err := service.Update(context.Background(), uuid.New(), models.MicroorganismUpdateInput{})
+		micro, err := service.Update(context.Background(), uuid.New(), dtos.MicroorganismUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -371,7 +372,7 @@ func TestMicroorganismUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewMicroorganismService(microRepo, mockLogger)
-		micro, err := service.Update(context.Background(), uuid.New(), models.MicroorganismUpdateInput{})
+		micro, err := service.Update(context.Background(), uuid.New(), dtos.MicroorganismUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

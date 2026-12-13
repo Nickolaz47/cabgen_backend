@@ -5,6 +5,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
@@ -53,7 +54,7 @@ func (r *UserRepository) toDomain(u sqlc.User, c sqlc.Country) (
 }
 
 func (r *UserRepository) GetUsers(ctx context.Context,
-	filter models.AdminUserFilter, limit, offset int) (
+	filter dtos.AdminUserFilter, limit, offset int) (
 	[]models.User, int64, error) {
 	queries := r.DB.Queries()
 	var total int64

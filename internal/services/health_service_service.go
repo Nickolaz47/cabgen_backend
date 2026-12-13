@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -98,7 +99,7 @@ func (s *HealthServiceService) FindByName(ctx context.Context, name string) (
 }
 
 func (s *HealthServiceService) Create(
-	ctx context.Context, input models.HealthServiceCreateInput) (
+	ctx context.Context, input dtos.HealthServiceCreateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
@@ -160,7 +161,7 @@ func (s *HealthServiceService) Create(
 }
 
 func (s *HealthServiceService) Update(
-	ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (
+	ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	existingHealthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {

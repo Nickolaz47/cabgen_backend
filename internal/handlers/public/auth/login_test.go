@@ -8,6 +8,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -34,7 +35,7 @@ func TestLogin(t *testing.T) {
 		HttpOnly: true,
 	}
 
-	mockLogin := models.LoginInput{
+	mockLogin := dtos.LoginInput{
 		Username: "nikol47",
 		Password: "12345678",
 	}
@@ -46,7 +47,7 @@ func TestLogin(t *testing.T) {
 			nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return &models.Cookies{
 					AccessCookie:  accessCookie,
 					RefreshCookie: refreshCookie,
@@ -96,7 +97,7 @@ func TestLogin(t *testing.T) {
 			testutils.ToJSON(mockLogin), nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return nil, "", apperrors.ErrInvalidCredentials
 			},
 		}
@@ -117,7 +118,7 @@ func TestLogin(t *testing.T) {
 			testutils.ToJSON(mockLogin), nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return nil, "", apperrors.ErrDisabledUser
 			},
 		}
@@ -138,7 +139,7 @@ func TestLogin(t *testing.T) {
 			testutils.ToJSON(mockLogin), nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return nil, "", apperrors.ErrInternal
 			},
 		}
@@ -160,7 +161,7 @@ func TestLogin(t *testing.T) {
 			testutils.ToJSON(mockLogin), nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return &models.Cookies{
 					AccessCookie:  &http.Cookie{Name: auth.Access, Value: "token", Path: "/"},
 					RefreshCookie: &http.Cookie{Name: auth.Refresh, Value: "refresh", Path: "/"},
@@ -182,7 +183,7 @@ func TestLogin(t *testing.T) {
 			testutils.ToJSON(mockLogin), nil, nil,
 		)
 		svc := &mocks.MockAuthService{
-			LoginFunc: func(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+			LoginFunc: func(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 				return &models.Cookies{
 					AccessCookie:  &http.Cookie{Name: auth.Access, Value: "token", Path: "/"},
 					RefreshCookie: &http.Cookie{Name: auth.Refresh, Value: "refresh", Path: "/"},

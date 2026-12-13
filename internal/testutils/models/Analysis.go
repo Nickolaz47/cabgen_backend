@@ -2,6 +2,7 @@ package models
 
 import (
 	"encoding/json"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"time"
 
 	rModels "github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -113,8 +114,8 @@ func CreateMockAnalysis() rModels.Analysis {
 	}
 }
 
-func NewAnalysisCreateDTO(analysis rModels.Analysis) rModels.AnalysisCreateDTO {
-	return rModels.AnalysisCreateDTO{
+func NewAnalysisCreateDTO(analysis rModels.Analysis) dtos.AnalysisCreateDTO {
+	return dtos.AnalysisCreateDTO{
 		Type:     analysis.Type,
 		SampleID: analysis.Sample.ID,
 		UserID:   analysis.User.ID,

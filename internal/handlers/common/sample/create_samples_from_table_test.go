@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -64,11 +65,11 @@ func tableMultipartWithUser(t *testing.T, filename string,
 	return &buf, mw.FormDataContentType()
 }
 
-func tableInputs() []models.SampleCreateInput {
+func tableInputs() []dtos.SampleCreateInput {
 	inNetwork := true
 	id := uuid.New()
 
-	input := models.SampleCreateInput{
+	input := dtos.SampleCreateInput{
 		OriginCode:      "BR-RJ-01",
 		CollectionDate:  models.Date{Time: time.Date(2026, 5, 20, 0, 0, 0, 0, time.UTC)},
 		RunNumber:       "RUN-2026-XYZ",
@@ -84,7 +85,7 @@ func tableInputs() []models.SampleCreateInput {
 		HealthServiceID: id,
 	}
 
-	return []models.SampleCreateInput{input, input}
+	return []dtos.SampleCreateInput{input, input}
 }
 
 func TestCreateSamplesFromTable(t *testing.T) {
@@ -94,7 +95,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateManyFunc: func(ctx context.Context,
-				inputs []models.SampleCreateDTO) (int, error) {
+				inputs []dtos.SampleCreateDTO) (int, error) {
 				assert.Len(t, inputs, 2)
 				for _, dto := range inputs {
 					assert.Equal(t, mockUserID, dto.UserID)
@@ -105,7 +106,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				assert.Equal(t, "en", language)
 				return tableInputs(), nil
 			},
@@ -130,7 +131,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, &apperrors.TableHeadersError{
 					Invalid: []string{"city", "foo"}}
 			},
@@ -155,7 +156,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, &apperrors.TableValueError{
 					Row: 2, Col: "city"}
 			},
@@ -180,7 +181,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, apperrors.ErrEmptyTable
 			},
 		}
@@ -204,7 +205,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, apperrors.ErrInvalidTable
 			},
 		}
@@ -228,7 +229,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, errors.New("boom")
 			},
 		}
@@ -254,7 +255,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return inputs, nil
 			},
 		}
@@ -278,14 +279,14 @@ func TestCreateSamplesFromTable(t *testing.T) {
 	t.Run("Error - Create Many", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateManyFunc: func(ctx context.Context,
-				inputs []models.SampleCreateDTO) (int, error) {
+				inputs []dtos.SampleCreateDTO) (int, error) {
 				return 0, apperrors.ErrSampleSourceNotFound
 			},
 		}
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return tableInputs(), nil
 			},
 		}
@@ -308,7 +309,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, nil
 			},
 		}
@@ -408,7 +409,7 @@ func TestCreateSamplesFromTable(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return nil, apperrors.ErrTooManyRows
 			},
 		}
@@ -438,7 +439,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 	t.Run("Success - Admin User ID", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateManyFunc: func(ctx context.Context,
-				inputs []models.SampleCreateDTO) (int, error) {
+				inputs []dtos.SampleCreateDTO) (int, error) {
 				assert.Len(t, inputs, 2)
 				for _, dto := range inputs {
 					assert.Equal(t, targetUserID, dto.UserID)
@@ -449,7 +450,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return tableInputs(), nil
 			},
 		}
@@ -511,7 +512,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 	t.Run("Success - Common Ignores User ID", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateManyFunc: func(ctx context.Context,
-				inputs []models.SampleCreateDTO) (int, error) {
+				inputs []dtos.SampleCreateDTO) (int, error) {
 				for _, dto := range inputs {
 					assert.Equal(t, tokenUserID, dto.UserID)
 				}
@@ -521,7 +522,7 @@ func TestCreateSamplesFromTableAdminScope(t *testing.T) {
 		tmpl := &mocks.MockTemplateService{
 			ValidateTemplateTableFunc: func(ctx context.Context,
 				language string, file *excelize.File) (
-				[]models.SampleCreateInput, error) {
+				[]dtos.SampleCreateInput, error) {
 				return tableInputs(), nil
 			},
 		}

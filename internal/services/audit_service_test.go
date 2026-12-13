@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -32,7 +33,7 @@ func TestAuditFindAll(t *testing.T) {
 
 	t.Run("Success - Without Filter", func(t *testing.T) {
 		auditRepo := &mocks.MockAuditRepository{
-			GetAuditLogsFunc: func(ctx context.Context, _ models.AuditFilter) (
+			GetAuditLogsFunc: func(ctx context.Context, _ dtos.AuditFilter) (
 				[]models.Audit, error) {
 				return []models.Audit{auditWithUser, auditWithoutUser}, nil
 			},
@@ -40,7 +41,7 @@ func TestAuditFindAll(t *testing.T) {
 
 		service := services.NewAuditService(auditRepo, nil, nil)
 		auditLogs, err := service.FindAll(context.Background(),
-			models.AuditFilter{})
+			dtos.AuditFilter{})
 
 		assert.NoError(t, err)
 		assert.Len(t, auditLogs, 2)
@@ -49,17 +50,17 @@ func TestAuditFindAll(t *testing.T) {
 	})
 
 	t.Run("Success - With Filter", func(t *testing.T) {
-		var receivedFilter models.AuditFilter
+		var receivedFilter dtos.AuditFilter
 		auditRepo := &mocks.MockAuditRepository{
 			GetAuditLogsFunc: func(ctx context.Context,
-				auditFilter models.AuditFilter) ([]models.Audit, error) {
+				auditFilter dtos.AuditFilter) ([]models.Audit, error) {
 				receivedFilter = auditFilter
 				return []models.Audit{auditWithUser}, nil
 			},
 		}
 
 		service := services.NewAuditService(auditRepo, nil, nil)
-		filter := models.AuditFilter{Event: models.AuditEventLogin}
+		filter := dtos.AuditFilter{Event: models.AuditEventLogin}
 		auditLogs, err := service.FindAll(context.Background(), filter)
 
 		assert.NoError(t, err)
@@ -69,7 +70,7 @@ func TestAuditFindAll(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		auditRepo := &mocks.MockAuditRepository{
-			GetAuditLogsFunc: func(ctx context.Context, _ models.AuditFilter) (
+			GetAuditLogsFunc: func(ctx context.Context, _ dtos.AuditFilter) (
 				[]models.Audit, error) {
 				return nil, errors.New("database error")
 			},
@@ -79,7 +80,7 @@ func TestAuditFindAll(t *testing.T) {
 
 		service := services.NewAuditService(auditRepo, nil, mockLogger)
 		auditLogs, err := service.FindAll(context.Background(),
-			models.AuditFilter{})
+			dtos.AuditFilter{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -104,7 +105,7 @@ func TestAuditCreate(t *testing.T) {
 		}
 
 		service := services.NewAuditService(auditRepo, nil, nil)
-		err := service.Create(ctx, &models.AuditInput{
+		err := service.Create(ctx, &dtos.AuditInput{
 			Event:    models.AuditEventLoginFailed,
 			Source:   "10.0.0.1",
 			Status:   401,
@@ -131,7 +132,7 @@ func TestAuditCreate(t *testing.T) {
 		}
 
 		service := services.NewAuditService(auditRepo, nil, nil)
-		err := service.Create(ctx, &models.AuditInput{
+		err := service.Create(ctx, &dtos.AuditInput{
 			Event:  models.AuditEventLogin,
 			Source: "10.0.0.1",
 			Status: 200,
@@ -152,7 +153,7 @@ func TestAuditCreate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAuditService(auditRepo, nil, mockLogger)
-		err := service.Create(ctx, &models.AuditInput{
+		err := service.Create(ctx, &dtos.AuditInput{
 			Event:  models.AuditEventLogin,
 			Source: "10.0.0.1",
 			Status: 200,
@@ -173,7 +174,7 @@ func TestFindAuditSelectOptions(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return users, 0, nil
 			},
 		}
@@ -191,7 +192,7 @@ func TestFindAuditSelectOptions(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}

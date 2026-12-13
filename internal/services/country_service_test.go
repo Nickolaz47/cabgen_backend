@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -153,7 +154,7 @@ func TestCountriesFindByName(t *testing.T) {
 }
 
 func TestCountryCreate(t *testing.T) {
-	input := models.CountryCreateInput{
+	input := dtos.CountryCreateInput{
 		Code:  "BRA",
 		Names: map[string]string{"pt": "Brasil"},
 	}
@@ -217,7 +218,7 @@ func TestCountryCreate(t *testing.T) {
 
 func TestCountryUpdate(t *testing.T) {
 	newCode := "BRZ"
-	input := models.CountryUpdateInput{
+	input := dtos.CountryUpdateInput{
 		Code:  &newCode,
 		Names: map[string]string{"pt": "Brasil"},
 	}
@@ -233,7 +234,7 @@ func TestCountryUpdate(t *testing.T) {
 		}
 
 		service := services.NewCountryService(repo, nil)
-		result, err := service.Update(context.Background(), "BRA", models.CountryUpdateInput{})
+		result, err := service.Update(context.Background(), "BRA", dtos.CountryUpdateInput{})
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
@@ -249,7 +250,7 @@ func TestCountryUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
 		service := services.NewCountryService(repo, mockLogger)
-		result, err := service.Update(context.Background(), "BRA", models.CountryUpdateInput{})
+		result, err := service.Update(context.Background(), "BRA", dtos.CountryUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -291,7 +292,7 @@ func TestCountryUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewCountryService(repo, mockLogger)
-		result, err := service.Update(context.Background(), "BRA", models.CountryUpdateInput{})
+		result, err := service.Update(context.Background(), "BRA", dtos.CountryUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

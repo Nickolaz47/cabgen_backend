@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -48,14 +49,14 @@ func TestAuditFilterBinding(t *testing.T) {
 	tests := []struct {
 		name     string
 		query    string
-		expected models.AuditFilter
+		expected dtos.AuditFilter
 		wantErr  bool
 	}{
 		{
 			name: "Success - Full filter",
 			query: "event=auth.login&source=10.0.0.1&status=404&date=2026-01-02&user=" +
 				"123e4567-e89b-12d3-a456-426614174000",
-			expected: models.AuditFilter{
+			expected: dtos.AuditFilter{
 				Event:  "auth.login",
 				Source: "10.0.0.1",
 				Status: 404,
@@ -72,7 +73,7 @@ func TestAuditFilterBinding(t *testing.T) {
 		{
 			name:     "Success - Empty query",
 			query:    "",
-			expected: models.AuditFilter{},
+			expected: dtos.AuditFilter{},
 		},
 		{
 			name:    "Error - Invalid date",
@@ -88,7 +89,7 @@ func TestAuditFilterBinding(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			filter, err := testutils.BindFilter[models.AuditFilter](tt.query)
+			filter, err := testutils.BindFilter[dtos.AuditFilter](tt.query)
 
 			if tt.wantErr {
 				assert.Error(t, err)

@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -36,12 +37,12 @@ func TestMetricsGetMetrics(t *testing.T) {
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				return []models.Analysis{mockDone}, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{mockUser}, 0, nil
 			},
 		}
@@ -74,12 +75,12 @@ func TestMetricsGetMetrics(t *testing.T) {
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				return nil, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, nil
 			},
 		}
@@ -111,12 +112,12 @@ func TestMetricsGetMetrics(t *testing.T) {
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				return []models.Analysis{mockDone, mockDuplicate, mockInvalid}, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return []models.User{}, 0, nil
 			},
 		}
@@ -148,12 +149,12 @@ func TestMetricsGetMetrics(t *testing.T) {
 			},
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				return []models.Analysis{mockDone, mockPending, mockEmptyResult}, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, nil
 			},
 		}
@@ -206,7 +207,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return []models.Analysis{fastqcDone1, fastqcDone2,
 					fastqcFailed, genomeDone, completePending}, 0, nil
@@ -214,7 +215,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, limit, offset int) (
+				filter dtos.AdminUserFilter, limit, offset int) (
 				[]models.User, int64, error) {
 				return nil, 0, nil
 			},
@@ -261,14 +262,14 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return nil, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, limit, offset int) (
+				filter dtos.AdminUserFilter, limit, offset int) (
 				[]models.User, int64, error) {
 				return []models.User{userIn, userOut}, 0, nil
 			},
@@ -305,7 +306,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return []models.Analysis{mockDone, mockDuplicate,
 					mockInvalid}, 0, nil
@@ -313,7 +314,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, limit, offset int) (
+				filter dtos.AdminUserFilter, limit, offset int) (
 				[]models.User, int64, error) {
 				return nil, 0, nil
 			},
@@ -349,14 +350,14 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return nil, 0, nil
 			},
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, limit, offset int) (
+				filter dtos.AdminUserFilter, limit, offset int) (
 				[]models.User, int64, error) {
 				return nil, 0, nil
 			},
@@ -407,7 +408,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return []models.Analysis{
 					newAnalysis(100, true),
@@ -418,7 +419,7 @@ func TestMetricsGetMetrics(t *testing.T) {
 		}
 		userRepo := &mocks.MockUserRepository{
 			GetUsersFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, limit, offset int) (
+				filter dtos.AdminUserFilter, limit, offset int) (
 				[]models.User, int64, error) {
 				return nil, 0, nil
 			},
@@ -472,7 +473,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 		}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, repoUserID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				assert.Equal(t, userID, repoUserID)
 				return analyses, 0, nil
@@ -562,7 +563,7 @@ func TestMetricsGetUserMetrics(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{}
 		analysisRepo := &mocks.MockAnalysisRepository{
 			GetAnalysesFunc: func(ctx context.Context, repoUserID uuid.UUID,
-				filter models.AnalysisFilter, limit, offset int) (
+				filter dtos.AnalysisFilter, limit, offset int) (
 				[]models.Analysis, int64, error) {
 				return nil, 0, errors.New("database error")
 			},

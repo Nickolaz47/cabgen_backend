@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -37,7 +38,7 @@ func TestDownloadZip(t *testing.T) {
 		}
 
 		handler := analysis.NewAdminAnalysisHandler(svc)
-		auditInput := &models.AuditInput{}
+		auditInput := &dtos.AuditInput{}
 
 		router := gin.New()
 		router.GET("/api/admin/analysis/:analysisId/download/zip",
@@ -88,7 +89,7 @@ func TestDownloadZip(t *testing.T) {
 		)
 		c.Params = gin.Params{{Key: "analysisId",
 			Value: mockAnalysis.ID.String()}}
-		auditInput := &models.AuditInput{}
+		auditInput := &dtos.AuditInput{}
 		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadZip(c)
 
@@ -121,7 +122,7 @@ func TestDownloadZip(t *testing.T) {
 			nil,
 		)
 		c.Params = gin.Params{{Key: "analysisId", Value: "not-a-valid-uuid"}}
-		auditInput := &models.AuditInput{}
+		auditInput := &dtos.AuditInput{}
 		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadZip(c)
 

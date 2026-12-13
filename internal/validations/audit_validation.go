@@ -2,21 +2,21 @@ package validations
 
 import (
 	"encoding/json"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/gin-gonic/gin"
 	sanitize "github.com/mrz1836/go-sanitize"
 )
 
 const AuditKey = "Audit"
 
-func GetAuditInputFromContext(c *gin.Context) (*models.AuditInput, bool) {
+func GetAuditInputFromContext(c *gin.Context) (*dtos.AuditInput, bool) {
 	rawAudit, exists := c.Get(AuditKey)
 	if !exists {
 		return nil, false
 	}
 
-	audit, ok := rawAudit.(*models.AuditInput)
+	audit, ok := rawAudit.(*dtos.AuditInput)
 	if !ok {
 		return nil, false
 	}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -37,7 +38,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			UpdateFunc: func(ctx context.Context, analysisID uuid.UUID,
-				input models.AdminAnalysisUpdateInput, language string) (
+				input dtos.AdminAnalysisUpdateInput, language string) (
 				*models.AnalysisResponse, error) {
 				return &mockResponse, nil
 			},
@@ -112,7 +113,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			UpdateFunc: func(ctx context.Context, analysisID uuid.UUID,
-				input models.AdminAnalysisUpdateInput, language string) (
+				input dtos.AdminAnalysisUpdateInput, language string) (
 				*models.AnalysisResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

@@ -10,6 +10,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	"github.com/CABGenOrg/cabgen_backend/internal/security"
@@ -26,7 +27,7 @@ func createAdminUser(ctx context.Context, database db.Database,
 	hasher := security.NewPasswordHasher()
 
 	_, adminCount, err := userRepo.GetUsers(ctx,
-		models.AdminUserFilter{UserRole: models.Admin}, 1, 0)
+		dtos.AdminUserFilter{UserRole: models.Admin}, 1, 0)
 	if err != nil {
 		return fmt.Errorf("cannot check for existing admin: %w", err)
 	}

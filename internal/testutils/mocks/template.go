@@ -3,7 +3,7 @@ package mocks
 import (
 	"context"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/xuri/excelize/v2"
 )
@@ -14,7 +14,7 @@ type MockTemplateService struct {
 	CreateTemplateTableFunc func(ctx context.Context,
 		language string) (*excelize.File, error)
 	ValidateTemplateTableFunc func(ctx context.Context, language string,
-		file *excelize.File) ([]models.SampleCreateInput, error)
+		file *excelize.File) ([]dtos.SampleCreateInput, error)
 }
 
 func (m *MockTemplateService) BuildColumns(ctx context.Context,
@@ -36,7 +36,7 @@ func (m *MockTemplateService) CreateTemplateTable(ctx context.Context,
 }
 
 func (m *MockTemplateService) ValidateTemplateTable(ctx context.Context,
-	language string, file *excelize.File) ([]models.SampleCreateInput,
+	language string, file *excelize.File) ([]dtos.SampleCreateInput,
 	error) {
 	if m.ValidateTemplateTableFunc != nil {
 		return m.ValidateTemplateTableFunc(ctx, language, file)

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
@@ -47,7 +48,7 @@ func (r *TicketRepository) toDomain(t sqlc.Ticket, adminUserID uuid.NullUUID,
 }
 
 func (r *TicketRepository) GetTickets(ctx context.Context,
-	filter models.TicketFilter) ([]models.Ticket, error) {
+	filter dtos.TicketFilter) ([]models.Ticket, error) {
 	queries := r.DB.Queries()
 
 	rows, err := queries.GetTickets(ctx, sqlc.GetTicketsParams{

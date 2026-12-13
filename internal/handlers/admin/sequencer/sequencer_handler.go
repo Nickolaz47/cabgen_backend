@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -20,9 +21,9 @@ type SequencerService interface {
 		*models.SequencerAdminTableResponse, error)
 	FindByBrandOrModel(ctx context.Context, input string) (
 		[]models.SequencerAdminTableResponse, error)
-	Create(ctx context.Context, input models.SequencerCreateInput) (
+	Create(ctx context.Context, input dtos.SequencerCreateInput) (
 		*models.SequencerAdminTableResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.SequencerUpdateInput) (
+	Update(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (
 		*models.SequencerAdminTableResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -123,7 +124,7 @@ func (h *AdminSequencerHandler) CreateSequencer(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminSequencersCreate, nil)
 
-	var newSequencer models.SequencerCreateInput
+	var newSequencer dtos.SequencerCreateInput
 	if errMsg, valid := validations.Validate(c, localizer, &newSequencer); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminSequencersCreateFailed,
@@ -168,7 +169,7 @@ func (h *AdminSequencerHandler) UpdateSequencer(c *gin.Context) {
 		return
 	}
 
-	var sequencerUpdateInput models.SequencerUpdateInput
+	var sequencerUpdateInput dtos.SequencerUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &sequencerUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c,

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -21,10 +22,10 @@ type SampleSourceService interface {
 		*models.SampleSourceAdminDetailResponse, error)
 	FindByNameOrGroup(ctx context.Context, input, language string) (
 		[]models.SampleSourceAdminTableResponse, error)
-	Create(ctx context.Context, input models.SampleSourceCreateInput) (
+	Create(ctx context.Context, input dtos.SampleSourceCreateInput) (
 		*models.SampleSourceAdminDetailResponse, error)
 	Update(ctx context.Context, ID uuid.UUID,
-		input models.SampleSourceUpdateInput) (
+		input dtos.SampleSourceUpdateInput) (
 		*models.SampleSourceAdminDetailResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -127,7 +128,7 @@ func (h *AdminSampleSourceHandler) CreateSampleSource(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminSampleSourcesCreate, nil)
 
-	var input models.SampleSourceCreateInput
+	var input dtos.SampleSourceCreateInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminSampleSourcesCreateFailed,
@@ -188,7 +189,7 @@ func (h *AdminSampleSourceHandler) UpdateSampleSource(c *gin.Context) {
 		return
 	}
 
-	var input models.SampleSourceUpdateInput
+	var input dtos.SampleSourceUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &input)
 	if !ok {
 		validations.SetAuditEvent(c,

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -13,7 +14,7 @@ import (
 )
 
 type TicketService interface {
-	Create(ctx context.Context, input models.CreateTicketInput,
+	Create(ctx context.Context, input dtos.CreateTicketInput,
 		language string) (*models.TicketResponse, error)
 }
 
@@ -32,7 +33,7 @@ func (h *TicketHandler) CreateTicket(c *gin.Context) {
 	language := translation.GetLanguageFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventContact, nil)
 
-	var newTicket models.CreateTicketInput
+	var newTicket dtos.CreateTicketInput
 	if errMsg, valid := validations.Validate(c, localizer, &newTicket); !valid {
 		validations.SetAuditEvent(c, models.AuditEventContactFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{

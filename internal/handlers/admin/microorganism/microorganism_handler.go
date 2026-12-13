@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -21,10 +22,10 @@ type MicroorganismService interface {
 		*models.MicroorganismAdminDetailResponse, error)
 	FindBySpecies(ctx context.Context, species, language string) (
 		[]models.MicroorganismAdminTableResponse, error)
-	Create(ctx context.Context, input models.MicroorganismCreateInput) (
+	Create(ctx context.Context, input dtos.MicroorganismCreateInput) (
 		*models.MicroorganismAdminDetailResponse, error)
 	Update(ctx context.Context, ID uuid.UUID,
-		input models.MicroorganismUpdateInput) (
+		input dtos.MicroorganismUpdateInput) (
 		*models.MicroorganismAdminDetailResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -140,7 +141,7 @@ func (h *AdminMicroorganismHandler) CreateMicroorganism(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminMicroorganismsCreate, nil)
 
-	var newMicro models.MicroorganismCreateInput
+	var newMicro dtos.MicroorganismCreateInput
 
 	if errMsg, valid := validations.Validate(c, localizer, &newMicro); !valid {
 		validations.SetAuditEvent(c,
@@ -206,7 +207,7 @@ func (h *AdminMicroorganismHandler) UpdateMicroorganism(c *gin.Context) {
 		return
 	}
 
-	var microUpdateInput models.MicroorganismUpdateInput
+	var microUpdateInput dtos.MicroorganismUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &microUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c,

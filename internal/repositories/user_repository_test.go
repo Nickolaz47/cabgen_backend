@@ -7,6 +7,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -62,7 +63,7 @@ func TestNewUserRepo(t *testing.T) {
 
 func TestGetAllUsers(t *testing.T) {
 	ctx := context.Background()
-	filter := models.AdminUserFilter{}
+	filter := dtos.AdminUserFilter{}
 
 	setupUsers := func(t *testing.T) (db.Database, *repositories.UserRepository,
 		models.User, models.User) {
@@ -119,7 +120,7 @@ func TestGetAllUsers(t *testing.T) {
 		_, userRepo, mockUser, _ := setupUsers(t)
 
 		users, _, err := userRepo.GetUsers(ctx,
-			models.AdminUserFilter{Input: "nick"}, 0, 0)
+			dtos.AdminUserFilter{Input: "nick"}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, users, 1)
@@ -130,7 +131,7 @@ func TestGetAllUsers(t *testing.T) {
 		_, userRepo, _, mockUser2 := setupUsers(t)
 
 		users, _, err := userRepo.GetUsers(ctx,
-			models.AdminUserFilter{UserRole: models.Admin}, 0, 0)
+			dtos.AdminUserFilter{UserRole: models.Admin}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, users, 1)
@@ -147,7 +148,7 @@ func TestGetAllUsers(t *testing.T) {
 
 		active := true
 		users, total, err := userRepo.GetUsers(ctx,
-			models.AdminUserFilter{Active: &active}, 10, 0)
+			dtos.AdminUserFilter{Active: &active}, 10, 0)
 
 		assert.NoError(t, err)
 		assert.Equal(t, int64(2), total)
@@ -164,7 +165,7 @@ func TestGetAllUsers(t *testing.T) {
 
 		inactive := false
 		users, total, err := userRepo.GetUsers(ctx,
-			models.AdminUserFilter{Active: &inactive}, 10, 0)
+			dtos.AdminUserFilter{Active: &inactive}, 10, 0)
 
 		assert.NoError(t, err)
 		assert.Equal(t, int64(1), total)
@@ -175,7 +176,7 @@ func TestGetAllUsers(t *testing.T) {
 	t.Run("Success - Filter Input + UserRole combined", func(t *testing.T) {
 		_, userRepo, _, mockUser2 := setupUsers(t)
 
-		users, _, err := userRepo.GetUsers(ctx, models.AdminUserFilter{
+		users, _, err := userRepo.GetUsers(ctx, dtos.AdminUserFilter{
 			Input:    "admin",
 			UserRole: models.Admin,
 		}, 0, 0)
@@ -189,7 +190,7 @@ func TestGetAllUsers(t *testing.T) {
 		_, userRepo, _, _ := setupUsers(t)
 
 		users, total, err := userRepo.GetUsers(ctx,
-			models.AdminUserFilter{Input: "nonexistent"}, 10, 0)
+			dtos.AdminUserFilter{Input: "nonexistent"}, 10, 0)
 
 		assert.NoError(t, err)
 		assert.Zero(t, total)

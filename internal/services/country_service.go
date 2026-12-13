@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -87,7 +88,7 @@ func (s *CountryService) FindByName(ctx context.Context, name,
 	return responses, nil
 }
 
-func (s *CountryService) Create(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+func (s *CountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 	country := models.Country{
 		Code:  input.Code,
 		Names: input.Names,
@@ -120,7 +121,7 @@ func (s *CountryService) Create(ctx context.Context, input models.CountryCreateI
 }
 
 func (s *CountryService) Update(ctx context.Context, code string,
-	input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+	input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 	existingCountry, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,

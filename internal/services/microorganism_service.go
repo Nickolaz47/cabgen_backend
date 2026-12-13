@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -108,7 +109,7 @@ func (s *MicroorganismService) FindBySpecies(
 }
 
 func (s *MicroorganismService) Create(
-	ctx context.Context, input models.MicroorganismCreateInput) (
+	ctx context.Context, input dtos.MicroorganismCreateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	micro := models.Microorganism{
 		Taxon:    input.Taxon,
@@ -148,7 +149,7 @@ func (s *MicroorganismService) Create(
 }
 
 func (s *MicroorganismService) Update(
-	ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (
+	ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	existingMicro, err := s.Repo.GetMicroorganismByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {

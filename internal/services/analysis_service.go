@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
@@ -18,7 +19,7 @@ import (
 
 type AnalysisRepository interface {
 	GetAnalyses(ctx context.Context, userID uuid.UUID,
-		filter models.AnalysisFilter, limit, offset int) (
+		filter dtos.AnalysisFilter, limit, offset int) (
 		[]models.Analysis, int64, error)
 	GetAnalysesByIDs(ctx context.Context, analysisIDs []uuid.UUID,
 		userID uuid.UUID) ([]models.Analysis, error)
@@ -217,7 +218,7 @@ func (s *AnalysisService) validateAnalysisCreation(ctx context.Context,
 }
 
 func (s *AnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
-	filter models.AnalysisFilter, offset int, language string) (
+	filter dtos.AnalysisFilter, offset int, language string) (
 	[]models.AnalysisResponse, int, error) {
 	analyses, total, err := s.Repo.GetAnalyses(ctx, userID, filter,
 		ListPageLimit, offset)
@@ -300,7 +301,7 @@ func (s *AnalysisService) FindByID(ctx context.Context, analysisID,
 }
 
 func (s *AnalysisService) Create(ctx context.Context,
-	input models.AnalysisCreateDTO, language string) (
+	input dtos.AnalysisCreateDTO, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, sample, user, err := s.validateAnalysisCreation(ctx,
 		input.Type, input.SampleID, input.UserID)
@@ -353,7 +354,7 @@ func (s *AnalysisService) Create(ctx context.Context,
 }
 
 func (s *AnalysisService) CreateBatch(ctx context.Context,
-	input models.AnalysisCreateBatchDTO, language string) (
+	input dtos.AnalysisCreateBatchDTO, language string) (
 	[]models.AnalysisResponse, error) {
 	if len(input.SampleIDs) > models.MaxAnalysesCreateBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -448,7 +449,7 @@ func (s *AnalysisService) CreateBatch(ctx context.Context,
 }
 
 func (s *AnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
-	input models.AdminAnalysisUpdateInput, language string) (
+	input dtos.AdminAnalysisUpdateInput, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {

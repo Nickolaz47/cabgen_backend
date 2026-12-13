@@ -8,6 +8,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -138,7 +139,7 @@ func TestGetTickets(t *testing.T) {
 	t.Run("Success - Without Filter", func(t *testing.T) {
 		_, ticketRepo, admin1, admin2, ticket1, ticket2, ticket3 := setupTickets(t)
 
-		tickets, err := ticketRepo.GetTickets(ctx, models.TicketFilter{})
+		tickets, err := ticketRepo.GetTickets(ctx, dtos.TicketFilter{})
 
 		assert.NoError(t, err)
 		assert.Len(t, tickets, 3)
@@ -170,7 +171,7 @@ func TestGetTickets(t *testing.T) {
 	t.Run("Success - Filter By Status", func(t *testing.T) {
 		_, ticketRepo, _, _, _, ticket2, _ := setupTickets(t)
 
-		tickets, err := ticketRepo.GetTickets(ctx, models.TicketFilter{
+		tickets, err := ticketRepo.GetTickets(ctx, dtos.TicketFilter{
 			Status: models.TicketStatusResolved,
 		})
 
@@ -183,7 +184,7 @@ func TestGetTickets(t *testing.T) {
 	t.Run("Success - Filter By AdminID", func(t *testing.T) {
 		_, ticketRepo, admin1, _, ticket1, _, _ := setupTickets(t)
 
-		tickets, err := ticketRepo.GetTickets(ctx, models.TicketFilter{
+		tickets, err := ticketRepo.GetTickets(ctx, dtos.TicketFilter{
 			AdminID: &admin1.ID,
 		})
 
@@ -200,7 +201,7 @@ func TestGetTickets(t *testing.T) {
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
-		tickets, err := ticketRepo.GetTickets(ctx, models.TicketFilter{})
+		tickets, err := ticketRepo.GetTickets(ctx, dtos.TicketFilter{})
 
 		assert.Empty(t, tickets)
 		assert.Error(t, err)

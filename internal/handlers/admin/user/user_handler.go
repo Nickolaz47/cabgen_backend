@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -14,14 +15,14 @@ import (
 )
 
 type AdminUserService interface {
-	Find(ctx context.Context, filter models.AdminUserFilter, offset int,
+	Find(ctx context.Context, filter dtos.AdminUserFilter, offset int,
 		language string) ([]models.AdminUserResponse, int, error)
 	FindAllUsernames(ctx context.Context) ([]string, error)
 	FindByID(ctx context.Context, ID uuid.UUID,
 		language string) (*models.AdminUserResponse, error)
-	Create(ctx context.Context, input models.AdminUserCreateInput,
+	Create(ctx context.Context, input dtos.AdminUserCreateInput,
 		adminName, language string) (*models.AdminUserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.AdminUserUpdateInput,
+	Update(ctx context.Context, ID uuid.UUID, input dtos.AdminUserUpdateInput,
 		language string) (*models.AdminUserResponse, error)
 	ActivateUser(ctx context.Context, ID uuid.UUID, adminName string) error
 	DeactivateUser(ctx context.Context, ID uuid.UUID) error
@@ -41,7 +42,7 @@ func (h *AdminUserHandler) GetUsers(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminUsersGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var filter models.AdminUserFilter
+	var filter dtos.AdminUserFilter
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminUsersGetFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{
@@ -142,7 +143,7 @@ func (h *AdminUserHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	var newUser models.AdminUserCreateInput
+	var newUser dtos.AdminUserCreateInput
 	if errMsg, valid := validations.Validate(c, localizer, &newUser); !valid {
 		validations.SetAuditEvent(c, models.AuditEventAdminUsersCreateFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -197,7 +198,7 @@ func (h *AdminUserHandler) UpdateUser(c *gin.Context) {
 		return
 	}
 
-	var updateInput models.AdminUserUpdateInput
+	var updateInput dtos.AdminUserUpdateInput
 	if errMsg, valid := validations.Validate(c, localizer, &updateInput); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminUsersUpdateFailed,

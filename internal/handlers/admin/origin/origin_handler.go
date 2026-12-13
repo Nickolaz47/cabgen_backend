@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -21,9 +22,9 @@ type OriginService interface {
 		*models.OriginAdminDetailResponse, error)
 	FindByName(ctx context.Context, name, language string) (
 		[]models.OriginAdminTableResponse, error)
-	Create(ctx context.Context, input models.OriginCreateInput) (
+	Create(ctx context.Context, input dtos.OriginCreateInput) (
 		*models.OriginAdminDetailResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (
+	Update(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (
 		*models.OriginAdminDetailResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -122,7 +123,7 @@ func (h *AdminOriginHandler) CreateOrigin(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminOriginsCreate, nil)
 
-	var newOrigin models.OriginCreateInput
+	var newOrigin dtos.OriginCreateInput
 
 	if errMsg, valid := validations.Validate(c, localizer, &newOrigin); !valid {
 		validations.SetAuditEvent(c, models.AuditEventAdminOriginsCreateFailed, nil)
@@ -173,7 +174,7 @@ func (h *AdminOriginHandler) UpdateOrigin(c *gin.Context) {
 		return
 	}
 
-	var originUpdateInput models.OriginUpdateInput
+	var originUpdateInput dtos.OriginUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &originUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c,

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -17,7 +18,7 @@ import (
 func TestCreateHealthService(t *testing.T) {
 	testutils.SetupTestContext()
 
-	input := models.HealthServiceCreateInput{
+	input := dtos.HealthServiceCreateInput{
 		Name:        "Laboratório Dom",
 		Type:        models.Private,
 		CountryCode: "BRA",
@@ -27,7 +28,7 @@ func TestCreateHealthService(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
-				ctx context.Context, input models.HealthServiceCreateInput) (
+				ctx context.Context, input dtos.HealthServiceCreateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return &models.HealthServiceAdminTableResponse{
 					Name:     input.Name,
@@ -106,7 +107,7 @@ func TestCreateHealthService(t *testing.T) {
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
-				ctx context.Context, input models.HealthServiceCreateInput) (
+				ctx context.Context, input dtos.HealthServiceCreateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
@@ -131,7 +132,7 @@ func TestCreateHealthService(t *testing.T) {
 	t.Run("Error - Internal", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
-				ctx context.Context, input models.HealthServiceCreateInput) (
+				ctx context.Context, input dtos.HealthServiceCreateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

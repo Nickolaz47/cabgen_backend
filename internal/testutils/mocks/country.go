@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 )
 
@@ -77,8 +78,8 @@ type MockCountryService struct {
 	FindAllFunc    func(ctx context.Context, lang string) ([]models.SelectOption, error)
 	FindByCodeFunc func(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error)
 	FindByNameFunc func(ctx context.Context, name, lang string) ([]models.SelectOption, error)
-	CreateFunc     func(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error)
-	UpdateFunc     func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error)
+	CreateFunc     func(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error)
+	UpdateFunc     func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error)
 	DeleteFunc     func(ctx context.Context, code string) error
 }
 
@@ -103,14 +104,14 @@ func (m *MockCountryService) FindByName(ctx context.Context, name, lang string) 
 	return nil, nil
 }
 
-func (m *MockCountryService) Create(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+func (m *MockCountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (m *MockCountryService) Update(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+func (m *MockCountryService) Update(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, code, input)
 	}

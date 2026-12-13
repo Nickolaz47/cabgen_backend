@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -149,7 +150,7 @@ func TestLaboratoryFindByNameOrAbbreviation(t *testing.T) {
 }
 
 func TestLaboratoryCreate(t *testing.T) {
-	input := models.LaboratoryCreateInput{
+	input := dtos.LaboratoryCreateInput{
 		Name:         "Lab1",
 		Abbreviation: "L1",
 		IsActive:     true,
@@ -232,7 +233,7 @@ func TestLaboratoryCreate(t *testing.T) {
 func TestLaboratoryUpdate(t *testing.T) {
 	id := uuid.New()
 	name, abbreviation, isActive := "Lab1", "L1", true
-	input := models.LaboratoryUpdateInput{
+	input := dtos.LaboratoryUpdateInput{
 		Name:         &name,
 		Abbreviation: &abbreviation,
 		IsActive:     &isActive,
@@ -271,7 +272,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewLaboratoryService(labRepo, mockLogger)
-		result, err := service.Update(context.Background(), uuid.New(), models.LaboratoryUpdateInput{})
+		result, err := service.Update(context.Background(), uuid.New(), dtos.LaboratoryUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -313,7 +314,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewLaboratoryService(labRepo, mockLogger)
-		result, err := service.Update(context.Background(), uuid.New(), models.LaboratoryUpdateInput{})
+		result, err := service.Update(context.Background(), uuid.New(), dtos.LaboratoryUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

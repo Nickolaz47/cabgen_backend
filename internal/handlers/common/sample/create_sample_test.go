@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -47,7 +48,7 @@ func TestCreateSample(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
-			CreateFunc: func(ctx context.Context, input models.SampleCreateDTO,
+			CreateFunc: func(ctx context.Context, input dtos.SampleCreateDTO,
 				language string) (*models.SampleResponse, error) {
 				assert.Equal(t, mockUserID, input.UserID)
 				return &mockResponse, nil
@@ -80,7 +81,7 @@ func TestCreateSample(t *testing.T) {
 
 	t.Run("Success - Minimal Payload", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
-			CreateFunc: func(ctx context.Context, input models.SampleCreateDTO,
+			CreateFunc: func(ctx context.Context, input dtos.SampleCreateDTO,
 				language string) (*models.SampleResponse, error) {
 				assert.Equal(t, mockUserID, input.UserID)
 				return &mockResponse, nil
@@ -198,7 +199,7 @@ func TestCreateSample(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
-			CreateFunc: func(ctx context.Context, input models.SampleCreateDTO,
+			CreateFunc: func(ctx context.Context, input dtos.SampleCreateDTO,
 				language string) (*models.SampleResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

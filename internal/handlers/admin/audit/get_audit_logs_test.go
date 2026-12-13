@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/audit"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -23,7 +24,7 @@ func TestGetAuditLogs(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
-			FindAllFunc: func(ctx context.Context, filter models.AuditFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.AuditFilter) (
 				[]models.AuditResponse, error) {
 				return []models.AuditResponse{mockResponse}, nil
 			},
@@ -44,7 +45,7 @@ func TestGetAuditLogs(t *testing.T) {
 
 	t.Run("Success - With Filter", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
-			FindAllFunc: func(ctx context.Context, filter models.AuditFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.AuditFilter) (
 				[]models.AuditResponse, error) {
 				assert.Equal(t, models.AuditEventLogin, filter.Event)
 				assert.Equal(t, "10.0.0.1", filter.Source)
@@ -87,7 +88,7 @@ func TestGetAuditLogs(t *testing.T) {
 
 	t.Run("Error - Service Error", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
-			FindAllFunc: func(ctx context.Context, filter models.AuditFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.AuditFilter) (
 				[]models.AuditResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

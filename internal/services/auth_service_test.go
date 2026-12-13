@@ -8,6 +8,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -370,7 +371,7 @@ func TestLogin(t *testing.T) {
 	ctx := context.Background()
 	mockUser := testmodels.NewLoginUser()
 
-	input := models.LoginInput{
+	input := dtos.LoginInput{
 		Username: mockUser.Username,
 		Password: "12345678",
 	}
@@ -645,7 +646,7 @@ func TestRefresh(t *testing.T) {
 
 func TestForgotPassword(t *testing.T) {
 	ctx := context.Background()
-	input := models.ForgotPasswordInput{
+	input := dtos.ForgotPasswordInput{
 		Email: "john@mail.com",
 	}
 	mockUser := models.User{
@@ -813,7 +814,7 @@ func TestForgotPassword(t *testing.T) {
 
 func TestResetPassword(t *testing.T) {
 	ctx := context.Background()
-	input := models.ResetPasswordInput{
+	input := dtos.ResetPasswordInput{
 		Token:       "validtoken123",
 		NewPassword: "newsecurepass",
 	}

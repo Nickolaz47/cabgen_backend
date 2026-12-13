@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/contact"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -33,7 +34,7 @@ func TestCreateTicket(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
-			CreateFunc: func(ctx context.Context, input models.CreateTicketInput, language string) (
+			CreateFunc: func(ctx context.Context, input dtos.CreateTicketInput, language string) (
 				*models.TicketResponse, error) {
 				return &mockResponse, nil
 			},
@@ -42,7 +43,7 @@ func TestCreateTicket(t *testing.T) {
 		handler := contact.NewTicketHandler(svc)
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/contact",
-			testutils.ToJSON(models.CreateTicketInput{
+			testutils.ToJSON(dtos.CreateTicketInput{
 				Name:        "Jão",
 				Email:       "jao@mail.com",
 				Institution: "Fiocruz",
@@ -81,7 +82,7 @@ func TestCreateTicket(t *testing.T) {
 
 	t.Run("Error - Internal Server Error", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
-			CreateFunc: func(ctx context.Context, input models.CreateTicketInput, language string) (
+			CreateFunc: func(ctx context.Context, input dtos.CreateTicketInput, language string) (
 				*models.TicketResponse, error) {
 				return nil, apperrors.ErrInternal
 			},
@@ -89,7 +90,7 @@ func TestCreateTicket(t *testing.T) {
 		handler := contact.NewTicketHandler(svc)
 		c, w := testutils.SetupGinContext(
 			http.MethodPost, "/api/contact",
-			testutils.ToJSON(models.CreateTicketInput{
+			testutils.ToJSON(dtos.CreateTicketInput{
 				Name:        "Jão",
 				Email:       "jao@mail.com",
 				Institution: "Fiocruz",

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
@@ -51,7 +52,7 @@ func NewAdminUserService(
 
 func (s *AdminUserService) Find(
 	ctx context.Context,
-	filter models.AdminUserFilter,
+	filter dtos.AdminUserFilter,
 	offset int,
 	language string) ([]models.AdminUserResponse, int, error) {
 	users, total, err := s.Repo.GetUsers(ctx, filter, ListPageLimit, offset)
@@ -72,7 +73,7 @@ func (s *AdminUserService) Find(
 }
 
 func (s *AdminUserService) FindAllUsernames(ctx context.Context) ([]string, error) {
-	users, _, err := s.Repo.GetUsers(ctx, models.AdminUserFilter{}, 0, 0)
+	users, _, err := s.Repo.GetUsers(ctx, dtos.AdminUserFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error",
 			logging.ServiceLogging(ctx,
@@ -160,7 +161,7 @@ func (s *AdminUserService) FindByEmail(ctx context.Context, email,
 
 func (s *AdminUserService) Create(
 	ctx context.Context,
-	input models.AdminUserCreateInput,
+	input dtos.AdminUserCreateInput,
 	adminName, language string) (*models.AdminUserResponse, error) {
 	existingUser, err := s.Repo.ExistsByEmail(ctx, &input.Email, uuid.Nil)
 	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
@@ -261,7 +262,7 @@ func (s *AdminUserService) Create(
 
 func (s *AdminUserService) Update(
 	ctx context.Context, ID uuid.UUID,
-	input models.AdminUserUpdateInput,
+	input dtos.AdminUserUpdateInput,
 	language string) (*models.AdminUserResponse, error) {
 	if input.Language != nil {
 		parsed := translation.ParseLanguage(*input.Language)

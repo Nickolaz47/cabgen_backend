@@ -20,11 +20,6 @@ type MeResponse struct {
 	UserRole UserRole  `json:"user_role"`
 }
 
-type LoginInput struct {
-	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required"`
-}
-
 type Cookies struct {
 	AccessCookie  *http.Cookie
 	RefreshCookie *http.Cookie

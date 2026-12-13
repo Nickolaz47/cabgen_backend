@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -23,7 +24,7 @@ func TestUpdateLaboratory(t *testing.T) {
 
 	name, abbreviation, isActive := "Laboratório Bittar", "LB", true
 
-	updateInput := models.LaboratoryUpdateInput{
+	updateInput := dtos.LaboratoryUpdateInput{
 		Name:         &name,
 		Abbreviation: &abbreviation,
 		IsActive:     &isActive,
@@ -43,7 +44,7 @@ func TestUpdateLaboratory(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.LaboratoryUpdateInput,
+				input dtos.LaboratoryUpdateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return &adminResponse, nil
 			},
@@ -116,7 +117,7 @@ func TestUpdateLaboratory(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.LaboratoryUpdateInput,
+				input dtos.LaboratoryUpdateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return nil, apperrors.ErrNotFound
 			},
@@ -147,7 +148,7 @@ func TestUpdateLaboratory(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.LaboratoryUpdateInput,
+				input dtos.LaboratoryUpdateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
@@ -178,7 +179,7 @@ func TestUpdateLaboratory(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.LaboratoryUpdateInput,
+				input dtos.LaboratoryUpdateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return nil, errors.New("database error")
 			},

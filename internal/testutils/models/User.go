@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -112,7 +113,7 @@ func NewAdminLoginUser() models.User {
 	}
 }
 
-func NewRegisterUser(inputUsername, inputEmail string) models.UserRegisterInput {
+func NewRegisterUser(inputUsername, inputEmail string) dtos.UserRegisterInput {
 	if inputUsername == "" {
 		inputUsername = username
 	}
@@ -122,7 +123,7 @@ func NewRegisterUser(inputUsername, inputEmail string) models.UserRegisterInput 
 
 	isPartOfNetwork := false
 
-	return models.UserRegisterInput{
+	return dtos.UserRegisterInput{
 		Name:            name,
 		Username:        inputUsername,
 		Email:           inputEmail,
@@ -137,8 +138,8 @@ func NewRegisterUser(inputUsername, inputEmail string) models.UserRegisterInput 
 	}
 }
 
-func NewUserUpdateInput() models.UserUpdateInput {
-	return models.UserUpdateInput{
+func NewUserUpdateInput() dtos.UserUpdateInput {
+	return dtos.UserUpdateInput{
 		Name:        &name,
 		Username:    &username,
 		CountryCode: &countryCode,
@@ -148,7 +149,7 @@ func NewUserUpdateInput() models.UserUpdateInput {
 	}
 }
 
-func NewAdminCreateUserInput(inputEmail, inputUsername string) models.AdminUserCreateInput {
+func NewAdminCreateUserInput(inputEmail, inputUsername string) dtos.AdminUserCreateInput {
 	if inputEmail == "" {
 		inputEmail = "eddy@mail.com"
 	}
@@ -158,7 +159,7 @@ func NewAdminCreateUserInput(inputEmail, inputUsername string) models.AdminUserC
 
 	isPartOfNetwork := false
 
-	return models.AdminUserCreateInput{
+	return dtos.AdminUserCreateInput{
 		Name:            "Eddie",
 		Username:        inputUsername,
 		Email:           inputEmail,
@@ -173,11 +174,11 @@ func NewAdminCreateUserInput(inputEmail, inputUsername string) models.AdminUserC
 	}
 }
 
-func NewAdminUpdateUserInput() models.AdminUserUpdateInput {
+func NewAdminUpdateUserInput() dtos.AdminUserUpdateInput {
 	userRole := models.Collaborator
 	isActive := true
 
-	return models.AdminUserUpdateInput{
+	return dtos.AdminUserUpdateInput{
 		Name:        &name,
 		Username:    &username,
 		Email:       &email,

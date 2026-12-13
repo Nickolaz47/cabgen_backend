@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -26,7 +27,7 @@ func newAdminEmailService(userRepo *mocks.MockUserRepository,
 func TestAdminEmailSendToUser(t *testing.T) {
 	ctx := context.Background()
 	userID := uuid.New()
-	input := models.AdminSendEmailInput{
+	input := dtos.AdminSendEmailInput{
 		Subject: "Maintenance",
 		Body:    "The system will be down.",
 	}
@@ -89,7 +90,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 
 func TestAdminEmailSendToAllUsers(t *testing.T) {
 	ctx := context.Background()
-	input := models.AdminSendEmailInput{
+	input := dtos.AdminSendEmailInput{
 		Subject: "Maintenance",
 		Body:    "The system will be down.",
 	}
@@ -98,7 +99,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(_ context.Context, filter models.AdminUserFilter,
+			GetUsersFunc: func(_ context.Context, filter dtos.AdminUserFilter,
 				_, _ int) ([]models.User, int64, error) {
 				assert.NotNil(t, filter.Active)
 				assert.True(t, *filter.Active)
@@ -118,7 +119,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 
 	t.Run("Error - No Active Users", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(_ context.Context, _ models.AdminUserFilter,
+			GetUsersFunc: func(_ context.Context, _ dtos.AdminUserFilter,
 				_, _ int) ([]models.User, int64, error) {
 				return []models.User{}, 0, nil
 			},
@@ -135,7 +136,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 	t.Run("Error - Partial Enqueue Failure rolls back", func(t *testing.T) {
 		users := []models.User{newUser(), newUser(), newUser()}
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(_ context.Context, _ models.AdminUserFilter,
+			GetUsersFunc: func(_ context.Context, _ dtos.AdminUserFilter,
 				_, _ int) ([]models.User, int64, error) {
 				return users, int64(len(users)), nil
 			},
@@ -165,7 +166,7 @@ func TestAdminEmailSendToAllUsers(t *testing.T) {
 
 func TestAdminEmailSendDirect(t *testing.T) {
 	ctx := context.Background()
-	input := models.AdminDirectEmailInput{
+	input := dtos.AdminDirectEmailInput{
 		Email:   "someone@example.com",
 		Subject: "Hello",
 		Body:    "Message.",

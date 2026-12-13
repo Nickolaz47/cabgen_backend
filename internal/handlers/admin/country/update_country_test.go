@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -22,7 +23,7 @@ func TestUpdateCountry(t *testing.T) {
 	code := "BRA"
 	names := map[string]string{"pt": "Brasil", "en": "Brazil", "es": "Brazil"}
 
-	updateInput := models.CountryUpdateInput{
+	updateInput := dtos.CountryUpdateInput{
 		Code:  &code,
 		Names: names,
 	}
@@ -32,7 +33,7 @@ func TestUpdateCountry(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 				return &mockResponse, nil
 			},
 		}
@@ -78,7 +79,7 @@ func TestUpdateCountry(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -105,7 +106,7 @@ func TestUpdateCountry(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -132,7 +133,7 @@ func TestUpdateCountry(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			UpdateFunc: func(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

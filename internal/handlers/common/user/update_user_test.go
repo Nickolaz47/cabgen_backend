@@ -7,6 +7,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -48,7 +49,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				return &updateResponse, nil
@@ -136,7 +137,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				return nil, apperrors.ErrConflictUsername
@@ -172,7 +173,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				return nil, apperrors.ErrInvalidCountryCode
@@ -205,7 +206,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				userID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				return nil, apperrors.ErrNotFound
@@ -236,7 +237,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				userID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				return nil, apperrors.ErrInternal
@@ -271,7 +272,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				userID uuid.UUID,
-				input models.UserUpdateInput,
+				input dtos.UserUpdateInput,
 				language string,
 			) (*models.UserResponse, error) {
 				assert.Equal(t, "pt-BR", *input.Language)

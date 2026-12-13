@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -85,14 +86,14 @@ type MockSampleService struct {
 		[]models.SampleResponse, int, error)
 	FindByIDFunc func(ctx context.Context, sampleID, userID uuid.UUID,
 		language string) (*models.SampleResponse, error)
-	CreateFunc func(ctx context.Context, input models.SampleCreateDTO,
+	CreateFunc func(ctx context.Context, input dtos.SampleCreateDTO,
 		language string) (*models.SampleResponse, error)
 	CreateManyFunc func(ctx context.Context,
-		inputs []models.SampleCreateDTO) (int, error)
+		inputs []dtos.SampleCreateDTO) (int, error)
 	AttachFilesFunc func(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleAttachmentInput) error
+		input dtos.SampleAttachmentInput) error
 	UpdateFunc func(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleUpdateDTO,
+		input dtos.SampleUpdateDTO,
 		language string) (*models.SampleResponse, error)
 	DeleteFunc func(ctx context.Context, sampleID, userID uuid.UUID) error
 }
@@ -133,7 +134,7 @@ func (r *MockSampleService) FindByID(ctx context.Context, sampleID,
 }
 
 func (r *MockSampleService) Create(ctx context.Context,
-	input models.SampleCreateDTO, language string,
+	input dtos.SampleCreateDTO, language string,
 ) (*models.SampleResponse, error) {
 	if r.CreateFunc != nil {
 		return r.CreateFunc(ctx, input, language)
@@ -142,7 +143,7 @@ func (r *MockSampleService) Create(ctx context.Context,
 }
 
 func (r *MockSampleService) CreateMany(ctx context.Context,
-	inputs []models.SampleCreateDTO) (int, error) {
+	inputs []dtos.SampleCreateDTO) (int, error) {
 	if r.CreateManyFunc != nil {
 		return r.CreateManyFunc(ctx, inputs)
 	}
@@ -152,7 +153,7 @@ func (r *MockSampleService) CreateMany(ctx context.Context,
 
 func (r *MockSampleService) AttachFiles(ctx context.Context,
 	sampleID, userID uuid.UUID,
-	input models.SampleAttachmentInput) error {
+	input dtos.SampleAttachmentInput) error {
 	if r.AttachFilesFunc != nil {
 		return r.AttachFilesFunc(ctx, sampleID, userID, input)
 	}
@@ -160,7 +161,7 @@ func (r *MockSampleService) AttachFiles(ctx context.Context,
 }
 
 func (r *MockSampleService) Update(ctx context.Context, sampleID,
-	userID uuid.UUID, input models.SampleUpdateDTO, language string,
+	userID uuid.UUID, input dtos.SampleUpdateDTO, language string,
 ) (*models.SampleResponse, error) {
 	if r.UpdateFunc != nil {
 		return r.UpdateFunc(ctx, sampleID, userID, input, language)

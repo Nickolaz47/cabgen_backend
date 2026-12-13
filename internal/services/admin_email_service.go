@@ -5,8 +5,8 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
@@ -30,7 +30,7 @@ func NewAdminEmailService(
 }
 
 func (s *AdminEmailService) enqueueCustomEmail(ctx context.Context,
-	userID uuid.UUID, input models.AdminSendEmailInput) (
+	userID uuid.UUID, input dtos.AdminSendEmailInput) (
 	*asynq.TaskInfo, error) {
 	task, err := tasks.NewCustomEmailTask(userID, input.Subject, input.Body)
 	if err != nil {
@@ -64,7 +64,7 @@ func (s *AdminEmailService) enqueueCustomEmail(ctx context.Context,
 }
 
 func (s *AdminEmailService) SendToUser(ctx context.Context,
-	userID uuid.UUID, input models.AdminSendEmailInput) error {
+	userID uuid.UUID, input dtos.AdminSendEmailInput) error {
 	if _, err := s.UserRepo.GetUserByID(ctx, userID); err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -87,9 +87,9 @@ func (s *AdminEmailService) SendToUser(ctx context.Context,
 }
 
 func (s *AdminEmailService) SendToAllUsers(ctx context.Context,
-	input models.AdminSendEmailInput) error {
+	input dtos.AdminSendEmailInput) error {
 	active := true
-	users, _, err := s.UserRepo.GetUsers(ctx, models.AdminUserFilter{
+	users, _, err := s.UserRepo.GetUsers(ctx, dtos.AdminUserFilter{
 		Active: &active,
 	}, 0, 0)
 	if err != nil {
@@ -126,7 +126,7 @@ func (s *AdminEmailService) SendToAllUsers(ctx context.Context,
 }
 
 func (s *AdminEmailService) SendDirect(ctx context.Context,
-	input models.AdminDirectEmailInput, language string) error {
+	input dtos.AdminDirectEmailInput, language string) error {
 	task, err := tasks.NewDirectEmailTask(input.Email, language,
 		input.Subject, input.Body)
 	if err != nil {

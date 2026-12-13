@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -47,13 +48,13 @@ func TestTicketFilterBinding(t *testing.T) {
 	tests := []struct {
 		name     string
 		query    string
-		expected models.TicketFilter
+		expected dtos.TicketFilter
 		wantErr  bool
 	}{
 		{
 			name:  "Success - Full filter",
 			query: "status=OPEN&admin=123e4567-e89b-12d3-a456-426614174000",
-			expected: models.TicketFilter{
+			expected: dtos.TicketFilter{
 				Status: "OPEN",
 				AdminID: func() *uuid.UUID {
 					id := uuid.MustParse("123e4567-e89b-12d3-a456-426614174000")
@@ -64,7 +65,7 @@ func TestTicketFilterBinding(t *testing.T) {
 		{
 			name:     "Success - Empty query",
 			query:    "",
-			expected: models.TicketFilter{},
+			expected: dtos.TicketFilter{},
 		},
 		{
 			name:    "Error - Invalid admin ID",
@@ -75,7 +76,7 @@ func TestTicketFilterBinding(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			filter, err := testutils.BindFilter[models.TicketFilter](tt.query)
+			filter, err := testutils.BindFilter[dtos.TicketFilter](tt.query)
 
 			if tt.wantErr {
 				assert.Error(t, err)

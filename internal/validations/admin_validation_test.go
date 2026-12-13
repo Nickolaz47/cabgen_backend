@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -25,7 +26,7 @@ func TestApplyAdminUpdateToUser(t *testing.T) {
 
 	isPartOfNetwork := false
 
-	updateInput := models.AdminUserUpdateInput{
+	updateInput := dtos.AdminUserUpdateInput{
 		Name:            &name,
 		Username:        &username,
 		Institution:     &institution,
@@ -115,7 +116,7 @@ func TestApplyOriginUpdate(t *testing.T) {
 	}
 
 	isActive := true
-	originUpdate := models.OriginUpdateInput{
+	originUpdate := dtos.OriginUpdateInput{
 		Names:    map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"},
 		IsActive: &isActive,
 	}
@@ -142,7 +143,7 @@ func TestApplySequencerUpdate(t *testing.T) {
 	brand := "Illumina"
 	model := "MiSeq"
 	isActive := true
-	sequencerUpdate := models.SequencerUpdateInput{
+	sequencerUpdate := dtos.SequencerUpdateInput{
 		Brand:    &brand,
 		Model:    &model,
 		IsActive: &isActive,
@@ -177,7 +178,7 @@ func TestApplySampleSourceUpdate(t *testing.T) {
 	}
 
 	isActive := true
-	sampleSourceUpdate := models.SampleSourceUpdateInput{
+	sampleSourceUpdate := dtos.SampleSourceUpdateInput{
 		Names: map[string]string{
 			"pt": "Plasma",
 			"en": "Plasma",
@@ -209,7 +210,7 @@ func TestApplyLaboratoryUpdate(t *testing.T) {
 	name := "Laboratório do Rio de Janeiro"
 	abbreviation := "LABRJ"
 	isActive := true
-	laboratoryUpdate := models.LaboratoryUpdateInput{
+	laboratoryUpdate := dtos.LaboratoryUpdateInput{
 		Name:         &name,
 		Abbreviation: &abbreviation,
 		IsActive:     &isActive,
@@ -235,7 +236,7 @@ func TestApplyCountryUpdate(t *testing.T) {
 		"en": "Spain",
 		"es": "España",
 	}
-	input := models.CountryUpdateInput{
+	input := dtos.CountryUpdateInput{
 		Code:  &code,
 		Names: names,
 	}
@@ -264,7 +265,7 @@ func TestApplyMicroorganismUpdate(t *testing.T) {
 	}
 	isActive := true
 
-	input := models.MicroorganismUpdateInput{
+	input := dtos.MicroorganismUpdateInput{
 		Taxon:    &taxon,
 		Species:  &species,
 		Variety:  variety,
@@ -301,7 +302,7 @@ func TestApplyHealthServiceUpdate(t *testing.T) {
 	contactPhone := "987654321"
 	isActive := true
 
-	input := models.HealthServiceUpdateInput{
+	input := dtos.HealthServiceUpdateInput{
 		Name:         &name,
 		Type:         &typeStr,
 		City:         &city,

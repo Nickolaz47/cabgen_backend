@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/middlewares"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -26,9 +27,9 @@ func TestAuditMiddleware(t *testing.T) {
 	}
 
 	t.Run("Success - Audit Written", func(t *testing.T) {
-		received := make(chan *models.AuditInput, 1)
+		received := make(chan *dtos.AuditInput, 1)
 		svc := &mocks.MockAuditService{
-			CreateFunc: func(ctx context.Context, input *models.AuditInput) error {
+			CreateFunc: func(ctx context.Context, input *dtos.AuditInput) error {
 				received <- input
 				return nil
 			},
@@ -57,9 +58,9 @@ func TestAuditMiddleware(t *testing.T) {
 
 	t.Run("Success - Authenticated", func(t *testing.T) {
 		userID := uuid.New()
-		received := make(chan *models.AuditInput, 1)
+		received := make(chan *dtos.AuditInput, 1)
 		svc := &mocks.MockAuditService{
-			CreateFunc: func(ctx context.Context, input *models.AuditInput) error {
+			CreateFunc: func(ctx context.Context, input *dtos.AuditInput) error {
 				received <- input
 				return nil
 			},
@@ -89,7 +90,7 @@ func TestAuditMiddleware(t *testing.T) {
 
 	t.Run("Success - Service Error Ignored", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
-			CreateFunc: func(ctx context.Context, input *models.AuditInput) error {
+			CreateFunc: func(ctx context.Context, input *dtos.AuditInput) error {
 				return context.Canceled
 			},
 		}
@@ -110,7 +111,7 @@ func TestAuditMiddleware(t *testing.T) {
 	t.Run("Success - Without Event", func(t *testing.T) {
 		var calls int32
 		svc := &mocks.MockAuditService{
-			CreateFunc: func(ctx context.Context, input *models.AuditInput) error {
+			CreateFunc: func(ctx context.Context, input *dtos.AuditInput) error {
 				atomic.AddInt32(&calls, 1)
 				return nil
 			},

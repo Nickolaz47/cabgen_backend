@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -14,12 +15,12 @@ import (
 )
 
 type AuthService interface {
-	Register(ctx context.Context, input models.UserRegisterInput,
+	Register(ctx context.Context, input dtos.UserRegisterInput,
 		language string) (*models.UserResponse, error)
-	Login(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error)
+	Login(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error)
 	Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error)
-	ForgotPassword(ctx context.Context, input models.ForgotPasswordInput) error
-	ResetPassword(ctx context.Context, input models.ResetPasswordInput) error
+	ForgotPassword(ctx context.Context, input dtos.ForgotPasswordInput) error
+	ResetPassword(ctx context.Context, input dtos.ResetPasswordInput) error
 }
 
 type Config struct {
@@ -41,7 +42,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	language := translation.GetLanguageFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventRegister, nil)
 
-	var newUser models.UserRegisterInput
+	var newUser dtos.UserRegisterInput
 	if errMsg, valid := validations.Validate(c, localizer, &newUser); !valid {
 		validations.SetAuditEvent(c, models.AuditEventRegisterFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -73,7 +74,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventLogin, nil)
 
-	var login models.LoginInput
+	var login dtos.LoginInput
 	if errMsg, valid := validations.Validate(c, localizer, &login); !valid {
 		validations.SetAuditEvent(c, models.AuditEventLoginFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -176,7 +177,7 @@ func (h *AuthHandler) ForgotPassword(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventForgotPassword, nil)
 
-	var input models.ForgotPasswordInput
+	var input dtos.ForgotPasswordInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c, models.AuditEventForgotPasswordFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -205,7 +206,7 @@ func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventResetPassword, nil)
 
-	var input models.ResetPasswordInput
+	var input dtos.ResetPasswordInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c, models.AuditEventResetPasswordFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -28,7 +29,7 @@ func TestUpdateHealthService(t *testing.T) {
 	)
 
 	name, contact, email := "Hospital A", "Jão Silva", "jãos@mail.com"
-	mockHealthServiceInput := models.HealthServiceUpdateInput{
+	mockHealthServiceInput := dtos.HealthServiceUpdateInput{
 		Name:         &name,
 		Contactant:   &contact,
 		ContactEmail: &email,
@@ -38,7 +39,7 @@ func TestUpdateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(
 				ctx context.Context, ID uuid.UUID,
-				input models.HealthServiceUpdateInput) (
+				input dtos.HealthServiceUpdateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return &models.HealthServiceAdminTableResponse{
 					ID:           mockHealthService.ID,
@@ -151,7 +152,7 @@ func TestUpdateHealthService(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.HealthServiceUpdateInput) (
+				input dtos.HealthServiceUpdateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return nil, apperrors.ErrNotFound
 			},
@@ -179,7 +180,7 @@ func TestUpdateHealthService(t *testing.T) {
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.HealthServiceUpdateInput) (
+				input dtos.HealthServiceUpdateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
@@ -208,7 +209,7 @@ func TestUpdateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(
 				ctx context.Context, ID uuid.UUID,
-				input models.HealthServiceUpdateInput) (
+				input dtos.HealthServiceUpdateInput) (
 				*models.HealthServiceAdminTableResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

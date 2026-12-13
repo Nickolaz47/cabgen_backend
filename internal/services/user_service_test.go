@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -284,7 +285,7 @@ func TestUserUpdate(t *testing.T) {
 	newUsername := "john"
 	countryCode := "BRA"
 
-	input := models.UserUpdateInput{
+	input := dtos.UserUpdateInput{
 		Username:    &newUsername,
 		CountryCode: &countryCode,
 	}
@@ -535,7 +536,7 @@ func TestUserUpdate(t *testing.T) {
 		}
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, nil, "")
-		input := models.UserUpdateInput{Language: &language}
+		input := dtos.UserUpdateInput{Language: &language}
 
 		_, err := service.Update(context.Background(), userID, input, lang)
 
@@ -557,7 +558,7 @@ func TestUserUpdate(t *testing.T) {
 		}
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, nil, "")
-		input := models.UserUpdateInput{Language: &unknownLanguage}
+		input := dtos.UserUpdateInput{Language: &unknownLanguage}
 
 		_, err := service.Update(context.Background(), userID, input, lang)
 
@@ -570,7 +571,7 @@ func TestUpdatePassword(t *testing.T) {
 	user := testmodels.NewLoginUser()
 	user.Password = "$2a$10$fakehashedpassword"
 
-	input := models.UpdatePasswordInput{
+	input := dtos.UpdatePasswordInput{
 		CurrentPassword: "oldpassword",
 		NewPassword:     "newpassword123",
 		ConfirmPassword: "newpassword123",
@@ -645,7 +646,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	user := testmodels.NewLoginUser()
 	newEmail := "new@example.com"
 
-	input := models.RequestEmailUpdateInput{
+	input := dtos.RequestEmailUpdateInput{
 		NewEmail:        newEmail,
 		ConfirmNewEmail: newEmail,
 	}
@@ -834,7 +835,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 			},
 		}
 
-		sameEmailInput := models.RequestEmailUpdateInput{
+		sameEmailInput := dtos.RequestEmailUpdateInput{
 			NewEmail:        user.Email,
 			ConfirmNewEmail: user.Email,
 		}
@@ -894,7 +895,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 	token := "valid-token"
 	newEmail := "new@example.com"
 
-	input := models.ConfirmEmailUpdateInput{Token: token}
+	input := dtos.ConfirmEmailUpdateInput{Token: token}
 	request := models.EmailUpdateRequest{
 		ID:        reqID,
 		UserID:    user.ID,

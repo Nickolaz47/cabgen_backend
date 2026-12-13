@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -157,7 +158,7 @@ func TestOriginFindByName(t *testing.T) {
 }
 
 func TestOriginCreate(t *testing.T) {
-	input := models.OriginCreateInput{
+	input := dtos.OriginCreateInput{
 		Names:    map[string]string{"pt": "Humano"},
 		IsActive: true,
 	}
@@ -241,7 +242,7 @@ func TestOriginUpdate(t *testing.T) {
 	id := uuid.New()
 
 	isActive := true
-	input := models.OriginUpdateInput{
+	input := dtos.OriginUpdateInput{
 		Names:    map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"},
 		IsActive: &isActive,
 	}
@@ -257,7 +258,7 @@ func TestOriginUpdate(t *testing.T) {
 		}
 
 		service := services.NewOriginService(originRepo, nil)
-		result, err := service.Update(context.Background(), id, models.OriginUpdateInput{})
+		result, err := service.Update(context.Background(), id, dtos.OriginUpdateInput{})
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
@@ -273,7 +274,7 @@ func TestOriginUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewOriginService(originRepo, mockLogger)
-		result, err := service.Update(context.Background(), id, models.OriginUpdateInput{})
+		result, err := service.Update(context.Background(), id, dtos.OriginUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -318,7 +319,7 @@ func TestOriginUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewOriginService(originRepo, mockLogger)
-		result, err := service.Update(context.Background(), id, models.OriginUpdateInput{})
+		result, err := service.Update(context.Background(), id, dtos.OriginUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -78,8 +79,8 @@ type MockMicroorganismService struct {
 	FindAllFunc       func(ctx context.Context, language string) ([]models.MicroorganismAdminTableResponse, error)
 	FindByIDFunc      func(ctx context.Context, ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error)
 	FindBySpeciesFunc func(ctx context.Context, species, language string) ([]models.MicroorganismAdminTableResponse, error)
-	CreateFunc        func(ctx context.Context, input models.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error)
-	UpdateFunc        func(ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error)
+	CreateFunc        func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error)
+	UpdateFunc        func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error)
 	DeleteFunc        func(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -104,14 +105,14 @@ func (m *MockMicroorganismService) FindBySpecies(ctx context.Context, species, l
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) Create(ctx context.Context, input models.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error) {
+func (m *MockMicroorganismService) Create(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) Update(ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
+func (m *MockMicroorganismService) Update(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

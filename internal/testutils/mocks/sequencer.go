@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -78,8 +79,8 @@ type MockSequencerService struct {
 	FindAllFunc            func(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
 	FindByIDFunc           func(ctx context.Context, ID uuid.UUID) (*models.SequencerAdminTableResponse, error)
 	FindByBrandOrModelFunc func(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error)
-	CreateFunc             func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error)
-	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error)
+	CreateFunc             func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error)
+	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error)
 	DeleteFunc             func(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -104,14 +105,14 @@ func (s *MockSequencerService) FindByBrandOrModel(ctx context.Context, input str
 	return nil, nil
 }
 
-func (s *MockSequencerService) Create(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) Create(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 	if s.CreateFunc != nil {
 		return s.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (s *MockSequencerService) Update(ctx context.Context, ID uuid.UUID, input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) Update(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
 	if s.UpdateFunc != nil {
 		return s.UpdateFunc(ctx, ID, input)
 	}

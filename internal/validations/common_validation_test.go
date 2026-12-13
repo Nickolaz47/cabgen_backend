@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -25,7 +26,7 @@ func TestApplySampleUpdate(t *testing.T) {
 		Time: time.Date(1990, time.March, 15, 0, 0, 0, 0, time.UTC)}
 	inNetwork := true
 
-	input := models.SampleUpdateDTO{
+	input := dtos.SampleUpdateDTO{
 		OriginCode:     &originCode,
 		CollectionDate: &collectionDate,
 		RunNumber:      &runNumber,
@@ -79,7 +80,7 @@ func TestApplySampleFilesUpdate(t *testing.T) {
 	fastq2 := "new_read2.fastq"
 	fasta := "new_assembly.fasta"
 
-	input := models.SampleAttachmentInput{
+	input := dtos.SampleAttachmentInput{
 		Fastq1: &fastq1,
 		Fastq2: &fastq2,
 		Fasta:  &fasta,

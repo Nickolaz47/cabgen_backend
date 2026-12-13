@@ -4,13 +4,14 @@ import (
 	"slices"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
-func ApplyAdminUpdateToUser(user *models.User, input *models.AdminUserUpdateInput) {
+func ApplyAdminUpdateToUser(user *models.User, input *dtos.AdminUserUpdateInput) {
 	if input.Name != nil {
 		user.Name = *input.Name
 	}
@@ -106,7 +107,7 @@ func ValidateTranslationMap(c *gin.Context, model string, translations map[strin
 	return "", true
 }
 
-func ApplyOriginUpdate(origin *models.Origin, input *models.OriginUpdateInput) {
+func ApplyOriginUpdate(origin *models.Origin, input *dtos.OriginUpdateInput) {
 	if input.Names != nil {
 		origin.Names = input.Names
 	}
@@ -116,7 +117,7 @@ func ApplyOriginUpdate(origin *models.Origin, input *models.OriginUpdateInput) {
 	}
 }
 
-func ApplySequencerUpdate(sequencer *models.Sequencer, input *models.SequencerUpdateInput) {
+func ApplySequencerUpdate(sequencer *models.Sequencer, input *dtos.SequencerUpdateInput) {
 	if input.Brand != nil {
 		sequencer.Brand = *input.Brand
 	}
@@ -130,7 +131,7 @@ func ApplySequencerUpdate(sequencer *models.Sequencer, input *models.SequencerUp
 	}
 }
 
-func ApplySampleSourceUpdate(sampleSource *models.SampleSource, input *models.SampleSourceUpdateInput) {
+func ApplySampleSourceUpdate(sampleSource *models.SampleSource, input *dtos.SampleSourceUpdateInput) {
 	if input.Names != nil {
 		sampleSource.Names = input.Names
 	}
@@ -144,7 +145,7 @@ func ApplySampleSourceUpdate(sampleSource *models.SampleSource, input *models.Sa
 	}
 }
 
-func ApplyLaboratoryUpdate(laboratory *models.Laboratory, input *models.LaboratoryUpdateInput) {
+func ApplyLaboratoryUpdate(laboratory *models.Laboratory, input *dtos.LaboratoryUpdateInput) {
 	if input.Name != nil {
 		laboratory.Name = *input.Name
 	}
@@ -158,7 +159,7 @@ func ApplyLaboratoryUpdate(laboratory *models.Laboratory, input *models.Laborato
 	}
 }
 
-func ApplyCountryUpdate(country *models.Country, input *models.CountryUpdateInput) {
+func ApplyCountryUpdate(country *models.Country, input *dtos.CountryUpdateInput) {
 	if input.Code != nil {
 		country.Code = *input.Code
 	}
@@ -169,7 +170,7 @@ func ApplyCountryUpdate(country *models.Country, input *models.CountryUpdateInpu
 }
 
 func ApplyMicroorganismUpdate(microorganism *models.Microorganism,
-	input *models.MicroorganismUpdateInput) {
+	input *dtos.MicroorganismUpdateInput) {
 	if input.Taxon != nil {
 		microorganism.Taxon = *input.Taxon
 	}
@@ -188,7 +189,7 @@ func ApplyMicroorganismUpdate(microorganism *models.Microorganism,
 }
 
 func ApplyHealthServiceUpdate(healthService *models.HealthService,
-	input *models.HealthServiceUpdateInput) {
+	input *dtos.HealthServiceUpdateInput) {
 	if input.Name != nil {
 		healthService.Name = *input.Name
 	}
@@ -219,7 +220,7 @@ func ApplyHealthServiceUpdate(healthService *models.HealthService,
 }
 
 func ApplyAnalysisUpdate(analysis *models.Analysis,
-	input *models.AdminAnalysisUpdateInput) {
+	input *dtos.AdminAnalysisUpdateInput) {
 	if input.Status != nil {
 		analysis.Status = *input.Status
 

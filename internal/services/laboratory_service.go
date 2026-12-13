@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -93,7 +94,7 @@ func (s *LaboratoryService) FindByNameOrAbbreviation(
 
 func (s *LaboratoryService) Create(
 	ctx context.Context,
-	input models.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error) {
+	input dtos.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error) {
 	lab := models.Laboratory{
 		Name:         input.Name,
 		Abbreviation: input.Abbreviation,
@@ -132,7 +133,7 @@ func (s *LaboratoryService) Create(
 func (s *LaboratoryService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
-	input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error) {
+	input dtos.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error) {
 	existingLab, err := s.Repo.GetLaboratoryByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -17,7 +18,7 @@ import (
 func TestCreateSampleSource(t *testing.T) {
 	testutils.SetupTestContext()
 
-	mockSampleSourceInput := models.SampleSourceCreateInput{
+	mockSampleSourceInput := dtos.SampleSourceCreateInput{
 		Names:    map[string]string{"pt": "Plasma", "en": "Plasma", "es": "Plasma"},
 		Groups:   map[string]string{"pt": "Sangue", "en": "Blood", "es": "Sangre"},
 		IsActive: true,
@@ -25,7 +26,7 @@ func TestCreateSampleSource(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			CreateFunc: func(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
 				return &models.SampleSourceAdminDetailResponse{
 					Names:    mockSampleSourceInput.Names,
 					Groups:   mockSampleSourceInput.Groups,
@@ -73,7 +74,7 @@ func TestCreateSampleSource(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			CreateFunc: func(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -97,7 +98,7 @@ func TestCreateSampleSource(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			CreateFunc: func(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -162,7 +163,7 @@ func (s *SampleService) FindByID(
 
 func (s *SampleService) Create(
 	ctx context.Context,
-	input models.SampleCreateDTO,
+	input dtos.SampleCreateDTO,
 	language string) (*models.SampleResponse, error) {
 	sample, err := s.buildSample(ctx, input)
 	if err != nil {
@@ -183,7 +184,7 @@ func (s *SampleService) Create(
 }
 
 func (s *SampleService) buildSample(ctx context.Context,
-	input models.SampleCreateDTO) (*models.Sample, error) {
+	input dtos.SampleCreateDTO) (*models.Sample, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -365,7 +366,7 @@ func (s *SampleService) buildSample(ctx context.Context,
 }
 
 func (s *SampleService) CreateMany(ctx context.Context,
-	inputs []models.SampleCreateDTO) (int, error) {
+	inputs []dtos.SampleCreateDTO) (int, error) {
 	samples := make([]models.Sample, 0, len(inputs))
 	for _, input := range inputs {
 		sample, err := s.buildSample(ctx, input)
@@ -390,7 +391,7 @@ func (s *SampleService) CreateMany(ctx context.Context,
 
 func (s *SampleService) AttachFiles(ctx context.Context,
 	sampleID, userID uuid.UUID,
-	input models.SampleAttachmentInput) error {
+	input dtos.SampleAttachmentInput) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -477,7 +478,7 @@ func (s *SampleService) AttachFiles(ctx context.Context,
 
 func (s *SampleService) Update(
 	ctx context.Context, sampleID, userID uuid.UUID,
-	input models.SampleUpdateDTO,
+	input dtos.SampleUpdateDTO,
 	language string) (*models.SampleResponse, error) {
 	existingSample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {

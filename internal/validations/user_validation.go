@@ -1,10 +1,11 @@
 package validations
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 )
 
-func ApplyUpdateToUser(user *models.User, input *models.UserUpdateInput) {
+func ApplyUpdateToUser(user *models.User, input *dtos.UserUpdateInput) {
 	if input.Name != nil {
 		user.Name = *input.Name
 	}

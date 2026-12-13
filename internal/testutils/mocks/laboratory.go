@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -86,8 +87,8 @@ type MockLaboratoryService struct {
 	FindAllFunc                  func(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
 	FindByIDFunc                 func(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error)
 	FindByNameOrAbbreviationFunc func(ctx context.Context, input string) ([]models.LaboratoryAdminTableResponse, error)
-	CreateFunc                   func(ctx context.Context, input models.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error)
-	UpdateFunc                   func(ctx context.Context, ID uuid.UUID, input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error)
+	CreateFunc                   func(ctx context.Context, input dtos.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error)
+	UpdateFunc                   func(ctx context.Context, ID uuid.UUID, input dtos.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error)
 	DeleteFunc                   func(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -122,7 +123,7 @@ func (m *MockLaboratoryService) FindByNameOrAbbreviation(
 
 func (m *MockLaboratoryService) Create(
 	ctx context.Context,
-	input models.LaboratoryCreateInput,
+	input dtos.LaboratoryCreateInput,
 ) (*models.LaboratoryAdminTableResponse, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
@@ -133,7 +134,7 @@ func (m *MockLaboratoryService) Create(
 func (m *MockLaboratoryService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
-	input models.LaboratoryUpdateInput,
+	input dtos.LaboratoryUpdateInput,
 ) (*models.LaboratoryAdminTableResponse, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)

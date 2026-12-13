@@ -3,12 +3,13 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
 
 type MockTicketRepository struct {
-	GetTicketsFunc func(ctx context.Context, filter models.TicketFilter) (
+	GetTicketsFunc func(ctx context.Context, filter dtos.TicketFilter) (
 		[]models.Ticket, error)
 	GetTicketByIDFunc func(ctx context.Context, id uuid.UUID) (
 		*models.Ticket, error)
@@ -18,7 +19,7 @@ type MockTicketRepository struct {
 	UnassignTicketsByAdminIDFunc func(ctx context.Context, adminID uuid.UUID) error
 }
 
-func (r *MockTicketRepository) GetTickets(ctx context.Context, filter models.TicketFilter) (
+func (r *MockTicketRepository) GetTickets(ctx context.Context, filter dtos.TicketFilter) (
 	[]models.Ticket, error) {
 	if r.GetTicketsFunc != nil {
 		return r.GetTicketsFunc(ctx, filter)
@@ -68,11 +69,11 @@ func (r *MockTicketRepository) UnassignTicketsByAdminID(
 }
 
 type MockTicketService struct {
-	FindAllFunc func(ctx context.Context, filter models.TicketFilter) (
+	FindAllFunc func(ctx context.Context, filter dtos.TicketFilter) (
 		[]models.TicketResponse, error)
 	FindByIDFunc func(ctx context.Context, ID uuid.UUID) (
 		*models.TicketResponse, error)
-	CreateFunc func(ctx context.Context, input models.CreateTicketInput, language string) (
+	CreateFunc func(ctx context.Context, input dtos.CreateTicketInput, language string) (
 		*models.TicketResponse, error)
 	AssignFunc func(ctx context.Context, ticketID, adminID uuid.UUID) (
 		*models.TicketResponse, error)
@@ -81,7 +82,7 @@ type MockTicketService struct {
 	DeleteFunc func(ctx context.Context, ticketID uuid.UUID) error
 }
 
-func (s *MockTicketService) FindAll(ctx context.Context, filter models.TicketFilter) (
+func (s *MockTicketService) FindAll(ctx context.Context, filter dtos.TicketFilter) (
 	[]models.TicketResponse, error) {
 	if s.FindAllFunc != nil {
 		return s.FindAllFunc(ctx, filter)
@@ -98,7 +99,7 @@ func (s *MockTicketService) FindByID(ctx context.Context, ID uuid.UUID) (
 }
 
 func (s *MockTicketService) Create(ctx context.Context,
-	input models.CreateTicketInput, language string) (*models.TicketResponse, error) {
+	input dtos.CreateTicketInput, language string) (*models.TicketResponse, error) {
 	if s.CreateFunc != nil {
 		return s.CreateFunc(ctx, input, language)
 	}

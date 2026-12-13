@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -98,7 +99,7 @@ func (s *SequencerService) FindByBrandOrModel(
 
 func (s *SequencerService) Create(
 	ctx context.Context,
-	input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+	input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 	sequencer := models.Sequencer{
 		Model:    input.Model,
 		Brand:    input.Brand,
@@ -137,7 +138,7 @@ func (s *SequencerService) Create(
 func (s *SequencerService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
-	input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+	input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
 	existingSequencer, err := s.Repo.GetSequencerByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

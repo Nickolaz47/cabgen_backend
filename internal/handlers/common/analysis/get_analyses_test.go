@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -25,7 +26,7 @@ func TestGetAnalyses(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context,
-				userID uuid.UUID, filter models.AnalysisFilter, offset int,
+				userID uuid.UUID, filter dtos.AnalysisFilter, offset int,
 				language string) ([]models.AnalysisResponse, int, error) {
 				return []models.AnalysisResponse{mockResponse}, 1, nil
 			},
@@ -73,7 +74,7 @@ func TestGetAnalyses(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context,
-				userID uuid.UUID, filter models.AnalysisFilter, offset int,
+				userID uuid.UUID, filter dtos.AnalysisFilter, offset int,
 				language string) ([]models.AnalysisResponse, int, error) {
 				return nil, 0, apperrors.ErrInternal
 			},
@@ -121,7 +122,7 @@ func TestGetAnalyses(t *testing.T) {
 	t.Run("Success - With page", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context,
-				userID uuid.UUID, filter models.AnalysisFilter, offset int,
+				userID uuid.UUID, filter dtos.AnalysisFilter, offset int,
 				language string) ([]models.AnalysisResponse, int, error) {
 				assert.Equal(t, 100, offset)
 				return []models.AnalysisResponse{mockResponse}, 5, nil

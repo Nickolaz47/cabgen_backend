@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
@@ -304,7 +305,7 @@ func (s *TemplateService) CreateTemplateTable(ctx context.Context,
 }
 
 func (s *TemplateService) ValidateTemplateTable(ctx context.Context,
-	language string, file *excelize.File) ([]models.SampleCreateInput, error) {
+	language string, file *excelize.File) ([]dtos.SampleCreateInput, error) {
 	columns, columnHeaders, err := s.BuildColumns(ctx, language)
 	if err != nil {
 		s.Logger.Error(
@@ -408,7 +409,7 @@ func (s *TemplateService) ValidateTemplateTable(ctx context.Context,
 	}
 
 	// Iterate data rows (row 1 = header; Excel rows start at 2)
-	inputs := make([]models.SampleCreateInput, 0, len(rows)-1)
+	inputs := make([]dtos.SampleCreateInput, 0, len(rows)-1)
 	for r, row := range rows[1:] {
 		// Fully empty rows are not samples
 		if emptyRow(row) {
@@ -424,7 +425,7 @@ func (s *TemplateService) ValidateTemplateTable(ctx context.Context,
 			return strings.TrimSpace(row[i])
 		}
 
-		var in models.SampleCreateInput
+		var in dtos.SampleCreateInput
 		var err error
 
 		// Free-text columns pass raw to Gin binding
@@ -524,7 +525,7 @@ func (s *TemplateService) ValidateTemplateTable(ctx context.Context,
 }
 
 func (s *TemplateService) logValidationError(ctx context.Context,
-	err error) ([]models.SampleCreateInput, error) {
+	err error) ([]dtos.SampleCreateInput, error) {
 	s.Logger.Error(
 		"Service Error", logging.ServiceLogging(ctx,
 			"TemplateService", "ValidateTemplateTable",

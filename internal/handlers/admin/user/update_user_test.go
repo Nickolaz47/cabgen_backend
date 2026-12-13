@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -50,7 +51,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return &updateResponse, nil
@@ -106,7 +107,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				assert.True(t, *input.IsPartOfNetwork)
@@ -136,7 +137,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				assert.False(t, *input.IsPartOfNetwork)
@@ -206,7 +207,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrNotFound
@@ -237,7 +238,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrConflictUsername
@@ -272,7 +273,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrConflictEmail
@@ -302,7 +303,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrInvalidCountryCode
@@ -328,7 +329,7 @@ func TestUpdateUser(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-				input models.AdminUserUpdateInput,
+				input dtos.AdminUserUpdateInput,
 				language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrInternal

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -18,16 +19,16 @@ import (
 )
 
 type AnalysisService interface {
-	FindAll(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter,
+	FindAll(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter,
 		offset int, language string) ([]models.AnalysisResponse, int, error)
 	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
 		language string) (*models.AnalysisResponse, error)
-	Create(ctx context.Context, input models.AnalysisCreateDTO,
+	Create(ctx context.Context, input dtos.AnalysisCreateDTO,
 		language string) (*models.AnalysisResponse, error)
-	CreateBatch(ctx context.Context, input models.AnalysisCreateBatchDTO,
+	CreateBatch(ctx context.Context, input dtos.AnalysisCreateBatchDTO,
 		language string) ([]models.AnalysisResponse, error)
 	Update(ctx context.Context, analysisID uuid.UUID,
-		input models.AdminAnalysisUpdateInput,
+		input dtos.AdminAnalysisUpdateInput,
 		language string) (*models.AnalysisResponse, error)
 	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string, error)
@@ -52,7 +53,7 @@ func (h *AdminAnalysisHandler) GetAnalyses(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var filter models.AnalysisFilter
+	var filter dtos.AnalysisFilter
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGetFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{
@@ -186,7 +187,7 @@ func (h *AdminAnalysisHandler) CreateAnalysis(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesCreate, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var newAnalysis models.AdminAnalysisCreateInput
+	var newAnalysis dtos.AdminAnalysisCreateInput
 	if errMsg, valid := validations.Validate(c, localizer, &newAnalysis); !valid {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesCreateFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -202,7 +203,7 @@ func (h *AdminAnalysisHandler) CreateAnalysis(c *gin.Context) {
 		return
 	}
 
-	payload := models.AnalysisCreateDTO(newAnalysis)
+	payload := dtos.AnalysisCreateDTO(newAnalysis)
 	analysis, err := h.Service.Create(c.Request.Context(), payload, language)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesCreateFailed, map[string]string{
@@ -235,7 +236,7 @@ func (h *AdminAnalysisHandler) CreateAnalyses(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesCreateBatch, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var newAnalyses models.AdminAnalysisCreateBatchInput
+	var newAnalyses dtos.AdminAnalysisCreateBatchInput
 	if errMsg, valid := validations.Validate(c, localizer, &newAnalyses); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesCreateBatchFailed, nil)
@@ -258,7 +259,7 @@ func (h *AdminAnalysisHandler) CreateAnalyses(c *gin.Context) {
 		sampleIDs[i] = sampleID.String()
 	}
 
-	payload := models.AnalysisCreateBatchDTO{
+	payload := dtos.AnalysisCreateBatchDTO{
 		Type:      newAnalyses.Type,
 		SampleIDs: newAnalyses.SampleIDs,
 		UserID:    newAnalyses.UserID,
@@ -324,7 +325,7 @@ func (h *AdminAnalysisHandler) UpdateAnalysis(c *gin.Context) {
 		return
 	}
 
-	var updateInput models.AdminAnalysisUpdateInput
+	var updateInput dtos.AdminAnalysisUpdateInput
 	if errMsg, valid := validations.Validate(c, localizer, &updateInput); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesUpdateFailed,
@@ -441,7 +442,7 @@ func (h *AdminAnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 		nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var downloadInput models.AnalysisTSVDownloadInput
+	var downloadInput dtos.AnalysisTSVDownloadInput
 	if errMsg, valid := validations.Validate(c, localizer,
 		&downloadInput); !valid {
 		validations.SetAuditEvent(c,

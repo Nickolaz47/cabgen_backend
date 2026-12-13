@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -27,7 +28,7 @@ func TestCreateLaboratory(t *testing.T) {
 		true,
 	)
 
-	createInput := models.LaboratoryCreateInput{
+	createInput := dtos.LaboratoryCreateInput{
 		Name:         lab.Name,
 		Abbreviation: lab.Abbreviation,
 		IsActive:     lab.IsActive,
@@ -39,7 +40,7 @@ func TestCreateLaboratory(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.LaboratoryCreateInput,
+				input dtos.LaboratoryCreateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return &adminResponse, nil
 			},
@@ -89,7 +90,7 @@ func TestCreateLaboratory(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.LaboratoryCreateInput,
+				input dtos.LaboratoryCreateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
@@ -119,7 +120,7 @@ func TestCreateLaboratory(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.LaboratoryCreateInput,
+				input dtos.LaboratoryCreateInput,
 			) (*models.LaboratoryAdminTableResponse, error) {
 				return nil, errors.New("database error")
 			},

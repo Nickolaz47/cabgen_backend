@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -27,7 +28,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, offset int,
+				filter dtos.AdminUserFilter, offset int,
 				language string) ([]models.AdminUserResponse, int, error) {
 				return []models.AdminUserResponse{userResponse, userResponse2}, 1, nil
 			},
@@ -54,7 +55,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Success - With filter", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, offset int,
+				filter dtos.AdminUserFilter, offset int,
 				language string) ([]models.AdminUserResponse, int, error) {
 				assert.Equal(t, models.Admin, filter.UserRole)
 				return []models.AdminUserResponse{userResponse2}, 1, nil
@@ -102,7 +103,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, offset int,
+				filter dtos.AdminUserFilter, offset int,
 				language string) ([]models.AdminUserResponse, int, error) {
 				return nil, 0, apperrors.ErrInternal
 			},
@@ -148,7 +149,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Success - With page", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter models.AdminUserFilter, offset int,
+				filter dtos.AdminUserFilter, offset int,
 				language string) ([]models.AdminUserResponse, int, error) {
 				assert.Equal(t, 100, offset)
 				return []models.AdminUserResponse{userResponse2}, 5, nil

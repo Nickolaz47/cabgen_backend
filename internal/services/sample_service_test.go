@@ -9,6 +9,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -679,7 +680,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.NoError(t, err)
 	})
@@ -704,7 +705,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fasta: &fasta})
+			dtos.SampleAttachmentInput{Fasta: &fasta})
 
 		assert.NoError(t, err)
 	})
@@ -722,7 +723,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), uuid.New(), uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -742,7 +743,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.New(),
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
@@ -760,7 +761,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{})
+			dtos.SampleAttachmentInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrMissingFiles)
@@ -777,7 +778,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrMissingFastq2)
@@ -794,7 +795,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq2: &fastq2})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrMissingFastq1)
@@ -817,7 +818,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -845,7 +846,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.FilterLevelExact(zapcore.WarnLevel).Len())
@@ -872,7 +873,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
+			dtos.SampleAttachmentInput{Fastq1: &fastq1, Fastq2: &fastq2})
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.FilterLevelExact(zapcore.WarnLevel).Len())
@@ -899,7 +900,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fasta: &fasta})
+			dtos.SampleAttachmentInput{Fasta: &fasta})
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.FilterLevelExact(zapcore.WarnLevel).Len())
@@ -917,7 +918,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{Fastq1: &same, Fastq2: &same})
+			dtos.SampleAttachmentInput{Fastq1: &same, Fastq2: &same})
 
 		assert.ErrorIs(t, err, apperrors.ErrDuplicateFastqFiles)
 	})
@@ -954,7 +955,7 @@ func TestSampleAttachFiles(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, rootDir, zap.NewNop())
 		err := svc.AttachFiles(context.Background(), sampleObj.ID, ownerID,
-			models.SampleAttachmentInput{Fastq1: &newFQ1, Fastq2: &newFQ2})
+			dtos.SampleAttachmentInput{Fastq1: &newFQ1, Fastq2: &newFQ2})
 
 		assert.NoError(t, err)
 		assert.FileExists(t, filepath.Join(sampleDir, newFQ1))
@@ -1065,7 +1066,7 @@ func TestAttachFilesUsesSampleOwnerID(t *testing.T) {
 
 		// Call with uuid.Nil (admin scope) to bypass auth check
 		err := svc.AttachFiles(context.Background(), mock.ID, uuid.Nil,
-			models.SampleAttachmentInput{
+			dtos.SampleAttachmentInput{
 				Fastq1: &newFastq1, Fastq2: &newFastq2,
 			})
 
@@ -1085,7 +1086,7 @@ func TestSampleUpdate(t *testing.T) {
 	mock := testmodels.CreateMockSample()
 
 	newOriginCode := "Updated Origin Code"
-	input := models.SampleUpdateDTO{OriginCode: &newOriginCode}
+	input := dtos.SampleUpdateDTO{OriginCode: &newOriginCode}
 
 	t.Run("Success", func(t *testing.T) {
 		sampleRepo := &mocks.MockSampleRepository{
@@ -1174,7 +1175,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Country Not Found", func(t *testing.T) {
 		code := "XX"
-		inputWithCountry := models.SampleUpdateDTO{CountryCode: &code}
+		inputWithCountry := dtos.SampleUpdateDTO{CountryCode: &code}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1204,7 +1205,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Country Database", func(t *testing.T) {
 		code := "XX"
-		inputWithCountry := models.SampleUpdateDTO{CountryCode: &code}
+		inputWithCountry := dtos.SampleUpdateDTO{CountryCode: &code}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1234,7 +1235,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		userID := uuid.New()
-		inputWithUser := models.SampleUpdateDTO{UserID: &userID}
+		inputWithUser := dtos.SampleUpdateDTO{UserID: &userID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1264,7 +1265,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - User Database", func(t *testing.T) {
 		userID := uuid.New()
-		inputWithUser := models.SampleUpdateDTO{UserID: &userID}
+		inputWithUser := dtos.SampleUpdateDTO{UserID: &userID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1294,7 +1295,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Origin Not Found", func(t *testing.T) {
 		originID := uuid.New()
-		inputWithOrigin := models.SampleUpdateDTO{OriginID: &originID}
+		inputWithOrigin := dtos.SampleUpdateDTO{OriginID: &originID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1324,7 +1325,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Origin Database", func(t *testing.T) {
 		originID := uuid.New()
-		inputWithOrigin := models.SampleUpdateDTO{OriginID: &originID}
+		inputWithOrigin := dtos.SampleUpdateDTO{OriginID: &originID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1354,7 +1355,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - SampleSource Not Found", func(t *testing.T) {
 		ssID := uuid.New()
-		inputWithSS := models.SampleUpdateDTO{SampleSourceID: &ssID}
+		inputWithSS := dtos.SampleUpdateDTO{SampleSourceID: &ssID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1384,7 +1385,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - SampleSource Database", func(t *testing.T) {
 		ssID := uuid.New()
-		inputWithSS := models.SampleUpdateDTO{SampleSourceID: &ssID}
+		inputWithSS := dtos.SampleUpdateDTO{SampleSourceID: &ssID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1414,7 +1415,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Microorganism Not Found", func(t *testing.T) {
 		microID := uuid.New()
-		inputWithMicro := models.SampleUpdateDTO{MicroorganismID: &microID}
+		inputWithMicro := dtos.SampleUpdateDTO{MicroorganismID: &microID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1444,7 +1445,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Microorganism Database", func(t *testing.T) {
 		microID := uuid.New()
-		inputWithMicro := models.SampleUpdateDTO{MicroorganismID: &microID}
+		inputWithMicro := dtos.SampleUpdateDTO{MicroorganismID: &microID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1474,7 +1475,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Sequencer Not Found", func(t *testing.T) {
 		seqID := uuid.New()
-		inputWithSeq := models.SampleUpdateDTO{SequencerID: &seqID}
+		inputWithSeq := dtos.SampleUpdateDTO{SequencerID: &seqID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1504,7 +1505,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Sequencer Database", func(t *testing.T) {
 		seqID := uuid.New()
-		inputWithSeq := models.SampleUpdateDTO{SequencerID: &seqID}
+		inputWithSeq := dtos.SampleUpdateDTO{SequencerID: &seqID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1534,7 +1535,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Laboratory Not Found", func(t *testing.T) {
 		labID := uuid.New()
-		inputWithLab := models.SampleUpdateDTO{LaboratoryID: &labID}
+		inputWithLab := dtos.SampleUpdateDTO{LaboratoryID: &labID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1564,7 +1565,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - Laboratory Database", func(t *testing.T) {
 		labID := uuid.New()
-		inputWithLab := models.SampleUpdateDTO{LaboratoryID: &labID}
+		inputWithLab := dtos.SampleUpdateDTO{LaboratoryID: &labID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1594,7 +1595,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - HealthService Not Found", func(t *testing.T) {
 		hsID := uuid.New()
-		inputWithHS := models.SampleUpdateDTO{HealthServiceID: &hsID}
+		inputWithHS := dtos.SampleUpdateDTO{HealthServiceID: &hsID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1624,7 +1625,7 @@ func TestSampleUpdate(t *testing.T) {
 
 	t.Run("Error - HealthService Database", func(t *testing.T) {
 		hsID := uuid.New()
-		inputWithHS := models.SampleUpdateDTO{HealthServiceID: &hsID}
+		inputWithHS := dtos.SampleUpdateDTO{HealthServiceID: &hsID}
 
 		sampleRepo := &mocks.MockSampleRepository{
 			GetSampleByIDFunc: func(ctx context.Context,
@@ -1882,7 +1883,7 @@ func TestSampleCreateMany(t *testing.T) {
 			t.TempDir(), nil)
 
 		count, err := svc.CreateMany(context.Background(),
-			[]models.SampleCreateDTO{input, input})
+			[]dtos.SampleCreateDTO{input, input})
 
 		assert.NoError(t, err)
 		assert.Equal(t, 2, count)
@@ -1911,7 +1912,7 @@ func TestSampleCreateMany(t *testing.T) {
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 
 		count, err := svc.CreateMany(context.Background(),
-			[]models.SampleCreateDTO{input, input})
+			[]dtos.SampleCreateDTO{input, input})
 
 		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
 		assert.Equal(t, 0, count)
@@ -1936,7 +1937,7 @@ func TestSampleCreateMany(t *testing.T) {
 			t.TempDir(), mockLogger)
 
 		count, err := svc.CreateMany(context.Background(),
-			[]models.SampleCreateDTO{input})
+			[]dtos.SampleCreateDTO{input})
 
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
 		assert.Equal(t, 0, count)

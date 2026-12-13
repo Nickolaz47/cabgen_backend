@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -12,7 +13,7 @@ import (
 )
 
 type AuditService interface {
-	FindAll(ctx context.Context, auditFilter models.AuditFilter) (
+	FindAll(ctx context.Context, auditFilter dtos.AuditFilter) (
 		[]models.AuditResponse, error)
 	FindAuditSelectOptions(ctx context.Context) (
 		*models.AuditSelectOptionsResponse, error)
@@ -45,7 +46,7 @@ func (h *AdminAuditHandler) GetAuditSelectOptions(c *gin.Context) {
 
 func (h *AdminAuditHandler) GetAuditLogs(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
-	var filter models.AuditFilter
+	var filter dtos.AuditFilter
 
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		c.JSON(http.StatusBadRequest, responses.APIResponse{

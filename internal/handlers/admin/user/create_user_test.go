@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -50,7 +51,7 @@ func TestCreateUser(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.AdminUserCreateInput,
+				input dtos.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
 				return &createResponse, nil
@@ -146,7 +147,7 @@ func TestCreateUser(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.AdminUserCreateInput,
+				input dtos.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrConflictEmail
@@ -180,7 +181,7 @@ func TestCreateUser(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.AdminUserCreateInput,
+				input dtos.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrConflictUsername
@@ -217,7 +218,7 @@ func TestCreateUser(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			CreateFunc: func(
 				ctx context.Context,
-				input models.AdminUserCreateInput,
+				input dtos.AdminUserCreateInput,
 				adminName, language string,
 			) (*models.AdminUserResponse, error) {
 				return nil, apperrors.ErrInternal

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -15,9 +16,9 @@ import (
 
 type AdminEmailService interface {
 	SendToUser(ctx context.Context, userID uuid.UUID,
-		input models.AdminSendEmailInput) error
-	SendToAllUsers(ctx context.Context, input models.AdminSendEmailInput) error
-	SendDirect(ctx context.Context, input models.AdminDirectEmailInput,
+		input dtos.AdminSendEmailInput) error
+	SendToAllUsers(ctx context.Context, input dtos.AdminSendEmailInput) error
+	SendDirect(ctx context.Context, input dtos.AdminDirectEmailInput,
 		language string) error
 }
 
@@ -45,7 +46,7 @@ func (h *AdminEmailHandler) SendToUser(c *gin.Context) {
 		return
 	}
 
-	var input models.AdminSendEmailInput
+	var input dtos.AdminSendEmailInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminUsersSendEmailFailed, nil)
@@ -76,7 +77,7 @@ func (h *AdminEmailHandler) BroadcastEmail(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminUsersBroadcastEmail, nil)
 
-	var input models.AdminSendEmailInput
+	var input dtos.AdminSendEmailInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminUsersBroadcastEmailFailed, nil)
@@ -107,7 +108,7 @@ func (h *AdminEmailHandler) SendDirect(c *gin.Context) {
 	language := translation.GetLanguageFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminEmailsSend, nil)
 
-	var input models.AdminDirectEmailInput
+	var input dtos.AdminDirectEmailInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminEmailsSendFailed, nil)

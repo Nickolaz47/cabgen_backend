@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -20,10 +21,10 @@ type LaboratoryService interface {
 		*models.LaboratoryAdminTableResponse, error)
 	FindByNameOrAbbreviation(ctx context.Context, input string) (
 		[]models.LaboratoryAdminTableResponse, error)
-	Create(ctx context.Context, input models.LaboratoryCreateInput) (
+	Create(ctx context.Context, input dtos.LaboratoryCreateInput) (
 		*models.LaboratoryAdminTableResponse, error)
 	Update(ctx context.Context, ID uuid.UUID,
-		input models.LaboratoryUpdateInput) (
+		input dtos.LaboratoryUpdateInput) (
 		*models.LaboratoryAdminTableResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -125,7 +126,7 @@ func (h *AdminLaboratoryHandler) GetLaboratoriesByNameOrAbbreviation(c *gin.Cont
 func (h *AdminLaboratoryHandler) CreateLaboratory(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminLaboratoriesCreate, nil)
-	var newLaboratory models.LaboratoryCreateInput
+	var newLaboratory dtos.LaboratoryCreateInput
 
 	if errMsg, valid := validations.Validate(c, localizer, &newLaboratory); !valid {
 		validations.SetAuditEvent(c,
@@ -171,7 +172,7 @@ func (h *AdminLaboratoryHandler) UpdateLaboratory(c *gin.Context) {
 		return
 	}
 
-	var laboratoryUpdateInput models.LaboratoryUpdateInput
+	var laboratoryUpdateInput dtos.LaboratoryUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &laboratoryUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c,

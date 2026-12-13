@@ -19,12 +19,3 @@ type EmailUpdateRequest struct {
 func (r *EmailUpdateRequest) IsExpired() bool {
 	return time.Now().After(r.ExpiresAt)
 }
-
-type RequestEmailUpdateInput struct {
-	NewEmail        string `json:"new_email" binding:"required,email"`
-	ConfirmNewEmail string `json:"confirm_new_email" binding:"required,eqfield=NewEmail"`
-}
-
-type ConfirmEmailUpdateInput struct {
-	Token string `json:"token" binding:"required"`
-}

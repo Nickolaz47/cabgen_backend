@@ -1,4 +1,4 @@
-package models
+package dtos
 
 type AdminSendEmailInput struct {
 	Subject string `json:"subject" binding:"required,max=200"`

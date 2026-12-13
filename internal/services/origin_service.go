@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -94,7 +95,7 @@ func (s *OriginService) FindByName(ctx context.Context, name, language string) (
 	return tableResponses, nil
 }
 
-func (s *OriginService) Create(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+func (s *OriginService) Create(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
 	origin := models.Origin{
 		Names:    input.Names,
 		IsActive: input.IsActive,
@@ -129,7 +130,7 @@ func (s *OriginService) Create(ctx context.Context, input models.OriginCreateInp
 	return &detailResponse, nil
 }
 
-func (s *OriginService) Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+func (s *OriginService) Update(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
 	existingOrigin, err := s.Repo.GetOriginByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

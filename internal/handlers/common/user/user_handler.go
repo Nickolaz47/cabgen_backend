@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -17,15 +18,15 @@ import (
 type UserService interface {
 	FindByID(ctx context.Context, ID uuid.UUID,
 		language string) (*models.UserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.UserUpdateInput,
+	Update(ctx context.Context, ID uuid.UUID, input dtos.UserUpdateInput,
 		language string) (*models.UserResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 	UpdatePassword(ctx context.Context, ID uuid.UUID,
-		input models.UpdatePasswordInput) error
+		input dtos.UpdatePasswordInput) error
 	RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
-		input models.RequestEmailUpdateInput) error
+		input dtos.RequestEmailUpdateInput) error
 	ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
-		input models.ConfirmEmailUpdateInput) error
+		input dtos.ConfirmEmailUpdateInput) error
 }
 
 type UserHandler struct {
@@ -81,7 +82,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 		return
 	}
 
-	var updateUser models.UserUpdateInput
+	var updateUser dtos.UserUpdateInput
 	if errMsg, valid := validations.Validate(c, localizer, &updateUser); !valid {
 		validations.SetAuditEvent(c, models.AuditEventUsersUpdateFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -155,7 +156,7 @@ func (h *UserHandler) UpdatePassword(c *gin.Context) {
 		return
 	}
 
-	var input models.UpdatePasswordInput
+	var input dtos.UpdatePasswordInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c, models.AuditEventUsersUpdatePasswordFailed,
 			nil)
@@ -197,7 +198,7 @@ func (h *UserHandler) RequestEmailUpdate(c *gin.Context) {
 		return
 	}
 
-	var input models.RequestEmailUpdateInput
+	var input dtos.RequestEmailUpdateInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventUsersRequestEmailUpdateFailed, nil)
@@ -239,7 +240,7 @@ func (h *UserHandler) ConfirmEmailUpdate(c *gin.Context) {
 		return
 	}
 
-	var input models.ConfirmEmailUpdateInput
+	var input dtos.ConfirmEmailUpdateInput
 	if errMsg, valid := validations.Validate(c, localizer, &input); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventUsersConfirmEmailUpdateFailed, nil)

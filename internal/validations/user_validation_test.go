@@ -3,6 +3,7 @@ package validations_test
 import (
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/stretchr/testify/assert"
@@ -24,7 +25,7 @@ func TestApplyUpdateToUser(t *testing.T) {
 	interest := "Programming"
 	role := "Developer"
 
-	updateInput := models.UserUpdateInput{
+	updateInput := dtos.UserUpdateInput{
 		Name:        &name,
 		Username:    &username,
 		Institution: &institution,

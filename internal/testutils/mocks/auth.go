@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/gin-gonic/gin"
 )
@@ -63,21 +64,21 @@ func (p *MockTokenProvider) ValidateToken(
 type MockAuthService struct {
 	RegisterFunc func(
 		ctx context.Context,
-		input models.UserRegisterInput,
+		input dtos.UserRegisterInput,
 		language string) (*models.UserResponse, error)
 	LoginFunc func(ctx context.Context,
-		input models.LoginInput) (*models.Cookies, models.UserRole, error)
+		input dtos.LoginInput) (*models.Cookies, models.UserRole, error)
 	RefreshFunc func(ctx context.Context,
 		tokenStr string) (*http.Cookie, models.UserRole, error)
 	ForgotPasswordFunc func(ctx context.Context,
-		input models.ForgotPasswordInput) error
+		input dtos.ForgotPasswordInput) error
 	ResetPasswordFunc func(ctx context.Context,
-		input models.ResetPasswordInput) error
+		input dtos.ResetPasswordInput) error
 }
 
 func (s *MockAuthService) Register(
 	ctx context.Context,
-	input models.UserRegisterInput,
+	input dtos.UserRegisterInput,
 	language string) (*models.UserResponse, error) {
 	if s.RegisterFunc != nil {
 		return s.RegisterFunc(ctx, input, language)
@@ -86,7 +87,7 @@ func (s *MockAuthService) Register(
 }
 
 func (s *MockAuthService) Login(ctx context.Context,
-	input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+	input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 	if s.LoginFunc != nil {
 		return s.LoginFunc(ctx, input)
 	}
@@ -102,7 +103,7 @@ func (s *MockAuthService) Refresh(ctx context.Context,
 }
 
 func (s *MockAuthService) ForgotPassword(ctx context.Context,
-	input models.ForgotPasswordInput) error {
+	input dtos.ForgotPasswordInput) error {
 	if s.ForgotPasswordFunc != nil {
 		return s.ForgotPasswordFunc(ctx, input)
 	}
@@ -110,7 +111,7 @@ func (s *MockAuthService) ForgotPassword(ctx context.Context,
 }
 
 func (s *MockAuthService) ResetPassword(ctx context.Context,
-	input models.ResetPasswordInput) error {
+	input dtos.ResetPasswordInput) error {
 	if s.ResetPasswordFunc != nil {
 		return s.ResetPasswordFunc(ctx, input)
 	}

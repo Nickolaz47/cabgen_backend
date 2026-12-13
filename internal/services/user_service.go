@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
@@ -21,7 +22,7 @@ import (
 )
 
 type UserRepository interface {
-	GetUsers(ctx context.Context, filter models.AdminUserFilter,
+	GetUsers(ctx context.Context, filter dtos.AdminUserFilter,
 		limit, offset int) ([]models.User, int64, error)
 	GetUserByID(ctx context.Context, ID uuid.UUID) (*models.User, error)
 	GetUserByUsername(ctx context.Context, username string) (*models.User, error)
@@ -92,7 +93,7 @@ func (s *UserService) FindByID(
 
 func (s *UserService) Update(
 	ctx context.Context, ID uuid.UUID,
-	input models.UserUpdateInput,
+	input dtos.UserUpdateInput,
 	language string) (*models.UserResponse, error) {
 	if input.Language != nil {
 		parsed := translation.ParseLanguage(*input.Language)
@@ -264,7 +265,7 @@ func (s *UserService) Delete(ctx context.Context, ID uuid.UUID) error {
 }
 
 func (s *UserService) UpdatePassword(ctx context.Context, ID uuid.UUID,
-	input models.UpdatePasswordInput) error {
+	input dtos.UpdatePasswordInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -313,7 +314,7 @@ func (s *UserService) UpdatePassword(ctx context.Context, ID uuid.UUID,
 }
 
 func (s *UserService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
-	input models.RequestEmailUpdateInput) error {
+	input dtos.RequestEmailUpdateInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -416,7 +417,7 @@ func (s *UserService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
 }
 
 func (s *UserService) ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
-	input models.ConfirmEmailUpdateInput) error {
+	input dtos.ConfirmEmailUpdateInput) error {
 	req, err := s.EmailUpdateRepo.GetByToken(ctx, input.Token)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {

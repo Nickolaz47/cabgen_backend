@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
@@ -294,7 +295,7 @@ func TestSampleCreateInputToDTO(t *testing.T) {
 	input := testmodels.NewSampleCreateInput(mockSample)
 	id := uuid.New()
 
-	result := models.SampleCreateInputToDTO(input, id)
+	result := dtos.SampleCreateInputToDTO(input, id)
 
 	assert.Equal(t, input.OriginCode, result.OriginCode)
 	assert.Equal(t, input.CollectionDate, result.CollectionDate)
@@ -317,7 +318,7 @@ func TestSampleCreateInputToDTO(t *testing.T) {
 func TestAdminSampleCreateInputRawConversion(t *testing.T) {
 	inNetwork := true
 
-	input := models.AdminSampleCreateInput{
+	input := dtos.AdminSampleCreateInput{
 		OriginCode:      "A01",
 		CollectionDate:  models.Date{Time: time.Date(2026, time.May, 20, 0, 0, 0, 0, time.UTC)},
 		RunNumber:       "RUN-01",
@@ -334,7 +335,7 @@ func TestAdminSampleCreateInputRawConversion(t *testing.T) {
 		HealthServiceID: uuid.New(),
 	}
 
-	result := models.SampleCreateDTO(input)
+	result := dtos.SampleCreateDTO(input)
 
 	assert.Equal(t, input.OriginCode, result.OriginCode)
 	assert.Equal(t, input.CollectionDate, result.CollectionDate)

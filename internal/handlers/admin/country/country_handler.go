@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -19,9 +20,9 @@ type CountryService interface {
 		*models.CountryAdminDetailResponse, error)
 	FindByName(ctx context.Context, name, language string) (
 		[]models.SelectOption, error)
-	Create(ctx context.Context, input models.CountryCreateInput) (
+	Create(ctx context.Context, input dtos.CountryCreateInput) (
 		*models.CountryAdminDetailResponse, error)
-	Update(ctx context.Context, code string, input models.CountryUpdateInput) (
+	Update(ctx context.Context, code string, input dtos.CountryUpdateInput) (
 		*models.CountryAdminDetailResponse, error)
 	Delete(ctx context.Context, code string) error
 }
@@ -114,7 +115,7 @@ func (h *AdminCountryHandler) GetCountryByCode(c *gin.Context) {
 func (h *AdminCountryHandler) CreateCountry(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminCountriesCreate, nil)
-	var newCountry models.CountryCreateInput
+	var newCountry dtos.CountryCreateInput
 
 	if errMsg, valid := validations.Validate(c, localizer, &newCountry); !valid {
 		validations.SetAuditEvent(c,
@@ -158,7 +159,7 @@ func (h *AdminCountryHandler) UpdateCountry(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminCountriesUpdate, nil)
 	code := c.Param("code")
 
-	var countryUpdateInput models.CountryUpdateInput
+	var countryUpdateInput dtos.CountryUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &countryUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c,

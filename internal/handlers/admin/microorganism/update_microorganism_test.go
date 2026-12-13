@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -33,7 +34,7 @@ func TestUpdateMicroorganism(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
 				return &mockResponse, nil
 			},
 		}
@@ -115,7 +116,7 @@ func TestUpdateMicroorganism(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -148,7 +149,7 @@ func TestUpdateMicroorganism(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
 				return nil, errors.New("database error")
 			},
 		}

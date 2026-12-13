@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
@@ -15,7 +16,7 @@ import (
 )
 
 type TicketRepository interface {
-	GetTickets(ctx context.Context, filter models.TicketFilter) (
+	GetTickets(ctx context.Context, filter dtos.TicketFilter) (
 		[]models.Ticket, error)
 	GetTicketByID(ctx context.Context, id uuid.UUID) (*models.Ticket, error)
 	CreateTicket(ctx context.Context, ticket *models.Ticket) error
@@ -42,7 +43,7 @@ func NewTicketService(
 	}
 }
 
-func (s *TicketService) FindAll(ctx context.Context, filter models.TicketFilter) (
+func (s *TicketService) FindAll(ctx context.Context, filter dtos.TicketFilter) (
 	[]models.TicketResponse, error) {
 	tickets, err := s.Repo.GetTickets(ctx, filter)
 	if err != nil {
@@ -84,7 +85,7 @@ func (s *TicketService) FindByID(ctx context.Context, ID uuid.UUID) (
 }
 
 func (s *TicketService) Create(ctx context.Context,
-	input models.CreateTicketInput, language string) (*models.TicketResponse, error) {
+	input dtos.CreateTicketInput, language string) (*models.TicketResponse, error) {
 	ticket := models.Ticket{
 		Name:        input.Name,
 		Email:       input.Email,

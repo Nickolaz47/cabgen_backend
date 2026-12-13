@@ -1,8 +1,11 @@
 package validations
 
-import "github.com/CABGenOrg/cabgen_backend/internal/models"
+import (
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
+	"github.com/CABGenOrg/cabgen_backend/internal/models"
+)
 
-func ApplySampleUpdate(sample *models.Sample, input *models.SampleUpdateDTO) {
+func ApplySampleUpdate(sample *models.Sample, input *dtos.SampleUpdateDTO) {
 	if input.OriginCode != nil {
 		sample.OriginCode = *input.OriginCode
 	}
@@ -37,7 +40,7 @@ func ApplySampleUpdate(sample *models.Sample, input *models.SampleUpdateDTO) {
 }
 
 func ApplySampleFilesUpdate(sample *models.Sample,
-	input *models.SampleAttachmentInput) {
+	input *dtos.SampleAttachmentInput) {
 	if input.Fastq1 != nil {
 		sample.Fastq1 = input.Fastq1
 	}

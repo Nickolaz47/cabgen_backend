@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -32,7 +33,7 @@ func TestGetTickets(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
-			FindAllFunc: func(ctx context.Context, filter models.TicketFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.TicketResponse, error) {
 				return []models.TicketResponse{mockResponse}, nil
 			},
@@ -53,7 +54,7 @@ func TestGetTickets(t *testing.T) {
 
 	t.Run("Success - With Filter", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
-			FindAllFunc: func(ctx context.Context, filter models.TicketFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.TicketResponse, error) {
 				assert.Equal(t, models.TicketStatusOpen, filter.Status)
 				return []models.TicketResponse{mockResponse}, nil
@@ -76,7 +77,7 @@ func TestGetTickets(t *testing.T) {
 	t.Run("Success - With Admin Filter", func(t *testing.T) {
 		adminID := uuid.New()
 		svc := &mocks.MockTicketService{
-			FindAllFunc: func(ctx context.Context, filter models.TicketFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.TicketResponse, error) {
 				assert.Equal(t, &adminID, filter.AdminID)
 				return []models.TicketResponse{mockResponse}, nil
@@ -116,7 +117,7 @@ func TestGetTickets(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
-			FindAllFunc: func(ctx context.Context, filter models.TicketFilter) (
+			FindAllFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.TicketResponse, error) {
 				return nil, apperrors.ErrInternal
 			},

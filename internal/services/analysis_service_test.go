@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -29,7 +30,7 @@ func TestAnalysisFindAll(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				assert.Equal(t, services.ListPageLimit, limit)
 				assert.Equal(t, 50, offset)
 				return []models.Analysis{mock}, 120, nil
@@ -37,7 +38,7 @@ func TestAnalysisFindAll(t *testing.T) {
 		}
 
 		svc := services.NewAnalysisService(analysisRepo, nil, nil, nil, nil, t.TempDir())
-		result, pages, err := svc.FindAll(ctx, uuid.Nil, models.AnalysisFilter{}, 50, "en")
+		result, pages, err := svc.FindAll(ctx, uuid.Nil, dtos.AnalysisFilter{}, 50, "en")
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -47,7 +48,7 @@ func TestAnalysisFindAll(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		analysisRepo := &mocks.MockAnalysisRepository{
-			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
+			GetAnalysesFunc: func(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) ([]models.Analysis, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}
@@ -55,7 +56,7 @@ func TestAnalysisFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zapcore.ErrorLevel)
 
 		svc := services.NewAnalysisService(analysisRepo, nil, nil, nil, mockLogger, t.TempDir())
-		result, _, err := svc.FindAll(ctx, uuid.Nil, models.AnalysisFilter{}, 0, "en")
+		result, _, err := svc.FindAll(ctx, uuid.Nil, dtos.AnalysisFilter{}, 0, "en")
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -414,7 +415,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-		result, err := svc.Create(ctx, models.AnalysisCreateDTO{
+		result, err := svc.Create(ctx, dtos.AnalysisCreateDTO{
 			Type:     models.AnalysisTypeComplete,
 			SampleID: input.SampleID,
 			UserID:   input.UserID,
@@ -442,7 +443,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 			svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-			errorInput := models.AnalysisCreateDTO{
+			errorInput := dtos.AnalysisCreateDTO{
 				Type:     models.AnalysisTypeFastQC,
 				SampleID: input.SampleID,
 				UserID:   input.UserID,
@@ -472,7 +473,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 			svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-			errorInput := models.AnalysisCreateDTO{
+			errorInput := dtos.AnalysisCreateDTO{
 				Type:     models.AnalysisTypeFastQC,
 				SampleID: input.SampleID,
 				UserID:   input.UserID,
@@ -526,7 +527,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-		result, err := svc.Create(ctx, models.AnalysisCreateDTO{
+		result, err := svc.Create(ctx, dtos.AnalysisCreateDTO{
 			Type:     models.AnalysisTypeComplete,
 			SampleID: input.SampleID,
 			UserID:   input.UserID,
@@ -552,7 +553,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-		result, err := svc.Create(ctx, models.AnalysisCreateDTO{
+		result, err := svc.Create(ctx, dtos.AnalysisCreateDTO{
 			Type:     models.AnalysisTypeComplete,
 			SampleID: input.SampleID,
 			UserID:   input.UserID,
@@ -589,7 +590,7 @@ func TestAnalysisCreate(t *testing.T) {
 		enqueuer := &mocks.MockTaskQueue{}
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, userRepo, enqueuer, mockLogger, t.TempDir())
 
-		result, err := svc.Create(ctx, models.AnalysisCreateDTO{
+		result, err := svc.Create(ctx, dtos.AnalysisCreateDTO{
 			Type:     models.AnalysisTypeGenome,
 			SampleID: input.SampleID,
 			UserID:   input.UserID,
@@ -624,7 +625,7 @@ func TestAnalysisCreate(t *testing.T) {
 
 		svc := services.NewAnalysisService(analysisRepo, sampleRepo, nil, nil, mockLogger, t.TempDir())
 
-		result, err := svc.Create(ctx, models.AnalysisCreateDTO{
+		result, err := svc.Create(ctx, dtos.AnalysisCreateDTO{
 			Type:     models.AnalysisTypeGenome,
 			SampleID: input.SampleID,
 			UserID:   input.UserID,
@@ -813,8 +814,8 @@ func TestAnalysisCreateBatch(t *testing.T) {
 		}
 	}
 
-	newInput := func(sampleIDs ...uuid.UUID) models.AnalysisCreateBatchDTO {
-		return models.AnalysisCreateBatchDTO{
+	newInput := func(sampleIDs ...uuid.UUID) dtos.AnalysisCreateBatchDTO {
+		return dtos.AnalysisCreateBatchDTO{
 			Type:      models.AnalysisTypeComplete,
 			UserID:    user.ID,
 			SampleIDs: sampleIDs,
@@ -1085,17 +1086,17 @@ func TestAnalysisUpdate(t *testing.T) {
 	mock := testmodels.CreateMockAnalysis()
 
 	statusPending := models.AnalysisStatusPending
-	updateInputPending := models.AdminAnalysisUpdateInput{
+	updateInputPending := dtos.AdminAnalysisUpdateInput{
 		Status: &statusPending,
 	}
 
 	statusFailed := models.AnalysisStatusFailed
-	updateInputFailed := models.AdminAnalysisUpdateInput{
+	updateInputFailed := dtos.AdminAnalysisUpdateInput{
 		Status: &statusFailed,
 	}
 
 	statusRunning := models.AnalysisStatusRunning
-	updateInputRunning := models.AdminAnalysisUpdateInput{
+	updateInputRunning := dtos.AdminAnalysisUpdateInput{
 		Status: &statusRunning,
 	}
 

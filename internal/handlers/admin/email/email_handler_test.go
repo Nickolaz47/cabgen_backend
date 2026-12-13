@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/email"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/gin-gonic/gin"
@@ -17,11 +17,11 @@ import (
 
 func newMockAdminEmailService(
 	sendToUser func(ctx context.Context, userID uuid.UUID,
-		input models.AdminSendEmailInput) error,
+		input dtos.AdminSendEmailInput) error,
 	sendToAll func(ctx context.Context,
-		input models.AdminSendEmailInput) error,
+		input dtos.AdminSendEmailInput) error,
 	sendDirect func(ctx context.Context,
-		input models.AdminDirectEmailInput, language string) error,
+		input dtos.AdminDirectEmailInput, language string) error,
 ) *mocks.MockAdminEmailService {
 	return &mocks.MockAdminEmailService{
 		SendToUserFunc:     sendToUser,
@@ -43,7 +43,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := newMockAdminEmailService(
 			func(ctx context.Context, id uuid.UUID,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				assert.Equal(t, userID, id)
 				assert.Equal(t, "Maintenance", input.Subject)
 				return nil
@@ -114,7 +114,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		svc := newMockAdminEmailService(
 			func(ctx context.Context, id uuid.UUID,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				return apperrors.ErrUserNotFound
 			}, nil, nil)
 		handler := email.NewAdminEmailHandler(svc)
@@ -140,7 +140,7 @@ func TestAdminEmailSendToUser(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := newMockAdminEmailService(
 			func(ctx context.Context, id uuid.UUID,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				return apperrors.ErrInternal
 			}, nil, nil)
 		handler := email.NewAdminEmailHandler(svc)
@@ -175,7 +175,7 @@ func TestAdminEmailBroadcast(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := newMockAdminEmailService(nil,
 			func(ctx context.Context,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				assert.Equal(t, "Maintenance", input.Subject)
 				return nil
 			}, nil)
@@ -223,7 +223,7 @@ func TestAdminEmailBroadcast(t *testing.T) {
 	t.Run("Error - No Active Users", func(t *testing.T) {
 		svc := newMockAdminEmailService(nil,
 			func(ctx context.Context,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				return apperrors.ErrNotFound
 			}, nil)
 		handler := email.NewAdminEmailHandler(svc)
@@ -249,7 +249,7 @@ func TestAdminEmailBroadcast(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := newMockAdminEmailService(nil,
 			func(ctx context.Context,
-				input models.AdminSendEmailInput) error {
+				input dtos.AdminSendEmailInput) error {
 				return apperrors.ErrInternal
 			}, nil)
 		handler := email.NewAdminEmailHandler(svc)
@@ -285,7 +285,7 @@ func TestAdminEmailSendDirect(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := newMockAdminEmailService(nil, nil,
 			func(ctx context.Context,
-				input models.AdminDirectEmailInput, language string) error {
+				input dtos.AdminDirectEmailInput, language string) error {
 				assert.Equal(t, "someone@example.com", input.Email)
 				assert.Equal(t, "en", language)
 				return nil
@@ -334,7 +334,7 @@ func TestAdminEmailSendDirect(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := newMockAdminEmailService(nil, nil,
 			func(ctx context.Context,
-				input models.AdminDirectEmailInput, language string) error {
+				input dtos.AdminDirectEmailInput, language string) error {
 				return apperrors.ErrInternal
 			})
 		handler := email.NewAdminEmailHandler(svc)

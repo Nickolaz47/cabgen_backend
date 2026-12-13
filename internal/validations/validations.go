@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/gin-gonic/gin"
@@ -15,25 +16,25 @@ import (
 )
 
 type Model interface {
-	models.UserRegisterInput | models.LoginInput |
-		models.UserUpdateInput | models.AdminUserCreateInput |
-		models.AdminUserUpdateInput | models.OriginCreateInput |
-		models.OriginUpdateInput | models.SequencerCreateInput |
-		models.SequencerUpdateInput | models.SampleSourceCreateInput |
-		models.SampleSourceUpdateInput | models.LaboratoryCreateInput |
-		models.LaboratoryUpdateInput | models.CountryCreateInput |
-		models.CountryUpdateInput | models.MicroorganismCreateInput |
-		models.MicroorganismUpdateInput | models.HealthServiceCreateInput |
-		models.HealthServiceUpdateInput | models.AdminSampleCreateInput |
-		models.AdminSampleUpdateInput | models.SampleCreateInput |
-		models.SampleUpdateInput | models.SampleAttachmentInput |
-		models.AnalysisCreateInput | models.AdminAnalysisCreateInput |
-		models.AdminAnalysisUpdateInput | models.AnalysisTSVDownloadInput |
-		models.AnalysisCreateBatchInput | models.AdminAnalysisCreateBatchInput |
-		models.CreateTicketInput | models.ForgotPasswordInput |
-		models.ResetPasswordInput | models.UpdatePasswordInput |
-		models.RequestEmailUpdateInput | models.ConfirmEmailUpdateInput |
-		models.AdminSendEmailInput | models.AdminDirectEmailInput
+	dtos.UserRegisterInput | dtos.LoginInput |
+		dtos.UserUpdateInput | dtos.AdminUserCreateInput |
+		dtos.AdminUserUpdateInput | dtos.OriginCreateInput |
+		dtos.OriginUpdateInput | dtos.SequencerCreateInput |
+		dtos.SequencerUpdateInput | dtos.SampleSourceCreateInput |
+		dtos.SampleSourceUpdateInput | dtos.LaboratoryCreateInput |
+		dtos.LaboratoryUpdateInput | dtos.CountryCreateInput |
+		dtos.CountryUpdateInput | dtos.MicroorganismCreateInput |
+		dtos.MicroorganismUpdateInput | dtos.HealthServiceCreateInput |
+		dtos.HealthServiceUpdateInput | dtos.AdminSampleCreateInput |
+		dtos.AdminSampleUpdateInput | dtos.SampleCreateInput |
+		dtos.SampleUpdateInput | dtos.SampleAttachmentInput |
+		dtos.AnalysisCreateInput | dtos.AdminAnalysisCreateInput |
+		dtos.AdminAnalysisUpdateInput | dtos.AnalysisTSVDownloadInput |
+		dtos.AnalysisCreateBatchInput | dtos.AdminAnalysisCreateBatchInput |
+		dtos.CreateTicketInput | dtos.ForgotPasswordInput |
+		dtos.ResetPasswordInput | dtos.UpdatePasswordInput |
+		dtos.RequestEmailUpdateInput | dtos.ConfirmEmailUpdateInput |
+		dtos.AdminSendEmailInput | dtos.AdminDirectEmailInput
 }
 
 func Validate[T Model](
@@ -83,7 +84,7 @@ func validationMsg(localizer *i18n.Localizer, err error) string {
 func validateRequiredDates[T Model](
 	model *T, localizer *i18n.Localizer) (string, bool) {
 	switch m := any(*model).(type) {
-	case models.AdminSampleCreateInput:
+	case dtos.AdminSampleCreateInput:
 		if m.CollectionDate.IsZero() {
 			return responses.GetResponse(localizer,
 				"validation.CollectionDate.required"), false
@@ -92,7 +93,7 @@ func validateRequiredDates[T Model](
 			return responses.GetResponse(localizer,
 				"validation.RunDate.required"), false
 		}
-	case models.SampleCreateInput:
+	case dtos.SampleCreateInput:
 		if m.CollectionDate.IsZero() {
 			return responses.GetResponse(localizer,
 				"validation.CollectionDate.required"), false
@@ -119,7 +120,7 @@ func getResponseOrEmpty(localizer *i18n.Localizer, key string,
 
 func SanitizeInput(model any) {
 	switch m := model.(type) {
-	case *models.UserRegisterInput:
+	case *dtos.UserRegisterInput:
 		m.Name = strings.TrimSpace(sanitize.FormalName(m.Name))
 		m.Username = strings.ToLower(strings.TrimSpace(m.Username))
 		m.Email = sanitize.Email(m.Email, false)
@@ -128,14 +129,14 @@ func SanitizeInput(model any) {
 		sanitizePtr(m.Interest)
 		sanitizePtr(m.Role)
 		sanitizePtr(m.Institution)
-	case *models.UserUpdateInput:
+	case *dtos.UserUpdateInput:
 		sanitizeFormalNamePtr(m.Name)
 		sanitizeLowerPtr(m.Username)
 		sanitizePtr(m.CountryCode)
 		sanitizePtr(m.Interest)
 		sanitizePtr(m.Role)
 		sanitizePtr(m.Institution)
-	case *models.AdminUserCreateInput:
+	case *dtos.AdminUserCreateInput:
 		m.Name = strings.TrimSpace(sanitize.FormalName(m.Name))
 		m.Username = strings.ToLower(strings.TrimSpace(m.Username))
 		m.Email = sanitize.Email(m.Email, false)
@@ -143,7 +144,7 @@ func SanitizeInput(model any) {
 		sanitizePtr(m.Interest)
 		sanitizePtr(m.Role)
 		sanitizePtr(m.Institution)
-	case *models.AdminUserUpdateInput:
+	case *dtos.AdminUserUpdateInput:
 		sanitizeFormalNamePtr(m.Name)
 		sanitizeLowerPtr(m.Username)
 		sanitizeEmailPtr(m.Email)
@@ -151,64 +152,64 @@ func SanitizeInput(model any) {
 		sanitizePtr(m.Interest)
 		sanitizePtr(m.Role)
 		sanitizePtr(m.Institution)
-	case *models.LoginInput:
+	case *dtos.LoginInput:
 		m.Username = strings.ToLower(strings.TrimSpace(m.Username))
-	case *models.CreateTicketInput:
+	case *dtos.CreateTicketInput:
 		m.Name = strings.TrimSpace(sanitize.FormalName(m.Name))
 		m.Email = sanitize.Email(m.Email, false)
 		m.Institution = strings.TrimSpace(m.Institution)
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
 		m.Message = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Message)))
-	case *models.AdminSendEmailInput:
+	case *dtos.AdminSendEmailInput:
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
 		m.Body = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Body)))
-	case *models.AdminDirectEmailInput:
+	case *dtos.AdminDirectEmailInput:
 		m.Email = sanitize.Email(m.Email, false)
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
 		m.Body = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Body)))
-	case *models.AdminSampleCreateInput:
+	case *dtos.AdminSampleCreateInput:
 		m.OriginCode = strings.TrimSpace(m.OriginCode)
 		m.RunNumber = strings.TrimSpace(m.RunNumber)
 		m.CountryCode = strings.TrimSpace(m.CountryCode)
 		m.City = strings.TrimSpace(m.City)
-	case *models.SampleCreateInput:
+	case *dtos.SampleCreateInput:
 		m.OriginCode = strings.TrimSpace(m.OriginCode)
 		m.RunNumber = strings.TrimSpace(m.RunNumber)
 		m.CountryCode = strings.TrimSpace(m.CountryCode)
 		m.City = strings.TrimSpace(m.City)
-	case *models.AdminSampleUpdateInput:
+	case *dtos.AdminSampleUpdateInput:
 		sanitizePtr(m.OriginCode)
 		sanitizePtr(m.RunNumber)
 		sanitizePtr(m.CountryCode)
 		sanitizePtr(m.City)
-	case *models.SampleUpdateInput:
+	case *dtos.SampleUpdateInput:
 		sanitizePtr(m.OriginCode)
 		sanitizePtr(m.RunNumber)
 		sanitizePtr(m.CountryCode)
 		sanitizePtr(m.City)
-	case *models.SampleAttachmentInput:
+	case *dtos.SampleAttachmentInput:
 		sanitizePtr(m.Fastq1)
 		sanitizePtr(m.Fastq2)
 		sanitizePtr(m.Fasta)
-	case *models.SequencerCreateInput:
+	case *dtos.SequencerCreateInput:
 		m.Model = strings.TrimSpace(m.Model)
 		m.Brand = strings.TrimSpace(m.Brand)
-	case *models.SequencerUpdateInput:
+	case *dtos.SequencerUpdateInput:
 		sanitizePtr(m.Model)
 		sanitizePtr(m.Brand)
-	case *models.LaboratoryCreateInput:
+	case *dtos.LaboratoryCreateInput:
 		m.Name = strings.TrimSpace(m.Name)
 		m.Abbreviation = strings.TrimSpace(m.Abbreviation)
-	case *models.LaboratoryUpdateInput:
+	case *dtos.LaboratoryUpdateInput:
 		sanitizePtr(m.Name)
 		sanitizePtr(m.Abbreviation)
-	case *models.MicroorganismCreateInput:
+	case *dtos.MicroorganismCreateInput:
 		m.Species = strings.TrimSpace(m.Species)
 		sanitizeMapValues(m.Variety)
-	case *models.MicroorganismUpdateInput:
+	case *dtos.MicroorganismUpdateInput:
 		sanitizePtr(m.Species)
 		sanitizeMapValues(m.Variety)
-	case *models.HealthServiceCreateInput:
+	case *dtos.HealthServiceCreateInput:
 		m.Name = strings.TrimSpace(m.Name)
 		m.Type = models.HealthServiceType(strings.TrimSpace(string(m.Type)))
 		m.CountryCode = strings.TrimSpace(m.CountryCode)
@@ -216,7 +217,7 @@ func SanitizeInput(model any) {
 		sanitizePtr(m.Contactant)
 		sanitizeEmailPtr(m.ContactEmail)
 		sanitizePhonePtr(m.ContactPhone)
-	case *models.HealthServiceUpdateInput:
+	case *dtos.HealthServiceUpdateInput:
 		sanitizePtr(m.Name)
 		sanitizeTrimHealthServiceTypePtr(m.Type)
 		sanitizePtr(m.CountryCode)
@@ -224,32 +225,32 @@ func SanitizeInput(model any) {
 		sanitizePtr(m.Contactant)
 		sanitizeEmailPtr(m.ContactEmail)
 		sanitizePhonePtr(m.ContactPhone)
-	case *models.CountryCreateInput:
+	case *dtos.CountryCreateInput:
 		m.Code = strings.TrimSpace(m.Code)
 		sanitizeMapValues(m.Names)
-	case *models.CountryUpdateInput:
+	case *dtos.CountryUpdateInput:
 		sanitizePtr(m.Code)
 		sanitizeMapValues(m.Names)
-	case *models.OriginCreateInput:
+	case *dtos.OriginCreateInput:
 		sanitizeMapValues(m.Names)
-	case *models.OriginUpdateInput:
+	case *dtos.OriginUpdateInput:
 		sanitizeMapValues(m.Names)
-	case *models.SampleSourceCreateInput:
-		sanitizeMapValues(m.Names)
-		sanitizeMapValues(m.Groups)
-	case *models.SampleSourceUpdateInput:
+	case *dtos.SampleSourceCreateInput:
 		sanitizeMapValues(m.Names)
 		sanitizeMapValues(m.Groups)
-	case *models.ForgotPasswordInput:
+	case *dtos.SampleSourceUpdateInput:
+		sanitizeMapValues(m.Names)
+		sanitizeMapValues(m.Groups)
+	case *dtos.ForgotPasswordInput:
 		m.Email = sanitize.Email(m.Email, false)
-	case *models.ResetPasswordInput:
+	case *dtos.ResetPasswordInput:
 		m.Token = strings.TrimSpace(m.Token)
-	case *models.RequestEmailUpdateInput:
+	case *dtos.RequestEmailUpdateInput:
 		m.NewEmail = sanitize.Email(m.NewEmail, false)
 		m.ConfirmNewEmail = sanitize.Email(m.ConfirmNewEmail, false)
-	case *models.ConfirmEmailUpdateInput:
+	case *dtos.ConfirmEmailUpdateInput:
 		m.Token = strings.TrimSpace(m.Token)
-	case *models.AdminAnalysisUpdateInput:
+	case *dtos.AdminAnalysisUpdateInput:
 		sanitizePtr(m.FastQC1)
 		sanitizePtr(m.FastQC2)
 		sanitizePtr(m.ResultsZipPath)

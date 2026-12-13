@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -49,7 +50,7 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 			nil,
 		)
-		auditInput := &models.AuditInput{}
+		auditInput := &dtos.AuditInput{}
 		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadBatchTSV(c)
 
@@ -117,7 +118,7 @@ func TestDownloadBatchTSV(t *testing.T) {
 			nil,
 			nil,
 		)
-		auditInput := &models.AuditInput{}
+		auditInput := &dtos.AuditInput{}
 		c.Set(validations.AuditKey, auditInput)
 		handler.DownloadBatchTSV(c)
 

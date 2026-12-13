@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -179,7 +180,7 @@ func TestHealthServiceCreate(t *testing.T) {
 	contactEmail := "john@example.com"
 	contactPhone := "123456789"
 
-	input := models.HealthServiceCreateInput{
+	input := dtos.HealthServiceCreateInput{
 		Name:         "Hospital A",
 		Type:         models.Public,
 		CountryCode:  "BRA",
@@ -318,7 +319,7 @@ func TestHealthServiceUpdate(t *testing.T) {
 	id := uuid.New()
 	name := "Hospital B"
 	countryCode := "USA"
-	input := models.HealthServiceUpdateInput{
+	input := dtos.HealthServiceUpdateInput{
 		Name:        &name,
 		CountryCode: &countryCode,
 	}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
@@ -46,7 +47,7 @@ func (s *MetricsService) GetMetrics(ctx context.Context) (
 	}
 
 	analyses, _, err := s.AnalysisRepo.GetAnalyses(ctx, uuid.Nil,
-		models.AnalysisFilter{}, 0, 0)
+		dtos.AnalysisFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MetricsService", "GetMetrics", logging.DatabaseError, err,
@@ -54,7 +55,7 @@ func (s *MetricsService) GetMetrics(ctx context.Context) (
 		return nil, apperrors.ErrInternal
 	}
 
-	users, _, err := s.UserRepo.GetUsers(ctx, models.AdminUserFilter{}, 0, 0)
+	users, _, err := s.UserRepo.GetUsers(ctx, dtos.AdminUserFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MetricsService", "GetMetrics", logging.DatabaseError, err,
@@ -91,7 +92,7 @@ func (s *MetricsService) GetMetrics(ctx context.Context) (
 func (s *MetricsService) GetUserMetrics(ctx context.Context,
 	userID uuid.UUID) (*models.UserMetricsResponse, error) {
 	analyses, _, err := s.AnalysisRepo.GetAnalyses(ctx, userID,
-		models.AnalysisFilter{}, 0, 0)
+		dtos.AnalysisFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"MetricsService", "GetUserMetrics", logging.DatabaseError, err,

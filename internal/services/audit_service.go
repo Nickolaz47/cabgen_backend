@@ -4,13 +4,14 @@ import (
 	"context"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"go.uber.org/zap"
 )
 
 type AuditRepository interface {
-	GetAuditLogs(ctx context.Context, auditFilter models.AuditFilter) (
+	GetAuditLogs(ctx context.Context, auditFilter dtos.AuditFilter) (
 		[]models.Audit, error)
 	CreateAudit(ctx context.Context, audit *models.Audit) error
 }
@@ -34,7 +35,7 @@ func NewAuditService(
 }
 
 func (s *AuditService) FindAll(ctx context.Context,
-	auditFilter models.AuditFilter) ([]models.AuditResponse, error) {
+	auditFilter dtos.AuditFilter) ([]models.AuditResponse, error) {
 	auditLogs, err := s.AuditRepo.GetAuditLogs(ctx, auditFilter)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -52,7 +53,7 @@ func (s *AuditService) FindAll(ctx context.Context,
 
 func (s *AuditService) FindAuditSelectOptions(ctx context.Context) (
 	*models.AuditSelectOptionsResponse, error) {
-	users, _, err := s.UserRepo.GetUsers(ctx, models.AdminUserFilter{}, 0, 0)
+	users, _, err := s.UserRepo.GetUsers(ctx, dtos.AdminUserFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AuditService", "FindAuditSelectOptions", logging.DatabaseError, err,
@@ -75,7 +76,7 @@ func (s *AuditService) FindAuditSelectOptions(ctx context.Context) (
 }
 
 func (s *AuditService) Create(ctx context.Context,
-	input *models.AuditInput) error {
+	input *dtos.AuditInput) error {
 	audit := models.Audit{
 		Event:    input.Event,
 		Source:   input.Source,

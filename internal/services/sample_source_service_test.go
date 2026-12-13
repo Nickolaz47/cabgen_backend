@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -186,7 +187,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
 		result, err := service.Create(
 			context.Background(),
-			models.SampleSourceCreateInput{
+			dtos.SampleSourceCreateInput{
 				Names:    sampleSource.Names,
 				Groups:   sampleSource.Groups,
 				IsActive: sampleSource.IsActive,
@@ -210,7 +211,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.SampleSourceCreateInput{
+			dtos.SampleSourceCreateInput{
 				Names:    sampleSource.Names,
 				Groups:   sampleSource.Groups,
 				IsActive: sampleSource.IsActive,
@@ -235,7 +236,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.SampleSourceCreateInput{
+			dtos.SampleSourceCreateInput{
 				Names:    sampleSource.Names,
 				Groups:   sampleSource.Groups,
 				IsActive: sampleSource.IsActive,
@@ -260,7 +261,7 @@ func TestSampleSourceCreate(t *testing.T) {
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
 		result, err := service.Create(
 			context.Background(),
-			models.SampleSourceCreateInput{
+			dtos.SampleSourceCreateInput{
 				Names:    sampleSource.Names,
 				Groups:   sampleSource.Groups,
 				IsActive: sampleSource.IsActive,
@@ -278,7 +279,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 	id := uuid.New()
 	isActive := true
 
-	input := models.SampleSourceUpdateInput{
+	input := dtos.SampleSourceUpdateInput{
 		Names:    map[string]string{"pt": "Plasma", "en": "Plasma", "es": "Plasma"},
 		Groups:   map[string]string{"pt": "Sangue", "en": "Blood", "es": "Sangre"},
 		IsActive: &isActive,
@@ -295,7 +296,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		}
 
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
-		sampleSource, err := service.Update(context.Background(), uuid.New(), models.SampleSourceUpdateInput{})
+		sampleSource, err := service.Update(context.Background(), uuid.New(), dtos.SampleSourceUpdateInput{})
 
 		assert.NoError(t, err)
 		assert.NotEmpty(t, sampleSource)
@@ -311,7 +312,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
-		sampleSource, err := service.Update(context.Background(), uuid.New(), models.SampleSourceUpdateInput{})
+		sampleSource, err := service.Update(context.Background(), uuid.New(), dtos.SampleSourceUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -353,7 +354,7 @@ func TestSampleSourceUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
-		sampleSource, err := service.Update(context.Background(), uuid.New(), models.SampleSourceUpdateInput{})
+		sampleSource, err := service.Update(context.Background(), uuid.New(), dtos.SampleSourceUpdateInput{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

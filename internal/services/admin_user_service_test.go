@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -27,7 +28,7 @@ func TestAdminUserFind(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				assert.Equal(t, services.ListPageLimit, limit)
 				assert.Equal(t, 50, offset)
 				return []models.User{user}, 250, nil
@@ -36,7 +37,7 @@ func TestAdminUserFind(t *testing.T) {
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
 		result, pages, err := service.Find(
-			context.Background(), models.AdminUserFilter{}, 50, lang)
+			context.Background(), dtos.AdminUserFilter{}, 50, lang)
 
 		expected := []models.AdminUserResponse{userResponse}
 
@@ -47,7 +48,7 @@ func TestAdminUserFind(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}
@@ -55,7 +56,7 @@ func TestAdminUserFind(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, _, err := service.Find(context.Background(), models.AdminUserFilter{}, 0, lang)
+		result, _, err := service.Find(context.Background(), dtos.AdminUserFilter{}, 0, lang)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -67,7 +68,7 @@ func TestAdminUserFind(t *testing.T) {
 func TestAdminUserFindAllUsernames(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				assert.Equal(t, 0, limit)
 				assert.Equal(t, 0, offset)
 				return []models.User{
@@ -87,7 +88,7 @@ func TestAdminUserFindAllUsernames(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
-			GetUsersFunc: func(ctx context.Context, filter models.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
 				return nil, 0, errors.New("database error")
 			},
 		}
@@ -282,7 +283,7 @@ func TestAdminUserCreate(t *testing.T) {
 
 	isPartOfNetwork := false
 
-	input := models.AdminUserCreateInput{
+	input := dtos.AdminUserCreateInput{
 		Name:            "Admin",
 		Username:        "admin",
 		Email:           "admin@mail.com",
@@ -507,7 +508,7 @@ func TestAdminUserUpdate(t *testing.T) {
 	newPassword := "newpassword"
 	countryCode := "BRA"
 
-	input := models.AdminUserUpdateInput{
+	input := dtos.AdminUserUpdateInput{
 		Username:    &newUsername,
 		Email:       &newEmail,
 		Password:    &newPassword,
@@ -824,7 +825,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		}
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
-		input := models.AdminUserUpdateInput{Language: &language}
+		input := dtos.AdminUserUpdateInput{Language: &language}
 
 		_, err := service.Update(context.Background(), userID, input, lang)
 
@@ -846,7 +847,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		}
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
-		input := models.AdminUserUpdateInput{Language: &unknownLanguage}
+		input := dtos.AdminUserUpdateInput{Language: &unknownLanguage}
 
 		_, err := service.Update(context.Background(), userID, input, lang)
 

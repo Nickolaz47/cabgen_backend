@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -106,7 +107,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Without Filter", func(t *testing.T) {
 		_, auditRepo, admin, loginAudit, failedAudit, deleteAudit := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{})
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{})
 
 		assert.NoError(t, err)
 		assert.Len(t, auditLogs, 3)
@@ -126,7 +127,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Filter by Event", func(t *testing.T) {
 		_, auditRepo, _, loginAudit, _, _ := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			Event: models.AuditEventLogin,
 		})
 
@@ -139,7 +140,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Filter by Source Partial IP", func(t *testing.T) {
 		_, auditRepo, _, loginAudit, failedAudit, _ := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			Source: "10.0.",
 		})
 
@@ -154,7 +155,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Filter by Status", func(t *testing.T) {
 		_, auditRepo, _, _, failedAudit, _ := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			Status: 401,
 		})
 
@@ -168,7 +169,7 @@ func TestGetAuditLogs(t *testing.T) {
 		_, auditRepo, _, loginAudit, failedAudit, deleteAudit := setupAudits(t)
 
 		date := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			Date: &date,
 		})
 
@@ -184,7 +185,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Filter by User ID", func(t *testing.T) {
 		_, auditRepo, admin, loginAudit, _, deleteAudit := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			UserID: &admin.ID,
 		})
 
@@ -199,7 +200,7 @@ func TestGetAuditLogs(t *testing.T) {
 	t.Run("Success - Combined Filters", func(t *testing.T) {
 		_, auditRepo, _, loginAudit, _, _ := setupAudits(t)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{
 			Event:  models.AuditEventLogin,
 			Status: 200,
 		})
@@ -214,7 +215,7 @@ func TestGetAuditLogs(t *testing.T) {
 		auditRepo := repositories.NewAuditRepository(database)
 		dropAuditTable(t, database)
 
-		auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{})
+		auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{})
 
 		assert.Empty(t, auditLogs)
 		assert.Error(t, err)
@@ -305,7 +306,7 @@ func TestAuditUserDeletionKeepsAuditLog(t *testing.T) {
 	err := userRepo.DeleteUser(ctx, &admin)
 	assert.NoError(t, err)
 
-	auditLogs, err := auditRepo.GetAuditLogs(ctx, models.AuditFilter{})
+	auditLogs, err := auditRepo.GetAuditLogs(ctx, dtos.AuditFilter{})
 
 	assert.NoError(t, err)
 	assert.Len(t, auditLogs, 1)

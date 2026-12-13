@@ -32,7 +32,7 @@ func extractModelUnionTypes(t *testing.T, src string) []string {
 	assert.NotEqual(t, -1, end, "Model interface body not found")
 
 	block := src[start : start+end]
-	re := regexp.MustCompile(`models\.(\w+)`)
+	re := regexp.MustCompile(`dtos\.(\w+)`)
 	matches := re.FindAllStringSubmatch(block, -1)
 
 	types := make([]string, 0, len(matches))
@@ -47,7 +47,7 @@ func extractSanitizeSwitchCases(t *testing.T, src string) map[string]bool {
 	switchStart := strings.Index(src, "func SanitizeInput")
 	assert.NotEqual(t, -1, switchStart)
 
-	re := regexp.MustCompile(`case \*models\.(\w+)`)
+	re := regexp.MustCompile(`case \*dtos\.(\w+)`)
 	matches := re.FindAllStringSubmatch(src[switchStart:], -1)
 
 	cases := make(map[string]bool, len(matches))

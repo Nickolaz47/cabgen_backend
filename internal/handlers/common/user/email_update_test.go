@@ -7,8 +7,8 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -29,7 +29,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.RequestEmailUpdateInput) error {
+				input dtos.RequestEmailUpdateInput) error {
 				return nil
 			},
 		}
@@ -103,7 +103,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	t.Run("Error - Email same as current", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.RequestEmailUpdateInput) error {
+				input dtos.RequestEmailUpdateInput) error {
 				return apperrors.ErrEmailSame
 			},
 		}
@@ -127,7 +127,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	t.Run("Error - Duplicate Task", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.RequestEmailUpdateInput) error {
+				input dtos.RequestEmailUpdateInput) error {
 				return apperrors.ErrDuplicateTask
 			},
 		}
@@ -151,7 +151,7 @@ func TestRequestEmailUpdate(t *testing.T) {
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			RequestEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.RequestEmailUpdateInput) error {
+				input dtos.RequestEmailUpdateInput) error {
 				return apperrors.ErrNotFound
 			},
 		}
@@ -184,7 +184,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			ConfirmEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.ConfirmEmailUpdateInput) error {
+				input dtos.ConfirmEmailUpdateInput) error {
 				return nil
 			},
 		}
@@ -243,7 +243,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 	t.Run("Error - Invalid Token", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			ConfirmEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.ConfirmEmailUpdateInput) error {
+				input dtos.ConfirmEmailUpdateInput) error {
 				return apperrors.ErrInvalidEmailUpdateToken
 			},
 		}
@@ -267,7 +267,7 @@ func TestConfirmEmailUpdate(t *testing.T) {
 	t.Run("Error - Expired Token", func(t *testing.T) {
 		svc := &mocks.MockUserService{
 			ConfirmEmailUpdateFunc: func(ctx context.Context, ID uuid.UUID,
-				input models.ConfirmEmailUpdateInput) error {
+				input dtos.ConfirmEmailUpdateInput) error {
 				return apperrors.ErrExpiredEmailUpdateToken
 			},
 		}

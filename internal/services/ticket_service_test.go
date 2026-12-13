@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
@@ -34,14 +35,14 @@ func TestTicketFindAll(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketsFunc: func(ctx context.Context, filter models.TicketFilter) (
+			GetTicketsFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.Ticket, error) {
 				return []models.Ticket{ticket}, nil
 			},
 		}
 
 		service := services.NewTicketService(ticketRepo, nil, nil)
-		result, err := service.FindAll(ctx, models.TicketFilter{})
+		result, err := service.FindAll(ctx, dtos.TicketFilter{})
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -50,7 +51,7 @@ func TestTicketFindAll(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketsFunc: func(ctx context.Context, filter models.TicketFilter) (
+			GetTicketsFunc: func(ctx context.Context, filter dtos.TicketFilter) (
 				[]models.Ticket, error) {
 				return nil, errors.New("database error")
 			},
@@ -59,7 +60,7 @@ func TestTicketFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewTicketService(ticketRepo, nil, mockLogger)
-		result, err := service.FindAll(ctx, models.TicketFilter{})
+		result, err := service.FindAll(ctx, dtos.TicketFilter{})
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -148,7 +149,7 @@ func TestTicketFindByID(t *testing.T) {
 
 func TestTicketCreate(t *testing.T) {
 	ctx := context.Background()
-	input := models.CreateTicketInput{
+	input := dtos.CreateTicketInput{
 		Name:        "Jão",
 		Email:       "jão@mail.com",
 		Institution: "Fiocruz",

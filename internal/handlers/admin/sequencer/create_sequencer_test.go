@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -17,7 +18,7 @@ import (
 func TestCreateSequencer(t *testing.T) {
 	testutils.SetupTestContext()
 
-	input := models.SequencerCreateInput{
+	input := dtos.SequencerCreateInput{
 		Brand:    "Illumina",
 		Model:    "MiSeq",
 		IsActive: true,
@@ -25,7 +26,7 @@ func TestCreateSequencer(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 				return &models.SequencerAdminTableResponse{
 					Model:    input.Model,
 					Brand:    input.Brand,
@@ -76,7 +77,7 @@ func TestCreateSequencer(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -99,7 +100,7 @@ func TestCreateSequencer(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

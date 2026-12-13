@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -89,7 +90,7 @@ func (s *SampleSourceService) FindByNameOrGroup(ctx context.Context, input, lang
 	return tableResponses, nil
 }
 
-func (s *SampleSourceService) Create(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Create(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	sampleSource := models.SampleSource{
 		Names:    input.Names,
 		Groups:   input.Groups,
@@ -125,7 +126,7 @@ func (s *SampleSourceService) Create(ctx context.Context, input models.SampleSou
 	return &detailResponse, nil
 }
 
-func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	existingSampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

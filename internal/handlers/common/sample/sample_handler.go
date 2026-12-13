@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -34,13 +35,13 @@ type SampleService interface {
 		offset int, language string) ([]models.SampleResponse, int, error)
 	FindByID(ctx context.Context, sampleID, userID uuid.UUID,
 		language string) (*models.SampleResponse, error)
-	Create(ctx context.Context, input models.SampleCreateDTO,
+	Create(ctx context.Context, input dtos.SampleCreateDTO,
 		language string) (*models.SampleResponse, error)
-	CreateMany(ctx context.Context, inputs []models.SampleCreateDTO) (int, error)
+	CreateMany(ctx context.Context, inputs []dtos.SampleCreateDTO) (int, error)
 	AttachFiles(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleAttachmentInput) error
+		input dtos.SampleAttachmentInput) error
 	Update(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleUpdateDTO, language string) (*models.SampleResponse, error)
+		input dtos.SampleUpdateDTO, language string) (*models.SampleResponse, error)
 	Delete(ctx context.Context, sampleID, userID uuid.UUID) error
 }
 
@@ -48,7 +49,7 @@ type TemplateService interface {
 	CreateTemplateTable(ctx context.Context,
 		language string) (*excelize.File, error)
 	ValidateTemplateTable(ctx context.Context, language string,
-		file *excelize.File) ([]models.SampleCreateInput, error)
+		file *excelize.File) ([]dtos.SampleCreateInput, error)
 }
 
 type Scope int
@@ -266,9 +267,9 @@ func (h *SampleHandler) CreateSample(c *gin.Context) {
 		return
 	}
 
-	var payload models.SampleCreateDTO
+	var payload dtos.SampleCreateDTO
 	if h.Scope == ScopeAll {
-		var newSample models.AdminSampleCreateInput
+		var newSample dtos.AdminSampleCreateInput
 		if errMsg, valid := validations.Validate(c, localizer, &newSample); !valid {
 			validations.SetAuditEvent(c, failedEvent, nil)
 			c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -285,9 +286,9 @@ func (h *SampleHandler) CreateSample(c *gin.Context) {
 			return
 		}
 
-		payload = models.SampleCreateDTO(newSample)
+		payload = dtos.SampleCreateDTO(newSample)
 	} else {
-		var newSample models.SampleCreateInput
+		var newSample dtos.SampleCreateInput
 		if errMsg, valid := validations.Validate(c, localizer, &newSample); !valid {
 			validations.SetAuditEvent(c, failedEvent, nil)
 			c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -304,7 +305,7 @@ func (h *SampleHandler) CreateSample(c *gin.Context) {
 			return
 		}
 
-		payload = models.SampleCreateInputToDTO(newSample, userToken.ID)
+		payload = dtos.SampleCreateInputToDTO(newSample, userToken.ID)
 	}
 
 	sample, err := h.Service.Create(c.Request.Context(), payload, language)
@@ -457,7 +458,7 @@ func (h *SampleHandler) CreateSamplesFromTable(c *gin.Context) {
 		return
 	}
 
-	dtos := make([]models.SampleCreateDTO, 0, len(inputs))
+	sampleDTOs := make([]dtos.SampleCreateDTO, 0, len(inputs))
 	for i := range inputs {
 		if errMsg, valid := validations.ValidateStruct(localizer,
 			&inputs[i]); !valid {
@@ -467,11 +468,11 @@ func (h *SampleHandler) CreateSamplesFromTable(c *gin.Context) {
 			return
 		}
 
-		dtos = append(dtos,
-			models.SampleCreateInputToDTO(inputs[i], ownerID))
+		sampleDTOs = append(sampleDTOs,
+			dtos.SampleCreateInputToDTO(inputs[i], ownerID))
 	}
 
-	count, err := h.Service.CreateMany(c.Request.Context(), dtos)
+	count, err := h.Service.CreateMany(c.Request.Context(), sampleDTOs)
 	if err != nil {
 		validations.SetAuditEvent(c, failedEvent, nil)
 		code, errMsg := handlererrors.HandleSampleError(err)
@@ -561,7 +562,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 		return
 	}
 
-	var attachmentInput models.SampleAttachmentInput
+	var attachmentInput dtos.SampleAttachmentInput
 	var staged []stagedUpload
 	seenFastqFiles := make(map[string]struct{}, 2)
 	var fastq1Hash, fastq2Hash [sha256.Size]byte
@@ -806,9 +807,9 @@ func (h *SampleHandler) UpdateSample(c *gin.Context) {
 		return
 	}
 
-	var payload models.SampleUpdateDTO
+	var payload dtos.SampleUpdateDTO
 	if h.Scope == ScopeAll {
-		var sampleUpdateInput models.AdminSampleUpdateInput
+		var sampleUpdateInput dtos.AdminSampleUpdateInput
 		errMsg, ok := validations.Validate(c, localizer, &sampleUpdateInput)
 		if !ok {
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
@@ -829,9 +830,9 @@ func (h *SampleHandler) UpdateSample(c *gin.Context) {
 			return
 		}
 
-		payload = models.SampleUpdateDTO(sampleUpdateInput)
+		payload = dtos.SampleUpdateDTO(sampleUpdateInput)
 	} else {
-		var sampleUpdateInput models.SampleUpdateInput
+		var sampleUpdateInput dtos.SampleUpdateInput
 		errMsg, ok := validations.Validate(c, localizer, &sampleUpdateInput)
 		if !ok {
 			validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
@@ -852,7 +853,7 @@ func (h *SampleHandler) UpdateSample(c *gin.Context) {
 			return
 		}
 
-		payload = models.SampleUpdateInputToDTO(sampleUpdateInput,
+		payload = dtos.SampleUpdateInputToDTO(sampleUpdateInput,
 			userToken.ID)
 	}
 

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -16,7 +17,7 @@ func TestGetAuditInputFromContext(t *testing.T) {
 	testutils.SetupTestContext()
 
 	t.Run("Success", func(t *testing.T) {
-		expected := &models.AuditInput{
+		expected := &dtos.AuditInput{
 			Event:  models.AuditEventLogin,
 			Source: "10.0.0.1",
 		}
@@ -54,7 +55,7 @@ func TestSetAuditEvent(t *testing.T) {
 
 	t.Run("Success - With Metadata", func(t *testing.T) {
 		c, _ := testutils.SetupGinContext(http.MethodPost, "/", "", nil, nil)
-		c.Set(validations.AuditKey, &models.AuditInput{Source: "10.0.0.1"})
+		c.Set(validations.AuditKey, &dtos.AuditInput{Source: "10.0.0.1"})
 
 		validations.SetAuditEvent(c, models.AuditEventLoginFailed,
 			map[string]string{"auth_identity": "<script>x</script>nick@mail.com"})
@@ -75,7 +76,7 @@ func TestSetAuditEvent(t *testing.T) {
 
 	t.Run("Success - Without Metadata", func(t *testing.T) {
 		c, _ := testutils.SetupGinContext(http.MethodPost, "/", "", nil, nil)
-		c.Set(validations.AuditKey, &models.AuditInput{Source: "10.0.0.1"})
+		c.Set(validations.AuditKey, &dtos.AuditInput{Source: "10.0.0.1"})
 
 		validations.SetAuditEvent(c, models.AuditEventLogin, nil)
 

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"time"
 
 	rModels "github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -137,8 +138,8 @@ func CreateMockSample() rModels.Sample {
 	return mockSample
 }
 
-func NewSampleCreateInput(sample rModels.Sample) rModels.SampleCreateInput {
-	return rModels.SampleCreateInput{
+func NewSampleCreateInput(sample rModels.Sample) dtos.SampleCreateInput {
+	return dtos.SampleCreateInput{
 		OriginCode:      sample.OriginCode,
 		CollectionDate:  rModels.Date{Time: sample.CollectionDate},
 		RunNumber:       sample.RunNumber,
@@ -157,8 +158,8 @@ func NewSampleCreateInput(sample rModels.Sample) rModels.SampleCreateInput {
 	}
 }
 
-func NewSampleCreateDTO(sample rModels.Sample) rModels.SampleCreateDTO {
-	return rModels.SampleCreateDTO{
+func NewSampleCreateDTO(sample rModels.Sample) dtos.SampleCreateDTO {
+	return dtos.SampleCreateDTO{
 		OriginCode:      sample.OriginCode,
 		CollectionDate:  rModels.Date{Time: sample.CollectionDate},
 		RunNumber:       sample.RunNumber,

@@ -3,6 +3,7 @@ package models_test
 import (
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -67,13 +68,13 @@ func TestAdminUserFilterBinding(t *testing.T) {
 	tests := []struct {
 		name     string
 		query    string
-		expected models.AdminUserFilter
+		expected dtos.AdminUserFilter
 		wantErr  bool
 	}{
 		{
 			name:  "Success - Full filter",
 			query: "input=jo&userRole=Admin&active=true",
-			expected: models.AdminUserFilter{
+			expected: dtos.AdminUserFilter{
 				Input:    "jo",
 				UserRole: models.Admin,
 				Active: func() *bool {
@@ -85,7 +86,7 @@ func TestAdminUserFilterBinding(t *testing.T) {
 		{
 			name:     "Success - Empty query",
 			query:    "",
-			expected: models.AdminUserFilter{},
+			expected: dtos.AdminUserFilter{},
 		},
 		{
 			name:    "Error - Invalid active flag",
@@ -96,7 +97,7 @@ func TestAdminUserFilterBinding(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			filter, err := testutils.BindFilter[models.AdminUserFilter](tt.query)
+			filter, err := testutils.BindFilter[dtos.AdminUserFilter](tt.query)
 
 			if tt.wantErr {
 				assert.Error(t, err)

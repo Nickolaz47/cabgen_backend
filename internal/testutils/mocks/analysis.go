@@ -3,13 +3,14 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
 
 type MockAnalysisRepository struct {
 	GetAnalysesFunc func(ctx context.Context, userID uuid.UUID,
-		filter models.AnalysisFilter, limit, offset int) (
+		filter dtos.AnalysisFilter, limit, offset int) (
 		[]models.Analysis, int64, error)
 	GetAnalysesByIDsFunc func(ctx context.Context, analysisIDs []uuid.UUID,
 		userID uuid.UUID) ([]models.Analysis, error)
@@ -32,7 +33,7 @@ type MockAnalysisRepository struct {
 }
 
 func (r *MockAnalysisRepository) GetAnalyses(ctx context.Context,
-	userID uuid.UUID, filter models.AnalysisFilter, limit, offset int) (
+	userID uuid.UUID, filter dtos.AnalysisFilter, limit, offset int) (
 	[]models.Analysis, int64, error) {
 	if r.GetAnalysesFunc != nil {
 		return r.GetAnalysesFunc(ctx, userID, filter, limit, offset)
@@ -123,19 +124,19 @@ func (r *MockAnalysisRepository) DeleteAnalysis(ctx context.Context,
 
 type MockAnalysisService struct {
 	FindAllFunc func(ctx context.Context, userID uuid.UUID,
-		filter models.AnalysisFilter, offset int, language string) (
+		filter dtos.AnalysisFilter, offset int, language string) (
 		[]models.AnalysisResponse, int, error)
 	FindByIDFunc func(ctx context.Context, analysisID, userID uuid.UUID,
 		language string) (*models.AnalysisResponse, error)
 	FindManyByIDsFunc func(ctx context.Context, analysisIDs []uuid.UUID,
 		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
-	CreateFunc func(ctx context.Context, input models.AnalysisCreateDTO,
+	CreateFunc func(ctx context.Context, input dtos.AnalysisCreateDTO,
 		language string) (*models.AnalysisResponse, error)
 	CreateBatchFunc func(ctx context.Context,
-		input models.AnalysisCreateBatchDTO, language string) (
+		input dtos.AnalysisCreateBatchDTO, language string) (
 		[]models.AnalysisResponse, error)
 	UpdateFunc func(ctx context.Context, analysisID uuid.UUID,
-		input models.AdminAnalysisUpdateInput, language string) (
+		input dtos.AdminAnalysisUpdateInput, language string) (
 		*models.AnalysisResponse, error)
 	DeleteFunc      func(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZipFunc func(ctx context.Context, analysisID,
@@ -147,7 +148,7 @@ type MockAnalysisService struct {
 }
 
 func (s *MockAnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
-	filter models.AnalysisFilter, offset int, language string) (
+	filter dtos.AnalysisFilter, offset int, language string) (
 	[]models.AnalysisResponse, int, error) {
 	if s.FindAllFunc != nil {
 		return s.FindAllFunc(ctx, userID, filter, offset, language)
@@ -177,7 +178,7 @@ func (s *MockAnalysisService) FindByID(ctx context.Context, analysisID,
 }
 
 func (s *MockAnalysisService) Create(ctx context.Context,
-	input models.AnalysisCreateDTO, language string) (
+	input dtos.AnalysisCreateDTO, language string) (
 	*models.AnalysisResponse, error) {
 	if s.CreateFunc != nil {
 		return s.CreateFunc(ctx, input, language)
@@ -187,7 +188,7 @@ func (s *MockAnalysisService) Create(ctx context.Context,
 }
 
 func (s *MockAnalysisService) CreateBatch(ctx context.Context,
-	input models.AnalysisCreateBatchDTO, language string) (
+	input dtos.AnalysisCreateBatchDTO, language string) (
 	[]models.AnalysisResponse, error) {
 	if s.CreateBatchFunc != nil {
 		return s.CreateBatchFunc(ctx, input, language)
@@ -197,7 +198,7 @@ func (s *MockAnalysisService) CreateBatch(ctx context.Context,
 }
 
 func (s *MockAnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
-	input models.AdminAnalysisUpdateInput, language string) (
+	input dtos.AdminAnalysisUpdateInput, language string) (
 	*models.AnalysisResponse, error) {
 	if s.UpdateFunc != nil {
 		return s.UpdateFunc(ctx, analysisID, input, language)

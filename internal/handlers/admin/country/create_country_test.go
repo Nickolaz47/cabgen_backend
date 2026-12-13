@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -21,7 +22,7 @@ func TestCreateCountry(t *testing.T) {
 	code := "BRA"
 	names := map[string]string{"pt": "Brasil", "en": "Brazil", "es": "Brazil"}
 
-	createInput := models.CountryCreateInput{
+	createInput := dtos.CountryCreateInput{
 		Code:  code,
 		Names: names,
 	}
@@ -32,7 +33,7 @@ func TestCreateCountry(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			CreateFunc: func(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 				return &mockResponse, nil
 			},
 		}
@@ -73,7 +74,7 @@ func TestCreateCountry(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			CreateFunc: func(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -98,7 +99,7 @@ func TestCreateCountry(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			CreateFunc: func(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

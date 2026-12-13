@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -14,7 +15,7 @@ import (
 )
 
 type TicketService interface {
-	FindAll(ctx context.Context, filter models.TicketFilter) (
+	FindAll(ctx context.Context, filter dtos.TicketFilter) (
 		[]models.TicketResponse, error)
 	FindByID(ctx context.Context, ID uuid.UUID) (*models.TicketResponse, error)
 	Assign(ctx context.Context, ticketID, adminID uuid.UUID) (
@@ -37,7 +38,7 @@ func NewAdminTicketHandler(svc TicketService) *AdminTicketHandler {
 func (h *AdminTicketHandler) GetTickets(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminTicketsGet, nil)
-	var filter models.TicketFilter
+	var filter dtos.TicketFilter
 
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminTicketsGetFailed, nil)

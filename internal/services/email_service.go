@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/email"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
@@ -122,7 +123,7 @@ func (s *EmailService) SendAdminAlertEmail(ctx context.Context,
 	}
 
 	admin, isActive := models.Admin, true
-	filter := models.AdminUserFilter{
+	filter := dtos.AdminUserFilter{
 		UserRole: admin,
 		Active:   &isActive,
 	}
@@ -305,7 +306,7 @@ func (s *EmailService) SendAdminTicketEmail(ctx context.Context,
 	}
 
 	admin, isActive := models.Admin, true
-	filter := models.AdminUserFilter{
+	filter := dtos.AdminUserFilter{
 		UserRole: admin,
 		Active:   &isActive,
 	}

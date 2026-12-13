@@ -8,6 +8,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/repositories"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -98,7 +99,7 @@ func TestGetAnalyses(t *testing.T) {
 		sample, analysis := seedAnalysisWithSample(t, database)
 
 		result, total, err := repo.GetAnalyses(
-			ctx, sample.UserID, models.AnalysisFilter{}, 0, 0)
+			ctx, sample.UserID, dtos.AnalysisFilter{}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Zero(t, total)
@@ -115,7 +116,7 @@ func TestGetAnalyses(t *testing.T) {
 		_, analysis := seedAnalysisWithSample(t, database)
 
 		result, total, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Zero(t, total)
@@ -129,7 +130,7 @@ func TestGetAnalyses(t *testing.T) {
 		dropAnalysesTable(t, database)
 
 		result, total, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 0, 0)
 
 		assert.Empty(t, result)
 		assert.Zero(t, total)
@@ -155,25 +156,25 @@ func TestGetAnalyses(t *testing.T) {
 		}
 
 		result, total, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 2, 0)
 		assert.NoError(t, err)
 		assert.Len(t, result, 2)
 		assert.Equal(t, int64(3), total)
 
 		result, total, err = repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 2)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 2, 2)
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
 		assert.Equal(t, int64(3), total)
 
 		result, total, err = repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 0, 0)
 		assert.NoError(t, err)
 		assert.Len(t, result, 3)
 		assert.Equal(t, int64(0), total)
 
 		result, total, err = repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{}, 2, 10)
+			ctx, uuid.Nil, dtos.AnalysisFilter{}, 2, 10)
 		assert.NoError(t, err)
 		assert.Empty(t, result)
 		assert.Equal(t, int64(3), total)
@@ -227,7 +228,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, user1, _, a1, _ := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, user1, models.AnalysisFilter{OriginCode: "s12"}, 0, 0)
+			ctx, user1, dtos.AnalysisFilter{OriginCode: "s12"}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -238,7 +239,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, user1, _, a1, _ := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, user1, models.AnalysisFilter{Type: models.AnalysisTypeFastQC}, 0, 0)
+			ctx, user1, dtos.AnalysisFilter{Type: models.AnalysisTypeFastQC}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -249,7 +250,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, user1, _, a1, _ := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, user1, models.AnalysisFilter{Username: "non-matching-user"}, 0, 0)
+			ctx, user1, dtos.AnalysisFilter{Username: "non-matching-user"}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -260,7 +261,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, _, _, _, a2 := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{OriginCode: "a45"}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{OriginCode: "a45"}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -271,7 +272,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, _, _, _, a2 := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{Type: models.AnalysisTypeGenome}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{Type: models.AnalysisTypeGenome}, 0, 0)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
@@ -282,7 +283,7 @@ func TestGetAnalysesFilters(t *testing.T) {
 		_, repo, _, _, _, a2 := setupFilterData(t)
 
 		result, _, err := repo.GetAnalyses(
-			ctx, uuid.Nil, models.AnalysisFilter{Username: "admin"}, 0, 0)
+			ctx, uuid.Nil, dtos.AnalysisFilter{Username: "admin"}, 0, 0)
 
 		assert.NoError(t, err)
 		if assert.Len(t, result, 1) {

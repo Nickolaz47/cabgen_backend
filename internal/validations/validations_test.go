@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
@@ -18,7 +19,7 @@ func TestValidate(t *testing.T) {
 	testutils.SetupTestContext()
 
 	t.Run("Success", func(t *testing.T) {
-		body := testutils.ToJSON(models.LoginInput{
+		body := testutils.ToJSON(dtos.LoginInput{
 			Username: "nick",
 			Password: "12345678",
 		})
@@ -26,7 +27,7 @@ func TestValidate(t *testing.T) {
 		c, _ := testutils.SetupGinContext(http.MethodPost, "/", body, nil, nil)
 		localizer := i18n.NewLocalizer(translation.Bundle, "pt")
 
-		var input models.LoginInput
+		var input dtos.LoginInput
 		msg, ok := validations.Validate(c, localizer, &input)
 
 		assert.True(t, ok)
@@ -34,14 +35,14 @@ func TestValidate(t *testing.T) {
 	})
 
 	t.Run("Error", func(t *testing.T) {
-		body := testutils.ToJSON(models.LoginInput{
+		body := testutils.ToJSON(dtos.LoginInput{
 			Username: "nick",
 		})
 
 		c, _ := testutils.SetupGinContext(http.MethodPost, "/", body, nil, nil)
 		localizer := i18n.NewLocalizer(translation.Bundle, "pt")
 
-		var input models.LoginInput
+		var input dtos.LoginInput
 		msg, ok := validations.Validate(c, localizer, &input)
 
 		assert.False(t, ok)
@@ -119,8 +120,8 @@ func TestValidateStruct(t *testing.T) {
 
 	inNetwork := true
 
-	validInput := func() models.SampleCreateInput {
-		return models.SampleCreateInput{
+	validInput := func() dtos.SampleCreateInput {
+		return dtos.SampleCreateInput{
 			OriginCode:      "  BR-RJ-01  ",
 			CollectionDate:  models.Date{Time: time.Date(2026, 5, 20, 0, 0, 0, 0, time.UTC)},
 			RunNumber:       "  RUN-2026-XYZ  ",

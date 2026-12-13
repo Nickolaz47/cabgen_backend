@@ -3,6 +3,7 @@ package validations
 import (
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/stretchr/testify/assert"
 )
@@ -10,7 +11,7 @@ import (
 func strPtr(s string) *string { return &s }
 
 func TestSanitizeInput_UserRegisterInput(t *testing.T) {
-	input := models.UserRegisterInput{
+	input := dtos.UserRegisterInput{
 		Name:            "  John  Doe  ",
 		Username:        "  JohnDoe  ",
 		Email:           "  JOHN@EXAMPLE.COM  ",
@@ -32,7 +33,7 @@ func TestSanitizeInput_UserRegisterInput(t *testing.T) {
 }
 
 func TestSanitizeInput_LoginInput(t *testing.T) {
-	input := models.LoginInput{
+	input := dtos.LoginInput{
 		Username: "  JohnDoe  ",
 		Password: "  secret123  ",
 	}
@@ -42,14 +43,14 @@ func TestSanitizeInput_LoginInput(t *testing.T) {
 }
 
 func TestSanitizeInput_UserUpdateInput_NilFields(t *testing.T) {
-	input := models.UserUpdateInput{}
+	input := dtos.UserUpdateInput{}
 	SanitizeInput(&input)
 	assert.Nil(t, input.Name)
 	assert.Nil(t, input.Username)
 }
 
 func TestSanitizeInput_AdminUserCreateInput(t *testing.T) {
-	input := models.AdminUserCreateInput{
+	input := dtos.AdminUserCreateInput{
 		Name:        "  Jane  Smith  ",
 		Username:    "  JaneSmith  ",
 		Email:       "  JANE@EXAMPLE.COM  ",
@@ -65,7 +66,7 @@ func TestSanitizeInput_AdminUserCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_CreateTicketInput(t *testing.T) {
-	input := models.CreateTicketInput{
+	input := dtos.CreateTicketInput{
 		Name:        "  John  Doe  ",
 		Email:       "  JOHN@EXAMPLE.COM  ",
 		Institution: "  University  ",
@@ -81,7 +82,7 @@ func TestSanitizeInput_CreateTicketInput(t *testing.T) {
 }
 
 func TestSanitizeInput_CreateTicketInput_XSS(t *testing.T) {
-	input := models.CreateTicketInput{
+	input := dtos.CreateTicketInput{
 		Name:        "John Doe",
 		Email:       "john@example.com",
 		Institution: "University",
@@ -94,7 +95,7 @@ func TestSanitizeInput_CreateTicketInput_XSS(t *testing.T) {
 }
 
 func TestSanitizeInput_AdminSampleCreateInput(t *testing.T) {
-	input := models.AdminSampleCreateInput{
+	input := dtos.AdminSampleCreateInput{
 		OriginCode:  "  ABC  ",
 		RunNumber:   "  123  ",
 		CountryCode: "  BR  ",
@@ -108,7 +109,7 @@ func TestSanitizeInput_AdminSampleCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_SampleUpdateInput_NilCity(t *testing.T) {
-	input := models.SampleUpdateInput{
+	input := dtos.SampleUpdateInput{
 		OriginCode: strPtr("  ABC  "),
 		City:       nil,
 	}
@@ -118,7 +119,7 @@ func TestSanitizeInput_SampleUpdateInput_NilCity(t *testing.T) {
 }
 
 func TestSanitizeInput_SequencerCreateInput(t *testing.T) {
-	input := models.SequencerCreateInput{
+	input := dtos.SequencerCreateInput{
 		Model: "  MiSeq  ",
 		Brand: "  Illumina  ",
 	}
@@ -128,7 +129,7 @@ func TestSanitizeInput_SequencerCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_LaboratoryCreateInput(t *testing.T) {
-	input := models.LaboratoryCreateInput{
+	input := dtos.LaboratoryCreateInput{
 		Name:         "  Lab  One  ",
 		Abbreviation: "  L1  ",
 	}
@@ -138,7 +139,7 @@ func TestSanitizeInput_LaboratoryCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_MicroorganismCreateInput(t *testing.T) {
-	input := models.MicroorganismCreateInput{
+	input := dtos.MicroorganismCreateInput{
 		Species: "  E.  coli  ",
 		Variety: map[string]string{"en": "  E.  coli  ", "pt": "  E.  coli  "},
 	}
@@ -148,7 +149,7 @@ func TestSanitizeInput_MicroorganismCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_HealthServiceCreateInput(t *testing.T) {
-	input := models.HealthServiceCreateInput{
+	input := dtos.HealthServiceCreateInput{
 		Name:         "  Hospital  ",
 		Type:         models.HealthServiceType("  Public  "),
 		CountryCode:  "  BR  ",
@@ -168,7 +169,7 @@ func TestSanitizeInput_HealthServiceCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_CountryCreateInput(t *testing.T) {
-	input := models.CountryCreateInput{
+	input := dtos.CountryCreateInput{
 		Code:  "  BR  ",
 		Names: map[string]string{"en": "  Brazil  ", "pt": "  Brasil  "},
 	}
@@ -179,7 +180,7 @@ func TestSanitizeInput_CountryCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_OriginCreateInput(t *testing.T) {
-	input := models.OriginCreateInput{
+	input := dtos.OriginCreateInput{
 		Names: map[string]string{"en": "  Hospital  ", "pt": "  Hospital  "},
 	}
 	SanitizeInput(&input)
@@ -188,7 +189,7 @@ func TestSanitizeInput_OriginCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_SampleSourceCreateInput(t *testing.T) {
-	input := models.SampleSourceCreateInput{
+	input := dtos.SampleSourceCreateInput{
 		Names:  map[string]string{"en": "  Blood  "},
 		Groups: map[string]string{"en": "  Clinical  "},
 	}
@@ -198,7 +199,7 @@ func TestSanitizeInput_SampleSourceCreateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_ForgotPasswordInput(t *testing.T) {
-	input := models.ForgotPasswordInput{
+	input := dtos.ForgotPasswordInput{
 		Email: "  JOHN@EXAMPLE.COM  ",
 	}
 	SanitizeInput(&input)
@@ -206,7 +207,7 @@ func TestSanitizeInput_ForgotPasswordInput(t *testing.T) {
 }
 
 func TestSanitizeInput_ResetPasswordInput_PasswordUntouched(t *testing.T) {
-	input := models.ResetPasswordInput{
+	input := dtos.ResetPasswordInput{
 		Token:           "  abc123  ",
 		NewPassword:     "  secret123  ",
 		ConfirmPassword: "  secret123  ",
@@ -218,7 +219,7 @@ func TestSanitizeInput_ResetPasswordInput_PasswordUntouched(t *testing.T) {
 }
 
 func TestSanitizeInput_RequestEmailUpdateInput(t *testing.T) {
-	input := models.RequestEmailUpdateInput{
+	input := dtos.RequestEmailUpdateInput{
 		NewEmail:        "  NEW@EXAMPLE.COM  ",
 		ConfirmNewEmail: "  NEW@EXAMPLE.COM  ",
 	}
@@ -228,7 +229,7 @@ func TestSanitizeInput_RequestEmailUpdateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_ConfirmEmailUpdateInput(t *testing.T) {
-	input := models.ConfirmEmailUpdateInput{
+	input := dtos.ConfirmEmailUpdateInput{
 		Token: "  abc123  ",
 	}
 	SanitizeInput(&input)
@@ -236,7 +237,7 @@ func TestSanitizeInput_ConfirmEmailUpdateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_AdminAnalysisUpdateInput(t *testing.T) {
-	input := models.AdminAnalysisUpdateInput{
+	input := dtos.AdminAnalysisUpdateInput{
 		FastQC1:        strPtr("  qc1.html  "),
 		FastQC2:        strPtr("  qc2.html  "),
 		ResultsZipPath: strPtr("  results.zip  "),
@@ -250,22 +251,22 @@ func TestSanitizeInput_AdminAnalysisUpdateInput(t *testing.T) {
 }
 
 func TestSanitizeInput_AnalysisCreateInput_NoStringFields(t *testing.T) {
-	input := models.AnalysisCreateInput{}
+	input := dtos.AnalysisCreateInput{}
 	SanitizeInput(&input)
 }
 
 func TestSanitizeInput_AdminAnalysisCreateInput_NoStringFields(t *testing.T) {
-	input := models.AdminAnalysisCreateInput{}
+	input := dtos.AdminAnalysisCreateInput{}
 	SanitizeInput(&input)
 }
 
 func TestSanitizeInput_AnalysisTSVDownloadInput_NoStringFields(t *testing.T) {
-	input := models.AnalysisTSVDownloadInput{}
+	input := dtos.AnalysisTSVDownloadInput{}
 	SanitizeInput(&input)
 }
 
 func TestSanitizeInput_UpdatePasswordInput_PasswordsUntouched(t *testing.T) {
-	input := models.UpdatePasswordInput{
+	input := dtos.UpdatePasswordInput{
 		CurrentPassword: "  oldpass  ",
 		NewPassword:     "  newpass  ",
 		ConfirmPassword: "  newpass  ",
@@ -277,7 +278,7 @@ func TestSanitizeInput_UpdatePasswordInput_PasswordsUntouched(t *testing.T) {
 }
 
 func TestSanitizeInput_AdminUserUpdateInput_NilPassword(t *testing.T) {
-	input := models.AdminUserUpdateInput{
+	input := dtos.AdminUserUpdateInput{
 		Name:     strPtr("  Jane  "),
 		Username: strPtr("  JaneDoe  "),
 		Email:    strPtr("  JANE@EXAMPLE.COM  "),
@@ -291,7 +292,7 @@ func TestSanitizeInput_AdminUserUpdateInput_NilPassword(t *testing.T) {
 }
 
 func TestSanitizeInput_SampleAttachmentInput(t *testing.T) {
-	input := models.SampleAttachmentInput{
+	input := dtos.SampleAttachmentInput{
 		Fastq1: strPtr("  /path/to/file1.fq  "),
 		Fastq2: strPtr("  /path/to/file2.fq  "),
 		Fasta:  strPtr("  /path/to/file.fasta  "),

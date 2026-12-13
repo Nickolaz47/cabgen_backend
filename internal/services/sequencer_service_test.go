@@ -6,6 +6,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -146,7 +147,7 @@ func TestSequencerFindByBrandOrModel(t *testing.T) {
 }
 
 func TestSequencerCreate(t *testing.T) {
-	input := models.SequencerCreateInput{
+	input := dtos.SequencerCreateInput{
 		Model:    "MiSeq",
 		Brand:    "Illumina",
 		IsActive: true,
@@ -229,7 +230,7 @@ func TestSequencerCreate(t *testing.T) {
 func TestSequencerUpdate(t *testing.T) {
 	id := uuid.New()
 	model, brand, isActive := "MiSeq", "Illumina", true
-	input := models.SequencerUpdateInput{
+	input := dtos.SequencerUpdateInput{
 		Model:    &model,
 		Brand:    &brand,
 		IsActive: &isActive,

@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -50,7 +51,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				assert.Equal(t, mockUserID, userID)
 				return nil
 			},
@@ -265,7 +266,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrNotFound
 			},
 		}
@@ -301,7 +302,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrNotFound
 			},
 		}
@@ -329,7 +330,7 @@ func TestUploadFiles(t *testing.T) {
 	t.Run("Error - Invalid Content-Type", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrNotFound
 			},
 		}
@@ -369,7 +370,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrMissingFastq1
 			},
 		}
@@ -412,7 +413,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrMissingFastq2
 			},
 		}
@@ -455,7 +456,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrMissingFiles
 			},
 		}
@@ -539,7 +540,7 @@ func TestUploadFiles(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				return apperrors.ErrInternal
 			},
 		}
@@ -606,7 +607,7 @@ func TestUploadFilesValidations(t *testing.T) {
 				return dir, nil
 			},
 			AttachFilesFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input models.SampleAttachmentInput) error {
+				userID uuid.UUID, input dtos.SampleAttachmentInput) error {
 				assert.NotNil(t, input.Fasta)
 				assert.Nil(t, input.Fastq1)
 				return nil
@@ -902,7 +903,7 @@ func uploadMock(userID uuid.UUID, dir string,
 			return dir, nil
 		},
 		AttachFilesFunc: func(ctx context.Context, sampleID,
-			uid uuid.UUID, input models.SampleAttachmentInput) error {
+			uid uuid.UUID, input dtos.SampleAttachmentInput) error {
 			return attachErr
 		},
 	}

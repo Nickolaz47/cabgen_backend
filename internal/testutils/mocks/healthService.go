@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -86,8 +87,8 @@ type MockHealthServiceService struct {
 	FindAllFunc    func(ctx context.Context) ([]models.HealthServiceAdminTableResponse, error)
 	FindByIDFunc   func(ctx context.Context, ID uuid.UUID) (*models.HealthServiceAdminTableResponse, error)
 	FindByNameFunc func(ctx context.Context, name string) ([]models.HealthServiceAdminTableResponse, error)
-	CreateFunc     func(ctx context.Context, input models.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error)
-	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error)
+	CreateFunc     func(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error)
+	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error)
 	DeleteFunc     func(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -115,7 +116,7 @@ func (m *MockHealthServiceService) FindByName(ctx context.Context, name string) 
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) Create(ctx context.Context, input models.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) Create(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
@@ -123,7 +124,7 @@ func (m *MockHealthServiceService) Create(ctx context.Context, input models.Heal
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) Update(ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) Update(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

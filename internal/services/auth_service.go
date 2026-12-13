@@ -9,6 +9,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
@@ -62,7 +63,7 @@ func NewAuthService(
 
 func (s *AuthService) Register(
 	ctx context.Context,
-	input models.UserRegisterInput,
+	input dtos.UserRegisterInput,
 	language string,
 ) (*models.UserResponse, error) {
 	existingUser, err := s.UserRepo.ExistsByEmail(
@@ -199,7 +200,7 @@ func (s *AuthService) Register(
 }
 
 func (s *AuthService) Login(
-	ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
+	ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error) {
 	existingUser, err := s.UserRepo.GetUserByUsername(ctx, input.Username)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -326,7 +327,7 @@ func (s *AuthService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 }
 
 func (s *AuthService) ForgotPassword(ctx context.Context,
-	input models.ForgotPasswordInput) error {
+	input dtos.ForgotPasswordInput) error {
 	user, err := s.UserRepo.GetUserByEmail(ctx, input.Email)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -406,7 +407,7 @@ func (s *AuthService) ForgotPassword(ctx context.Context,
 }
 
 func (s *AuthService) ResetPassword(ctx context.Context,
-	input models.ResetPasswordInput) error {
+	input dtos.ResetPasswordInput) error {
 	reset, err := s.PasswordResetRepo.GetByToken(ctx, input.Token)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {

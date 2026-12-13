@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
@@ -46,7 +47,7 @@ func (r *AuditRepository) toDomain(a sqlc.Audit, actorID uuid.NullUUID,
 }
 
 func (r *AuditRepository) GetAuditLogs(ctx context.Context,
-	auditFilter models.AuditFilter) ([]models.Audit, error) {
+	auditFilter dtos.AuditFilter) ([]models.Audit, error) {
 	queries := r.DB.Queries()
 
 	var dateStart, dateEnd pgtype.Timestamptz

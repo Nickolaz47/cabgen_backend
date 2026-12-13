@@ -3,6 +3,7 @@ package models_test
 import (
 	"testing"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/pipeline"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -251,12 +252,12 @@ func TestAnalysisFilterBinding(t *testing.T) {
 	tests := []struct {
 		name     string
 		query    string
-		expected models.AnalysisFilter
+		expected dtos.AnalysisFilter
 	}{
 		{
 			name:  "Success - Full filter",
 			query: "originCode=A01&type=GENOME&username=john",
-			expected: models.AnalysisFilter{
+			expected: dtos.AnalysisFilter{
 				OriginCode: "A01",
 				Type:       models.AnalysisTypeGenome,
 				Username:   "john",
@@ -265,13 +266,13 @@ func TestAnalysisFilterBinding(t *testing.T) {
 		{
 			name:     "Success - Empty query",
 			query:    "",
-			expected: models.AnalysisFilter{},
+			expected: dtos.AnalysisFilter{},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			filter, err := testutils.BindFilter[models.AnalysisFilter](tt.query)
+			filter, err := testutils.BindFilter[dtos.AnalysisFilter](tt.query)
 
 			assert.NoError(t, err)
 			assert.Equal(t, &tt.expected, filter)

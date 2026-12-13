@@ -3,6 +3,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/google/uuid"
 )
@@ -86,8 +87,8 @@ type MockSampleSourceService struct {
 	FindAllFunc           func(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error)
 	FindByIDFunc          func(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error)
 	FindByNameOrGroupFunc func(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error)
-	CreateFunc            func(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error)
-	UpdateFunc            func(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error)
+	CreateFunc            func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error)
+	UpdateFunc            func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error)
 	DeleteFunc            func(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -123,7 +124,7 @@ func (m *MockSampleSourceService) FindByNameOrGroup(
 
 func (m *MockSampleSourceService) Create(
 	ctx context.Context,
-	input models.SampleSourceCreateInput,
+	input dtos.SampleSourceCreateInput,
 ) (*models.SampleSourceAdminDetailResponse, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
@@ -134,7 +135,7 @@ func (m *MockSampleSourceService) Create(
 func (m *MockSampleSourceService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
-	input models.SampleSourceUpdateInput,
+	input dtos.SampleSourceUpdateInput,
 ) (*models.SampleSourceAdminDetailResponse, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)

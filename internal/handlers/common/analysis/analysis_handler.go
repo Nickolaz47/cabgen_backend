@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -18,13 +19,13 @@ import (
 )
 
 type AnalysisService interface {
-	FindAll(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter,
+	FindAll(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter,
 		offset int, language string) ([]models.AnalysisResponse, int, error)
 	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
 		language string) (*models.AnalysisResponse, error)
-	Create(ctx context.Context, input models.AnalysisCreateDTO,
+	Create(ctx context.Context, input dtos.AnalysisCreateDTO,
 		language string) (*models.AnalysisResponse, error)
-	CreateBatch(ctx context.Context, input models.AnalysisCreateBatchDTO,
+	CreateBatch(ctx context.Context, input dtos.AnalysisCreateBatchDTO,
 		language string) ([]models.AnalysisResponse, error)
 	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string, error)
@@ -47,7 +48,7 @@ func (h *AnalysisHandler) GetAnalyses(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAnalysesGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var filter models.AnalysisFilter
+	var filter dtos.AnalysisFilter
 	if err := c.ShouldBindQuery(&filter); err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesGetFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{
@@ -204,7 +205,7 @@ func (h *AnalysisHandler) CreateAnalysis(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAnalysesCreate, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var newAnalysis models.AnalysisCreateInput
+	var newAnalysis dtos.AnalysisCreateInput
 	if errMsg, valid := validations.Validate(c, localizer, &newAnalysis); !valid {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesCreateFailed, nil)
 		c.JSON(http.StatusBadRequest, responses.APIResponse{Error: errMsg})
@@ -230,7 +231,7 @@ func (h *AnalysisHandler) CreateAnalysis(c *gin.Context) {
 		return
 	}
 
-	payload := models.AnalysisCreateInputToDTO(newAnalysis, userToken.ID)
+	payload := dtos.AnalysisCreateInputToDTO(newAnalysis, userToken.ID)
 	analysis, err := h.Service.Create(c.Request.Context(), payload, language)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesCreateFailed, nil)
@@ -267,7 +268,7 @@ func (h *AnalysisHandler) CreateAnalyses(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAnalysesCreateBatch, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var newAnalyses models.AnalysisCreateBatchInput
+	var newAnalyses dtos.AnalysisCreateBatchInput
 	if errMsg, valid := validations.Validate(c, localizer, &newAnalyses); !valid {
 		validations.SetAuditEvent(c,
 			models.AuditEventAnalysesCreateBatchFailed, nil)
@@ -301,7 +302,7 @@ func (h *AnalysisHandler) CreateAnalyses(c *gin.Context) {
 		sampleIDs[i] = sampleID.String()
 	}
 
-	payload := models.AnalysisCreateBatchInputToDTO(newAnalyses,
+	payload := dtos.AnalysisCreateBatchInputToDTO(newAnalyses,
 		userToken.ID)
 	analyses, err := h.Service.CreateBatch(c.Request.Context(), payload,
 		language)
@@ -434,7 +435,7 @@ func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSV, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	var downloadInput models.AnalysisTSVDownloadInput
+	var downloadInput dtos.AnalysisTSVDownloadInput
 	if errMsg, valid := validations.Validate(c, localizer,
 		&downloadInput); !valid {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSVFailed, nil)

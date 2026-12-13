@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
@@ -21,10 +22,10 @@ type HealthServiceService interface {
 		*models.HealthServiceAdminTableResponse, error)
 	FindByName(ctx context.Context, name string) (
 		[]models.HealthServiceAdminTableResponse, error)
-	Create(ctx context.Context, input models.HealthServiceCreateInput) (
+	Create(ctx context.Context, input dtos.HealthServiceCreateInput) (
 		*models.HealthServiceAdminTableResponse, error)
 	Update(ctx context.Context, ID uuid.UUID,
-		input models.HealthServiceUpdateInput) (
+		input dtos.HealthServiceUpdateInput) (
 		*models.HealthServiceAdminTableResponse, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
@@ -129,7 +130,7 @@ func (h *AdminHealthServiceHandler) GetHealthServicesByName(c *gin.Context) {
 func (h *AdminHealthServiceHandler) CreateHealthService(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminHealthServicesCreate, nil)
-	var newHealthService models.HealthServiceCreateInput
+	var newHealthService dtos.HealthServiceCreateInput
 
 	if errMsg, valid := validations.Validate(c, localizer,
 		&newHealthService); !valid {
@@ -190,7 +191,7 @@ func (h *AdminHealthServiceHandler) UpdateHealthService(c *gin.Context) {
 		return
 	}
 
-	var healthServiceUpdateInput models.HealthServiceUpdateInput
+	var healthServiceUpdateInput dtos.HealthServiceUpdateInput
 	errMsg, ok := validations.Validate(c, localizer, &healthServiceUpdateInput)
 	if !ok {
 		validations.SetAuditEvent(c, models.AuditEventAdminHealthServicesUpdateFailed, map[string]string{"health_service_id": rawID})

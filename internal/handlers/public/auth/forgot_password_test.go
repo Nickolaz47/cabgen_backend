@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -17,7 +17,7 @@ import (
 func TestForgotPassword(t *testing.T) {
 	testutils.SetupTestContext()
 
-	mockInput := models.ForgotPasswordInput{
+	mockInput := dtos.ForgotPasswordInput{
 		Email: "test@mail.com",
 	}
 
@@ -29,7 +29,7 @@ func TestForgotPassword(t *testing.T) {
 		)
 		svc := &mocks.MockAuthService{
 			ForgotPasswordFunc: func(ctx context.Context,
-				input models.ForgotPasswordInput) error {
+				input dtos.ForgotPasswordInput) error {
 				return nil
 			},
 		}
@@ -68,7 +68,7 @@ func TestForgotPassword(t *testing.T) {
 		)
 		svc := &mocks.MockAuthService{
 			ForgotPasswordFunc: func(ctx context.Context,
-				input models.ForgotPasswordInput) error {
+				input dtos.ForgotPasswordInput) error {
 				return apperrors.ErrInternal
 			},
 		}

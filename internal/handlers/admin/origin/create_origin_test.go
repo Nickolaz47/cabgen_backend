@@ -7,6 +7,7 @@ import (
 
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
@@ -23,7 +24,7 @@ func TestCreateOrigin(t *testing.T) {
 	names := map[string]string{"pt": "Humano", "en": "Human", "es": "Humano"}
 	isActive := true
 
-	createInput := models.OriginCreateInput{
+	createInput := dtos.OriginCreateInput{
 		Names:    names,
 		IsActive: isActive,
 	}
@@ -38,7 +39,7 @@ func TestCreateOrigin(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			CreateFunc: func(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
 				return &mockResponse, nil
 			},
 		}
@@ -88,7 +89,7 @@ func TestCreateOrigin(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			CreateFunc: func(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -117,7 +118,7 @@ func TestCreateOrigin(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			CreateFunc: func(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
 				return nil, errors.New("database error")
 			},
 		}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/db"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/sqlc"
 	"github.com/google/uuid"
@@ -109,7 +110,7 @@ func (r *AnalysisRepository) createParams(
 }
 
 func (r *AnalysisRepository) GetAnalyses(ctx context.Context, userID uuid.UUID,
-	filter models.AnalysisFilter, limit, offset int) (
+	filter dtos.AnalysisFilter, limit, offset int) (
 	[]models.Analysis, int64, error) {
 	queries := r.DB.Queries()
 	var total int64
