@@ -9,7 +9,7 @@ import (
 )
 
 func BuildSampleService(db db.Database, rootDir string,
-	logger *zap.Logger) services.SampleService {
+	logger *zap.Logger) *services.SampleService {
 	sampleRepo := repositories.NewSampleRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	userRepo := repositories.NewUserRepo(db)
@@ -30,8 +30,8 @@ func BuildSampleService(db db.Database, rootDir string,
 }
 
 func BuildTemplateService(db db.Database,
-	countrySvc services.CountryService,
-	logger *zap.Logger) services.TemplateService {
+	countrySvc *services.CountryService,
+	logger *zap.Logger) *services.TemplateService {
 	laboratoryRepo := repositories.NewLaboratoryRepo(db)
 	sequencerRepo := repositories.NewSequencerRepo(db)
 	healthServiceRepo := repositories.NewHealthServiceRepo(db)
@@ -46,14 +46,14 @@ func BuildTemplateService(db db.Database,
 		services.NewCityService(), selectOptionsSvc, logger)
 }
 
-func BuildSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService,
+func BuildSampleHandler(svc *services.SampleService,
+	templateSvc *services.TemplateService,
 	cfg sample.Config) *sample.SampleHandler {
 	return sample.NewSampleHandler(svc, templateSvc, cfg)
 }
 
-func BuildAdminSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService,
+func BuildAdminSampleHandler(svc *services.SampleService,
+	templateSvc *services.TemplateService,
 	cfg sample.Config) *sample.SampleHandler {
 	return sample.NewAdminSampleHandler(svc, templateSvc, cfg)
 }

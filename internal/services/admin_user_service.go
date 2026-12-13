@@ -19,28 +19,7 @@ import (
 	"go.uber.org/zap"
 )
 
-type AdminUserService interface {
-	Find(ctx context.Context, filter models.AdminUserFilter, offset int,
-		language string) (
-		[]models.AdminUserResponse, int, error)
-	FindAllUsernames(ctx context.Context) ([]string, error)
-	FindByID(ctx context.Context, ID uuid.UUID, language string) (
-		*models.AdminUserResponse, error)
-	FindByUsername(ctx context.Context, username, language string) (
-		*models.AdminUserResponse, error)
-	FindByEmail(ctx context.Context, email, language string) (
-		*models.AdminUserResponse, error)
-	Create(ctx context.Context, input models.AdminUserCreateInput,
-		adminName, language string) (*models.AdminUserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID,
-		input models.AdminUserUpdateInput, language string) (
-		*models.AdminUserResponse, error)
-	ActivateUser(ctx context.Context, ID uuid.UUID, adminName string) error
-	DeactivateUser(ctx context.Context, ID uuid.UUID) error
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type adminUserService struct {
+type AdminUserService struct {
 	Repo        UserRepository
 	CountryRepo CountryRepository
 	TicketRepo  TicketRepository
@@ -58,8 +37,8 @@ func NewAdminUserService(
 	asynqClient TaskQueue,
 	logger *zap.Logger,
 	rootDir string,
-) AdminUserService {
-	return &adminUserService{
+) *AdminUserService {
+	return &AdminUserService{
 		Repo:        repo,
 		CountryRepo: countryRepo,
 		TicketRepo:  ticketRepo,
@@ -70,7 +49,7 @@ func NewAdminUserService(
 	}
 }
 
-func (s *adminUserService) Find(
+func (s *AdminUserService) Find(
 	ctx context.Context,
 	filter models.AdminUserFilter,
 	offset int,
@@ -92,7 +71,7 @@ func (s *adminUserService) Find(
 	return responses, TotalPages(total), nil
 }
 
-func (s *adminUserService) FindAllUsernames(ctx context.Context) ([]string, error) {
+func (s *AdminUserService) FindAllUsernames(ctx context.Context) ([]string, error) {
 	users, _, err := s.Repo.GetUsers(ctx, models.AdminUserFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error",
@@ -111,7 +90,7 @@ func (s *adminUserService) FindAllUsernames(ctx context.Context) ([]string, erro
 	return usernames, nil
 }
 
-func (s *adminUserService) FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
+func (s *AdminUserService) FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -133,7 +112,7 @@ func (s *adminUserService) FindByID(ctx context.Context, ID uuid.UUID, language 
 	return &response, nil
 }
 
-func (s *adminUserService) FindByUsername(ctx context.Context, username,
+func (s *AdminUserService) FindByUsername(ctx context.Context, username,
 	language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByUsername(ctx, username)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -156,7 +135,7 @@ func (s *adminUserService) FindByUsername(ctx context.Context, username,
 	return &response, nil
 }
 
-func (s *adminUserService) FindByEmail(ctx context.Context, email,
+func (s *AdminUserService) FindByEmail(ctx context.Context, email,
 	language string) (*models.AdminUserResponse, error) {
 	user, err := s.Repo.GetUserByEmail(ctx, email)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -179,7 +158,7 @@ func (s *adminUserService) FindByEmail(ctx context.Context, email,
 	return &response, nil
 }
 
-func (s *adminUserService) Create(
+func (s *AdminUserService) Create(
 	ctx context.Context,
 	input models.AdminUserCreateInput,
 	adminName, language string) (*models.AdminUserResponse, error) {
@@ -280,7 +259,7 @@ func (s *adminUserService) Create(
 	return &response, nil
 }
 
-func (s *adminUserService) Update(
+func (s *AdminUserService) Update(
 	ctx context.Context, ID uuid.UUID,
 	input models.AdminUserUpdateInput,
 	language string) (*models.AdminUserResponse, error) {
@@ -401,7 +380,7 @@ func (s *adminUserService) Update(
 	return &response, nil
 }
 
-func (s *adminUserService) ActivateUser(ctx context.Context, ID uuid.UUID,
+func (s *AdminUserService) ActivateUser(ctx context.Context, ID uuid.UUID,
 	adminName string) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
@@ -483,7 +462,7 @@ func (s *adminUserService) ActivateUser(ctx context.Context, ID uuid.UUID,
 	return nil
 }
 
-func (s *adminUserService) DeactivateUser(ctx context.Context,
+func (s *AdminUserService) DeactivateUser(ctx context.Context,
 	ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
@@ -524,7 +503,7 @@ func (s *adminUserService) DeactivateUser(ctx context.Context,
 	return nil
 }
 
-func (s *adminUserService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *AdminUserService) Delete(ctx context.Context, ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",

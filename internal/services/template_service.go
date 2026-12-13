@@ -167,26 +167,31 @@ func parseTableDate(raw string) (models.Date, bool) {
 // 9999-12-31 in the Excel 1900 date system
 const maxExcelDateSerial = 2958465
 
-type TemplateService interface {
-	BuildColumns(ctx context.Context, language string) ([]utils.Column,
-		map[string]struct{}, error)
-	CreateTemplateTable(ctx context.Context, language string) (
-		*excelize.File, error)
-	ValidateTemplateTable(ctx context.Context, language string,
-		file *excelize.File) ([]models.SampleCreateInput, error)
+type TemplateCountryService interface {
+	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
 }
 
-type templateService struct {
-	CountryService       CountryService
-	CityService          CityService
-	SelectOptionsService SelectOptionsService
+type TemplateCityService interface {
+	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+}
+
+type TemplateSelectOptionsService interface {
+	FindAllFormSelects(ctx context.Context, language string) (
+		*models.FormSelectsResponse, error)
+}
+
+type TemplateService struct {
+	CountryService       TemplateCountryService
+	CityService          TemplateCityService
+	SelectOptionsService TemplateSelectOptionsService
 	Logger               *zap.Logger
 }
 
-func NewTemplateService(countryService CountryService, cityService CityService,
-	selectOptionsService SelectOptionsService,
-	logger *zap.Logger) TemplateService {
-	return &templateService{
+func NewTemplateService(countryService TemplateCountryService,
+	cityService TemplateCityService,
+	selectOptionsService TemplateSelectOptionsService,
+	logger *zap.Logger) *TemplateService {
+	return &TemplateService{
 		CountryService:       countryService,
 		CityService:          cityService,
 		SelectOptionsService: selectOptionsService,
@@ -194,7 +199,7 @@ func NewTemplateService(countryService CountryService, cityService CityService,
 	}
 }
 
-func (s *templateService) BuildColumns(ctx context.Context,
+func (s *TemplateService) BuildColumns(ctx context.Context,
 	language string) ([]utils.Column, map[string]struct{}, error) {
 	cities, err := s.CityService.FindAll(ctx, language)
 	if err != nil {
@@ -278,7 +283,7 @@ func (s *templateService) BuildColumns(ctx context.Context,
 	return columns, columnHeaders, nil
 }
 
-func (s *templateService) CreateTemplateTable(ctx context.Context,
+func (s *TemplateService) CreateTemplateTable(ctx context.Context,
 	language string) (*excelize.File, error) {
 	columns, _, err := s.BuildColumns(ctx, language)
 	if err != nil {
@@ -298,7 +303,7 @@ func (s *templateService) CreateTemplateTable(ctx context.Context,
 	return f, nil
 }
 
-func (s *templateService) ValidateTemplateTable(ctx context.Context,
+func (s *TemplateService) ValidateTemplateTable(ctx context.Context,
 	language string, file *excelize.File) ([]models.SampleCreateInput, error) {
 	columns, columnHeaders, err := s.BuildColumns(ctx, language)
 	if err != nil {
@@ -518,7 +523,7 @@ func (s *templateService) ValidateTemplateTable(ctx context.Context,
 	return inputs, nil
 }
 
-func (s *templateService) logValidationError(ctx context.Context,
+func (s *TemplateService) logValidationError(ctx context.Context,
 	err error) ([]models.SampleCreateInput, error) {
 	s.Logger.Error(
 		"Service Error", logging.ServiceLogging(ctx,

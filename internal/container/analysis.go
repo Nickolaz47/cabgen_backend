@@ -11,7 +11,7 @@ import (
 
 func BuildAnalysisService(db db.Database,
 	taskQueue services.TaskQueue, logger *zap.Logger,
-	rootDir string) services.AnalysisService {
+	rootDir string) *services.AnalysisService {
 	analysisRepo := repositories.NewAnalysisRepository(db)
 	sampleRepo := repositories.NewSampleRepo(db)
 	userRepo := repositories.NewUserRepo(db)
@@ -23,12 +23,12 @@ func BuildAnalysisService(db db.Database,
 	return analysisService
 }
 
-func BuildAnalysisHandler(svc services.AnalysisService,
+func BuildAnalysisHandler(svc *services.AnalysisService,
 ) *analysis.AnalysisHandler {
 	return analysis.NewAnalysisHandler(svc)
 }
 
-func BuildAdminAnalysisHandler(svc services.AnalysisService,
+func BuildAdminAnalysisHandler(svc *services.AnalysisService,
 ) *adminHandler.AdminAnalysisHandler {
 	return adminHandler.NewAdminAnalysisHandler(svc)
 }

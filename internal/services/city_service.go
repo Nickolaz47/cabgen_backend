@@ -18,18 +18,13 @@ var (
 	once         sync.Once
 )
 
-type CityService interface {
-	FindAll(ctx context.Context, language string) (
-		[]models.SelectOption, error)
+type CityService struct{}
+
+func NewCityService() *CityService {
+	return &CityService{}
 }
 
-type cityService struct{}
-
-func NewCityService() CityService {
-	return &cityService{}
-}
-
-func (s *cityService) FindAll(ctx context.Context, language string) (
+func (s *CityService) FindAll(ctx context.Context, language string) (
 	[]models.SelectOption, error) {
 	var err error
 

@@ -9,7 +9,7 @@ import (
 )
 
 func BuildAdminEmailService(db db.Database, taskQueue services.TaskQueue,
-	logger *zap.Logger) services.AdminEmailService {
+	logger *zap.Logger) *services.AdminEmailService {
 	userRepo := repositories.NewUserRepo(db)
 	adminEmailSvc := services.NewAdminEmailService(userRepo, taskQueue,
 		logger)
@@ -17,6 +17,6 @@ func BuildAdminEmailService(db db.Database, taskQueue services.TaskQueue,
 	return adminEmailSvc
 }
 
-func BuildAdminEmailHandler(svc services.AdminEmailService) *adminEmail.AdminEmailHandler {
+func BuildAdminEmailHandler(svc *services.AdminEmailService) *adminEmail.AdminEmailHandler {
 	return adminEmail.NewAdminEmailHandler(svc)
 }

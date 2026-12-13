@@ -26,22 +26,7 @@ type MicroorganismRepository interface {
 	DeleteMicroorganism(ctx context.Context, micro *models.Microorganism) error
 }
 
-type MicroorganismService interface {
-	FindAll(ctx context.Context, language string) (
-		[]models.MicroorganismAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.MicroorganismAdminDetailResponse, error)
-	FindBySpecies(ctx context.Context, species, language string) (
-		[]models.MicroorganismAdminTableResponse, error)
-	Create(ctx context.Context, input models.MicroorganismCreateInput) (
-		*models.MicroorganismAdminDetailResponse, error)
-	Update(ctx context.Context, ID uuid.UUID,
-		input models.MicroorganismUpdateInput) (
-		*models.MicroorganismAdminDetailResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type microorganismService struct {
+type MicroorganismService struct {
 	Repo   MicroorganismRepository
 	Logger *zap.Logger
 }
@@ -49,14 +34,14 @@ type microorganismService struct {
 func NewMicroorganismService(
 	repo MicroorganismRepository,
 	logger *zap.Logger,
-) MicroorganismService {
-	return &microorganismService{
+) *MicroorganismService {
+	return &MicroorganismService{
 		Repo:   repo,
 		Logger: logger,
 	}
 }
 
-func (s *microorganismService) FindAll(
+func (s *MicroorganismService) FindAll(
 	ctx context.Context, language string) (
 	[]models.MicroorganismAdminTableResponse, error) {
 	micros, err := s.Repo.GetMicroorganisms(ctx)
@@ -77,7 +62,7 @@ func (s *microorganismService) FindAll(
 	return microResponses, nil
 }
 
-func (s *microorganismService) FindByID(
+func (s *MicroorganismService) FindByID(
 	ctx context.Context, ID uuid.UUID) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
@@ -101,7 +86,7 @@ func (s *microorganismService) FindByID(
 	return &detailResponse, nil
 }
 
-func (s *microorganismService) FindBySpecies(
+func (s *MicroorganismService) FindBySpecies(
 	ctx context.Context, species, language string) (
 	[]models.MicroorganismAdminTableResponse, error) {
 	micros, err := s.Repo.GetMicroorganismsBySpecies(ctx, species, language)
@@ -122,7 +107,7 @@ func (s *microorganismService) FindBySpecies(
 	return microResponses, nil
 }
 
-func (s *microorganismService) Create(
+func (s *MicroorganismService) Create(
 	ctx context.Context, input models.MicroorganismCreateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	micro := models.Microorganism{
@@ -162,7 +147,7 @@ func (s *microorganismService) Create(
 	return &detailedResponse, nil
 }
 
-func (s *microorganismService) Update(
+func (s *MicroorganismService) Update(
 	ctx context.Context, ID uuid.UUID, input models.MicroorganismUpdateInput) (
 	*models.MicroorganismAdminDetailResponse, error) {
 	existingMicro, err := s.Repo.GetMicroorganismByID(ctx, ID)
@@ -216,7 +201,7 @@ func (s *microorganismService) Update(
 	return &detailResponse, nil
 }
 
-func (s *microorganismService) Delete(ctx context.Context,
+func (s *MicroorganismService) Delete(ctx context.Context,
 	ID uuid.UUID) error {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {

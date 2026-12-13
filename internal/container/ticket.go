@@ -10,7 +10,7 @@ import (
 )
 
 func BuildTicketService(db db.Database, taskQueue services.TaskQueue,
-	logger *zap.Logger) services.TicketService {
+	logger *zap.Logger) *services.TicketService {
 	ticketRepo := repositories.NewTicketRepo(db)
 	ticketService := services.NewTicketService(
 		ticketRepo, taskQueue, logger,
@@ -19,12 +19,12 @@ func BuildTicketService(db db.Database, taskQueue services.TaskQueue,
 	return ticketService
 }
 
-func BuildTicketHandler(svc services.TicketService,
+func BuildTicketHandler(svc *services.TicketService,
 ) *contact.TicketHandler {
 	return contact.NewTicketHandler(svc)
 }
 
-func BuildAdminTicketHandler(svc services.TicketService,
+func BuildAdminTicketHandler(svc *services.TicketService,
 ) *adminHandler.AdminTicketHandler {
 	return adminHandler.NewAdminTicketHandler(svc)
 }

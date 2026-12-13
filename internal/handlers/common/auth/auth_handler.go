@@ -5,17 +5,18 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
 
+type AuthService interface{}
+
 type AuthHandler struct {
-	Service services.AuthService
+	Service AuthService
 }
 
-func NewAuthHandler(svc services.AuthService) *AuthHandler {
+func NewAuthHandler(svc AuthService) *AuthHandler {
 	return &AuthHandler{Service: svc}
 }
 

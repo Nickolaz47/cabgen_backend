@@ -2,6 +2,7 @@ package sample
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"errors"
 	"hash"
@@ -16,7 +17,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -24,6 +24,32 @@ import (
 	"github.com/google/uuid"
 	"github.com/xuri/excelize/v2"
 )
+
+type SampleService interface {
+	PrepareSampleFolder(ctx context.Context, userID,
+		sampleID uuid.UUID) (string, error)
+	GetSampleForUpload(ctx context.Context,
+		sampleID uuid.UUID) (*models.Sample, error)
+	FindAll(ctx context.Context, input string, userID uuid.UUID,
+		offset int, language string) ([]models.SampleResponse, int, error)
+	FindByID(ctx context.Context, sampleID, userID uuid.UUID,
+		language string) (*models.SampleResponse, error)
+	Create(ctx context.Context, input models.SampleCreateDTO,
+		language string) (*models.SampleResponse, error)
+	CreateMany(ctx context.Context, inputs []models.SampleCreateDTO) (int, error)
+	AttachFiles(ctx context.Context, sampleID, userID uuid.UUID,
+		input models.SampleAttachmentInput) error
+	Update(ctx context.Context, sampleID, userID uuid.UUID,
+		input models.SampleUpdateDTO, language string) (*models.SampleResponse, error)
+	Delete(ctx context.Context, sampleID, userID uuid.UUID) error
+}
+
+type TemplateService interface {
+	CreateTemplateTable(ctx context.Context,
+		language string) (*excelize.File, error)
+	ValidateTemplateTable(ctx context.Context, language string,
+		file *excelize.File) ([]models.SampleCreateInput, error)
+}
 
 type Scope int
 
@@ -46,14 +72,14 @@ type Config struct {
 }
 
 type SampleHandler struct {
-	Service         services.SampleService
-	TemplateService services.TemplateService
+	Service         SampleService
+	TemplateService TemplateService
 	Scope           Scope
 	Config          Config
 }
 
-func NewSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService, cfg Config) *SampleHandler {
+func NewSampleHandler(svc SampleService,
+	templateSvc TemplateService, cfg Config) *SampleHandler {
 	if cfg.MaxUploadSize <= 0 {
 		cfg.MaxUploadSize = defaultMaxUploadSize
 	}
@@ -65,8 +91,8 @@ func NewSampleHandler(svc services.SampleService,
 	}
 }
 
-func NewAdminSampleHandler(svc services.SampleService,
-	templateSvc services.TemplateService, cfg Config) *SampleHandler {
+func NewAdminSampleHandler(svc SampleService,
+	templateSvc TemplateService, cfg Config) *SampleHandler {
 	if cfg.MaxUploadSize <= 0 {
 		cfg.MaxUploadSize = defaultMaxUploadSize
 	}
@@ -156,7 +182,7 @@ func (h *SampleHandler) GetSamples(c *gin.Context) {
 		return
 	}
 
-	offset := (page - 1) * services.ListPageLimit
+	offset := (page - 1) * validations.ListPageLimit
 
 	samples, pages, err := h.Service.FindAll(c.Request.Context(), input,
 		h.getUserID(userToken), offset, language)

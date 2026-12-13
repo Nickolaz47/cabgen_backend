@@ -1,20 +1,28 @@
 package selectoptions
 
 import (
+	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
+type SelectOptionsService interface {
+	FindAllEnumSelects(ctx context.Context, language string) (
+		*models.EnumSelectsResponse, error)
+	FindAllFormSelects(ctx context.Context, language string) (
+		*models.FormSelectsResponse, error)
+}
+
 type SelectOptionsHandler struct {
-	Service services.SelectOptionsService
+	Service SelectOptionsService
 }
 
 func NewSelectOptionsHandler(
-	svc services.SelectOptionsService) *SelectOptionsHandler {
+	svc SelectOptionsService) *SelectOptionsHandler {
 	return &SelectOptionsHandler{Service: svc}
 }
 

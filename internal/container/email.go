@@ -10,7 +10,7 @@ import (
 
 func BuildEmailService(db db.Database, smtpCfg email.SMTPConfig,
 	emailCfg services.EmailServiceConfig,
-	logger *zap.Logger) services.EmailService {
+	logger *zap.Logger) *services.EmailService {
 	userRepo := repositories.NewUserRepo(db)
 	analysisRepo := repositories.NewAnalysisRepository(db)
 	ticketRepo := repositories.NewTicketRepo(db)

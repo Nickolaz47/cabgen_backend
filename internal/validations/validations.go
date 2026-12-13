@@ -301,6 +301,8 @@ func sanitizeMapValues(m map[string]string) {
 	}
 }
 
+const ListPageLimit = 100
+
 func GetPage(c *gin.Context) (int, bool) {
 	raw := c.Query("page")
 	if raw == "" {

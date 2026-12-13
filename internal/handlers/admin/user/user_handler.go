@@ -1,23 +1,38 @@
 package user
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
 
-type AdminUserHandler struct {
-	Service services.AdminUserService
+type AdminUserService interface {
+	Find(ctx context.Context, filter models.AdminUserFilter, offset int,
+		language string) ([]models.AdminUserResponse, int, error)
+	FindAllUsernames(ctx context.Context) ([]string, error)
+	FindByID(ctx context.Context, ID uuid.UUID,
+		language string) (*models.AdminUserResponse, error)
+	Create(ctx context.Context, input models.AdminUserCreateInput,
+		adminName, language string) (*models.AdminUserResponse, error)
+	Update(ctx context.Context, ID uuid.UUID, input models.AdminUserUpdateInput,
+		language string) (*models.AdminUserResponse, error)
+	ActivateUser(ctx context.Context, ID uuid.UUID, adminName string) error
+	DeactivateUser(ctx context.Context, ID uuid.UUID) error
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminUserHandler(svc services.AdminUserService) *AdminUserHandler {
+type AdminUserHandler struct {
+	Service AdminUserService
+}
+
+func NewAdminUserHandler(svc AdminUserService) *AdminUserHandler {
 	return &AdminUserHandler{Service: svc}
 }
 
@@ -46,7 +61,7 @@ func (h *AdminUserHandler) GetUsers(c *gin.Context) {
 		return
 	}
 
-	offset := (page - 1) * services.ListPageLimit
+	offset := (page - 1) * validations.ListPageLimit
 
 	users, pages, err := h.Service.Find(c.Request.Context(), filter, offset,
 		language)

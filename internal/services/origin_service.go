@@ -25,26 +25,17 @@ type OriginRepository interface {
 	DeleteOrigin(ctx context.Context, origin *models.Origin) error
 }
 
-type OriginService interface {
-	FindAll(ctx context.Context, language string) ([]models.OriginAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error)
-	FindByName(ctx context.Context, name, language string) ([]models.OriginAdminTableResponse, error)
-	Create(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type originService struct {
+type OriginService struct {
 	Repo   OriginRepository
 	Logger *zap.Logger
 }
 
 func NewOriginService(repo OriginRepository,
-	logger *zap.Logger) OriginService {
-	return &originService{Repo: repo, Logger: logger}
+	logger *zap.Logger) *OriginService {
+	return &OriginService{Repo: repo, Logger: logger}
 }
 
-func (s *originService) FindAll(ctx context.Context, language string) ([]models.OriginAdminTableResponse, error) {
+func (s *OriginService) FindAll(ctx context.Context, language string) ([]models.OriginAdminTableResponse, error) {
 	origins, err := s.Repo.GetOrigins(ctx)
 
 	if err != nil {
@@ -63,7 +54,7 @@ func (s *originService) FindAll(ctx context.Context, language string) ([]models.
 	return tableResponses, nil
 }
 
-func (s *originService) FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
+func (s *OriginService) FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -85,7 +76,7 @@ func (s *originService) FindByID(ctx context.Context, ID uuid.UUID) (*models.Ori
 	return &detailResponse, nil
 }
 
-func (s *originService) FindByName(ctx context.Context, name, language string) ([]models.OriginAdminTableResponse, error) {
+func (s *OriginService) FindByName(ctx context.Context, name, language string) ([]models.OriginAdminTableResponse, error) {
 	origins, err := s.Repo.GetOriginsByName(ctx, name, language)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -103,7 +94,7 @@ func (s *originService) FindByName(ctx context.Context, name, language string) (
 	return tableResponses, nil
 }
 
-func (s *originService) Create(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+func (s *OriginService) Create(ctx context.Context, input models.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
 	origin := models.Origin{
 		Names:    input.Names,
 		IsActive: input.IsActive,
@@ -138,7 +129,7 @@ func (s *originService) Create(ctx context.Context, input models.OriginCreateInp
 	return &detailResponse, nil
 }
 
-func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+func (s *OriginService) Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
 	existingOrigin, err := s.Repo.GetOriginByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -189,7 +180,7 @@ func (s *originService) Update(ctx context.Context, ID uuid.UUID, input models.O
 	return &detailResponse, nil
 }
 
-func (s *originService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *OriginService) Delete(ctx context.Context, ID uuid.UUID) error {
 	origin, err := s.Repo.GetOriginByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

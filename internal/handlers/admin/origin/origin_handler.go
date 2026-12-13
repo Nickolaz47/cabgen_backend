@@ -1,12 +1,12 @@
 package origin
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,11 +14,25 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminOriginHandler struct {
-	Service services.OriginService
+type OriginService interface {
+	FindAll(ctx context.Context, language string) (
+		[]models.OriginAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.OriginAdminDetailResponse, error)
+	FindByName(ctx context.Context, name, language string) (
+		[]models.OriginAdminTableResponse, error)
+	Create(ctx context.Context, input models.OriginCreateInput) (
+		*models.OriginAdminDetailResponse, error)
+	Update(ctx context.Context, ID uuid.UUID, input models.OriginUpdateInput) (
+		*models.OriginAdminDetailResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminOriginHandler(svc services.OriginService) *AdminOriginHandler {
+type AdminOriginHandler struct {
+	Service OriginService
+}
+
+func NewAdminOriginHandler(svc OriginService) *AdminOriginHandler {
 	return &AdminOriginHandler{Service: svc}
 }
 

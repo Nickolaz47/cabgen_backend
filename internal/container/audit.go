@@ -8,7 +8,7 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildAuditService(db db.Database, logger *zap.Logger) services.AuditService {
+func BuildAuditService(db db.Database, logger *zap.Logger) *services.AuditService {
 	auditRepo := repositories.NewAuditRepository(db)
 	userRepo := repositories.NewUserRepo(db)
 	auditService := services.NewAuditService(auditRepo, userRepo, logger)
@@ -16,7 +16,7 @@ func BuildAuditService(db db.Database, logger *zap.Logger) services.AuditService
 	return auditService
 }
 
-func BuildAdminAuditHandler(svc services.AuditService,
+func BuildAdminAuditHandler(svc *services.AuditService,
 ) *adminHandler.AdminAuditHandler {
 	return adminHandler.NewAdminAuditHandler(svc)
 }

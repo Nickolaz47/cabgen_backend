@@ -1,12 +1,12 @@
 package samplesource
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,11 +14,26 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminSampleSourceHandler struct {
-	Service services.SampleSourceService
+type SampleSourceService interface {
+	FindAll(ctx context.Context, language string) (
+		[]models.SampleSourceAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.SampleSourceAdminDetailResponse, error)
+	FindByNameOrGroup(ctx context.Context, input, language string) (
+		[]models.SampleSourceAdminTableResponse, error)
+	Create(ctx context.Context, input models.SampleSourceCreateInput) (
+		*models.SampleSourceAdminDetailResponse, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input models.SampleSourceUpdateInput) (
+		*models.SampleSourceAdminDetailResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminSampleSourceHandler(svc services.SampleSourceService) *AdminSampleSourceHandler {
+type AdminSampleSourceHandler struct {
+	Service SampleSourceService
+}
+
+func NewAdminSampleSourceHandler(svc SampleSourceService) *AdminSampleSourceHandler {
 	return &AdminSampleSourceHandler{Service: svc}
 }
 

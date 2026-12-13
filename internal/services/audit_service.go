@@ -15,15 +15,7 @@ type AuditRepository interface {
 	CreateAudit(ctx context.Context, audit *models.Audit) error
 }
 
-type AuditService interface {
-	FindAll(ctx context.Context, auditFilter models.AuditFilter) (
-		[]models.AuditResponse, error)
-	FindAuditSelectOptions(ctx context.Context) (
-		*models.AuditSelectOptionsResponse, error)
-	Create(ctx context.Context, input *models.AuditInput) error
-}
-
-type auditService struct {
+type AuditService struct {
 	AuditRepo AuditRepository
 	UserRepo  UserRepository
 	Logger    *zap.Logger
@@ -33,15 +25,15 @@ func NewAuditService(
 	auditRepo AuditRepository,
 	userRepo UserRepository,
 	logger *zap.Logger,
-) AuditService {
-	return &auditService{
+) *AuditService {
+	return &AuditService{
 		AuditRepo: auditRepo,
 		UserRepo:  userRepo,
 		Logger:    logger,
 	}
 }
 
-func (s *auditService) FindAll(ctx context.Context,
+func (s *AuditService) FindAll(ctx context.Context,
 	auditFilter models.AuditFilter) ([]models.AuditResponse, error) {
 	auditLogs, err := s.AuditRepo.GetAuditLogs(ctx, auditFilter)
 	if err != nil {
@@ -58,7 +50,7 @@ func (s *auditService) FindAll(ctx context.Context,
 	return responses, nil
 }
 
-func (s *auditService) FindAuditSelectOptions(ctx context.Context) (
+func (s *AuditService) FindAuditSelectOptions(ctx context.Context) (
 	*models.AuditSelectOptionsResponse, error) {
 	users, _, err := s.UserRepo.GetUsers(ctx, models.AdminUserFilter{}, 0, 0)
 	if err != nil {
@@ -82,7 +74,7 @@ func (s *auditService) FindAuditSelectOptions(ctx context.Context) (
 	}, nil
 }
 
-func (s *auditService) Create(ctx context.Context,
+func (s *AuditService) Create(ctx context.Context,
 	input *models.AuditInput) error {
 	audit := models.Audit{
 		Event:    input.Event,

@@ -1,23 +1,31 @@
 package email
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
 
-type AdminEmailHandler struct {
-	Service services.AdminEmailService
+type AdminEmailService interface {
+	SendToUser(ctx context.Context, userID uuid.UUID,
+		input models.AdminSendEmailInput) error
+	SendToAllUsers(ctx context.Context, input models.AdminSendEmailInput) error
+	SendDirect(ctx context.Context, input models.AdminDirectEmailInput,
+		language string) error
 }
 
-func NewAdminEmailHandler(svc services.AdminEmailService) *AdminEmailHandler {
+type AdminEmailHandler struct {
+	Service AdminEmailService
+}
+
+func NewAdminEmailHandler(svc AdminEmailService) *AdminEmailHandler {
 	return &AdminEmailHandler{Service: svc}
 }
 

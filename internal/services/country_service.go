@@ -22,26 +22,17 @@ type CountryRepository interface {
 	DeleteCountry(ctx context.Context, country *models.Country) error
 }
 
-type CountryService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
-	FindByCode(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error)
-	FindByName(ctx context.Context, name, language string) ([]models.SelectOption, error)
-	Create(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error)
-	Update(ctx context.Context, code string, input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error)
-	Delete(ctx context.Context, code string) error
-}
-
-type countryService struct {
+type CountryService struct {
 	Repo   CountryRepository
 	Logger *zap.Logger
 }
 
 func NewCountryService(repo CountryRepository,
-	logger *zap.Logger) CountryService {
-	return &countryService{Repo: repo, Logger: logger}
+	logger *zap.Logger) *CountryService {
+	return &CountryService{Repo: repo, Logger: logger}
 }
 
-func (s *countryService) FindAll(ctx context.Context, language string) (
+func (s *CountryService) FindAll(ctx context.Context, language string) (
 	[]models.SelectOption, error) {
 	countries, err := s.Repo.GetCountries(ctx)
 	if err != nil {
@@ -58,7 +49,7 @@ func (s *countryService) FindAll(ctx context.Context, language string) (
 	return responses, nil
 }
 
-func (s *countryService) FindByCode(ctx context.Context, code string) (
+func (s *CountryService) FindByCode(ctx context.Context, code string) (
 	*models.CountryAdminDetailResponse, error) {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -79,7 +70,7 @@ func (s *countryService) FindByCode(ctx context.Context, code string) (
 	return &detailResponse, nil
 }
 
-func (s *countryService) FindByName(ctx context.Context, name,
+func (s *CountryService) FindByName(ctx context.Context, name,
 	language string) ([]models.SelectOption, error) {
 	countries, err := s.Repo.GetCountriesByName(ctx, name, language)
 	if err != nil {
@@ -96,7 +87,7 @@ func (s *countryService) FindByName(ctx context.Context, name,
 	return responses, nil
 }
 
-func (s *countryService) Create(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+func (s *CountryService) Create(ctx context.Context, input models.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
 	country := models.Country{
 		Code:  input.Code,
 		Names: input.Names,
@@ -128,7 +119,7 @@ func (s *countryService) Create(ctx context.Context, input models.CountryCreateI
 	return &response, nil
 }
 
-func (s *countryService) Update(ctx context.Context, code string,
+func (s *CountryService) Update(ctx context.Context, code string,
 	input models.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
 	existingCountry, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -192,7 +183,7 @@ func (s *countryService) Update(ctx context.Context, code string,
 	return &response, nil
 }
 
-func (s *countryService) Delete(ctx context.Context, code string) error {
+func (s *CountryService) Delete(ctx context.Context, code string) error {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,

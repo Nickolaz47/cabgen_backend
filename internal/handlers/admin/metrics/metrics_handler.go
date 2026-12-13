@@ -1,21 +1,25 @@
 package metrics
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
 
-type AdminMetricsHandler struct {
-	Service services.MetricsService
+type MetricsService interface {
+	GetMetrics(ctx context.Context) (*models.AdminMetricsResponse, error)
 }
 
-func NewAdminMetricsHandler(svc services.MetricsService) *AdminMetricsHandler {
+type AdminMetricsHandler struct {
+	Service MetricsService
+}
+
+func NewAdminMetricsHandler(svc MetricsService) *AdminMetricsHandler {
 	return &AdminMetricsHandler{
 		Service: svc,
 	}

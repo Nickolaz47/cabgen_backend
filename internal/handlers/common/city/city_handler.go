@@ -1,19 +1,24 @@
 package city
 
 import (
+	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
-type CityHandler struct {
-	Service services.CityService
+type CityService interface {
+	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
 }
 
-func NewCityHandler(svc services.CityService) *CityHandler {
+type CityHandler struct {
+	Service CityService
+}
+
+func NewCityHandler(svc CityService) *CityHandler {
 	return &CityHandler{Service: svc}
 }
 

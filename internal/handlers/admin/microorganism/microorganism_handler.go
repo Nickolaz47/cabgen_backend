@@ -1,12 +1,12 @@
 package microorganism
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,11 +14,26 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminMicroorganismHandler struct {
-	Service services.MicroorganismService
+type MicroorganismService interface {
+	FindAll(ctx context.Context, language string) (
+		[]models.MicroorganismAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.MicroorganismAdminDetailResponse, error)
+	FindBySpecies(ctx context.Context, species, language string) (
+		[]models.MicroorganismAdminTableResponse, error)
+	Create(ctx context.Context, input models.MicroorganismCreateInput) (
+		*models.MicroorganismAdminDetailResponse, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input models.MicroorganismUpdateInput) (
+		*models.MicroorganismAdminDetailResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminMicroorganismHandler(svc services.MicroorganismService) *AdminMicroorganismHandler {
+type AdminMicroorganismHandler struct {
+	Service MicroorganismService
+}
+
+func NewAdminMicroorganismHandler(svc MicroorganismService) *AdminMicroorganismHandler {
 	return &AdminMicroorganismHandler{
 		Service: svc,
 	}

@@ -9,7 +9,7 @@ import (
 )
 
 func BuildHealthServiceService(
-	db db.Database, logger *zap.Logger) services.HealthServiceService {
+	db db.Database, logger *zap.Logger) *services.HealthServiceService {
 	healthServiceRepo := repositories.NewHealthServiceRepo(db)
 	countryRepo := repositories.NewCountryRepo(db)
 	healthServiceService := services.NewHealthServiceService(
@@ -19,6 +19,6 @@ func BuildHealthServiceService(
 }
 
 func BuildAdminHealthServiceHandler(
-	svc services.HealthServiceService) *adminHealthService.AdminHealthServiceHandler {
+	svc *services.HealthServiceService) *adminHealthService.AdminHealthServiceHandler {
 	return adminHealthService.NewAdminHealthServiceHandler(svc)
 }

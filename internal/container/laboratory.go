@@ -9,13 +9,13 @@ import (
 )
 
 func BuildLaboratoryService(db db.Database,
-	logger *zap.Logger) services.LaboratoryService {
+	logger *zap.Logger) *services.LaboratoryService {
 	labRepo := repositories.NewLaboratoryRepo(db)
 	labService := services.NewLaboratoryService(labRepo, logger)
 
 	return labService
 }
 
-func BuildAdminLaboratoryHandler(svc services.LaboratoryService) *adminLaboratory.AdminLaboratoryHandler {
+func BuildAdminLaboratoryHandler(svc *services.LaboratoryService) *adminLaboratory.AdminLaboratoryHandler {
 	return adminLaboratory.NewAdminLaboratoryHandler(svc)
 }

@@ -7,17 +7,34 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
+	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 )
 
+type EmailService interface {
+	SendAdminAlertEmail(ctx context.Context, newUserID uuid.UUID) error
+	SendWelcomeEmail(ctx context.Context, userID uuid.UUID) error
+	SendAnalysisDoneEmail(ctx context.Context, analysisID uuid.UUID) error
+	SendAdminTicketEmail(ctx context.Context, ticketID uuid.UUID) error
+	SendFinishedTicketEmail(ctx context.Context, ticketID uuid.UUID) error
+	SendPasswordResetEmail(ctx context.Context, userEmail, userName,
+		token string) error
+	SendUserDeletedEmail(ctx context.Context, userEmail, userName string) error
+	SendEmailUpdateConfirmation(ctx context.Context, userEmail, userName,
+		oldEmail, newEmail, token string) error
+	SendCustomEmail(ctx context.Context, userID uuid.UUID,
+		subject, body string) error
+	SendDirectEmail(ctx context.Context, recipientEmail, language,
+		subject, body string) error
+}
+
 type EmailTaskHandler struct {
-	EmailService services.EmailService
+	EmailService EmailService
 	Logger       *zap.Logger
 }
 
-func NewEmailTaskHandler(emailService services.EmailService,
+func NewEmailTaskHandler(emailService EmailService,
 	logger *zap.Logger) *EmailTaskHandler {
 	return &EmailTaskHandler{
 		EmailService: emailService,

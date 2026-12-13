@@ -37,16 +37,12 @@ type AnalysisRunnerFolders struct {
 	AMRDir      string
 }
 
-type AnalysisRunnerService interface {
-	Run(ctx context.Context, analysisID uuid.UUID) error
-}
-
 type AnalysisRunnerConfig struct {
 	RootDir             string
 	AnalysisConcurrency int
 }
 
-type analysisRunnerService struct {
+type AnalysisRunnerService struct {
 	Repo        AnalysisRepository
 	Pipeline    pipeline.CabgenPipeline
 	Commander   pipeline.Commander
@@ -61,11 +57,11 @@ func NewAnalysisRunnerService(
 	commander pipeline.Commander,
 	asynqClient TaskQueue,
 	logger *zap.Logger,
-	cfg AnalysisRunnerConfig) AnalysisRunnerService {
+	cfg AnalysisRunnerConfig) *AnalysisRunnerService {
 	if cfg.AnalysisConcurrency <= 0 {
 		cfg.AnalysisConcurrency = 1
 	}
-	return &analysisRunnerService{
+	return &AnalysisRunnerService{
 		Repo:        repo,
 		Pipeline:    pipeline,
 		Commander:   commander,
@@ -75,7 +71,7 @@ func NewAnalysisRunnerService(
 	}
 }
 
-func (s *analysisRunnerService) prepareFolders(ctx context.Context,
+func (s *AnalysisRunnerService) prepareFolders(ctx context.Context,
 	userID, sampleID, analysisID string) (*AnalysisRunnerFolders, error) {
 	rootDir := filepath.Join(s.Config.RootDir, "uploads", "users", userID,
 		"samples", sampleID, "analyses", analysisID)
@@ -99,14 +95,14 @@ func (s *analysisRunnerService) prepareFolders(ctx context.Context,
 	}, nil
 }
 
-func (s *analysisRunnerService) getVersions(ctx context.Context,
+func (s *AnalysisRunnerService) getVersions(ctx context.Context,
 ) {
 	versionsOnce.Do(func() {
 		versions = pipeline.GetBioinfoProgramVersions(ctx, s.Commander)
 	})
 }
 
-func (s *analysisRunnerService) runFastQC(ctx context.Context,
+func (s *AnalysisRunnerService) runFastQC(ctx context.Context,
 	analysis *models.Analysis, outputDir string) error {
 	s.updateStep(ctx, analysis, models.StepFastQC)
 	s.Logger.Info("Started FastQC step",
@@ -181,7 +177,7 @@ func (s *analysisRunnerService) runFastQC(ctx context.Context,
 	return nil
 }
 
-func (s *analysisRunnerService) runGenome(ctx context.Context,
+func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 	analysis *models.Analysis, results *models.AnalysisResults,
 	folders *AnalysisRunnerFolders) error {
 	s.Logger.Info("Started Genome step",
@@ -525,7 +521,7 @@ func (s *analysisRunnerService) runGenome(ctx context.Context,
 	return nil
 }
 
-func (s *analysisRunnerService) runComplete(ctx context.Context,
+func (s *AnalysisRunnerService) runComplete(ctx context.Context,
 	analysis *models.Analysis, results *models.AnalysisResults,
 	folders *AnalysisRunnerFolders) error {
 
@@ -540,7 +536,7 @@ func (s *analysisRunnerService) runComplete(ctx context.Context,
 	return nil
 }
 
-func (s *analysisRunnerService) updateStep(ctx context.Context,
+func (s *AnalysisRunnerService) updateStep(ctx context.Context,
 	analysis *models.Analysis, step models.AnalysisStep) {
 	analysis.Step = step
 	if err := s.Repo.UpdateAnalysis(ctx, analysis); err != nil {
@@ -551,7 +547,7 @@ func (s *analysisRunnerService) updateStep(ctx context.Context,
 	}
 }
 
-func (s *analysisRunnerService) finalizeAnalysis(ctx context.Context,
+func (s *AnalysisRunnerService) finalizeAnalysis(ctx context.Context,
 	analysis *models.Analysis, results *models.AnalysisResults, runErr error) {
 	finished := time.Now()
 	analysis.FinishedAt = &finished
@@ -591,7 +587,7 @@ func (s *analysisRunnerService) finalizeAnalysis(ctx context.Context,
 	}
 }
 
-func (s *analysisRunnerService) zipAnalysisResults(ctx context.Context,
+func (s *AnalysisRunnerService) zipAnalysisResults(ctx context.Context,
 	analysis *models.Analysis) {
 	analysisFolder := filepath.Join(s.Config.RootDir, "uploads", "users",
 		analysis.UserID.String(), "samples", analysis.SampleID.String(),
@@ -633,7 +629,7 @@ func (s *analysisRunnerService) zipAnalysisResults(ctx context.Context,
 	}
 }
 
-func (s *analysisRunnerService) persistAssemblyForReuse(ctx context.Context,
+func (s *AnalysisRunnerService) persistAssemblyForReuse(ctx context.Context,
 	analysis *models.Analysis, analysisFolder string) bool {
 	if analysis.Sample.Fasta == nil {
 		return true
@@ -665,7 +661,7 @@ func (s *analysisRunnerService) persistAssemblyForReuse(ctx context.Context,
 	return true
 }
 
-func (s *analysisRunnerService) Run(ctx context.Context,
+func (s *AnalysisRunnerService) Run(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {

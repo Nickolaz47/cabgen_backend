@@ -1,24 +1,39 @@
 package user
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
+type UserService interface {
+	FindByID(ctx context.Context, ID uuid.UUID,
+		language string) (*models.UserResponse, error)
+	Update(ctx context.Context, ID uuid.UUID, input models.UserUpdateInput,
+		language string) (*models.UserResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
+	UpdatePassword(ctx context.Context, ID uuid.UUID,
+		input models.UpdatePasswordInput) error
+	RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
+		input models.RequestEmailUpdateInput) error
+	ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
+		input models.ConfirmEmailUpdateInput) error
+}
+
 type UserHandler struct {
-	Service    services.UserService
+	Service    UserService
 	AuthConfig auth.Config
 }
 
-func NewUserHandler(svc services.UserService,
+func NewUserHandler(svc UserService,
 	authCfg auth.Config) *UserHandler {
 	return &UserHandler{Service: svc, AuthConfig: authCfg}
 }

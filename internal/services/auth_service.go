@@ -27,16 +27,7 @@ type PasswordResetRepository interface {
 	DeleteTokensByEmail(ctx context.Context, email string) error
 }
 
-type AuthService interface {
-	Register(ctx context.Context, input models.UserRegisterInput,
-		language string) (*models.UserResponse, error)
-	Login(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error)
-	Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error)
-	ForgotPassword(ctx context.Context, input models.ForgotPasswordInput) error
-	ResetPassword(ctx context.Context, input models.ResetPasswordInput) error
-}
-
-type authService struct {
+type AuthService struct {
 	UserRepo          UserRepository
 	CountryRepo       CountryRepository
 	PasswordResetRepo PasswordResetRepository
@@ -56,8 +47,8 @@ func NewAuthService(
 	authCfg auth.Config,
 	taskQueue TaskQueue,
 	logger *zap.Logger,
-) AuthService {
-	return &authService{
+) *AuthService {
+	return &AuthService{
 		UserRepo:          userRepo,
 		CountryRepo:       countryRepo,
 		PasswordResetRepo: passwordResetRepo,
@@ -69,7 +60,7 @@ func NewAuthService(
 	}
 }
 
-func (s *authService) Register(
+func (s *AuthService) Register(
 	ctx context.Context,
 	input models.UserRegisterInput,
 	language string,
@@ -207,7 +198,7 @@ func (s *authService) Register(
 	return &response, nil
 }
 
-func (s *authService) Login(
+func (s *AuthService) Login(
 	ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error) {
 	existingUser, err := s.UserRepo.GetUserByUsername(ctx, input.Username)
 	if err != nil {
@@ -294,7 +285,7 @@ func (s *authService) Login(
 	}, existingUser.UserRole, nil
 }
 
-func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
+func (s *AuthService) Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error) {
 	refreshSecret, err := s.AuthConfig.GetSecretKey(auth.Refresh)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -334,7 +325,7 @@ func (s *authService) Refresh(ctx context.Context, tokenStr string) (*http.Cooki
 	), userToken.UserRole, nil
 }
 
-func (s *authService) ForgotPassword(ctx context.Context,
+func (s *AuthService) ForgotPassword(ctx context.Context,
 	input models.ForgotPasswordInput) error {
 	user, err := s.UserRepo.GetUserByEmail(ctx, input.Email)
 	if err != nil {
@@ -414,7 +405,7 @@ func (s *authService) ForgotPassword(ctx context.Context,
 	return nil
 }
 
-func (s *authService) ResetPassword(ctx context.Context,
+func (s *AuthService) ResetPassword(ctx context.Context,
 	input models.ResetPasswordInput) error {
 	reset, err := s.PasswordResetRepo.GetByToken(ctx, input.Token)
 	if err != nil {

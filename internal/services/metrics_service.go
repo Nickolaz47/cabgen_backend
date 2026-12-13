@@ -14,13 +14,7 @@ import (
 	"go.uber.org/zap"
 )
 
-type MetricsService interface {
-	GetMetrics(ctx context.Context) (*models.AdminMetricsResponse, error)
-	GetUserMetrics(ctx context.Context, userID uuid.UUID) (
-		*models.UserMetricsResponse, error)
-}
-
-type metricsService struct {
+type MetricsService struct {
 	SampleRepo   SampleRepository
 	AnalysisRepo AnalysisRepository
 	UserRepo     UserRepository
@@ -32,8 +26,8 @@ func NewMetricsService(
 	analysisRepo AnalysisRepository,
 	userRepo UserRepository,
 	logger *zap.Logger,
-) MetricsService {
-	return &metricsService{
+) *MetricsService {
+	return &MetricsService{
 		SampleRepo:   sampleRepo,
 		AnalysisRepo: analysisRepo,
 		UserRepo:     userRepo,
@@ -41,7 +35,7 @@ func NewMetricsService(
 	}
 }
 
-func (s *metricsService) GetMetrics(ctx context.Context) (
+func (s *MetricsService) GetMetrics(ctx context.Context) (
 	*models.AdminMetricsResponse, error) {
 	samples, _, err := s.SampleRepo.GetSamples(ctx, "", uuid.Nil, 0, 0)
 	if err != nil {
@@ -94,7 +88,7 @@ func (s *metricsService) GetMetrics(ctx context.Context) (
 	return metrics, nil
 }
 
-func (s *metricsService) GetUserMetrics(ctx context.Context,
+func (s *MetricsService) GetUserMetrics(ctx context.Context,
 	userID uuid.UUID) (*models.UserMetricsResponse, error) {
 	analyses, _, err := s.AnalysisRepo.GetAnalyses(ctx, userID,
 		models.AnalysisFilter{}, 0, 0)

@@ -8,13 +8,13 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildOriginService(db db.Database, logger *zap.Logger) services.OriginService {
+func BuildOriginService(db db.Database, logger *zap.Logger) *services.OriginService {
 	originRepo := repositories.NewOriginRepo(db)
 	originService := services.NewOriginService(originRepo, logger)
 
 	return originService
 }
 
-func BuildAdminOriginHandler(svc services.OriginService) *adminOrigin.AdminOriginHandler {
+func BuildAdminOriginHandler(svc *services.OriginService) *adminOrigin.AdminOriginHandler {
 	return adminOrigin.NewAdminOriginHandler(svc)
 }

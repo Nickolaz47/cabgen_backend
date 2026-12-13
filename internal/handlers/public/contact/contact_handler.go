@@ -1,22 +1,27 @@
 package contact
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
 
-type TicketHandler struct {
-	Service services.TicketService
+type TicketService interface {
+	Create(ctx context.Context, input models.CreateTicketInput,
+		language string) (*models.TicketResponse, error)
 }
 
-func NewTicketHandler(svc services.TicketService) *TicketHandler {
+type TicketHandler struct {
+	Service TicketService
+}
+
+func NewTicketHandler(svc TicketService) *TicketHandler {
 	return &TicketHandler{
 		Service: svc,
 	}

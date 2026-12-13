@@ -23,29 +23,12 @@ type EmailUpdateRepository interface {
 	DeleteRequestsByUserID(ctx context.Context, userID uuid.UUID) error
 }
 
-type EmailService interface {
-	SendAdminAlertEmail(ctx context.Context, newUserID uuid.UUID) error
-	SendWelcomeEmail(ctx context.Context, userID uuid.UUID) error
-	SendAnalysisDoneEmail(ctx context.Context, analysisID uuid.UUID) error
-	SendAdminTicketEmail(ctx context.Context, ticketID uuid.UUID) error
-	SendFinishedTicketEmail(ctx context.Context, ticketID uuid.UUID) error
-	SendPasswordResetEmail(ctx context.Context, userEmail, userName,
-		token string) error
-	SendUserDeletedEmail(ctx context.Context, userEmail, userName string) error
-	SendEmailUpdateConfirmation(ctx context.Context, userEmail, userName,
-		oldEmail, newEmail, token string) error
-	SendCustomEmail(ctx context.Context, userID uuid.UUID,
-		subject, body string) error
-	SendDirectEmail(ctx context.Context, recipientEmail, language,
-		subject, body string) error
-}
-
 type EmailServiceConfig struct {
 	SenderEmail string
 	FrontendURL string
 }
 
-type emailService struct {
+type EmailService struct {
 	UserRepo          UserRepository
 	AnalysisRepo      AnalysisRepository
 	TicketRepo        TicketRepository
@@ -64,8 +47,8 @@ func NewEmailService(
 	emailUpdateRepo EmailUpdateRepository,
 	emailSender email.EmailSender,
 	logger *zap.Logger,
-	cfg EmailServiceConfig) EmailService {
-	return &emailService{
+	cfg EmailServiceConfig) *EmailService {
+	return &EmailService{
 		UserRepo:          userRepo,
 		AnalysisRepo:      analysisRepo,
 		TicketRepo:        ticketRepo,
@@ -77,11 +60,11 @@ func NewEmailService(
 	}
 }
 
-func (s *emailService) getLocalizer(language string) *i18n.Localizer {
+func (s *EmailService) getLocalizer(language string) *i18n.Localizer {
 	return i18n.NewLocalizer(translation.Bundle, language)
 }
 
-func (s *emailService) localize(localizer *i18n.Localizer, messageID string,
+func (s *EmailService) localize(localizer *i18n.Localizer, messageID string,
 	data map[string]any) string {
 	cfg := &i18n.LocalizeConfig{MessageID: messageID}
 	if data != nil {
@@ -99,7 +82,7 @@ func (s *emailService) localize(localizer *i18n.Localizer, messageID string,
 	return msg
 }
 
-func (s *emailService) localizeBody(localizer *i18n.Localizer,
+func (s *EmailService) localizeBody(localizer *i18n.Localizer,
 	messageID string, data map[string]any) string {
 	return s.localize(localizer, messageID, escapeData(data))
 }
@@ -120,7 +103,7 @@ func escapeData(data map[string]any) map[string]any {
 	return safe
 }
 
-func (s *emailService) SendAdminAlertEmail(ctx context.Context,
+func (s *EmailService) SendAdminAlertEmail(ctx context.Context,
 	newUserID uuid.UUID) error {
 	newUser, err := s.UserRepo.GetUserByID(ctx, newUserID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -186,7 +169,7 @@ func (s *emailService) SendAdminAlertEmail(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendWelcomeEmail(ctx context.Context,
+func (s *EmailService) SendWelcomeEmail(ctx context.Context,
 	userID uuid.UUID) error {
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -234,7 +217,7 @@ func (s *emailService) SendWelcomeEmail(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
+func (s *EmailService) SendAnalysisDoneEmail(ctx context.Context,
 	analysisID uuid.UUID) error {
 	analysis, err := s.AnalysisRepo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -303,7 +286,7 @@ func (s *emailService) SendAnalysisDoneEmail(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendAdminTicketEmail(ctx context.Context,
+func (s *EmailService) SendAdminTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -376,7 +359,7 @@ func (s *emailService) SendAdminTicketEmail(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
+func (s *EmailService) SendFinishedTicketEmail(ctx context.Context,
 	ticketID uuid.UUID) error {
 	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -430,7 +413,7 @@ func (s *emailService) SendFinishedTicketEmail(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
+func (s *EmailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	userName, token string) error {
 	if _, err := s.PasswordResetRepo.GetByToken(ctx, token); errors.Is(err,
 		apperrors.ErrNotFound) {
@@ -486,7 +469,7 @@ func (s *emailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	return nil
 }
 
-func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
+func (s *EmailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 	userName string) error {
 	language := "en"
 	if s.UserRepo != nil {
@@ -535,7 +518,7 @@ func (s *emailService) SendUserDeletedEmail(ctx context.Context, userEmail,
 	return nil
 }
 
-func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
+func (s *EmailService) SendEmailUpdateConfirmation(ctx context.Context,
 	userEmail, userName, oldEmail, newEmail, token string) error {
 	if _, err := s.EmailUpdateRepo.GetByToken(ctx, token); errors.Is(err,
 		apperrors.ErrNotFound) {
@@ -600,7 +583,7 @@ func (s *emailService) SendEmailUpdateConfirmation(ctx context.Context,
 	return nil
 }
 
-func (s *emailService) SendCustomEmail(ctx context.Context, userID uuid.UUID,
+func (s *EmailService) SendCustomEmail(ctx context.Context, userID uuid.UUID,
 	subject, body string) error {
 	user, err := s.UserRepo.GetUserByID(ctx, userID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -624,7 +607,7 @@ func (s *emailService) SendCustomEmail(ctx context.Context, userID uuid.UUID,
 			userID.String()))
 }
 
-func (s *emailService) SendDirectEmail(ctx context.Context,
+func (s *EmailService) SendDirectEmail(ctx context.Context,
 	recipientEmail, language, subject, body string) error {
 	return s.sendAdminComposedEmail(ctx, "SendDirectEmail", recipientEmail,
 		language, subject, body)
@@ -633,7 +616,7 @@ func (s *emailService) SendDirectEmail(ctx context.Context,
 // sendAdminComposedEmail sends an email whose subject and body were written
 // by an admin. The subject is flattened to prevent header injection; the
 // body is rendered as plain text inside the email.custom.body template.
-func (s *emailService) sendAdminComposedEmail(ctx context.Context,
+func (s *EmailService) sendAdminComposedEmail(ctx context.Context,
 	funcName, recipientEmail, language, subject, body string,
 	extraFields ...zap.Field) error {
 	safeSubject := strings.ReplaceAll(subject, "\n", " ")

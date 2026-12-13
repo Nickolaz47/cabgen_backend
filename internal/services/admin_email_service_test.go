@@ -18,7 +18,7 @@ import (
 )
 
 func newAdminEmailService(userRepo *mocks.MockUserRepository,
-	enqueuer *mocks.MockTaskQueue) services.AdminEmailService {
+	enqueuer *mocks.MockTaskQueue) *services.AdminEmailService {
 	mockLogger, _ := testutils.NewMockLogger(zap.ErrorLevel)
 	return services.NewAdminEmailService(userRepo, enqueuer, mockLogger)
 }

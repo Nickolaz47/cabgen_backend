@@ -1,12 +1,12 @@
 package healthservice
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,12 +14,27 @@ import (
 	"github.com/google/uuid"
 )
 
+type HealthServiceService interface {
+	FindAll(ctx context.Context) (
+		[]models.HealthServiceAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.HealthServiceAdminTableResponse, error)
+	FindByName(ctx context.Context, name string) (
+		[]models.HealthServiceAdminTableResponse, error)
+	Create(ctx context.Context, input models.HealthServiceCreateInput) (
+		*models.HealthServiceAdminTableResponse, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input models.HealthServiceUpdateInput) (
+		*models.HealthServiceAdminTableResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
+}
+
 type AdminHealthServiceHandler struct {
-	Service services.HealthServiceService
+	Service HealthServiceService
 }
 
 func NewAdminHealthServiceHandler(
-	svc services.HealthServiceService) *AdminHealthServiceHandler {
+	svc HealthServiceService) *AdminHealthServiceHandler {
 	return &AdminHealthServiceHandler{
 		Service: svc,
 	}

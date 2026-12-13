@@ -23,26 +23,17 @@ type SampleSourceRepository interface {
 	DeleteSampleSource(ctx context.Context, sampleSource *models.SampleSource) error
 }
 
-type SampleSourceService interface {
-	FindAll(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error)
-	FindByNameOrGroup(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error)
-	Create(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type sampleSourceService struct {
+type SampleSourceService struct {
 	Repo   SampleSourceRepository
 	Logger *zap.Logger
 }
 
 func NewSampleSourceService(repo SampleSourceRepository,
-	logger *zap.Logger) SampleSourceService {
-	return &sampleSourceService{Repo: repo, Logger: logger}
+	logger *zap.Logger) *SampleSourceService {
+	return &SampleSourceService{Repo: repo, Logger: logger}
 }
 
-func (s *sampleSourceService) FindAll(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error) {
+func (s *SampleSourceService) FindAll(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error) {
 	sampleSources, err := s.Repo.GetSampleSources(ctx)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -59,7 +50,7 @@ func (s *sampleSourceService) FindAll(ctx context.Context, language string) ([]m
 	return tableResponses, nil
 }
 
-func (s *sampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -81,7 +72,7 @@ func (s *sampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*mode
 	return &detailResponse, nil
 }
 
-func (s *sampleSourceService) FindByNameOrGroup(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
+func (s *SampleSourceService) FindByNameOrGroup(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
 	sampleSources, err := s.Repo.GetSampleSourcesByNameOrGroup(ctx, input, language)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -98,7 +89,7 @@ func (s *sampleSourceService) FindByNameOrGroup(ctx context.Context, input, lang
 	return tableResponses, nil
 }
 
-func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Create(ctx context.Context, input models.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	sampleSource := models.SampleSource{
 		Names:    input.Names,
 		Groups:   input.Groups,
@@ -134,7 +125,7 @@ func (s *sampleSourceService) Create(ctx context.Context, input models.SampleSou
 	return &detailResponse, nil
 }
 
-func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input models.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
 	existingSampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -185,7 +176,7 @@ func (s *sampleSourceService) Update(ctx context.Context, ID uuid.UUID, input mo
 	return &detailResponse, nil
 }
 
-func (s *sampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *SampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

@@ -1,12 +1,12 @@
 package sequencer
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,11 +14,24 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminSequencerHandler struct {
-	Service services.SequencerService
+type SequencerService interface {
+	FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.SequencerAdminTableResponse, error)
+	FindByBrandOrModel(ctx context.Context, input string) (
+		[]models.SequencerAdminTableResponse, error)
+	Create(ctx context.Context, input models.SequencerCreateInput) (
+		*models.SequencerAdminTableResponse, error)
+	Update(ctx context.Context, ID uuid.UUID, input models.SequencerUpdateInput) (
+		*models.SequencerAdminTableResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminSequencerHandler(svc services.SequencerService) *AdminSequencerHandler {
+type AdminSequencerHandler struct {
+	Service SequencerService
+}
+
+func NewAdminSequencerHandler(svc SequencerService) *AdminSequencerHandler {
 	return &AdminSequencerHandler{Service: svc}
 }
 

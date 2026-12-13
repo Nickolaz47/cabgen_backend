@@ -12,7 +12,7 @@ import (
 )
 
 func BuildAuthService(mainDB db.Database, taskQueue services.TaskQueue,
-	authCfg auth.Config, logger *zap.Logger) services.AuthService {
+	authCfg auth.Config, logger *zap.Logger) *services.AuthService {
 	countryRepo := repositories.NewCountryRepo(mainDB)
 	userRepo := repositories.NewUserRepo(mainDB)
 	passwordResetRepo := repositories.NewPasswordResetRepo(mainDB)
@@ -26,12 +26,12 @@ func BuildAuthService(mainDB db.Database, taskQueue services.TaskQueue,
 	return authService
 }
 
-func BuildPublicAuthHandler(svc services.AuthService,
+func BuildPublicAuthHandler(svc *services.AuthService,
 	cfg publicAuthHandler.Config) *publicAuthHandler.AuthHandler {
 	return publicAuthHandler.NewAuthHandler(svc, cfg)
 }
 
 func BuildCommonAuthHandler(
-	svc services.AuthService) *commonAuthHandler.AuthHandler {
+	svc *services.AuthService) *commonAuthHandler.AuthHandler {
 	return commonAuthHandler.NewAuthHandler(svc)
 }

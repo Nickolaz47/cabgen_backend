@@ -4,12 +4,15 @@ import (
 	"context"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
 
-func AuditMiddleware(auditSvc services.AuditService) gin.HandlerFunc {
+type AuditService interface {
+	Create(ctx context.Context, input *models.AuditInput) error
+}
+
+func AuditMiddleware(auditSvc AuditService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Set(validations.AuditKey,
 			&models.AuditInput{Source: c.ClientIP()})

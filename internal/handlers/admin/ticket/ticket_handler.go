@@ -1,23 +1,34 @@
 package ticket
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
 
-type AdminTicketHandler struct {
-	Service services.TicketService
+type TicketService interface {
+	FindAll(ctx context.Context, filter models.TicketFilter) (
+		[]models.TicketResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.TicketResponse, error)
+	Assign(ctx context.Context, ticketID, adminID uuid.UUID) (
+		*models.TicketResponse, error)
+	Resolve(ctx context.Context, ticketID uuid.UUID) (
+		*models.TicketResponse, error)
+	Delete(ctx context.Context, ticketID uuid.UUID) error
 }
 
-func NewAdminTicketHandler(svc services.TicketService) *AdminTicketHandler {
+type AdminTicketHandler struct {
+	Service TicketService
+}
+
+func NewAdminTicketHandler(svc TicketService) *AdminTicketHandler {
 	return &AdminTicketHandler{
 		Service: svc,
 	}

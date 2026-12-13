@@ -23,26 +23,17 @@ type SequencerRepository interface {
 	DeleteSequencer(ctx context.Context, sequencer *models.Sequencer) error
 }
 
-type SequencerService interface {
-	FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.SequencerAdminTableResponse, error)
-	FindByBrandOrModel(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error)
-	Create(ctx context.Context, input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type sequencerService struct {
+type SequencerService struct {
 	Repo   SequencerRepository
 	Logger *zap.Logger
 }
 
 func NewSequencerService(repo SequencerRepository,
-	logger *zap.Logger) SequencerService {
-	return &sequencerService{Repo: repo, Logger: logger}
+	logger *zap.Logger) *SequencerService {
+	return &SequencerService{Repo: repo, Logger: logger}
 }
 
-func (s *sequencerService) FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
+func (s *SequencerService) FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
 	sequencers, err := s.Repo.GetSequencers(ctx)
 
 	if err != nil {
@@ -61,7 +52,7 @@ func (s *sequencerService) FindAll(ctx context.Context) ([]models.SequencerAdmin
 	return tableResponses, nil
 }
 
-func (s *sequencerService) FindByID(
+func (s *SequencerService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID) (*models.SequencerAdminTableResponse, error) {
 	sequencer, err := s.Repo.GetSequencerByID(ctx, ID)
@@ -85,7 +76,7 @@ func (s *sequencerService) FindByID(
 	return &tableResponse, nil
 }
 
-func (s *sequencerService) FindByBrandOrModel(
+func (s *SequencerService) FindByBrandOrModel(
 	ctx context.Context,
 	input string) ([]models.SequencerAdminTableResponse, error) {
 	sequencers, err := s.Repo.GetSequencersByBrandOrModel(ctx, input)
@@ -105,7 +96,7 @@ func (s *sequencerService) FindByBrandOrModel(
 	return tableResponses, nil
 }
 
-func (s *sequencerService) Create(
+func (s *SequencerService) Create(
 	ctx context.Context,
 	input models.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
 	sequencer := models.Sequencer{
@@ -143,7 +134,7 @@ func (s *sequencerService) Create(
 	return &tableResponse, nil
 }
 
-func (s *sequencerService) Update(
+func (s *SequencerService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input models.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
@@ -197,7 +188,7 @@ func (s *sequencerService) Update(
 	return &tableResponse, nil
 }
 
-func (s *sequencerService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *SequencerService) Delete(ctx context.Context, ID uuid.UUID) error {
 	sequencer, err := s.Repo.GetSequencerByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

@@ -1,20 +1,27 @@
 package metrics
 
 import (
+	"context"
 	"net/http"
 
+	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
-type MetricsHandler struct {
-	Service services.MetricsService
+type MetricsService interface {
+	GetUserMetrics(ctx context.Context, userID uuid.UUID) (
+		*models.UserMetricsResponse, error)
 }
 
-func NewMetricsHandler(svc services.MetricsService) *MetricsHandler {
+type MetricsHandler struct {
+	Service MetricsService
+}
+
+func NewMetricsHandler(svc MetricsService) *MetricsHandler {
 	return &MetricsHandler{Service: svc}
 }
 

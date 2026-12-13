@@ -25,28 +25,7 @@ type SampleRepository interface {
 	DeleteSample(ctx context.Context, sample *models.Sample) error
 }
 
-type SampleService interface {
-	PrepareSampleFolder(ctx context.Context, userID,
-		sampleID uuid.UUID) (string, error)
-	GetSampleForUpload(ctx context.Context,
-		sampleID uuid.UUID) (*models.Sample, error)
-	FindAll(ctx context.Context, input string, userID uuid.UUID,
-		offset int, language string) ([]models.SampleResponse, int, error)
-	FindByID(ctx context.Context, sampleID, userID uuid.UUID,
-		language string) (*models.SampleResponse, error)
-	Create(ctx context.Context, input models.SampleCreateDTO,
-		language string) (*models.SampleResponse, error)
-	CreateMany(ctx context.Context,
-		inputs []models.SampleCreateDTO) (int, error)
-	AttachFiles(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleAttachmentInput) error
-	Update(ctx context.Context, sampleID, userID uuid.UUID,
-		input models.SampleUpdateDTO,
-		language string) (*models.SampleResponse, error)
-	Delete(ctx context.Context, sampleID, userID uuid.UUID) error
-}
-
-type sampleService struct {
+type SampleService struct {
 	Repo              SampleRepository
 	CountryRepo       CountryRepository
 	UserRepo          UserRepository
@@ -71,8 +50,8 @@ func NewSampleService(
 	laboratoryRepo LaboratoryRepository,
 	healthServiceRepo HealthServiceRepository,
 	rootDir string,
-	logger *zap.Logger) SampleService {
-	return &sampleService{
+	logger *zap.Logger) *SampleService {
+	return &SampleService{
 		Repo:              repo,
 		CountryRepo:       countryRepo,
 		UserRepo:          userRepo,
@@ -87,7 +66,7 @@ func NewSampleService(
 	}
 }
 
-func (s *sampleService) getSampleFolderPath(userID, sampleID uuid.UUID) string {
+func (s *SampleService) getSampleFolderPath(userID, sampleID uuid.UUID) string {
 	return filepath.Join(
 		s.RootDir,
 		"uploads",
@@ -96,7 +75,7 @@ func (s *sampleService) getSampleFolderPath(userID, sampleID uuid.UUID) string {
 	)
 }
 
-func (s *sampleService) PrepareSampleFolder(ctx context.Context,
+func (s *SampleService) PrepareSampleFolder(ctx context.Context,
 	userID, sampleID uuid.UUID) (string, error) {
 	basePath := s.getSampleFolderPath(userID, sampleID)
 
@@ -112,7 +91,7 @@ func (s *sampleService) PrepareSampleFolder(ctx context.Context,
 	return basePath, nil
 }
 
-func (s *sampleService) GetSampleForUpload(ctx context.Context,
+func (s *SampleService) GetSampleForUpload(ctx context.Context,
 	sampleID uuid.UUID) (*models.Sample, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -129,7 +108,7 @@ func (s *sampleService) GetSampleForUpload(ctx context.Context,
 	return sample, nil
 }
 
-func (s *sampleService) FindAll(ctx context.Context, input string,
+func (s *SampleService) FindAll(ctx context.Context, input string,
 	userID uuid.UUID, offset int, language string) (
 	[]models.SampleResponse, int, error) {
 	samples, total, err := s.Repo.GetSamples(ctx, input, userID,
@@ -150,7 +129,7 @@ func (s *sampleService) FindAll(ctx context.Context, input string,
 	return responses, TotalPages(total), nil
 }
 
-func (s *sampleService) FindByID(
+func (s *SampleService) FindByID(
 	ctx context.Context, sampleID, userID uuid.UUID,
 	language string) (*models.SampleResponse, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
@@ -181,7 +160,7 @@ func (s *sampleService) FindByID(
 	return &response, nil
 }
 
-func (s *sampleService) Create(
+func (s *SampleService) Create(
 	ctx context.Context,
 	input models.SampleCreateDTO,
 	language string) (*models.SampleResponse, error) {
@@ -203,7 +182,7 @@ func (s *sampleService) Create(
 	return &response, nil
 }
 
-func (s *sampleService) buildSample(ctx context.Context,
+func (s *SampleService) buildSample(ctx context.Context,
 	input models.SampleCreateDTO) (*models.Sample, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
@@ -385,7 +364,7 @@ func (s *sampleService) buildSample(ctx context.Context,
 	return &sample, nil
 }
 
-func (s *sampleService) CreateMany(ctx context.Context,
+func (s *SampleService) CreateMany(ctx context.Context,
 	inputs []models.SampleCreateDTO) (int, error) {
 	samples := make([]models.Sample, 0, len(inputs))
 	for _, input := range inputs {
@@ -409,7 +388,7 @@ func (s *sampleService) CreateMany(ctx context.Context,
 	return len(samples), nil
 }
 
-func (s *sampleService) AttachFiles(ctx context.Context,
+func (s *SampleService) AttachFiles(ctx context.Context,
 	sampleID, userID uuid.UUID,
 	input models.SampleAttachmentInput) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
@@ -496,7 +475,7 @@ func (s *sampleService) AttachFiles(ctx context.Context,
 	return nil
 }
 
-func (s *sampleService) Update(
+func (s *SampleService) Update(
 	ctx context.Context, sampleID, userID uuid.UUID,
 	input models.SampleUpdateDTO,
 	language string) (*models.SampleResponse, error) {
@@ -741,7 +720,7 @@ func (s *sampleService) Update(
 	return &response, nil
 }
 
-func (s *sampleService) Delete(ctx context.Context,
+func (s *SampleService) Delete(ctx context.Context,
 	sampleID, userID uuid.UUID) error {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {

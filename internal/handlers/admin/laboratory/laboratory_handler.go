@@ -1,12 +1,12 @@
 package laboratory
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,11 +14,25 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminLaboratoryHandler struct {
-	Service services.LaboratoryService
+type LaboratoryService interface {
+	FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (
+		*models.LaboratoryAdminTableResponse, error)
+	FindByNameOrAbbreviation(ctx context.Context, input string) (
+		[]models.LaboratoryAdminTableResponse, error)
+	Create(ctx context.Context, input models.LaboratoryCreateInput) (
+		*models.LaboratoryAdminTableResponse, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input models.LaboratoryUpdateInput) (
+		*models.LaboratoryAdminTableResponse, error)
+	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
-func NewAdminLaboratoryHandler(svc services.LaboratoryService) *AdminLaboratoryHandler {
+type AdminLaboratoryHandler struct {
+	Service LaboratoryService
+}
+
+func NewAdminLaboratoryHandler(svc LaboratoryService) *AdminLaboratoryHandler {
 	return &AdminLaboratoryHandler{
 		Service: svc,
 	}

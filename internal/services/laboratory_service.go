@@ -23,26 +23,17 @@ type LaboratoryRepository interface {
 	DeleteLaboratory(ctx context.Context, lab *models.Laboratory) error
 }
 
-type LaboratoryService interface {
-	FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error)
-	FindByNameOrAbbreviation(ctx context.Context, input string) ([]models.LaboratoryAdminTableResponse, error)
-	Create(ctx context.Context, input models.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type laboratoryService struct {
+type LaboratoryService struct {
 	Repo   LaboratoryRepository
 	Logger *zap.Logger
 }
 
 func NewLaboratoryService(repo LaboratoryRepository,
-	logger *zap.Logger) LaboratoryService {
-	return &laboratoryService{Repo: repo, Logger: logger}
+	logger *zap.Logger) *LaboratoryService {
+	return &LaboratoryService{Repo: repo, Logger: logger}
 }
 
-func (s *laboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error) {
+func (s *LaboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error) {
 	labs, err := s.Repo.GetLaboratories(ctx)
 
 	if err != nil {
@@ -59,7 +50,7 @@ func (s *laboratoryService) FindAll(ctx context.Context) ([]models.LaboratoryAdm
 	return tableResponses, nil
 }
 
-func (s *laboratoryService) FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error) {
+func (s *LaboratoryService) FindByID(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error) {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
 
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -80,7 +71,7 @@ func (s *laboratoryService) FindByID(ctx context.Context, ID uuid.UUID) (*models
 	return &tableResponse, nil
 }
 
-func (s *laboratoryService) FindByNameOrAbbreviation(
+func (s *LaboratoryService) FindByNameOrAbbreviation(
 	ctx context.Context,
 	input string) ([]models.LaboratoryAdminTableResponse, error) {
 	labs, err := s.Repo.GetLaboratoriesByNameOrAbbreviation(ctx, input)
@@ -100,7 +91,7 @@ func (s *laboratoryService) FindByNameOrAbbreviation(
 	return tableResponses, nil
 }
 
-func (s *laboratoryService) Create(
+func (s *LaboratoryService) Create(
 	ctx context.Context,
 	input models.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error) {
 	lab := models.Laboratory{
@@ -138,7 +129,7 @@ func (s *laboratoryService) Create(
 	return &tableResponse, nil
 }
 
-func (s *laboratoryService) Update(
+func (s *LaboratoryService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input models.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error) {
@@ -192,7 +183,7 @@ func (s *laboratoryService) Update(
 	return &tableResponse, nil
 }
 
-func (s *laboratoryService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *LaboratoryService) Delete(ctx context.Context, ID uuid.UUID) error {
 	lab, err := s.Repo.GetLaboratoryByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

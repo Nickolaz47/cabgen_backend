@@ -9,7 +9,7 @@ import (
 )
 
 func BuildMicroorganismService(db db.Database,
-	logger *zap.Logger) services.MicroorganismService {
+	logger *zap.Logger) *services.MicroorganismService {
 	microRepo := repositories.NewMicroorganismRepository(db)
 	microService := services.NewMicroorganismService(microRepo, logger)
 
@@ -17,6 +17,6 @@ func BuildMicroorganismService(db db.Database,
 }
 
 func BuildAdminMicroorganismHandler(
-	svc services.MicroorganismService) *adminMicroorganism.AdminMicroorganismHandler {
+	svc *services.MicroorganismService) *adminMicroorganism.AdminMicroorganismHandler {
 	return adminMicroorganism.NewAdminMicroorganismHandler(svc)
 }

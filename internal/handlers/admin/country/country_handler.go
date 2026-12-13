@@ -1,23 +1,36 @@
 package country
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
 
-type AdminCountryHandler struct {
-	Service services.CountryService
+type CountryService interface {
+	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+	FindByCode(ctx context.Context, code string) (
+		*models.CountryAdminDetailResponse, error)
+	FindByName(ctx context.Context, name, language string) (
+		[]models.SelectOption, error)
+	Create(ctx context.Context, input models.CountryCreateInput) (
+		*models.CountryAdminDetailResponse, error)
+	Update(ctx context.Context, code string, input models.CountryUpdateInput) (
+		*models.CountryAdminDetailResponse, error)
+	Delete(ctx context.Context, code string) error
 }
 
-func NewAdminCountryHandler(svc services.CountryService) *AdminCountryHandler {
+type AdminCountryHandler struct {
+	Service CountryService
+}
+
+func NewAdminCountryHandler(svc CountryService) *AdminCountryHandler {
 	return &AdminCountryHandler{
 		Service: svc,
 	}

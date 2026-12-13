@@ -33,16 +33,7 @@ type UserRepository interface {
 	DeleteUser(ctx context.Context, user *models.User) error
 }
 
-type UserService interface {
-	FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.UserUpdateInput, language string) (*models.UserResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-	UpdatePassword(ctx context.Context, ID uuid.UUID, input models.UpdatePasswordInput) error
-	RequestEmailUpdate(ctx context.Context, ID uuid.UUID, input models.RequestEmailUpdateInput) error
-	ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID, input models.ConfirmEmailUpdateInput) error
-}
-
-type userService struct {
+type UserService struct {
 	Repo            UserRepository
 	CountryRepo     CountryRepository
 	EmailUpdateRepo EmailUpdateRepository
@@ -62,8 +53,8 @@ func NewUserService(
 	asynqClient TaskQueue,
 	logger *zap.Logger,
 	rootDir string,
-) UserService {
-	return &userService{
+) *UserService {
+	return &UserService{
 		Repo:            repo,
 		CountryRepo:     countryRepo,
 		EmailUpdateRepo: emailUpdateRepo,
@@ -75,7 +66,7 @@ func NewUserService(
 	}
 }
 
-func (s *userService) FindByID(
+func (s *UserService) FindByID(
 	ctx context.Context, ID uuid.UUID,
 	language string) (*models.UserResponse, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
@@ -99,7 +90,7 @@ func (s *userService) FindByID(
 	return &response, nil
 }
 
-func (s *userService) Update(
+func (s *UserService) Update(
 	ctx context.Context, ID uuid.UUID,
 	input models.UserUpdateInput,
 	language string) (*models.UserResponse, error) {
@@ -180,7 +171,7 @@ func (s *userService) Update(
 	return &response, nil
 }
 
-func (s *userService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *UserService) Delete(ctx context.Context, ID uuid.UUID) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -272,7 +263,7 @@ func (s *userService) Delete(ctx context.Context, ID uuid.UUID) error {
 	return nil
 }
 
-func (s *userService) UpdatePassword(ctx context.Context, ID uuid.UUID,
+func (s *UserService) UpdatePassword(ctx context.Context, ID uuid.UUID,
 	input models.UpdatePasswordInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
@@ -321,7 +312,7 @@ func (s *userService) UpdatePassword(ctx context.Context, ID uuid.UUID,
 	return nil
 }
 
-func (s *userService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
+func (s *UserService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
 	input models.RequestEmailUpdateInput) error {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if err != nil {
@@ -424,7 +415,7 @@ func (s *userService) RequestEmailUpdate(ctx context.Context, ID uuid.UUID,
 	return nil
 }
 
-func (s *userService) ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
+func (s *UserService) ConfirmEmailUpdate(ctx context.Context, ID uuid.UUID,
 	input models.ConfirmEmailUpdateInput) error {
 	req, err := s.EmailUpdateRepo.GetByToken(ctx, input.Token)
 	if err != nil {

@@ -9,14 +9,7 @@ import (
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 )
 
-type SelectOptionsService interface {
-	FindAllEnumSelects(ctx context.Context, language string) (
-		*models.EnumSelectsResponse, error)
-	FindAllFormSelects(ctx context.Context, language string) (
-		*models.FormSelectsResponse, error)
-}
-
-type selectOptionsService struct {
+type SelectOptionsService struct {
 	laboratoryRepo    LaboratoryRepository
 	sequencerRepo     SequencerRepository
 	healthServiceRepo HealthServiceRepository
@@ -32,8 +25,8 @@ func NewSelectOptionsService(
 	originRepo OriginRepository,
 	microorganismRepo MicroorganismRepository,
 	sampleSourceRepo SampleSourceRepository,
-) SelectOptionsService {
-	return &selectOptionsService{
+) *SelectOptionsService {
+	return &SelectOptionsService{
 		laboratoryRepo:    laboratoryRepo,
 		sequencerRepo:     sequencerRepo,
 		healthServiceRepo: healthServiceRepo,
@@ -43,7 +36,7 @@ func NewSelectOptionsService(
 	}
 }
 
-func (s *selectOptionsService) FindAllEnumSelects(ctx context.Context,
+func (s *SelectOptionsService) FindAllEnumSelects(ctx context.Context,
 	language string) (*models.EnumSelectsResponse, error) {
 	resp := &models.EnumSelectsResponse{}
 	localizer := i18n.NewLocalizer(translation.Bundle, language)
@@ -107,7 +100,7 @@ func (s *selectOptionsService) FindAllEnumSelects(ctx context.Context,
 	return resp, nil
 }
 
-func (s *selectOptionsService) FindAllFormSelects(ctx context.Context,
+func (s *SelectOptionsService) FindAllFormSelects(ctx context.Context,
 	language string) (*models.FormSelectsResponse, error) {
 	language = translation.ParseLanguage(language)
 	resp := &models.FormSelectsResponse{}

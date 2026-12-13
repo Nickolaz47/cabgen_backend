@@ -23,16 +23,7 @@ type HealthServiceRepository interface {
 	DeleteHealthService(ctx context.Context, healthService *models.HealthService) error
 }
 
-type HealthServiceService interface {
-	FindAll(ctx context.Context) ([]models.HealthServiceAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.HealthServiceAdminTableResponse, error)
-	FindByName(ctx context.Context, name string) ([]models.HealthServiceAdminTableResponse, error)
-	Create(ctx context.Context, input models.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error)
-	Delete(ctx context.Context, ID uuid.UUID) error
-}
-
-type healthServiceService struct {
+type HealthServiceService struct {
 	Repo        HealthServiceRepository
 	CountryRepo CountryRepository
 	Logger      *zap.Logger
@@ -42,13 +33,13 @@ func NewHealthServiceService(
 	repo HealthServiceRepository,
 	countryRepo CountryRepository,
 	logger *zap.Logger,
-) HealthServiceService {
-	return &healthServiceService{
+) *HealthServiceService {
+	return &HealthServiceService{
 		Repo: repo, CountryRepo: countryRepo, Logger: logger,
 	}
 }
 
-func (s *healthServiceService) FindAll(ctx context.Context) (
+func (s *HealthServiceService) FindAll(ctx context.Context) (
 	[]models.HealthServiceAdminTableResponse, error) {
 	healthServices, err := s.Repo.GetHealthServices(ctx)
 	if err != nil {
@@ -67,7 +58,7 @@ func (s *healthServiceService) FindAll(ctx context.Context) (
 	return tableResponses, nil
 }
 
-func (s *healthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
+func (s *HealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.HealthServiceAdminTableResponse, error) {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -88,7 +79,7 @@ func (s *healthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 	return &tableResponse, nil
 }
 
-func (s *healthServiceService) FindByName(ctx context.Context, name string) (
+func (s *HealthServiceService) FindByName(ctx context.Context, name string) (
 	[]models.HealthServiceAdminTableResponse, error) {
 	healthServices, err := s.Repo.GetHealthServicesByName(ctx, name)
 	if err != nil {
@@ -106,7 +97,7 @@ func (s *healthServiceService) FindByName(ctx context.Context, name string) (
 	return tableResponses, nil
 }
 
-func (s *healthServiceService) Create(
+func (s *HealthServiceService) Create(
 	ctx context.Context, input models.HealthServiceCreateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
@@ -168,7 +159,7 @@ func (s *healthServiceService) Create(
 	return &tableResponse, nil
 }
 
-func (s *healthServiceService) Update(
+func (s *HealthServiceService) Update(
 	ctx context.Context, ID uuid.UUID, input models.HealthServiceUpdateInput) (
 	*models.HealthServiceAdminTableResponse, error) {
 	existingHealthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
@@ -244,7 +235,7 @@ func (s *healthServiceService) Update(
 	return &response, nil
 }
 
-func (s *healthServiceService) Delete(ctx context.Context, ID uuid.UUID) error {
+func (s *HealthServiceService) Delete(ctx context.Context, ID uuid.UUID) error {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,

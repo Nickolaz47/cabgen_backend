@@ -1,17 +1,26 @@
 package auth
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 )
+
+type AuthService interface {
+	Register(ctx context.Context, input models.UserRegisterInput,
+		language string) (*models.UserResponse, error)
+	Login(ctx context.Context, input models.LoginInput) (*models.Cookies, models.UserRole, error)
+	Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error)
+	ForgotPassword(ctx context.Context, input models.ForgotPasswordInput) error
+	ResetPassword(ctx context.Context, input models.ResetPasswordInput) error
+}
 
 type Config struct {
 	Auth           auth.Config
@@ -19,11 +28,11 @@ type Config struct {
 }
 
 type AuthHandler struct {
-	Service services.AuthService
+	Service AuthService
 	Config  Config
 }
 
-func NewAuthHandler(svc services.AuthService, cfg Config) *AuthHandler {
+func NewAuthHandler(svc AuthService, cfg Config) *AuthHandler {
 	return &AuthHandler{Service: svc, Config: cfg}
 }
 

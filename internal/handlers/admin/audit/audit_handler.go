@@ -1,21 +1,28 @@
 package audit
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
-type AdminAuditHandler struct {
-	Service services.AuditService
+type AuditService interface {
+	FindAll(ctx context.Context, auditFilter models.AuditFilter) (
+		[]models.AuditResponse, error)
+	FindAuditSelectOptions(ctx context.Context) (
+		*models.AuditSelectOptionsResponse, error)
 }
 
-func NewAdminAuditHandler(svc services.AuditService) *AdminAuditHandler {
+type AdminAuditHandler struct {
+	Service AuditService
+}
+
+func NewAdminAuditHandler(svc AuditService) *AdminAuditHandler {
 	return &AdminAuditHandler{
 		Service: svc,
 	}

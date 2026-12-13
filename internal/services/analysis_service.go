@@ -34,31 +34,7 @@ type AnalysisRepository interface {
 	DeleteAnalysis(ctx context.Context, analysis *models.Analysis) error
 }
 
-type AnalysisService interface {
-	FindAll(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter,
-		offset int, language string) (
-		[]models.AnalysisResponse, int, error)
-	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
-		language string) (*models.AnalysisResponse, error)
-	FindManyByIDs(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
-	Create(ctx context.Context, input models.AnalysisCreateDTO,
-		language string) (*models.AnalysisResponse, error)
-	CreateBatch(ctx context.Context,
-		input models.AnalysisCreateBatchDTO, language string) (
-		[]models.AnalysisResponse, error)
-	Update(ctx context.Context, analysisID uuid.UUID,
-		input models.AdminAnalysisUpdateInput, language string) (
-		*models.AnalysisResponse, error)
-	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
-	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string,
-		error)
-	DownloadBatchTSV(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
-	DownloadDashboardTSV(ctx context.Context) ([]models.Analysis, error)
-}
-
-type analysisService struct {
+type AnalysisService struct {
 	Repo       AnalysisRepository
 	SampleRepo SampleRepository
 	UserRepo   UserRepository
@@ -76,8 +52,8 @@ func NewAnalysisService(
 
 	logger *zap.Logger,
 	rootDir string,
-) AnalysisService {
-	return &analysisService{
+) *AnalysisService {
+	return &AnalysisService{
 		Repo:       repo,
 		SampleRepo: sampleRepo,
 		UserRepo:   userRepo,
@@ -88,7 +64,7 @@ func NewAnalysisService(
 	}
 }
 
-func (s *analysisService) getAnalysisFolderPath(
+func (s *AnalysisService) getAnalysisFolderPath(
 	userID, sampleID, analysisID uuid.UUID) string {
 	return filepath.Join(
 		s.RootDir,
@@ -99,7 +75,7 @@ func (s *analysisService) getAnalysisFolderPath(
 	)
 }
 
-func (s *analysisService) rollbackScheduledTasks(
+func (s *AnalysisService) rollbackScheduledTasks(
 	ctx context.Context, scheduled []*asynq.TaskInfo) {
 	for _, info := range scheduled {
 		DeleteScheduledTask(ctx, s.Tasks, s.Logger,
@@ -125,7 +101,7 @@ func wrapBatchSampleError(err error, sampleID uuid.UUID,
 	}
 }
 
-func (s *analysisService) validateAnalysisCreation(ctx context.Context,
+func (s *AnalysisService) validateAnalysisCreation(ctx context.Context,
 	analysisType models.AnalysisType, sampleID, userID uuid.UUID) (
 	*models.Analysis, *models.Sample, *models.User, error) {
 	sample, err := s.SampleRepo.GetSampleByID(ctx, sampleID)
@@ -240,7 +216,7 @@ func (s *analysisService) validateAnalysisCreation(ctx context.Context,
 	return &analysisToCreate, sample, user, nil
 }
 
-func (s *analysisService) FindAll(ctx context.Context, userID uuid.UUID,
+func (s *AnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
 	filter models.AnalysisFilter, offset int, language string) (
 	[]models.AnalysisResponse, int, error) {
 	analyses, total, err := s.Repo.GetAnalyses(ctx, userID, filter,
@@ -261,7 +237,7 @@ func (s *analysisService) FindAll(ctx context.Context, userID uuid.UUID,
 	return responses, TotalPages(total), nil
 }
 
-func (s *analysisService) FindManyByIDs(ctx context.Context,
+func (s *AnalysisService) FindManyByIDs(ctx context.Context,
 	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
 	[]models.AnalysisResponse, error) {
 	if len(analysisIDs) > models.AnalysesByBatch {
@@ -292,7 +268,7 @@ func (s *analysisService) FindManyByIDs(ctx context.Context,
 	return responses, nil
 }
 
-func (s *analysisService) FindByID(ctx context.Context, analysisID,
+func (s *AnalysisService) FindByID(ctx context.Context, analysisID,
 	userID uuid.UUID, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
@@ -323,7 +299,7 @@ func (s *analysisService) FindByID(ctx context.Context, analysisID,
 	return &response, nil
 }
 
-func (s *analysisService) Create(ctx context.Context,
+func (s *AnalysisService) Create(ctx context.Context,
 	input models.AnalysisCreateDTO, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, sample, user, err := s.validateAnalysisCreation(ctx,
@@ -376,7 +352,7 @@ func (s *analysisService) Create(ctx context.Context,
 	return &response, nil
 }
 
-func (s *analysisService) CreateBatch(ctx context.Context,
+func (s *AnalysisService) CreateBatch(ctx context.Context,
 	input models.AnalysisCreateBatchDTO, language string) (
 	[]models.AnalysisResponse, error) {
 	if len(input.SampleIDs) > models.MaxAnalysesCreateBatch {
@@ -471,7 +447,7 @@ func (s *analysisService) CreateBatch(ctx context.Context,
 	return responses, nil
 }
 
-func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
+func (s *AnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
 	input models.AdminAnalysisUpdateInput, language string) (
 	*models.AnalysisResponse, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
@@ -594,7 +570,7 @@ func (s *analysisService) Update(ctx context.Context, analysisID uuid.UUID,
 	return &response, nil
 }
 
-func (s *analysisService) Delete(ctx context.Context,
+func (s *AnalysisService) Delete(ctx context.Context,
 	analysisID, userID uuid.UUID) error {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -649,7 +625,7 @@ func (s *analysisService) Delete(ctx context.Context,
 	return nil
 }
 
-func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
+func (s *AnalysisService) DownloadZip(ctx context.Context, analysisID,
 	userID uuid.UUID) (string, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {
@@ -704,7 +680,7 @@ func (s *analysisService) DownloadZip(ctx context.Context, analysisID,
 	return zipPath, nil
 }
 
-func (s *analysisService) DownloadBatchTSV(ctx context.Context,
+func (s *AnalysisService) DownloadBatchTSV(ctx context.Context,
 	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
 	[]models.AnalysisResponse, error) {
 	if len(analysisIDs) > models.AnalysesByBatch {
@@ -745,7 +721,7 @@ func (s *analysisService) DownloadBatchTSV(ctx context.Context,
 	return responses, nil
 }
 
-func (s *analysisService) DownloadDashboardTSV(ctx context.Context) (
+func (s *AnalysisService) DownloadDashboardTSV(ctx context.Context) (
 	[]models.Analysis, error) {
 	analyses, err := s.Repo.GetDashboardAnalyses(ctx)
 	if err != nil {

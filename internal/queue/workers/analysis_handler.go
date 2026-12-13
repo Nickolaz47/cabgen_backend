@@ -7,18 +7,22 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
+	"github.com/google/uuid"
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 )
 
+type AnalysisRunner interface {
+	Run(ctx context.Context, analysisID uuid.UUID) error
+}
+
 type AnalysisTaskHandler struct {
-	AnalysisRunnerService services.AnalysisRunnerService
+	AnalysisRunnerService AnalysisRunner
 	Logger                *zap.Logger
 }
 
 func NewAnalysisTaskHandler(
-	analysisRunnerService services.AnalysisRunnerService,
+	analysisRunnerService AnalysisRunner,
 	logger *zap.Logger) *AnalysisTaskHandler {
 	return &AnalysisTaskHandler{
 		AnalysisRunnerService: analysisRunnerService,

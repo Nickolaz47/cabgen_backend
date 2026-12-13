@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"context"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -9,7 +10,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
-	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -17,11 +17,30 @@ import (
 	"github.com/google/uuid"
 )
 
-type AdminAnalysisHandler struct {
-	Service services.AnalysisService
+type AnalysisService interface {
+	FindAll(ctx context.Context, userID uuid.UUID, filter models.AnalysisFilter,
+		offset int, language string) ([]models.AnalysisResponse, int, error)
+	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
+		language string) (*models.AnalysisResponse, error)
+	Create(ctx context.Context, input models.AnalysisCreateDTO,
+		language string) (*models.AnalysisResponse, error)
+	CreateBatch(ctx context.Context, input models.AnalysisCreateBatchDTO,
+		language string) ([]models.AnalysisResponse, error)
+	Update(ctx context.Context, analysisID uuid.UUID,
+		input models.AdminAnalysisUpdateInput,
+		language string) (*models.AnalysisResponse, error)
+	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
+	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string, error)
+	DownloadBatchTSV(ctx context.Context, analysisIDs []uuid.UUID,
+		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
+	DownloadDashboardTSV(ctx context.Context) ([]models.Analysis, error)
 }
 
-func NewAdminAnalysisHandler(svc services.AnalysisService,
+type AdminAnalysisHandler struct {
+	Service AnalysisService
+}
+
+func NewAdminAnalysisHandler(svc AnalysisService,
 ) *AdminAnalysisHandler {
 	return &AdminAnalysisHandler{
 		Service: svc,
@@ -53,7 +72,7 @@ func (h *AdminAnalysisHandler) GetAnalyses(c *gin.Context) {
 		return
 	}
 
-	offset := (page - 1) * services.ListPageLimit
+	offset := (page - 1) * validations.ListPageLimit
 
 	analyses, pages, err := h.Service.FindAll(c.Request.Context(), uuid.Nil,
 		filter, offset, language)

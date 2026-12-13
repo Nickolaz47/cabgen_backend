@@ -24,20 +24,7 @@ type TicketRepository interface {
 	UnassignTicketsByAdminID(ctx context.Context, adminID uuid.UUID) error
 }
 
-type TicketService interface {
-	FindAll(ctx context.Context, filter models.TicketFilter) (
-		[]models.TicketResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.TicketResponse, error)
-	Create(ctx context.Context, input models.CreateTicketInput, language string) (
-		*models.TicketResponse, error)
-	Assign(ctx context.Context, ticketID uuid.UUID, adminID uuid.UUID) (
-		*models.TicketResponse, error)
-	Resolve(ctx context.Context, ticketID uuid.UUID) (*models.TicketResponse,
-		error)
-	Delete(ctx context.Context, ticketID uuid.UUID) error
-}
-
-type ticketService struct {
+type TicketService struct {
 	Repo        TicketRepository
 	AsynqClient TaskQueue
 	Logger      *zap.Logger
@@ -47,15 +34,15 @@ func NewTicketService(
 	repo TicketRepository,
 	asynqClient TaskQueue,
 	logger *zap.Logger,
-) TicketService {
-	return &ticketService{
+) *TicketService {
+	return &TicketService{
 		Repo:        repo,
 		AsynqClient: asynqClient,
 		Logger:      logger,
 	}
 }
 
-func (s *ticketService) FindAll(ctx context.Context, filter models.TicketFilter) (
+func (s *TicketService) FindAll(ctx context.Context, filter models.TicketFilter) (
 	[]models.TicketResponse, error) {
 	tickets, err := s.Repo.GetTickets(ctx, filter)
 	if err != nil {
@@ -73,7 +60,7 @@ func (s *ticketService) FindAll(ctx context.Context, filter models.TicketFilter)
 	return responses, nil
 }
 
-func (s *ticketService) FindByID(ctx context.Context, ID uuid.UUID) (
+func (s *TicketService) FindByID(ctx context.Context, ID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ID)
 	if err != nil {
@@ -96,7 +83,7 @@ func (s *ticketService) FindByID(ctx context.Context, ID uuid.UUID) (
 	return &response, nil
 }
 
-func (s *ticketService) Create(ctx context.Context,
+func (s *TicketService) Create(ctx context.Context,
 	input models.CreateTicketInput, language string) (*models.TicketResponse, error) {
 	ticket := models.Ticket{
 		Name:        input.Name,
@@ -153,7 +140,7 @@ func (s *ticketService) Create(ctx context.Context,
 	return &response, nil
 }
 
-func (s *ticketService) Assign(ctx context.Context, ticketID,
+func (s *TicketService) Assign(ctx context.Context, ticketID,
 	adminID uuid.UUID) (*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
@@ -203,7 +190,7 @@ func (s *ticketService) Assign(ctx context.Context, ticketID,
 	return &response, nil
 }
 
-func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
+func (s *TicketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 	*models.TicketResponse, error) {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
@@ -269,7 +256,7 @@ func (s *ticketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
 	return &response, nil
 }
 
-func (s *ticketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
+func (s *TicketService) Delete(ctx context.Context, ticketID uuid.UUID) error {
 	ticket, err := s.Repo.GetTicketByID(ctx, ticketID)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {

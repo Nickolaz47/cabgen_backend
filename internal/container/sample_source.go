@@ -8,7 +8,7 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildSampleSourceService(db db.Database, logger *zap.Logger) services.SampleSourceService {
+func BuildSampleSourceService(db db.Database, logger *zap.Logger) *services.SampleSourceService {
 	sampleSourceRepo := repositories.NewSampleSourceRepo(db)
 	sampleSourceService := services.NewSampleSourceService(
 		sampleSourceRepo, logger)
@@ -16,6 +16,6 @@ func BuildSampleSourceService(db db.Database, logger *zap.Logger) services.Sampl
 	return sampleSourceService
 }
 
-func BuildAdminSampleSourceHandler(svc services.SampleSourceService) *adminSampleSource.AdminSampleSourceHandler {
+func BuildAdminSampleSourceHandler(svc *services.SampleSourceService) *adminSampleSource.AdminSampleSourceHandler {
 	return adminSampleSource.NewAdminSampleSourceHandler(svc)
 }

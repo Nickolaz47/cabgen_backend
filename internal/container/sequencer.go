@@ -8,13 +8,13 @@ import (
 	"go.uber.org/zap"
 )
 
-func BuildSequencerService(db db.Database, logger *zap.Logger) services.SequencerService {
+func BuildSequencerService(db db.Database, logger *zap.Logger) *services.SequencerService {
 	sequencerRepo := repositories.NewSequencerRepo(db)
 	sequencerService := services.NewSequencerService(sequencerRepo, logger)
 
 	return sequencerService
 }
 
-func BuildAdminSequencerHandler(svc services.SequencerService) *adminSequencer.AdminSequencerHandler {
+func BuildAdminSequencerHandler(svc *services.SequencerService) *adminSequencer.AdminSequencerHandler {
 	return adminSequencer.NewAdminSequencerHandler(svc)
 }

@@ -13,16 +13,7 @@ import (
 	"go.uber.org/zap"
 )
 
-type AdminEmailService interface {
-	SendToUser(ctx context.Context, userID uuid.UUID,
-		input models.AdminSendEmailInput) error
-	SendToAllUsers(ctx context.Context,
-		input models.AdminSendEmailInput) error
-	SendDirect(ctx context.Context, input models.AdminDirectEmailInput,
-		language string) error
-}
-
-type adminEmailService struct {
+type AdminEmailService struct {
 	UserRepo  UserRepository
 	TaskQueue TaskQueue
 	Logger    *zap.Logger
@@ -30,15 +21,15 @@ type adminEmailService struct {
 
 func NewAdminEmailService(
 	userRepo UserRepository, taskQueue TaskQueue,
-	logger *zap.Logger) AdminEmailService {
-	return &adminEmailService{
+	logger *zap.Logger) *AdminEmailService {
+	return &AdminEmailService{
 		UserRepo:  userRepo,
 		TaskQueue: taskQueue,
 		Logger:    logger,
 	}
 }
 
-func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
+func (s *AdminEmailService) enqueueCustomEmail(ctx context.Context,
 	userID uuid.UUID, input models.AdminSendEmailInput) (
 	*asynq.TaskInfo, error) {
 	task, err := tasks.NewCustomEmailTask(userID, input.Subject, input.Body)
@@ -72,7 +63,7 @@ func (s *adminEmailService) enqueueCustomEmail(ctx context.Context,
 	return info, nil
 }
 
-func (s *adminEmailService) SendToUser(ctx context.Context,
+func (s *AdminEmailService) SendToUser(ctx context.Context,
 	userID uuid.UUID, input models.AdminSendEmailInput) error {
 	if _, err := s.UserRepo.GetUserByID(ctx, userID); err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -95,7 +86,7 @@ func (s *adminEmailService) SendToUser(ctx context.Context,
 	return err
 }
 
-func (s *adminEmailService) SendToAllUsers(ctx context.Context,
+func (s *AdminEmailService) SendToAllUsers(ctx context.Context,
 	input models.AdminSendEmailInput) error {
 	active := true
 	users, _, err := s.UserRepo.GetUsers(ctx, models.AdminUserFilter{
@@ -134,7 +125,7 @@ func (s *adminEmailService) SendToAllUsers(ctx context.Context,
 	return nil
 }
 
-func (s *adminEmailService) SendDirect(ctx context.Context,
+func (s *AdminEmailService) SendDirect(ctx context.Context,
 	input models.AdminDirectEmailInput, language string) error {
 	task, err := tasks.NewDirectEmailTask(input.Email, language,
 		input.Subject, input.Body)
