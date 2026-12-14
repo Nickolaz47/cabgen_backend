@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -32,15 +33,17 @@ func TestUpdateSequencer(t *testing.T) {
 		IsActive: &isActive,
 	}
 
+	mockUpdated := models.Sequencer{
+		ID:       mockSequencer.ID,
+		Model:    *mockSequencerInput.Model,
+		Brand:    *mockSequencerInput.Brand,
+		IsActive: *mockSequencerInput.IsActive,
+	}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
-				return &models.SequencerAdminTableResponse{
-					ID:       mockSequencer.ID,
-					Model:    *mockSequencerInput.Model,
-					Brand:    *mockSequencerInput.Brand,
-					IsActive: *mockSequencerInput.IsActive,
-				}, nil
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error) {
+				return &mockUpdated, nil
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -53,7 +56,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": models.SequencerAdminTableResponse{
+				"data": presenters.SequencerAdminTableResponse{
 					ID:       mockSequencer.ID,
 					Model:    *mockSequencerInput.Model,
 					Brand:    *mockSequencerInput.Brand,
@@ -104,7 +107,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -130,7 +133,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -156,7 +159,7 @@ func TestUpdateSequencer(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

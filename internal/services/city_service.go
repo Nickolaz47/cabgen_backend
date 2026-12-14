@@ -6,8 +6,6 @@ import (
 	"sync"
 
 	_ "embed"
-
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 )
 
 //go:embed data/brazil_cities.json
@@ -24,8 +22,7 @@ func NewCityService() *CityService {
 	return &CityService{}
 }
 
-func (s *CityService) FindAll(ctx context.Context, language string) (
-	[]models.SelectOption, error) {
+func (s *CityService) FindAll(ctx context.Context) ([]string, error) {
 	var err error
 
 	once.Do(func() {
@@ -39,17 +36,5 @@ func (s *CityService) FindAll(ctx context.Context, language string) (
 		return nil, err
 	}
 
-	opts := make([]models.SelectOption, 0, len(brazilCities)+1)
-	for _, city := range brazilCities {
-		opts = append(opts, models.SelectOption{
-			Label: city,
-			Value: city,
-		})
-	}
-
-	other, _ := models.ToTranslatedOptionKey("option.city.other", language)
-	return append(opts, models.SelectOption{
-		Label: other,
-		Value: "Other",
-	}), nil
+	return append([]string(nil), brazilCities...), nil
 }

@@ -76,43 +76,43 @@ func (r *MockMicroorganismRepository) DeleteMicroorganism(ctx context.Context, m
 }
 
 type MockMicroorganismService struct {
-	FindAllFunc       func(ctx context.Context, language string) ([]models.MicroorganismAdminTableResponse, error)
-	FindByIDFunc      func(ctx context.Context, ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error)
-	FindBySpeciesFunc func(ctx context.Context, species, language string) ([]models.MicroorganismAdminTableResponse, error)
-	CreateFunc        func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error)
-	UpdateFunc        func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error)
+	FindAllFunc       func(ctx context.Context) ([]models.Microorganism, error)
+	FindByIDFunc      func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error)
+	FindBySpeciesFunc func(ctx context.Context, species, language string) ([]models.Microorganism, error)
+	CreateFunc        func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.Microorganism, error)
+	UpdateFunc        func(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.Microorganism, error)
 	DeleteFunc        func(ctx context.Context, ID uuid.UUID) error
 }
 
-func (m *MockMicroorganismService) FindAll(ctx context.Context, language string) ([]models.MicroorganismAdminTableResponse, error) {
+func (m *MockMicroorganismService) FindAll(ctx context.Context) ([]models.Microorganism, error) {
 	if m.FindAllFunc != nil {
-		return m.FindAllFunc(ctx, language)
+		return m.FindAllFunc(ctx)
 	}
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) FindByID(ctx context.Context, ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error) {
+func (m *MockMicroorganismService) FindByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
 	if m.FindByIDFunc != nil {
 		return m.FindByIDFunc(ctx, ID)
 	}
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) FindBySpecies(ctx context.Context, species, language string) ([]models.MicroorganismAdminTableResponse, error) {
+func (m *MockMicroorganismService) FindBySpecies(ctx context.Context, species, language string) ([]models.Microorganism, error) {
 	if m.FindBySpeciesFunc != nil {
 		return m.FindBySpeciesFunc(ctx, species, language)
 	}
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) Create(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error) {
+func (m *MockMicroorganismService) Create(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.Microorganism, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (m *MockMicroorganismService) Update(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.MicroorganismAdminDetailResponse, error) {
+func (m *MockMicroorganismService) Update(ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (*models.Microorganism, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

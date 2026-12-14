@@ -28,7 +28,7 @@ func TestSequencerFindAll(t *testing.T) {
 		}
 		service := services.NewSequencerService(seqRepo, nil)
 
-		expected := []models.SequencerAdminTableResponse{sequencer.ToAdminTableResponse()}
+		expected := []models.Sequencer{sequencer}
 		sequencers, err := service.FindAll(context.Background())
 
 		assert.NoError(t, err)
@@ -65,7 +65,7 @@ func TestSequencerFindByID(t *testing.T) {
 		}
 		service := services.NewSequencerService(seqRepo, nil)
 
-		expected := sequencer.ToAdminTableResponse()
+		expected := sequencer
 		result, err := service.FindByID(context.Background(), sequencer.ID)
 
 		assert.NoError(t, err)
@@ -120,7 +120,7 @@ func TestSequencerFindByBrandOrModel(t *testing.T) {
 		}
 		service := services.NewSequencerService(seqRepo, nil)
 
-		expected := []models.SequencerAdminTableResponse{sequencer.ToAdminTableResponse()}
+		expected := []models.Sequencer{sequencer}
 		result, err := service.FindByBrandOrModel(context.Background(), "illumin")
 
 		assert.NoError(t, err)
@@ -161,7 +161,7 @@ func TestSequencerCreate(t *testing.T) {
 		}
 		service := services.NewSequencerService(seqRepo, nil)
 
-		expected := models.SequencerAdminTableResponse{
+		expected := models.Sequencer{
 			Model:    input.Model,
 			Brand:    input.Brand,
 			IsActive: input.IsActive,
@@ -247,7 +247,7 @@ func TestSequencerUpdate(t *testing.T) {
 		}
 		service := services.NewSequencerService(seqRepo, nil)
 
-		expected := models.SequencerAdminTableResponse{
+		expected := models.Sequencer{
 			ID:       id,
 			Model:    *input.Model,
 			Brand:    *input.Brand,

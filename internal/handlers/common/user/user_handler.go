@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -16,10 +17,9 @@ import (
 )
 
 type UserService interface {
-	FindByID(ctx context.Context, ID uuid.UUID,
-		language string) (*models.UserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input dtos.UserUpdateInput,
-		language string) (*models.UserResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.User, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input dtos.UserUpdateInput) (*models.User, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 	UpdatePassword(ctx context.Context, ID uuid.UUID,
 		input dtos.UpdatePasswordInput) error
@@ -53,7 +53,7 @@ func (h *UserHandler) GetOwnUser(c *gin.Context) {
 		return
 	}
 
-	user, err := h.Service.FindByID(c.Request.Context(), userToken.ID, language)
+	user, err := h.Service.FindByID(c.Request.Context(), userToken.ID)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventUsersGetFailed, nil)
 		code, errMsg := handlererrors.HandleUserError(err)
@@ -65,7 +65,9 @@ func (h *UserHandler) GetOwnUser(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: user})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToUserResponse(user, language),
+	})
 }
 
 func (h *UserHandler) UpdateUser(c *gin.Context) {
@@ -90,7 +92,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	updatedUser, err := h.Service.Update(c.Request.Context(), userToken.ID,
-		updateUser, language)
+		updateUser)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventUsersUpdateFailed, nil)
 		code, errMsg := handlererrors.HandleUserError(err)
@@ -103,7 +105,7 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: updatedUser,
+		Data: presenters.ToUserResponse(updatedUser, language),
 	})
 }
 

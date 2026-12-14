@@ -8,26 +8,24 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/audit"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestGetAuditSelectOptions(t *testing.T) {
 	testutils.SetupTestContext()
 
+	userID := uuid.MustParse("123e4567-e89b-12d3-a456-426614174000")
+	users := []models.User{{ID: userID, Username: "admin"}}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
 			FindAuditSelectOptionsFunc: func(ctx context.Context) (
-				*models.AuditSelectOptionsResponse, error) {
-				return &models.AuditSelectOptionsResponse{
-					Events: []models.SelectOption{
-						{Label: "auth.login", Value: "auth.login"},
-					},
-					Users: []models.SelectOption{
-						{Label: "admin", Value: "123e4567-e89b-12d3-a456-426614174000"},
-					},
-				}, nil
+				[]models.User, error) {
+				return users, nil
 			},
 		}
 
@@ -37,15 +35,7 @@ func TestGetAuditSelectOptions(t *testing.T) {
 		handler.GetAuditSelectOptions(c)
 
 		expected := testutils.ToJSON(map[string]any{
-			"data": map[string]any{
-				"events": []map[string]string{
-					{"label": "auth.login", "value": "auth.login"},
-				},
-				"users": []map[string]string{
-					{"label": "admin",
-						"value": "123e4567-e89b-12d3-a456-426614174000"},
-				},
-			},
+			"data": presenters.ToAuditSelectOptionsResponse(users),
 		})
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -55,7 +45,7 @@ func TestGetAuditSelectOptions(t *testing.T) {
 	t.Run("Error - Service Error", func(t *testing.T) {
 		svc := &mocks.MockAuditService{
 			FindAuditSelectOptionsFunc: func(ctx context.Context) (
-				*models.AuditSelectOptionsResponse, error) {
+				[]models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -8,14 +8,12 @@ import (
 )
 
 type MockMetricsService struct {
-	GetMetricsFunc func(ctx context.Context) (*models.AdminMetricsResponse,
-		error)
-	GetUserMetricsFunc func(ctx context.Context, userID uuid.UUID) (
-		*models.UserMetricsResponse, error)
+	GetMetricsFunc     func(ctx context.Context) (*models.AdminMetrics, error)
+	GetUserMetricsFunc func(ctx context.Context, userID uuid.UUID) (*models.UserMetrics, error)
 }
 
 func (s *MockMetricsService) GetMetrics(ctx context.Context) (
-	*models.AdminMetricsResponse, error) {
+	*models.AdminMetrics, error) {
 	if s.GetMetricsFunc != nil {
 		return s.GetMetricsFunc(ctx)
 	}
@@ -24,7 +22,7 @@ func (s *MockMetricsService) GetMetrics(ctx context.Context) (
 }
 
 func (s *MockMetricsService) GetUserMetrics(ctx context.Context,
-	userID uuid.UUID) (*models.UserMetricsResponse, error) {
+	userID uuid.UUID) (*models.UserMetrics, error) {
 	if s.GetUserMetricsFunc != nil {
 		return s.GetUserMetricsFunc(ctx, userID)
 	}

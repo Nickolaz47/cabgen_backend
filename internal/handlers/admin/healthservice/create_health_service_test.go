@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -25,17 +26,19 @@ func TestCreateHealthService(t *testing.T) {
 		IsActive:    true,
 	}
 
+	mockCreated := models.HealthService{
+		Name:     input.Name,
+		Type:     input.Type,
+		Country:  models.Country{Code: input.CountryCode},
+		IsActive: input.IsActive,
+	}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
 				ctx context.Context, input dtos.HealthServiceCreateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
-				return &models.HealthServiceAdminTableResponse{
-					Name:     input.Name,
-					Type:     input.Type,
-					Country:  input.CountryCode,
-					IsActive: input.IsActive,
-				}, nil
+				*models.HealthService, error) {
+				return &mockCreated, nil
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)
@@ -49,7 +52,7 @@ func TestCreateHealthService(t *testing.T) {
 
 		expected := testutils.ToJSON(map[string]any{
 			"message": "Health service created successfully.",
-			"data": models.HealthServiceAdminTableResponse{
+			"data": presenters.HealthServiceAdminTableResponse{
 				Name:     input.Name,
 				Type:     input.Type,
 				Country:  input.CountryCode,
@@ -108,7 +111,7 @@ func TestCreateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
 				ctx context.Context, input dtos.HealthServiceCreateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -133,7 +136,7 @@ func TestCreateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			CreateFunc: func(
 				ctx context.Context, input dtos.HealthServiceCreateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

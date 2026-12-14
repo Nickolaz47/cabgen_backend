@@ -110,8 +110,8 @@ func (s *SampleService) GetSampleForUpload(ctx context.Context,
 }
 
 func (s *SampleService) FindAll(ctx context.Context, input string,
-	userID uuid.UUID, offset int, language string) (
-	[]models.SampleResponse, int, error) {
+	userID uuid.UUID, offset int) (
+	[]models.Sample, int, error) {
 	samples, total, err := s.Repo.GetSamples(ctx, input, userID,
 		ListPageLimit, offset)
 	if err != nil {
@@ -122,17 +122,11 @@ func (s *SampleService) FindAll(ctx context.Context, input string,
 		return nil, 0, apperrors.ErrInternal
 	}
 
-	responses := make([]models.SampleResponse, len(samples))
-	for i, sample := range samples {
-		responses[i] = sample.ToResponse(language)
-	}
-
-	return responses, TotalPages(total), nil
+	return samples, TotalPages(total), nil
 }
 
 func (s *SampleService) FindByID(
-	ctx context.Context, sampleID, userID uuid.UUID,
-	language string) (*models.SampleResponse, error) {
+	ctx context.Context, sampleID, userID uuid.UUID) (*models.Sample, error) {
 	sample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -157,14 +151,12 @@ func (s *SampleService) FindByID(
 		return nil, apperrors.ErrUnauthorized
 	}
 
-	response := sample.ToResponse(language)
-	return &response, nil
+	return sample, nil
 }
 
 func (s *SampleService) Create(
 	ctx context.Context,
-	input dtos.SampleCreateDTO,
-	language string) (*models.SampleResponse, error) {
+	input dtos.SampleCreateDTO) (*models.Sample, error) {
 	sample, err := s.buildSample(ctx, input)
 	if err != nil {
 		return nil, err
@@ -179,8 +171,7 @@ func (s *SampleService) Create(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := sample.ToResponse(language)
-	return &response, nil
+	return sample, nil
 }
 
 func (s *SampleService) buildSample(ctx context.Context,
@@ -478,8 +469,7 @@ func (s *SampleService) AttachFiles(ctx context.Context,
 
 func (s *SampleService) Update(
 	ctx context.Context, sampleID, userID uuid.UUID,
-	input dtos.SampleUpdateDTO,
-	language string) (*models.SampleResponse, error) {
+	input dtos.SampleUpdateDTO) (*models.Sample, error) {
 	existingSample, err := s.Repo.GetSampleByID(ctx, sampleID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -717,8 +707,7 @@ func (s *SampleService) Update(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := existingSample.ToResponse(language)
-	return &response, nil
+	return existingSample, nil
 }
 
 func (s *SampleService) Delete(ctx context.Context,

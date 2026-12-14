@@ -26,13 +26,15 @@ func TestUpdateUser(t *testing.T) {
 	mockAdminUser := testmodels.NewAdminLoginUser()
 	updateInput := testmodels.NewAdminUpdateUserInput()
 
-	updateResponse := models.AdminUserResponse{
-		ID:          uuid.New(),
-		Name:        *updateInput.Name,
-		Username:    *updateInput.Username,
-		Email:       *updateInput.Email,
-		CountryCode: *updateInput.CountryCode,
-		Country:     "Brazil",
+	updatedUser := models.User{
+		ID:       uuid.New(),
+		Name:     *updateInput.Name,
+		Username: *updateInput.Username,
+		Email:    *updateInput.Email,
+		Country: models.Country{
+			Code:  *updateInput.CountryCode,
+			Names: map[string]string{"en": "Brazil"},
+		},
 		Language:    "en",
 		UserRole:    *updateInput.UserRole,
 		Role:        updateInput.Role,
@@ -52,9 +54,8 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
-				return &updateResponse, nil
+			) (*models.User, error) {
+				return &updatedUser, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -108,10 +109,9 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				assert.True(t, *input.IsPartOfNetwork)
-				return &updateResponse, nil
+				return &updatedUser, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -138,10 +138,9 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				assert.False(t, *input.IsPartOfNetwork)
-				return &updateResponse, nil
+				return &updatedUser, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -208,8 +207,7 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -232,15 +230,14 @@ func TestUpdateUser(t *testing.T) {
 
 	t.Run("Error - Username already exists", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
-				return &models.AdminUserResponse{}, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &models.User{}, nil
 			},
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrConflictUsername
 			},
 		}
@@ -267,15 +264,14 @@ func TestUpdateUser(t *testing.T) {
 
 	t.Run("Error - Email already exists", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
-				return &models.AdminUserResponse{}, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &models.User{}, nil
 			},
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrConflictEmail
 			},
 		}
@@ -304,8 +300,7 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrInvalidCountryCode
 			},
 		}
@@ -330,8 +325,7 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.AdminUserUpdateInput,
-				language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -26,13 +27,13 @@ func TestGetAnalysisByID(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 
@@ -99,7 +100,7 @@ func TestGetAnalysisByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
+				userID uuid.UUID) (*models.Analysis, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -125,7 +126,7 @@ func TestGetAnalysisByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
+				userID uuid.UUID) (*models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}
@@ -168,13 +169,12 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 
 	mockAnalysis.FastQC1 = strPtr(f1.Name())
 	mockAnalysis.FastQC2 = strPtr(f2.Name())
-	mockResponse := mockAnalysis.ToResponse("en")
 
 	t.Run("Success - fastqc1", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -196,8 +196,8 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 	t.Run("Success - fastqc2", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -252,7 +252,7 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
+				userID uuid.UUID) (*models.Analysis, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -274,8 +274,8 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 	t.Run("Error - Invalid fastqcReport param", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -294,14 +294,14 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 	})
 
 	t.Run("Error - FastQC report not available", func(t *testing.T) {
-		nilResponse := mockAnalysis.ToResponse("en")
-		nilResponse.FastQC1 = nil
-		nilResponse.FastQC2 = nil
+		nilAnalysis := mockAnalysis
+		nilAnalysis.FastQC1 = nil
+		nilAnalysis.FastQC2 = nil
 
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
-				return &nilResponse, nil
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &nilAnalysis, nil
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -322,7 +322,7 @@ func TestGetAnalysisFastQCByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (*models.AnalysisResponse, error) {
+				userID uuid.UUID) (*models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

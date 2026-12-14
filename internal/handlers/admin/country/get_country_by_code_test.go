@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -21,12 +22,12 @@ func TestGetCountryByCode(t *testing.T) {
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = 1
 
-	response := mockCountry.ToAdminDetailResponse()
+	response := presenters.ToCountryAdminDetailResponse(&mockCountry)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindByCodeFunc: func(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error) {
-				return &response, nil
+			FindByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
+				return &mockCountry, nil
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -38,7 +39,7 @@ func TestGetCountryByCode(t *testing.T) {
 		handler.GetCountryByCode(c)
 
 		expected := testutils.ToJSON(
-			map[string]models.CountryAdminDetailResponse{
+			map[string]presenters.CountryAdminDetailResponse{
 				"data": response,
 			},
 		)
@@ -49,7 +50,7 @@ func TestGetCountryByCode(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindByCodeFunc: func(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error) {
+			FindByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -73,7 +74,7 @@ func TestGetCountryByCode(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindByCodeFunc: func(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error) {
+			FindByCodeFunc: func(ctx context.Context, code string) (*models.Country, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

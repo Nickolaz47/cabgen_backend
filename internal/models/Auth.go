@@ -14,12 +14,6 @@ type UserToken struct {
 	jwt.RegisteredClaims
 }
 
-type MeResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Username string    `json:"username"`
-	UserRole UserRole  `json:"user_role"`
-}
-
 type Cookies struct {
 	AccessCookie  *http.Cookie
 	RefreshCookie *http.Cookie

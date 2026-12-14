@@ -51,11 +51,11 @@ func TestSampleFindAll(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), nil)
-		result, pages, err := svc.FindAll(context.Background(), "", uuid.Nil, 50, "en")
+		result, pages, err := svc.FindAll(context.Background(), "", uuid.Nil, 50)
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, mock.ToResponse("en"), result[0])
+		assert.Equal(t, mock, result[0])
 		assert.Equal(t, 2, pages)
 	})
 
@@ -70,7 +70,7 @@ func TestSampleFindAll(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil,
 			nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, _, err := svc.FindAll(context.Background(), "", uuid.Nil, 0, "en")
+		result, _, err := svc.FindAll(context.Background(), "", uuid.Nil, 0)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -92,13 +92,11 @@ func TestSampleFindByID(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
-		result, err := svc.FindByID(context.Background(), mock.ID, uuid.Nil,
-			"en")
+		result, err := svc.FindByID(context.Background(), mock.ID, uuid.Nil)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
-		expected := mock.ToResponse("en")
-		assert.Equal(t, expected, *result)
+		assert.Equal(t, mock, *result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -115,7 +113,7 @@ func TestSampleFindByID(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil,
 			nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.FindByID(context.Background(), unknownID,
-			uuid.Nil, "en")
+			uuid.Nil)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -146,7 +144,7 @@ func TestSampleFindByID(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.FindByID(context.Background(), mock.ID,
-			uuid.New(), "en")
+			uuid.New())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
@@ -167,7 +165,7 @@ func TestSampleFindByID(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.FindByID(context.Background(), uuid.New(),
-			uuid.Nil, "en")
+			uuid.Nil)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -261,7 +259,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, hsRepo,
 			t.TempDir(), nil)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
@@ -281,7 +279,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, nil, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
@@ -302,7 +300,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, nil, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -324,7 +322,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			nil, nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
@@ -346,7 +344,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			nil, nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -368,7 +366,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrOriginNotFound)
@@ -390,7 +388,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -412,7 +410,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrSampleSourceNotFound)
@@ -434,7 +432,7 @@ func TestSampleCreate(t *testing.T) {
 
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, nil, nil, nil, nil, t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -457,7 +455,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, nil, nil, nil, t.TempDir(),
 			mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrMicroorganismNotFound)
@@ -480,7 +478,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, nil, nil, nil, t.TempDir(),
 			mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -504,7 +502,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, nil, nil, t.TempDir(),
 			mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrSequencerNotFound)
@@ -528,7 +526,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, nil, nil, t.TempDir(),
 			mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -552,7 +550,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, nil,
 			t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrLaboratoryNotFound)
@@ -576,7 +574,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, nil, t.TempDir(),
 			mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -600,7 +598,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, hsRepo,
 			t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrHealthServiceNotFound)
@@ -624,7 +622,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, hsRepo,
 			t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -647,7 +645,7 @@ func TestSampleCreate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, userRepo,
 			originRepo, ssRepo, microRepo, seqRepo, labRepo, hsRepo,
 			t.TempDir(), mockLogger)
-		result, err := svc.Create(context.Background(), input, "en")
+		result, err := svc.Create(context.Background(), input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1103,7 +1101,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), nil)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			input, "en")
+			input)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
@@ -1123,7 +1121,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), uuid.New(), uuid.Nil,
-			input, "en")
+			input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -1144,7 +1142,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			input, "en")
+			input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1165,7 +1163,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.New(),
-			input, "en")
+			input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrUnauthorized)
@@ -1195,7 +1193,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, nil, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithCountry, "en")
+			inputWithCountry)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
@@ -1225,7 +1223,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, countryRepo, nil, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithCountry, "en")
+			inputWithCountry)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1255,7 +1253,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, userRepo, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithUser, "en")
+			inputWithUser)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrUserNotFound)
@@ -1285,7 +1283,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, userRepo, nil,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithUser, "en")
+			inputWithUser)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1315,7 +1313,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, originRepo,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithOrigin, "en")
+			inputWithOrigin)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrOriginNotFound)
@@ -1345,7 +1343,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, originRepo,
 			nil, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithOrigin, "en")
+			inputWithOrigin)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1375,7 +1373,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			ssRepo, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithSS, "en")
+			inputWithSS)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrSampleSourceNotFound)
@@ -1405,7 +1403,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			ssRepo, nil, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithSS, "en")
+			inputWithSS)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1435,7 +1433,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, microRepo, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithMicro, "en")
+			inputWithMicro)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrMicroorganismNotFound)
@@ -1465,7 +1463,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, microRepo, nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithMicro, "en")
+			inputWithMicro)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1495,7 +1493,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, seqRepo, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithSeq, "en")
+			inputWithSeq)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrSequencerNotFound)
@@ -1525,7 +1523,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, seqRepo, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithSeq, "en")
+			inputWithSeq)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1555,7 +1553,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, nil, labRepo, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithLab, "en")
+			inputWithLab)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrLaboratoryNotFound)
@@ -1585,7 +1583,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, nil, labRepo, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithLab, "en")
+			inputWithLab)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1615,7 +1613,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, nil, nil, hsRepo, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithHS, "en")
+			inputWithHS)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrHealthServiceNotFound)
@@ -1645,7 +1643,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil,
 			nil, nil, nil, nil, hsRepo, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			inputWithHS, "en")
+			inputWithHS)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -1670,7 +1668,7 @@ func TestSampleUpdate(t *testing.T) {
 		svc := services.NewSampleService(sampleRepo, nil, nil, nil, nil, nil,
 			nil, nil, nil, t.TempDir(), mockLogger)
 		result, err := svc.Update(context.Background(), mock.ID, uuid.Nil,
-			input, "en")
+			input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)

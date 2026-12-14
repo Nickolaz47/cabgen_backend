@@ -65,7 +65,7 @@ func (s *AuthService) Register(
 	ctx context.Context,
 	input dtos.UserRegisterInput,
 	language string,
-) (*models.UserResponse, error) {
+) (*models.User, error) {
 	existingUser, err := s.UserRepo.ExistsByEmail(
 		ctx, &input.Email, uuid.Nil,
 	)
@@ -195,8 +195,7 @@ func (s *AuthService) Register(
 	}
 
 	user.Country = *country
-	response := user.ToResponse(language)
-	return &response, nil
+	return &user, nil
 }
 
 func (s *AuthService) Login(

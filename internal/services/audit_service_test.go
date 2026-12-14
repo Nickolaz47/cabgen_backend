@@ -45,8 +45,8 @@ func TestAuditFindAll(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Len(t, auditLogs, 2)
-		assert.Equal(t, auditWithUser.ToResponse(), auditLogs[0])
-		assert.Equal(t, auditWithoutUser.ToResponse(), auditLogs[1])
+		assert.Equal(t, auditWithUser, auditLogs[0])
+		assert.Equal(t, auditWithoutUser, auditLogs[1])
 	})
 
 	t.Run("Success - With Filter", func(t *testing.T) {
@@ -181,13 +181,10 @@ func TestFindAuditSelectOptions(t *testing.T) {
 		auditRepo := &mocks.MockAuditRepository{}
 
 		service := services.NewAuditService(auditRepo, userRepo, nil)
-		opts, err := service.FindAuditSelectOptions(ctx)
+		resultUsers, err := service.FindAuditSelectOptions(ctx)
 
 		assert.NoError(t, err)
-		assert.NotEmpty(t, opts.Events)
-		assert.Len(t, opts.Users, 1)
-		assert.Equal(t, users[0].Username, opts.Users[0].Label)
-		assert.Equal(t, users[0].ID.String(), opts.Users[0].Value)
+		assert.Equal(t, users, resultUsers)
 	})
 
 	t.Run("Error", func(t *testing.T) {

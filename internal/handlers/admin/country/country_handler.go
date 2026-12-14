@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -15,15 +16,14 @@ import (
 )
 
 type CountryService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
-	FindByCode(ctx context.Context, code string) (
-		*models.CountryAdminDetailResponse, error)
+	FindAll(ctx context.Context) ([]models.Country, error)
+	FindByCode(ctx context.Context, code string) (*models.Country, error)
 	FindByName(ctx context.Context, name, language string) (
-		[]models.SelectOption, error)
+		[]models.Country, error)
 	Create(ctx context.Context, input dtos.CountryCreateInput) (
-		*models.CountryAdminDetailResponse, error)
+		*models.Country, error)
 	Update(ctx context.Context, code string, input dtos.CountryUpdateInput) (
-		*models.CountryAdminDetailResponse, error)
+		*models.Country, error)
 	Delete(ctx context.Context, code string) error
 }
 
@@ -42,7 +42,7 @@ func (h *AdminCountryHandler) GetCountries(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminCountriesGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	countries, err := h.Service.FindAll(c.Request.Context(), language)
+	countries, err := h.Service.FindAll(c.Request.Context())
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminCountriesGetFailed,
 			nil)
@@ -55,7 +55,9 @@ func (h *AdminCountryHandler) GetCountries(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: countries})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToCountrySelectOptions(countries, language),
+	})
 }
 
 func (h *AdminCountryHandler) GetCountriesByName(c *gin.Context) {
@@ -65,12 +67,12 @@ func (h *AdminCountryHandler) GetCountriesByName(c *gin.Context) {
 	name := utils.SanitizeQuery(c.Query("name"))
 
 	var (
-		countries []models.SelectOption
+		countries []models.Country
 		err       error
 	)
 
 	if name == "" {
-		countries, err = h.Service.FindAll(c.Request.Context(), language)
+		countries, err = h.Service.FindAll(c.Request.Context())
 	} else {
 		countries, err = h.Service.FindByName(c.Request.Context(), name,
 			language)
@@ -88,7 +90,9 @@ func (h *AdminCountryHandler) GetCountriesByName(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: countries})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToCountrySelectOptions(countries, language),
+	})
 }
 
 func (h *AdminCountryHandler) GetCountryByCode(c *gin.Context) {
@@ -109,7 +113,9 @@ func (h *AdminCountryHandler) GetCountryByCode(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: country})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToCountryAdminDetailResponse(country),
+	})
 }
 
 func (h *AdminCountryHandler) CreateCountry(c *gin.Context) {
@@ -148,7 +154,7 @@ func (h *AdminCountryHandler) CreateCountry(c *gin.Context) {
 
 	validations.SetAuditEvent(c, models.AuditEventAdminCountriesCreate, map[string]string{"country_code": country.Code})
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: country,
+		Data: presenters.ToCountryAdminDetailResponse(country),
 		Message: responses.GetResponse(localizer,
 			responses.CountryCreateSuccess),
 	})
@@ -199,7 +205,7 @@ func (h *AdminCountryHandler) UpdateCountry(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminCountriesUpdate, map[string]string{"country_code": code})
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: countryUpdated,
+		Data: presenters.ToCountryAdminDetailResponse(countryUpdated),
 	})
 }
 

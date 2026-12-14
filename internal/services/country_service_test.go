@@ -30,11 +30,11 @@ func TestCountryFindAll(t *testing.T) {
 		}
 
 		service := services.NewCountryService(repo, nil)
-		result, err := service.FindAll(context.Background(), "pt")
+		result, err := service.FindAll(context.Background())
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, country.ToFormResponse("pt"), result[0])
+		assert.Equal(t, country, result[0])
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -47,7 +47,7 @@ func TestCountryFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewCountryService(repo, mockLogger)
-		result, err := service.FindAll(context.Background(), "pt")
+		result, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -73,7 +73,7 @@ func TestCountryFindByCode(t *testing.T) {
 		result, err := service.FindByCode(context.Background(), "BRA")
 
 		assert.NoError(t, err)
-		assert.Equal(t, country.ToAdminDetailResponse(), *result)
+		assert.Equal(t, &country, result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -131,7 +131,7 @@ func TestCountriesFindByName(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, country.ToFormResponse("en"), result[0])
+		assert.Equal(t, country, result[0])
 	})
 
 	t.Run("Error", func(t *testing.T) {

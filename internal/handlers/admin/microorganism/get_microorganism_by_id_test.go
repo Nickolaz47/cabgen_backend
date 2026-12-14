@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -27,12 +28,12 @@ func TestGetMicroorganismByID(t *testing.T) {
 		true,
 	)
 
-	mockResponse := mockMicro.ToAdminDetailResponse()
+	mockResponse := presenters.ToMicroorganismAdminDetailResponse(&mockMicro)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error) {
-				return &mockResponse, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
+				return &mockMicro, nil
 			},
 		}
 
@@ -84,7 +85,7 @@ func TestGetMicroorganismByID(t *testing.T) {
 
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -114,7 +115,7 @@ func TestGetMicroorganismByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
 			FindByIDFunc: func(ctx context.Context,
-				ID uuid.UUID) (*models.MicroorganismAdminDetailResponse, error) {
+				ID uuid.UUID) (*models.Microorganism, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

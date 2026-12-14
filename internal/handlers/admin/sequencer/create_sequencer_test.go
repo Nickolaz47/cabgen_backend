@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -24,14 +25,16 @@ func TestCreateSequencer(t *testing.T) {
 		IsActive: true,
 	}
 
+	mockCreated := models.Sequencer{
+		Model:    input.Model,
+		Brand:    input.Brand,
+		IsActive: input.IsActive,
+	}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
-				return &models.SequencerAdminTableResponse{
-					Model:    input.Model,
-					Brand:    input.Brand,
-					IsActive: input.IsActive,
-				}, nil
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.Sequencer, error) {
+				return &mockCreated, nil
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -46,7 +49,7 @@ func TestCreateSequencer(t *testing.T) {
 		expected := testutils.ToJSON(
 			map[string]any{
 				"message": "Sequencer registered successfully.",
-				"data": models.SequencerAdminTableResponse{
+				"data": presenters.SequencerAdminTableResponse{
 					Model:    input.Model,
 					Brand:    input.Brand,
 					IsActive: input.IsActive,
@@ -77,7 +80,7 @@ func TestCreateSequencer(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.Sequencer, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -100,7 +103,7 @@ func TestCreateSequencer(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.SequencerCreateInput) (*models.Sequencer, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

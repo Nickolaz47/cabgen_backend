@@ -1,34 +1,34 @@
-package models_test
+package presenters_test
 
 import (
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestCountryToAdminDetailResponse(t *testing.T) {
+func TestToCountryAdminDetailResponse(t *testing.T) {
 	mockCountry := testmodels.NewCountry("", nil)
 
-	expected := models.CountryAdminDetailResponse{
+	expected := presenters.CountryAdminDetailResponse{
 		Code:  mockCountry.Code,
 		Names: mockCountry.Names,
 	}
-	result := mockCountry.ToAdminDetailResponse()
+	result := presenters.ToCountryAdminDetailResponse(&mockCountry)
 
 	assert.Equal(t, expected, result)
 }
 
-func TestCountryToFormDetailResponse(t *testing.T) {
+func TestToCountrySelectOption(t *testing.T) {
 	mockCountry := testmodels.NewCountry("", nil)
 	lang := "en"
 
-	expected := models.SelectOption{
+	expected := presenters.SelectOption{
 		Value: mockCountry.Code,
 		Label: mockCountry.Names[lang],
 	}
-	result := mockCountry.ToFormResponse(lang)
+	result := presenters.ToCountrySelectOption(&mockCountry, lang)
 
 	assert.Equal(t, expected, result)
 }

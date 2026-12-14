@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -32,17 +33,17 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 		true,
 	)
 
-	adminResponse1 := lab1.ToAdminTableResponse()
-	adminResponse2 := lab2.ToAdminTableResponse()
+	adminResponse1 := presenters.ToLaboratoryAdminTableResponse(&lab1)
+	adminResponse2 := presenters.ToLaboratoryAdminTableResponse(&lab2)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			FindByNameOrAbbreviationFunc: func(
 				ctx context.Context,
 				input string,
-			) ([]models.LaboratoryAdminTableResponse, error) {
-				return []models.LaboratoryAdminTableResponse{
-					adminResponse1,
+			) ([]models.Laboratory, error) {
+				return []models.Laboratory{
+					lab1,
 				}, nil
 			},
 		}
@@ -58,7 +59,7 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 		handler.GetLaboratoriesByNameOrAbbreviation(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.LaboratoryAdminTableResponse{
+			map[string][]presenters.LaboratoryAdminTableResponse{
 				"data": {adminResponse1},
 			},
 		)
@@ -71,10 +72,10 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			FindAllFunc: func(
 				ctx context.Context,
-			) ([]models.LaboratoryAdminTableResponse, error) {
-				return []models.LaboratoryAdminTableResponse{
-					adminResponse1,
-					adminResponse2,
+			) ([]models.Laboratory, error) {
+				return []models.Laboratory{
+					lab1,
+					lab2,
 				}, nil
 			},
 		}
@@ -90,7 +91,7 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 		handler.GetLaboratoriesByNameOrAbbreviation(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.LaboratoryAdminTableResponse{
+			map[string][]presenters.LaboratoryAdminTableResponse{
 				"data": {adminResponse1, adminResponse2},
 			},
 		)
@@ -104,7 +105,7 @@ func TestGetLaboratoriesByNameOrAbbreviation(t *testing.T) {
 			FindByNameOrAbbreviationFunc: func(
 				ctx context.Context,
 				input string,
-			) ([]models.LaboratoryAdminTableResponse, error) {
+			) ([]models.Laboratory, error) {
 				return nil, errors.New("database error")
 			},
 		}

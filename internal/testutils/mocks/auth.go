@@ -65,7 +65,7 @@ type MockAuthService struct {
 	RegisterFunc func(
 		ctx context.Context,
 		input dtos.UserRegisterInput,
-		language string) (*models.UserResponse, error)
+		language string) (*models.User, error)
 	LoginFunc func(ctx context.Context,
 		input dtos.LoginInput) (*models.Cookies, models.UserRole, error)
 	RefreshFunc func(ctx context.Context,
@@ -79,7 +79,7 @@ type MockAuthService struct {
 func (s *MockAuthService) Register(
 	ctx context.Context,
 	input dtos.UserRegisterInput,
-	language string) (*models.UserResponse, error) {
+	language string) (*models.User, error) {
 	if s.RegisterFunc != nil {
 		return s.RegisterFunc(ctx, input, language)
 	}

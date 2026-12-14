@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -28,12 +29,12 @@ func TestCreateMicroorganism(t *testing.T) {
 		true,
 	)
 
-	mockResponse := mockMicro.ToAdminDetailResponse()
+	mockResponse := presenters.ToMicroorganismAdminDetailResponse(&mockMicro)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			CreateFunc: func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error) {
-				return &mockResponse, nil
+			CreateFunc: func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.Microorganism, error) {
+				return &mockMicro, nil
 			},
 		}
 
@@ -91,7 +92,7 @@ func TestCreateMicroorganism(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			CreateFunc: func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.MicroorganismAdminDetailResponse, error) {
+			CreateFunc: func(ctx context.Context, input dtos.MicroorganismCreateInput) (*models.Microorganism, error) {
 				return nil, errors.New("database error")
 			},
 		}

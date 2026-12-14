@@ -7,25 +7,13 @@ import (
 )
 
 type MockSelectOptionsService struct {
-	FindAllEnumSelectsFunc func(ctx context.Context, language string) (
-		*models.EnumSelectsResponse, error)
-	FindAllFormSelectsFunc func(ctx context.Context, language string) (
-		*models.FormSelectsResponse, error)
+	FindAllFormSelectsFunc func(ctx context.Context) (*models.FormSelects, error)
 }
 
-func (s *MockSelectOptionsService) FindAllEnumSelects(ctx context.Context,
-	language string) (*models.EnumSelectsResponse, error) {
-	if s.FindAllEnumSelectsFunc != nil {
-		return s.FindAllEnumSelectsFunc(ctx, language)
-	}
-
-	return nil, nil
-}
-
-func (s *MockSelectOptionsService) FindAllFormSelects(ctx context.Context,
-	language string) (*models.FormSelectsResponse, error) {
+func (s *MockSelectOptionsService) FindAllFormSelects(ctx context.Context) (
+	*models.FormSelects, error) {
 	if s.FindAllFormSelectsFunc != nil {
-		return s.FindAllFormSelectsFunc(ctx, language)
+		return s.FindAllFormSelectsFunc(ctx)
 	}
 
 	return nil, nil

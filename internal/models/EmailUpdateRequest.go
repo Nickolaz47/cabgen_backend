@@ -7,12 +7,12 @@ import (
 )
 
 type EmailUpdateRequest struct {
-	ID        uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	UserID    uuid.UUID `gorm:"type:uuid;not null;index"`
-	OldEmail  string    `gorm:"not null"`
-	NewEmail  string    `gorm:"not null"`
-	Token     string    `gorm:"not null;uniqueIndex"`
-	ExpiresAt time.Time `gorm:"not null"`
+	ID        uuid.UUID
+	UserID    uuid.UUID
+	OldEmail  string
+	NewEmail  string
+	Token     string
+	ExpiresAt time.Time
 	CreatedAt time.Time
 }
 

@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -20,17 +21,17 @@ import (
 
 type AnalysisService interface {
 	FindAll(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter,
-		offset int, language string) ([]models.AnalysisResponse, int, error)
-	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
-		language string) (*models.AnalysisResponse, error)
-	Create(ctx context.Context, input dtos.AnalysisCreateDTO,
-		language string) (*models.AnalysisResponse, error)
-	CreateBatch(ctx context.Context, input dtos.AnalysisCreateBatchDTO,
-		language string) ([]models.AnalysisResponse, error)
+		offset int) ([]models.Analysis, int, error)
+	FindByID(ctx context.Context, analysisID,
+		userID uuid.UUID) (*models.Analysis, error)
+	Create(ctx context.Context,
+		input dtos.AnalysisCreateDTO) (*models.Analysis, error)
+	CreateBatch(ctx context.Context,
+		input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error)
 	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string, error)
 	DownloadBatchTSV(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
+		userID uuid.UUID) ([]models.Analysis, error)
 }
 
 type AnalysisHandler struct {
@@ -80,7 +81,7 @@ func (h *AnalysisHandler) GetAnalyses(c *gin.Context) {
 	offset := (page - 1) * validations.ListPageLimit
 
 	analyses, pages, err := h.Service.FindAll(c.Request.Context(),
-		userToken.ID, filter, offset, language)
+		userToken.ID, filter, offset)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesGetFailed, nil)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
@@ -91,7 +92,7 @@ func (h *AnalysisHandler) GetAnalyses(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: analyses, TotalPages: &pages})
+		Data: presenters.ToAnalysisResponses(analyses, language), TotalPages: &pages})
 }
 
 func (h *AnalysisHandler) GetAnalysisByID(c *gin.Context) {
@@ -118,7 +119,7 @@ func (h *AnalysisHandler) GetAnalysisByID(c *gin.Context) {
 		return
 	}
 
-	analysis, err := h.Service.FindByID(c.Request.Context(), id, userToken.ID, language)
+	analysis, err := h.Service.FindByID(c.Request.Context(), id, userToken.ID)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesGetByIDFailed, nil)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
@@ -134,13 +135,14 @@ func (h *AnalysisHandler) GetAnalysisByID(c *gin.Context) {
 		"analysis_type": string(analysis.Type),
 	})
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: analysis})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAnalysisResponse(analysis, language),
+	})
 }
 
 func (h *AnalysisHandler) GetAnalysisFastQCByID(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAnalysesGetFastQCReport, nil)
-	language := translation.GetLanguageFromContext(c)
 	rawID := c.Param("analysisId")
 
 	id, err := uuid.Parse(rawID)
@@ -161,7 +163,7 @@ func (h *AnalysisHandler) GetAnalysisFastQCByID(c *gin.Context) {
 		return
 	}
 
-	analysis, err := h.Service.FindByID(c.Request.Context(), id, userToken.ID, language)
+	analysis, err := h.Service.FindByID(c.Request.Context(), id, userToken.ID)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesGetFastQCReportFailed,
 			map[string]string{"analysis_id": rawID})
@@ -232,7 +234,7 @@ func (h *AnalysisHandler) CreateAnalysis(c *gin.Context) {
 	}
 
 	payload := dtos.AnalysisCreateInputToDTO(newAnalysis, userToken.ID)
-	analysis, err := h.Service.Create(c.Request.Context(), payload, language)
+	analysis, err := h.Service.Create(c.Request.Context(), payload)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAnalysesCreateFailed, nil)
 		validations.SetAuditEvent(c, models.AuditEventAnalysesCreateFailed, nil)
@@ -257,7 +259,7 @@ func (h *AnalysisHandler) CreateAnalysis(c *gin.Context) {
 	})
 
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: analysis,
+		Data: presenters.ToAnalysisResponse(analysis, language),
 		Message: responses.GetResponse(localizer,
 			responses.AnalysisCreationSuccess),
 	})
@@ -304,8 +306,7 @@ func (h *AnalysisHandler) CreateAnalyses(c *gin.Context) {
 
 	payload := dtos.AnalysisCreateBatchInputToDTO(newAnalyses,
 		userToken.ID)
-	analyses, err := h.Service.CreateBatch(c.Request.Context(), payload,
-		language)
+	analyses, err := h.Service.CreateBatch(c.Request.Context(), payload)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAnalysesCreateBatchFailed,
@@ -342,7 +343,7 @@ func (h *AnalysisHandler) CreateAnalyses(c *gin.Context) {
 		})
 
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: analyses,
+		Data: presenters.ToAnalysisResponses(analyses, language),
 		Message: responses.GetResponse(localizer,
 			responses.AnalysisCreateBatchSuccess),
 	})
@@ -433,7 +434,6 @@ func (h *AnalysisHandler) DownloadZip(c *gin.Context) {
 func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAnalysesDownloadBatchTSV, nil)
-	language := translation.GetLanguageFromContext(c)
 
 	var downloadInput dtos.AnalysisTSVDownloadInput
 	if errMsg, valid := validations.Validate(c, localizer,
@@ -463,7 +463,7 @@ func (h *AnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	}
 
 	analyses, err := h.Service.DownloadBatchTSV(c.Request.Context(),
-		downloadInput.IDs, userToken.ID, language)
+		downloadInput.IDs, userToken.ID)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAnalysesDownloadBatchTSVFailed, metadata)

@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -20,20 +21,19 @@ import (
 
 type AnalysisService interface {
 	FindAll(ctx context.Context, userID uuid.UUID, filter dtos.AnalysisFilter,
-		offset int, language string) ([]models.AnalysisResponse, int, error)
-	FindByID(ctx context.Context, analysisID, userID uuid.UUID,
-		language string) (*models.AnalysisResponse, error)
-	Create(ctx context.Context, input dtos.AnalysisCreateDTO,
-		language string) (*models.AnalysisResponse, error)
-	CreateBatch(ctx context.Context, input dtos.AnalysisCreateBatchDTO,
-		language string) ([]models.AnalysisResponse, error)
+		offset int) ([]models.Analysis, int, error)
+	FindByID(ctx context.Context, analysisID,
+		userID uuid.UUID) (*models.Analysis, error)
+	Create(ctx context.Context,
+		input dtos.AnalysisCreateDTO) (*models.Analysis, error)
+	CreateBatch(ctx context.Context,
+		input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error)
 	Update(ctx context.Context, analysisID uuid.UUID,
-		input dtos.AdminAnalysisUpdateInput,
-		language string) (*models.AnalysisResponse, error)
+		input dtos.AdminAnalysisUpdateInput) (*models.Analysis, error)
 	Delete(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZip(ctx context.Context, analysisID, userID uuid.UUID) (string, error)
 	DownloadBatchTSV(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
+		userID uuid.UUID) ([]models.Analysis, error)
 	DownloadDashboardTSV(ctx context.Context) ([]models.Analysis, error)
 }
 
@@ -76,7 +76,7 @@ func (h *AdminAnalysisHandler) GetAnalyses(c *gin.Context) {
 	offset := (page - 1) * validations.ListPageLimit
 
 	analyses, pages, err := h.Service.FindAll(c.Request.Context(), uuid.Nil,
-		filter, offset, language)
+		filter, offset)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGetFailed, nil)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
@@ -87,7 +87,7 @@ func (h *AdminAnalysisHandler) GetAnalyses(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: analyses, TotalPages: &pages})
+		Data: presenters.ToAnalysisResponses(analyses, language), TotalPages: &pages})
 }
 
 func (h *AdminAnalysisHandler) GetAnalysisByID(c *gin.Context) {
@@ -105,7 +105,7 @@ func (h *AdminAnalysisHandler) GetAnalysisByID(c *gin.Context) {
 		return
 	}
 
-	analysis, err := h.Service.FindByID(c.Request.Context(), id, uuid.Nil, language)
+	analysis, err := h.Service.FindByID(c.Request.Context(), id, uuid.Nil)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGetByIDFailed, nil)
 		code, errMsg := handlererrors.HandleAnalysisError(err)
@@ -121,13 +121,14 @@ func (h *AdminAnalysisHandler) GetAnalysisByID(c *gin.Context) {
 		"analysis_type": string(analysis.Type),
 	})
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: analysis})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAnalysisResponse(analysis, language),
+	})
 }
 
 func (h *AdminAnalysisHandler) GetAnalysisFastQCByID(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGetFastQCReport, nil)
-	language := translation.GetLanguageFromContext(c)
 	rawID := c.Param("analysisId")
 
 	id, err := uuid.Parse(rawID)
@@ -139,7 +140,7 @@ func (h *AdminAnalysisHandler) GetAnalysisFastQCByID(c *gin.Context) {
 		return
 	}
 
-	analysis, err := h.Service.FindByID(c.Request.Context(), id, uuid.Nil, language)
+	analysis, err := h.Service.FindByID(c.Request.Context(), id, uuid.Nil)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesGetFastQCReportFailed,
 			map[string]string{"analysis_id": rawID})
@@ -204,7 +205,7 @@ func (h *AdminAnalysisHandler) CreateAnalysis(c *gin.Context) {
 	}
 
 	payload := dtos.AnalysisCreateDTO(newAnalysis)
-	analysis, err := h.Service.Create(c.Request.Context(), payload, language)
+	analysis, err := h.Service.Create(c.Request.Context(), payload)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminAnalysesCreateFailed, map[string]string{
 			"sample_id":     newAnalysis.SampleID.String(),
@@ -225,7 +226,7 @@ func (h *AdminAnalysisHandler) CreateAnalysis(c *gin.Context) {
 	})
 
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: analysis,
+		Data: presenters.ToAnalysisResponse(analysis, language),
 		Message: responses.GetResponse(localizer,
 			responses.AnalysisCreationSuccess),
 	})
@@ -264,8 +265,7 @@ func (h *AdminAnalysisHandler) CreateAnalyses(c *gin.Context) {
 		SampleIDs: newAnalyses.SampleIDs,
 		UserID:    newAnalyses.UserID,
 	}
-	analyses, err := h.Service.CreateBatch(c.Request.Context(), payload,
-		language)
+	analyses, err := h.Service.CreateBatch(c.Request.Context(), payload)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesCreateBatchFailed,
@@ -302,7 +302,7 @@ func (h *AdminAnalysisHandler) CreateAnalyses(c *gin.Context) {
 		})
 
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: analyses,
+		Data: presenters.ToAnalysisResponses(analyses, language),
 		Message: responses.GetResponse(localizer,
 			responses.AnalysisCreateBatchSuccess),
 	})
@@ -346,7 +346,7 @@ func (h *AdminAnalysisHandler) UpdateAnalysis(c *gin.Context) {
 	}
 
 	analysisUpdated, err := h.Service.Update(c.Request.Context(),
-		id, updateInput, language)
+		id, updateInput)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesUpdateFailed,
@@ -363,7 +363,9 @@ func (h *AdminAnalysisHandler) UpdateAnalysis(c *gin.Context) {
 		"sample_id":     analysisUpdated.SampleID.String(),
 		"analysis_type": string(analysisUpdated.Type),
 	})
-	c.JSON(http.StatusOK, responses.APIResponse{Data: analysisUpdated})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAnalysisResponse(analysisUpdated, language),
+	})
 }
 
 func (h *AdminAnalysisHandler) DeleteAnalysis(c *gin.Context) {
@@ -440,7 +442,6 @@ func (h *AdminAnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	validations.SetAuditEvent(c,
 		models.AuditEventAdminAnalysesDownloadBatchTSV,
 		nil)
-	language := translation.GetLanguageFromContext(c)
 
 	var downloadInput dtos.AnalysisTSVDownloadInput
 	if errMsg, valid := validations.Validate(c, localizer,
@@ -461,7 +462,7 @@ func (h *AdminAnalysisHandler) DownloadBatchTSV(c *gin.Context) {
 	}
 
 	analyses, err := h.Service.DownloadBatchTSV(c.Request.Context(),
-		downloadInput.IDs, uuid.Nil, language)
+		downloadInput.IDs, uuid.Nil)
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminAnalysesDownloadBatchTSVFailed,

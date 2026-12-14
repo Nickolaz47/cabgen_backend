@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -12,7 +13,7 @@ import (
 )
 
 type MetricsService interface {
-	GetMetrics(ctx context.Context) (*models.AdminMetricsResponse, error)
+	GetMetrics(ctx context.Context) (*models.AdminMetrics, error)
 }
 
 type AdminMetricsHandler struct {
@@ -38,5 +39,7 @@ func (h *AdminMetricsHandler) GetMetrics(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: metrics})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAdminMetricsResponse(metrics),
+	})
 }

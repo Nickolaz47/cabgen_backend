@@ -31,12 +31,14 @@ func TestUpdateUser(t *testing.T) {
 	)
 
 	updateInput := testmodels.NewUserUpdateInput()
-	updateResponse := models.UserResponse{
-		Name:        *updateInput.Name,
-		Username:    *updateInput.Username,
-		Email:       mockUser.Email,
-		CountryCode: *updateInput.CountryCode,
-		Country:     "Brazil",
+	updatedUser := models.User{
+		Name:     *updateInput.Name,
+		Username: *updateInput.Username,
+		Email:    mockUser.Email,
+		Country: models.Country{
+			Code:  *updateInput.CountryCode,
+			Names: map[string]string{"en": "Brazil"},
+		},
 		Language:    "en",
 		UserRole:    mockUser.UserRole,
 		Role:        updateInput.Role,
@@ -50,9 +52,8 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
-				return &updateResponse, nil
+			) (*models.User, error) {
+				return &updatedUser, nil
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -131,15 +132,14 @@ func TestUpdateUser(t *testing.T) {
 
 	t.Run("Error - Username already exists", func(t *testing.T) {
 		svc := &mocks.MockUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error) {
-				return &models.UserResponse{}, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &models.User{}, nil
 			},
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrConflictUsername
 			},
 		}
@@ -167,15 +167,14 @@ func TestUpdateUser(t *testing.T) {
 
 	t.Run("Error - Invalid Country Code", func(t *testing.T) {
 		svc := &mocks.MockUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error) {
-				return &models.UserResponse{}, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &models.User{}, nil
 			},
 			UpdateFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrInvalidCountryCode
 			},
 		}
@@ -207,8 +206,7 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				userID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -238,8 +236,7 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				userID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}
@@ -273,10 +270,9 @@ func TestUpdateUser(t *testing.T) {
 				ctx context.Context,
 				userID uuid.UUID,
 				input dtos.UserUpdateInput,
-				language string,
-			) (*models.UserResponse, error) {
+			) (*models.User, error) {
 				assert.Equal(t, "pt-BR", *input.Language)
-				return &updateResponse, nil
+				return &updatedUser, nil
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})

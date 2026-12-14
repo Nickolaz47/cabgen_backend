@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -35,15 +36,17 @@ func TestUpdateSampleSource(t *testing.T) {
 		IsActive: &isActive,
 	}
 
+	mockUpdated := models.SampleSource{
+		ID:       mockSampleSource.ID,
+		Names:    mockSampleSourceInput.Names,
+		Groups:   mockSampleSourceInput.Groups,
+		IsActive: isActive,
+	}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
-				return &models.SampleSourceAdminDetailResponse{
-					ID:       mockSampleSource.ID,
-					Names:    mockSampleSourceInput.Names,
-					Groups:   mockSampleSourceInput.Groups,
-					IsActive: isActive,
-				}, nil
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error) {
+				return &mockUpdated, nil
 			},
 		}
 		handler := samplesource.NewAdminSampleSourceHandler(svc)
@@ -57,7 +60,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": models.SampleSourceAdminDetailResponse{
+				"data": presenters.SampleSourceAdminDetailResponse{
 					ID:       mockSampleSource.ID,
 					Names:    mockSampleSourceInput.Names,
 					Groups:   mockSampleSourceInput.Groups,
@@ -109,7 +112,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -134,7 +137,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -159,7 +162,7 @@ func TestUpdateSampleSource(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

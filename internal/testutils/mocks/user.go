@@ -88,14 +88,14 @@ func (r *MockUserRepository) DeleteUser(ctx context.Context, user *models.User) 
 
 type MockAdminUserService struct {
 	FindFunc func(ctx context.Context, filter dtos.AdminUserFilter,
-		offset int, language string) (
-		[]models.AdminUserResponse, int, error)
+		offset int) (
+		[]models.User, int, error)
 	FindAllUsernamesFunc func(ctx context.Context) ([]string, error)
-	FindByIDFunc         func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error)
-	FindByUsernameFunc   func(ctx context.Context, username, language string) (*models.AdminUserResponse, error)
-	FindByEmailFunc      func(ctx context.Context, email, language string) (*models.AdminUserResponse, error)
-	CreateFunc           func(ctx context.Context, input dtos.AdminUserCreateInput, adminName, language string) (*models.AdminUserResponse, error)
-	UpdateFunc           func(ctx context.Context, ID uuid.UUID, input dtos.AdminUserUpdateInput, language string) (*models.AdminUserResponse, error)
+	FindByIDFunc         func(ctx context.Context, ID uuid.UUID) (*models.User, error)
+	FindByUsernameFunc   func(ctx context.Context, username string) (*models.User, error)
+	FindByEmailFunc      func(ctx context.Context, email string) (*models.User, error)
+	CreateFunc           func(ctx context.Context, input dtos.AdminUserCreateInput, adminName, language string) (*models.User, error)
+	UpdateFunc           func(ctx context.Context, ID uuid.UUID, input dtos.AdminUserUpdateInput) (*models.User, error)
 	ActivateUserFunc     func(ctx context.Context, ID uuid.UUID, adminName string) error
 	DeactivateUserFunc   func(ctx context.Context, ID uuid.UUID) error
 	DeleteFunc           func(ctx context.Context, ID uuid.UUID) error
@@ -114,10 +114,9 @@ func (m *MockAdminUserService) Find(
 	ctx context.Context,
 	filter dtos.AdminUserFilter,
 	offset int,
-	language string,
-) ([]models.AdminUserResponse, int, error) {
+) ([]models.User, int, error) {
 	if m.FindFunc != nil {
-		return m.FindFunc(ctx, filter, offset, language)
+		return m.FindFunc(ctx, filter, offset)
 	}
 	return nil, 0, nil
 }
@@ -125,30 +124,29 @@ func (m *MockAdminUserService) Find(
 func (m *MockAdminUserService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID,
-	language string,
-) (*models.AdminUserResponse, error) {
+) (*models.User, error) {
 	if m.FindByIDFunc != nil {
-		return m.FindByIDFunc(ctx, ID, language)
+		return m.FindByIDFunc(ctx, ID)
 	}
 	return nil, nil
 }
 
 func (m *MockAdminUserService) FindByUsername(
 	ctx context.Context,
-	username, language string,
-) (*models.AdminUserResponse, error) {
+	username string,
+) (*models.User, error) {
 	if m.FindByUsernameFunc != nil {
-		return m.FindByUsernameFunc(ctx, username, language)
+		return m.FindByUsernameFunc(ctx, username)
 	}
 	return nil, nil
 }
 
 func (m *MockAdminUserService) FindByEmail(
 	ctx context.Context,
-	email, language string,
-) (*models.AdminUserResponse, error) {
+	email string,
+) (*models.User, error) {
 	if m.FindByEmailFunc != nil {
-		return m.FindByEmailFunc(ctx, email, language)
+		return m.FindByEmailFunc(ctx, email)
 	}
 	return nil, nil
 }
@@ -157,7 +155,7 @@ func (m *MockAdminUserService) Create(
 	ctx context.Context,
 	input dtos.AdminUserCreateInput,
 	adminName, language string,
-) (*models.AdminUserResponse, error) {
+) (*models.User, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input, adminName, language)
 	}
@@ -168,10 +166,9 @@ func (m *MockAdminUserService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input dtos.AdminUserUpdateInput,
-	language string,
-) (*models.AdminUserResponse, error) {
+) (*models.User, error) {
 	if m.UpdateFunc != nil {
-		return m.UpdateFunc(ctx, ID, input, language)
+		return m.UpdateFunc(ctx, ID, input)
 	}
 	return nil, nil
 }
@@ -208,8 +205,8 @@ func (m *MockAdminUserService) Delete(
 }
 
 type MockUserService struct {
-	FindByIDFunc           func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error)
-	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input dtos.UserUpdateInput, language string) (*models.UserResponse, error)
+	FindByIDFunc           func(ctx context.Context, ID uuid.UUID) (*models.User, error)
+	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input dtos.UserUpdateInput) (*models.User, error)
 	DeleteFunc             func(ctx context.Context, ID uuid.UUID) error
 	UpdatePasswordFunc     func(ctx context.Context, ID uuid.UUID, input dtos.UpdatePasswordInput) error
 	RequestEmailUpdateFunc func(ctx context.Context, ID uuid.UUID, input dtos.RequestEmailUpdateInput) error
@@ -219,10 +216,9 @@ type MockUserService struct {
 func (m *MockUserService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID,
-	language string,
-) (*models.UserResponse, error) {
+) (*models.User, error) {
 	if m.FindByIDFunc != nil {
-		return m.FindByIDFunc(ctx, ID, language)
+		return m.FindByIDFunc(ctx, ID)
 	}
 	return nil, nil
 }
@@ -231,10 +227,9 @@ func (m *MockUserService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input dtos.UserUpdateInput,
-	language string,
-) (*models.UserResponse, error) {
+) (*models.User, error) {
 	if m.UpdateFunc != nil {
-		return m.UpdateFunc(ctx, ID, input, language)
+		return m.UpdateFunc(ctx, ID, input)
 	}
 	return nil, nil
 }

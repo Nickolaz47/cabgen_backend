@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -34,15 +35,15 @@ func TestCreateLaboratory(t *testing.T) {
 		IsActive:     lab.IsActive,
 	}
 
-	adminResponse := lab.ToAdminTableResponse()
+	adminResponse := presenters.ToLaboratoryAdminTableResponse(&lab)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			CreateFunc: func(
 				ctx context.Context,
 				input dtos.LaboratoryCreateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
-				return &adminResponse, nil
+			) (*models.Laboratory, error) {
+				return &lab, nil
 			},
 		}
 		handler := laboratory.NewAdminLaboratoryHandler(svc)
@@ -91,7 +92,7 @@ func TestCreateLaboratory(t *testing.T) {
 			CreateFunc: func(
 				ctx context.Context,
 				input dtos.LaboratoryCreateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -121,7 +122,7 @@ func TestCreateLaboratory(t *testing.T) {
 			CreateFunc: func(
 				ctx context.Context,
 				input dtos.LaboratoryCreateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, errors.New("database error")
 			},
 		}

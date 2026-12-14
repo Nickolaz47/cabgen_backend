@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/metrics"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -22,7 +23,7 @@ func TestGetUserMetrics(t *testing.T) {
 	mockUser := testmodels.NewLoginUser()
 
 	t.Run("Success", func(t *testing.T) {
-		expected := models.UserMetricsResponse{
+		mockMetrics := models.UserMetrics{
 			AnalysesByStatus: models.AnalysesByStatus{Done: 1},
 			AnalysesByType: []models.AnalysisTypeMetric{
 				{Type: string(models.AnalysisTypeFastQC), Count: 1},
@@ -37,12 +38,13 @@ func TestGetUserMetrics(t *testing.T) {
 				{Month: "2026-01", Count: 3},
 			},
 		}
+		expected := presenters.ToUserMetricsResponse(&mockMetrics)
 
 		svc := &mocks.MockMetricsService{
 			GetUserMetricsFunc: func(ctx context.Context,
-				userID uuid.UUID) (*models.UserMetricsResponse, error) {
+				userID uuid.UUID) (*models.UserMetrics, error) {
 				assert.Equal(t, mockUser.ID, userID)
-				return &expected, nil
+				return &mockMetrics, nil
 			},
 		}
 		handler := metrics.NewMetricsHandler(svc)
@@ -84,7 +86,7 @@ func TestGetUserMetrics(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMetricsService{
 			GetUserMetricsFunc: func(ctx context.Context,
-				userID uuid.UUID) (*models.UserMetricsResponse, error) {
+				userID uuid.UUID) (*models.UserMetrics, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

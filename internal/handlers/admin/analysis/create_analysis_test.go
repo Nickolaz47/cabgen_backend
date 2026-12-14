@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -23,7 +24,7 @@ func TestCreateAnalysis(t *testing.T) {
 	const validUUID = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	mockUserID := uuid.New()
 
@@ -36,10 +37,10 @@ func TestCreateAnalysis(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateDTO, language string) (
-				*models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateDTO) (
+				*models.Analysis, error) {
 				assert.Equal(t, mockUserID, input.UserID)
-				return &mockResponse, nil
+				return &mockAnalysis, nil
 			},
 		}
 
@@ -115,8 +116,8 @@ func TestCreateAnalysis(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateDTO, language string) (
-				*models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateDTO) (
+				*models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}
@@ -145,8 +146,8 @@ func TestCreateAnalysis(t *testing.T) {
 	t.Run("Error - Sample Analysis Limit", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateDTO, language string) (
-				*models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateDTO) (
+				*models.Analysis, error) {
 				return nil, apperrors.ErrAnalysisSampleLimit
 			},
 		}

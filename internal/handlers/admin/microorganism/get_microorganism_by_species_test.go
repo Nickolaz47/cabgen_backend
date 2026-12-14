@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -35,13 +36,13 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 	)
 
 	language := "en"
-	mockResponse1 := mockMicro1.ToAdminTableResponse(language)
-	mockResponse2 := mockMicro2.ToAdminTableResponse(language)
+	mockResponse1 := presenters.ToMicroorganismAdminTableResponse(&mockMicro1, language)
+	mockResponse2 := presenters.ToMicroorganismAdminTableResponse(&mockMicro2, language)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindBySpeciesFunc: func(ctx context.Context, species, lang string) ([]models.MicroorganismAdminTableResponse, error) {
-				return []models.MicroorganismAdminTableResponse{mockResponse1}, nil
+			FindBySpeciesFunc: func(ctx context.Context, species, lang string) ([]models.Microorganism, error) {
+				return []models.Microorganism{mockMicro1}, nil
 			},
 		}
 
@@ -60,7 +61,7 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.MicroorganismAdminTableResponse{mockResponse1},
+				"data": []presenters.MicroorganismAdminTableResponse{mockResponse1},
 			},
 		)
 
@@ -70,8 +71,8 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 
 	t.Run("Success - Input Empty", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.MicroorganismAdminTableResponse, error) {
-				return []models.MicroorganismAdminTableResponse{mockResponse1, mockResponse2}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Microorganism, error) {
+				return []models.Microorganism{mockMicro1, mockMicro2}, nil
 			},
 		}
 
@@ -89,7 +90,7 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.MicroorganismAdminTableResponse{mockResponse1, mockResponse2},
+				"data": []presenters.MicroorganismAdminTableResponse{mockResponse1, mockResponse2},
 			},
 		)
 
@@ -99,7 +100,7 @@ func TestGetMicroorganismBySpecies(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindBySpeciesFunc: func(ctx context.Context, species, lang string) ([]models.MicroorganismAdminTableResponse, error) {
+			FindBySpeciesFunc: func(ctx context.Context, species, lang string) ([]models.Microorganism, error) {
 				return nil, errors.New("database error")
 			},
 		}

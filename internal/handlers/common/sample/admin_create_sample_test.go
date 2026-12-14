@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -24,7 +25,7 @@ func TestAdminCreateSample(t *testing.T) {
 	const validUUID = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 
 	mockSample := testmodels.CreateMockSample()
-	mockResponse := mockSample.ToResponse("")
+	mockResponse := presenters.ToSampleResponse(&mockSample, "en")
 
 	validInput := map[string]any{
 		"origin_code":       "BR-RJ-01",
@@ -48,9 +49,8 @@ func TestAdminCreateSample(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.SampleCreateDTO,
-				language string) (*models.SampleResponse, error) {
-				return &mockResponse, nil
+				input dtos.SampleCreateDTO) (*models.Sample, error) {
+				return &mockSample, nil
 			},
 		}
 
@@ -81,9 +81,9 @@ func TestAdminCreateSample(t *testing.T) {
 	t.Run("Success - Minimal Payload", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.SampleCreateDTO, language string) (
-				*models.SampleResponse, error) {
-				return &mockResponse, nil
+				input dtos.SampleCreateDTO) (
+				*models.Sample, error) {
+				return &mockSample, nil
 			},
 		}
 
@@ -172,8 +172,7 @@ func TestAdminCreateSample(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			CreateFunc: func(ctx context.Context,
-				input dtos.SampleCreateDTO,
-				language string) (*models.SampleResponse, error) {
+				input dtos.SampleCreateDTO) (*models.Sample, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

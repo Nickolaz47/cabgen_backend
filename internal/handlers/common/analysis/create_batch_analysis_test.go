@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -23,7 +24,7 @@ func TestCreateAnalyses(t *testing.T) {
 	mockUserID := uuid.New()
 	mockSampleID := uuid.New()
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	validInput := map[string]any{
 		"type":       models.AnalysisTypeComplete,
@@ -33,11 +34,10 @@ func TestCreateAnalyses(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateBatchFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateBatchDTO,
-				language string) ([]models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error) {
 				assert.Equal(t, mockUserID, input.UserID)
 				assert.Equal(t, []uuid.UUID{mockSampleID}, input.SampleIDs)
-				return []models.AnalysisResponse{mockResponse}, nil
+				return []models.Analysis{mockAnalysis}, nil
 			},
 		}
 		handler := analysis.NewAnalysisHandler(svc)
@@ -55,7 +55,7 @@ func TestCreateAnalyses(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":    []models.AnalysisResponse{mockResponse},
+				"data":    []presenters.AnalysisResponse{mockResponse},
 				"message": "Analyses created successfully.",
 			},
 		)
@@ -147,8 +147,7 @@ func TestCreateAnalyses(t *testing.T) {
 	t.Run("Error - Exceeded Batch", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateBatchFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateBatchDTO,
-				language string) ([]models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error) {
 				return nil, apperrors.ErrExceededAnalysisBatch
 			},
 		}
@@ -178,8 +177,7 @@ func TestCreateAnalyses(t *testing.T) {
 	t.Run("Error - Duplicate Sample", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateBatchFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateBatchDTO,
-				language string) ([]models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error) {
 				return nil, &apperrors.AnalysisBatchSampleError{
 					SampleID: mockSampleID,
 					Err:      apperrors.ErrDuplicateSample,
@@ -213,8 +211,7 @@ func TestCreateAnalyses(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			CreateBatchFunc: func(ctx context.Context,
-				input dtos.AnalysisCreateBatchDTO,
-				language string) ([]models.AnalysisResponse, error) {
+				input dtos.AnalysisCreateBatchDTO) ([]models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

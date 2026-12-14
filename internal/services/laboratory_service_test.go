@@ -30,7 +30,7 @@ func TestLaboratoryFindAll(t *testing.T) {
 		}
 
 		service := services.NewLaboratoryService(labRepo, nil)
-		expected := []models.LaboratoryAdminTableResponse{lab.ToAdminTableResponse()}
+		expected := []models.Laboratory{lab}
 
 		labs, err := service.FindAll(context.Background())
 
@@ -68,7 +68,7 @@ func TestLaboratoryFindByID(t *testing.T) {
 		}
 		service := services.NewLaboratoryService(labRepo, nil)
 
-		expected := lab.ToAdminTableResponse()
+		expected := lab
 		labFound, err := service.FindByID(context.Background(), lab.ID)
 
 		assert.NoError(t, err)
@@ -123,7 +123,7 @@ func TestLaboratoryFindByNameOrAbbreviation(t *testing.T) {
 		}
 		service := services.NewLaboratoryService(labRepo, nil)
 
-		expected := []models.LaboratoryAdminTableResponse{lab.ToAdminTableResponse()}
+		expected := []models.Laboratory{lab}
 		labs, err := service.FindByNameOrAbbreviation(context.Background(), "lab")
 
 		assert.NoError(t, err)
@@ -164,7 +164,7 @@ func TestLaboratoryCreate(t *testing.T) {
 		}
 		service := services.NewLaboratoryService(labRepo, nil)
 
-		expected := models.LaboratoryAdminTableResponse{
+		expected := models.Laboratory{
 			Name:         input.Name,
 			Abbreviation: input.Abbreviation,
 			IsActive:     input.IsActive,
@@ -250,7 +250,7 @@ func TestLaboratoryUpdate(t *testing.T) {
 		}
 		service := services.NewLaboratoryService(labRepo, nil)
 
-		expected := models.LaboratoryAdminTableResponse{
+		expected := models.Laboratory{
 			ID:           id,
 			Name:         *input.Name,
 			Abbreviation: *input.Abbreviation,

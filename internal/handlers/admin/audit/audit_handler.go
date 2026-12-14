@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
@@ -14,9 +15,8 @@ import (
 
 type AuditService interface {
 	FindAll(ctx context.Context, auditFilter dtos.AuditFilter) (
-		[]models.AuditResponse, error)
-	FindAuditSelectOptions(ctx context.Context) (
-		*models.AuditSelectOptionsResponse, error)
+		[]models.Audit, error)
+	FindAuditSelectOptions(ctx context.Context) ([]models.User, error)
 }
 
 type AdminAuditHandler struct {
@@ -32,7 +32,7 @@ func NewAdminAuditHandler(svc AuditService) *AdminAuditHandler {
 func (h *AdminAuditHandler) GetAuditSelectOptions(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 
-	opts, err := h.Service.FindAuditSelectOptions(c.Request.Context())
+	users, err := h.Service.FindAuditSelectOptions(c.Request.Context())
 	if err != nil {
 		code, errMsg := handlererrors.HandleAuditError(err)
 		c.JSON(code, responses.APIResponse{
@@ -41,7 +41,9 @@ func (h *AdminAuditHandler) GetAuditSelectOptions(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: opts})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAuditSelectOptionsResponse(users),
+	})
 }
 
 func (h *AdminAuditHandler) GetAuditLogs(c *gin.Context) {
@@ -65,5 +67,7 @@ func (h *AdminAuditHandler) GetAuditLogs(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: auditLogs})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAuditResponses(auditLogs),
+	})
 }

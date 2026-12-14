@@ -7,7 +7,7 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/city"
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -16,18 +16,17 @@ import (
 func TestGetCities(t *testing.T) {
 	testutils.SetupTestContext()
 
-	mockResponse := []models.SelectOption{
-		{Label: "Belo Horizonte - MG", Value: "Belo Horizonte - MG"},
-		{Label: "Maricá - RJ", Value: "Maricá - RJ"},
-		{Label: "São Paulo - SP", Value: "São Paulo - SP"},
-		{Label: "option.city.other", Value: "Other"},
+	cities := []string{
+		"Belo Horizonte - MG",
+		"Maricá - RJ",
+		"São Paulo - SP",
 	}
+	mockResponse := presenters.ToCitySelectOptions(cities, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockCityService{
-			FindAllFunc: func(ctx context.Context, language string) (
-				[]models.SelectOption, error) {
-				return mockResponse, nil
+			FindAllFunc: func(ctx context.Context) ([]string, error) {
+				return cities, nil
 			},
 		}
 		handler := city.NewCityHandler(svc)
@@ -48,8 +47,7 @@ func TestGetCities(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockCityService{
-			FindAllFunc: func(ctx context.Context, language string) (
-				[]models.SelectOption, error) {
+			FindAllFunc: func(ctx context.Context) ([]string, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

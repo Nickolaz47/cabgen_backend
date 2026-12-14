@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -28,9 +29,8 @@ func TestGetSampleSourceByID(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
-				response := mockSampleSource.ToAdminDetailResponse()
-				return &response, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
+				return &mockSampleSource, nil
 			},
 		}
 		handler := samplesource.NewAdminSampleSourceHandler(svc)
@@ -42,8 +42,8 @@ func TestGetSampleSourceByID(t *testing.T) {
 		handler.GetSampleSourceByID(c)
 
 		expected := testutils.ToJSON(
-			map[string]models.SampleSourceAdminDetailResponse{
-				"data": mockSampleSource.ToAdminDetailResponse(),
+			map[string]presenters.SampleSourceAdminDetailResponse{
+				"data": presenters.ToSampleSourceAdminDetailResponse(&mockSampleSource),
 			},
 		)
 
@@ -73,7 +73,7 @@ func TestGetSampleSourceByID(t *testing.T) {
 
 	t.Run("Sample source not found", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -97,7 +97,7 @@ func TestGetSampleSourceByID(t *testing.T) {
 
 	t.Run("Database error", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

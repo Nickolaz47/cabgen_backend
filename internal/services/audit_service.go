@@ -35,7 +35,7 @@ func NewAuditService(
 }
 
 func (s *AuditService) FindAll(ctx context.Context,
-	auditFilter dtos.AuditFilter) ([]models.AuditResponse, error) {
+	auditFilter dtos.AuditFilter) ([]models.Audit, error) {
 	auditLogs, err := s.AuditRepo.GetAuditLogs(ctx, auditFilter)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -44,15 +44,11 @@ func (s *AuditService) FindAll(ctx context.Context,
 		return nil, apperrors.ErrInternal
 	}
 
-	responses := make([]models.AuditResponse, len(auditLogs))
-	for i := range auditLogs {
-		responses[i] = auditLogs[i].ToResponse()
-	}
-	return responses, nil
+	return auditLogs, nil
 }
 
 func (s *AuditService) FindAuditSelectOptions(ctx context.Context) (
-	*models.AuditSelectOptionsResponse, error) {
+	[]models.User, error) {
 	users, _, err := s.UserRepo.GetUsers(ctx, dtos.AdminUserFilter{}, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -61,18 +57,7 @@ func (s *AuditService) FindAuditSelectOptions(ctx context.Context) (
 		return nil, apperrors.ErrInternal
 	}
 
-	userOptions := make([]models.SelectOption, len(users))
-	for i, user := range users {
-		userOptions[i] = models.SelectOption{
-			Label: user.Username,
-			Value: user.ID.String(),
-		}
-	}
-
-	return &models.AuditSelectOptionsResponse{
-		Events: models.AuditEventSelectOptions(),
-		Users:  userOptions,
-	}, nil
+	return users, nil
 }
 
 func (s *AuditService) Create(ctx context.Context,

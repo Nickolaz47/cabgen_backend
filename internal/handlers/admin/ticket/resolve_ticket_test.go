@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -29,13 +30,13 @@ func TestResolveTicket(t *testing.T) {
 		"Cannot access my account.",
 		&admin,
 	)
-	mockResponse := mockTicket.ToResponse()
+	mockResponse := presenters.ToTicketResponse(&mockTicket)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			ResolveFunc: func(ctx context.Context, id uuid.UUID) (
-				*models.TicketResponse, error) {
-				return &mockResponse, nil
+				*models.Ticket, error) {
+				return &mockTicket, nil
 			},
 		}
 
@@ -46,7 +47,7 @@ func TestResolveTicket(t *testing.T) {
 
 		handler.Resolve(c)
 
-		expected := testutils.ToJSON(map[string]models.TicketResponse{
+		expected := testutils.ToJSON(map[string]presenters.TicketResponse{
 			"data": mockResponse,
 		})
 
@@ -77,7 +78,7 @@ func TestResolveTicket(t *testing.T) {
 	t.Run("Error - Ticket Already Resolved", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			ResolveFunc: func(ctx context.Context, id uuid.UUID) (
-				*models.TicketResponse, error) {
+				*models.Ticket, error) {
 				return nil, apperrors.ErrTicketAlreadyResolvedStatus
 			},
 		}
@@ -102,7 +103,7 @@ func TestResolveTicket(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			ResolveFunc: func(ctx context.Context, id uuid.UUID) (
-				*models.TicketResponse, error) {
+				*models.Ticket, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -127,7 +128,7 @@ func TestResolveTicket(t *testing.T) {
 	t.Run("Error - Internal Server Error", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			ResolveFunc: func(ctx context.Context, id uuid.UUID) (
-				*models.TicketResponse, error) {
+				*models.Ticket, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

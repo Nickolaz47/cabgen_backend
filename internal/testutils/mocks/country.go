@@ -75,43 +75,43 @@ func (r *MockCountryRepository) DeleteCountry(ctx context.Context, country *mode
 }
 
 type MockCountryService struct {
-	FindAllFunc    func(ctx context.Context, lang string) ([]models.SelectOption, error)
-	FindByCodeFunc func(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error)
-	FindByNameFunc func(ctx context.Context, name, lang string) ([]models.SelectOption, error)
-	CreateFunc     func(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error)
-	UpdateFunc     func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error)
+	FindAllFunc    func(ctx context.Context) ([]models.Country, error)
+	FindByCodeFunc func(ctx context.Context, code string) (*models.Country, error)
+	FindByNameFunc func(ctx context.Context, name, lang string) ([]models.Country, error)
+	CreateFunc     func(ctx context.Context, input dtos.CountryCreateInput) (*models.Country, error)
+	UpdateFunc     func(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.Country, error)
 	DeleteFunc     func(ctx context.Context, code string) error
 }
 
-func (m *MockCountryService) FindAll(ctx context.Context, lang string) ([]models.SelectOption, error) {
+func (m *MockCountryService) FindAll(ctx context.Context) ([]models.Country, error) {
 	if m.FindAllFunc != nil {
-		return m.FindAllFunc(ctx, lang)
+		return m.FindAllFunc(ctx)
 	}
 	return nil, nil
 }
 
-func (m *MockCountryService) FindByCode(ctx context.Context, code string) (*models.CountryAdminDetailResponse, error) {
+func (m *MockCountryService) FindByCode(ctx context.Context, code string) (*models.Country, error) {
 	if m.FindByCodeFunc != nil {
 		return m.FindByCodeFunc(ctx, code)
 	}
 	return nil, nil
 }
 
-func (m *MockCountryService) FindByName(ctx context.Context, name, lang string) ([]models.SelectOption, error) {
+func (m *MockCountryService) FindByName(ctx context.Context, name, lang string) ([]models.Country, error) {
 	if m.FindByNameFunc != nil {
 		return m.FindByNameFunc(ctx, name, lang)
 	}
 	return nil, nil
 }
 
-func (m *MockCountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+func (m *MockCountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.Country, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (m *MockCountryService) Update(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+func (m *MockCountryService) Update(ctx context.Context, code string, input dtos.CountryUpdateInput) (*models.Country, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, code, input)
 	}

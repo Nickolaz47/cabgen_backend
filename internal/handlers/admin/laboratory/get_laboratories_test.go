@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -25,13 +26,13 @@ func TestGetAllLaboratories(t *testing.T) {
 		true,
 	)
 
-	adminResponse := lab.ToAdminTableResponse()
+	adminResponse := presenters.ToLaboratoryAdminTableResponse(&lab)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
-			FindAllFunc: func(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error) {
-				return []models.LaboratoryAdminTableResponse{
-					adminResponse,
+			FindAllFunc: func(ctx context.Context) ([]models.Laboratory, error) {
+				return []models.Laboratory{
+					lab,
 				}, nil
 			},
 		}
@@ -47,7 +48,7 @@ func TestGetAllLaboratories(t *testing.T) {
 		handler.GetAllLaboratories(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.LaboratoryAdminTableResponse{
+			map[string][]presenters.LaboratoryAdminTableResponse{
 				"data": {adminResponse},
 			},
 		)
@@ -58,7 +59,7 @@ func TestGetAllLaboratories(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
-			FindAllFunc: func(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error) {
+			FindAllFunc: func(ctx context.Context) ([]models.Laboratory, error) {
 				return nil, errors.New("database error")
 			},
 		}

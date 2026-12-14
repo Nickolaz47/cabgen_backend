@@ -13,54 +13,17 @@ const (
 )
 
 type Ticket struct {
-	ID          uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Name        string    `gorm:"not null"`
-	Email       string    `gorm:"not null"`
-	Institution string    `gorm:"not null"`
-	Subject     string    `gorm:"not null"`
-	Message     string    `gorm:"not null"`
-	Status      string    `gorm:"not null;default:'OPEN'"`
-	Language    string    `gorm:"type:varchar(2);not null;default:'en'"`
+	ID          uuid.UUID
+	Name        string
+	Email       string
+	Institution string
+	Subject     string
+	Message     string
+	Status      string
+	Language    string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 
-	AdminID *uuid.UUID `gorm:"type:uuid;index"`
-	Admin   *User      `gorm:"foreignKey:AdminID;references:ID;constraint:OnDelete:SET NULL"`
-}
-
-type TicketResponse struct {
-	ID          uuid.UUID `json:"id"`
-	Name        string    `json:"name"`
-	Email       string    `json:"email"`
-	Institution string    `json:"institution"`
-	Subject     string    `json:"subject"`
-	Message     string    `json:"message"`
-	Status      string    `json:"status"`
-	CreatedAt   string    `json:"created_at"`
-
-	AdminID *uuid.UUID `json:"admin_id,omitempty"`
-	Admin   string     `json:"admin,omitempty"`
-}
-
-func (t *Ticket) ToResponse() TicketResponse {
-	response := TicketResponse{
-		ID:          t.ID,
-		Name:        t.Name,
-		Email:       t.Email,
-		Institution: t.Institution,
-		Subject:     t.Subject,
-		Message:     t.Message,
-		Status:      t.Status,
-		CreatedAt:   t.CreatedAt.Format(time.RFC3339),
-	}
-
-	if t.AdminID != nil {
-		response.AdminID = t.AdminID
-	}
-
-	if t.Admin != nil {
-		response.Admin = t.Admin.Username
-	}
-
-	return response
+	AdminID *uuid.UUID
+	Admin   *User
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -16,16 +17,15 @@ import (
 )
 
 type LaboratoryService interface {
-	FindAll(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.LaboratoryAdminTableResponse, error)
+	FindAll(ctx context.Context) ([]models.Laboratory, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error)
 	FindByNameOrAbbreviation(ctx context.Context, input string) (
-		[]models.LaboratoryAdminTableResponse, error)
+		[]models.Laboratory, error)
 	Create(ctx context.Context, input dtos.LaboratoryCreateInput) (
-		*models.LaboratoryAdminTableResponse, error)
+		*models.Laboratory, error)
 	Update(ctx context.Context, ID uuid.UUID,
 		input dtos.LaboratoryUpdateInput) (
-		*models.LaboratoryAdminTableResponse, error)
+		*models.Laboratory, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -55,7 +55,9 @@ func (h *AdminLaboratoryHandler) GetAllLaboratories(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: labs})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToLaboratoryAdminTableResponses(labs),
+	})
 }
 
 func (h *AdminLaboratoryHandler) GetLaboratoryByID(c *gin.Context) {
@@ -88,7 +90,9 @@ func (h *AdminLaboratoryHandler) GetLaboratoryByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: lab})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToLaboratoryAdminTableResponse(lab),
+	})
 }
 
 func (h *AdminLaboratoryHandler) GetLaboratoriesByNameOrAbbreviation(c *gin.Context) {
@@ -97,7 +101,7 @@ func (h *AdminLaboratoryHandler) GetLaboratoriesByNameOrAbbreviation(c *gin.Cont
 	nameOrAbbreviation := utils.SanitizeQuery(c.Query("nameOrAbbreviation"))
 
 	var (
-		labs []models.LaboratoryAdminTableResponse
+		labs []models.Laboratory
 		err  error
 	)
 
@@ -120,7 +124,9 @@ func (h *AdminLaboratoryHandler) GetLaboratoriesByNameOrAbbreviation(c *gin.Cont
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: labs})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToLaboratoryAdminTableResponses(labs),
+	})
 }
 
 func (h *AdminLaboratoryHandler) CreateLaboratory(c *gin.Context) {
@@ -151,7 +157,7 @@ func (h *AdminLaboratoryHandler) CreateLaboratory(c *gin.Context) {
 
 	validations.SetAuditEvent(c, models.AuditEventAdminLaboratoriesCreate, map[string]string{"laboratory_id": lab.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data:    lab,
+		Data:    presenters.ToLaboratoryAdminTableResponse(lab),
 		Message: responses.GetResponse(localizer, responses.LaboratoryCreationSuccess),
 	})
 }
@@ -200,7 +206,7 @@ func (h *AdminLaboratoryHandler) UpdateLaboratory(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminLaboratoriesUpdate, map[string]string{"laboratory_id": rawID})
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: labUpdated,
+		Data: presenters.ToLaboratoryAdminTableResponse(labUpdated),
 	})
 }
 

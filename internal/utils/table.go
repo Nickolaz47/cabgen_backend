@@ -26,7 +26,7 @@ var metricsHeaders = []string{
 	"other_mutations", "acquired_resistance", "vfdb", "plasmid",
 }
 
-func GenerateMetricsTSV(analyses []models.AnalysisResponse) ([]byte, error) {
+func GenerateMetricsTSV(analyses []models.Analysis) ([]byte, error) {
 	if len(analyses) == 0 {
 		return []byte{}, nil
 	}
@@ -46,7 +46,7 @@ func GenerateMetricsTSV(analyses []models.AnalysisResponse) ([]byte, error) {
 			_ = json.Unmarshal(a.Metrics, &r)
 		}
 		row := []string{
-			a.Sample,
+			a.Sample.OriginCode,
 			formatTSVValue(r.Coverage),
 			r.CheckM2Completeness,
 			r.CheckM2Contamination,

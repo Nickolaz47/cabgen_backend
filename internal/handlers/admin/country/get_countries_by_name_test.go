@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,12 +21,12 @@ func TestGetCountriesByName(t *testing.T) {
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = 1
 
-	response := mockCountry.ToFormResponse("pt")
+	response := presenters.ToCountrySelectOptions([]models.Country{mockCountry}, "en")
 
 	t.Run("Success - With input", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.SelectOption, error) {
-				return []models.SelectOption{response}, nil
+			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.Country, error) {
+				return []models.Country{mockCountry}, nil
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -37,8 +38,8 @@ func TestGetCountriesByName(t *testing.T) {
 		handler.GetCountriesByName(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.SelectOption{
-				"data": {response},
+			map[string][]presenters.SelectOption{
+				"data": response,
 			},
 		)
 
@@ -48,8 +49,8 @@ func TestGetCountriesByName(t *testing.T) {
 
 	t.Run("Success - Without input", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.SelectOption, error) {
-				return []models.SelectOption{response}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
+				return []models.Country{mockCountry}, nil
 			},
 		}
 		handler := country.NewAdminCountryHandler(svc)
@@ -61,8 +62,8 @@ func TestGetCountriesByName(t *testing.T) {
 		handler.GetCountriesByName(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.SelectOption{
-				"data": {response},
+			map[string][]presenters.SelectOption{
+				"data": response,
 			},
 		)
 
@@ -72,7 +73,7 @@ func TestGetCountriesByName(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.SelectOption, error) {
+			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.Country, error) {
 				return nil, errors.New("database error")
 			},
 		}

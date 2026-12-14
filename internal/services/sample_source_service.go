@@ -34,7 +34,7 @@ func NewSampleSourceService(repo SampleSourceRepository,
 	return &SampleSourceService{Repo: repo, Logger: logger}
 }
 
-func (s *SampleSourceService) FindAll(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error) {
+func (s *SampleSourceService) FindAll(ctx context.Context) ([]models.SampleSource, error) {
 	sampleSources, err := s.Repo.GetSampleSources(ctx)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -44,14 +44,10 @@ func (s *SampleSourceService) FindAll(ctx context.Context, language string) ([]m
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponses := make([]models.SampleSourceAdminTableResponse, len(sampleSources))
-	for i, sample := range sampleSources {
-		tableResponses[i] = sample.ToAdminTableResponse(language)
-	}
-	return tableResponses, nil
+	return sampleSources, nil
 }
 
-func (s *SampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error) {
 	sampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -69,11 +65,10 @@ func (s *SampleSourceService) FindByID(ctx context.Context, ID uuid.UUID) (*mode
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := sampleSource.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return sampleSource, nil
 }
 
-func (s *SampleSourceService) FindByNameOrGroup(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
+func (s *SampleSourceService) FindByNameOrGroup(ctx context.Context, input, language string) ([]models.SampleSource, error) {
 	sampleSources, err := s.Repo.GetSampleSourcesByNameOrGroup(ctx, input, language)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -83,14 +78,10 @@ func (s *SampleSourceService) FindByNameOrGroup(ctx context.Context, input, lang
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponses := make([]models.SampleSourceAdminTableResponse, len(sampleSources))
-	for i, sample := range sampleSources {
-		tableResponses[i] = sample.ToAdminTableResponse(language)
-	}
-	return tableResponses, nil
+	return sampleSources, nil
 }
 
-func (s *SampleSourceService) Create(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Create(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSource, error) {
 	sampleSource := models.SampleSource{
 		Names:    input.Names,
 		Groups:   input.Groups,
@@ -122,11 +113,10 @@ func (s *SampleSourceService) Create(ctx context.Context, input dtos.SampleSourc
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := sampleSource.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return &sampleSource, nil
 }
 
-func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error) {
+func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error) {
 	existingSampleSource, err := s.Repo.GetSampleSourceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -173,8 +163,7 @@ func (s *SampleSourceService) Update(ctx context.Context, ID uuid.UUID, input dt
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := existingSampleSource.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return existingSampleSource, nil
 }
 
 func (s *SampleSourceService) Delete(ctx context.Context, ID uuid.UUID) error {

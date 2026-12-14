@@ -218,8 +218,8 @@ func (s *AnalysisService) validateAnalysisCreation(ctx context.Context,
 }
 
 func (s *AnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
-	filter dtos.AnalysisFilter, offset int, language string) (
-	[]models.AnalysisResponse, int, error) {
+	filter dtos.AnalysisFilter, offset int) (
+	[]models.Analysis, int, error) {
 	analyses, total, err := s.Repo.GetAnalyses(ctx, userID, filter,
 		ListPageLimit, offset)
 	if err != nil {
@@ -230,17 +230,12 @@ func (s *AnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
 		return nil, 0, apperrors.ErrInternal
 	}
 
-	responses := make([]models.AnalysisResponse, len(analyses))
-	for i, analysis := range analyses {
-		responses[i] = analysis.ToResponse(language)
-	}
-
-	return responses, TotalPages(total), nil
+	return analyses, TotalPages(total), nil
 }
 
 func (s *AnalysisService) FindManyByIDs(ctx context.Context,
-	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
-	[]models.AnalysisResponse, error) {
+	analysisIDs []uuid.UUID, userID uuid.UUID) (
+	[]models.Analysis, error) {
 	if len(analysisIDs) > models.AnalysesByBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "FindManyByIDs",
@@ -250,7 +245,7 @@ func (s *AnalysisService) FindManyByIDs(ctx context.Context,
 	}
 
 	if len(analysisIDs) == 0 {
-		return []models.AnalysisResponse{}, nil
+		return []models.Analysis{}, nil
 	}
 
 	analyses, err := s.Repo.GetAnalysesByIDs(ctx, analysisIDs, userID)
@@ -262,16 +257,12 @@ func (s *AnalysisService) FindManyByIDs(ctx context.Context,
 		return nil, apperrors.ErrInternal
 	}
 
-	var responses []models.AnalysisResponse
-	for _, a := range analyses {
-		responses = append(responses, a.ToResponse(language))
-	}
-	return responses, nil
+	return analyses, nil
 }
 
 func (s *AnalysisService) FindByID(ctx context.Context, analysisID,
-	userID uuid.UUID, language string) (
-	*models.AnalysisResponse, error) {
+	userID uuid.UUID) (
+	*models.Analysis, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -296,13 +287,12 @@ func (s *AnalysisService) FindByID(ctx context.Context, analysisID,
 		return nil, apperrors.ErrUnauthorized
 	}
 
-	response := analysis.ToResponse(language)
-	return &response, nil
+	return analysis, nil
 }
 
 func (s *AnalysisService) Create(ctx context.Context,
-	input dtos.AnalysisCreateDTO, language string) (
-	*models.AnalysisResponse, error) {
+	input dtos.AnalysisCreateDTO) (
+	*models.Analysis, error) {
 	analysis, sample, user, err := s.validateAnalysisCreation(ctx,
 		input.Type, input.SampleID, input.UserID)
 	if err != nil {
@@ -349,13 +339,12 @@ func (s *AnalysisService) Create(ctx context.Context,
 	analysis.Sample = *sample
 	analysis.User = *user
 
-	response := analysis.ToResponse(language)
-	return &response, nil
+	return analysis, nil
 }
 
 func (s *AnalysisService) CreateBatch(ctx context.Context,
-	input dtos.AnalysisCreateBatchDTO, language string) (
-	[]models.AnalysisResponse, error) {
+	input dtos.AnalysisCreateBatchDTO) (
+	[]models.Analysis, error) {
 	if len(input.SampleIDs) > models.MaxAnalysesCreateBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "CreateBatch",
@@ -438,19 +427,17 @@ func (s *AnalysisService) CreateBatch(ctx context.Context,
 		return nil, apperrors.ErrInternal
 	}
 
-	responses := make([]models.AnalysisResponse, len(analysesToCreate))
 	for i := range analysesToCreate {
 		analysesToCreate[i].Sample = *samplesByID[analysesToCreate[i].SampleID]
 		analysesToCreate[i].User = *userByID[analysesToCreate[i].UserID]
-		responses[i] = analysesToCreate[i].ToResponse(language)
 	}
 
-	return responses, nil
+	return analysesToCreate, nil
 }
 
 func (s *AnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
-	input dtos.AdminAnalysisUpdateInput, language string) (
-	*models.AnalysisResponse, error) {
+	input dtos.AdminAnalysisUpdateInput) (
+	*models.Analysis, error) {
 	analysis, err := s.Repo.GetAnalysisByID(ctx, analysisID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -567,8 +554,7 @@ func (s *AnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
 		}
 	}
 
-	response := analysis.ToResponse(language)
-	return &response, nil
+	return analysis, nil
 }
 
 func (s *AnalysisService) Delete(ctx context.Context,
@@ -682,8 +668,8 @@ func (s *AnalysisService) DownloadZip(ctx context.Context, analysisID,
 }
 
 func (s *AnalysisService) DownloadBatchTSV(ctx context.Context,
-	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
-	[]models.AnalysisResponse, error) {
+	analysisIDs []uuid.UUID, userID uuid.UUID) (
+	[]models.Analysis, error) {
 	if len(analysisIDs) > models.AnalysesByBatch {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"AnalysisService", "DownloadBatchTSV",
@@ -693,7 +679,7 @@ func (s *AnalysisService) DownloadBatchTSV(ctx context.Context,
 	}
 
 	if len(analysisIDs) == 0 {
-		return []models.AnalysisResponse{}, nil
+		return []models.Analysis{}, nil
 	}
 
 	analyses, err := s.Repo.GetAnalysesByIDs(ctx, analysisIDs, userID)
@@ -715,11 +701,7 @@ func (s *AnalysisService) DownloadBatchTSV(ctx context.Context,
 		}
 	}
 
-	var responses []models.AnalysisResponse
-	for _, a := range analyses {
-		responses = append(responses, a.ToResponse(language))
-	}
-	return responses, nil
+	return analyses, nil
 }
 
 func (s *AnalysisService) DownloadDashboardTSV(ctx context.Context) (

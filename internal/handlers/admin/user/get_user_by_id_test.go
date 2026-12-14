@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -21,11 +22,11 @@ func TestGetUserByID(t *testing.T) {
 	lang := "en"
 
 	mockLoginUser := testmodels.NewLoginUser()
-	response := mockLoginUser.ToAdminResponse(lang)
+	response := presenters.ToAdminUserResponse(&mockLoginUser, lang)
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
-				return &response, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &mockLoginUser, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -37,7 +38,7 @@ func TestGetUserByID(t *testing.T) {
 		handler.GetUserByID(c)
 
 		expected := testutils.ToJSON(
-			map[string]models.AdminUserResponse{
+			map[string]presenters.AdminUserResponse{
 				"data": response,
 			},
 		)
@@ -66,7 +67,7 @@ func TestGetUserByID(t *testing.T) {
 
 	t.Run("Error - User Not Found", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -88,7 +89,7 @@ func TestGetUserByID(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -23,7 +24,7 @@ func TestUpdateSample(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockSample := testmodels.CreateMockSample()
-	mockResponse := mockSample.ToResponse("")
+	mockResponse := presenters.ToSampleResponse(&mockSample, "en")
 
 	validUpdateInput := map[string]any{
 		"origin_code": "Updated-Origin-Code",
@@ -37,12 +38,11 @@ func TestUpdateSample(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			UpdateFunc: func(ctx context.Context, sampleID, userID uuid.UUID,
-				input dtos.SampleUpdateDTO, language string) (
-				*models.SampleResponse, error) {
+				input dtos.SampleUpdateDTO) (*models.Sample, error) {
 				assert.Equal(t, mockUserID, userID)
 				assert.NotNil(t, input.UserID)
 				assert.Equal(t, mockUserID, *input.UserID)
-				return &mockResponse, nil
+				return &mockSample, nil
 			},
 		}
 
@@ -72,10 +72,9 @@ func TestUpdateSample(t *testing.T) {
 	t.Run("Success - Add To Network", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			UpdateFunc: func(ctx context.Context, sampleID, userID uuid.UUID,
-				input dtos.SampleUpdateDTO, language string) (
-				*models.SampleResponse, error) {
+				input dtos.SampleUpdateDTO) (*models.Sample, error) {
 				assert.True(t, *input.InNetwork)
-				return &mockResponse, nil
+				return &mockSample, nil
 			},
 		}
 		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
@@ -100,10 +99,9 @@ func TestUpdateSample(t *testing.T) {
 	t.Run("Success - Remove From Network", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			UpdateFunc: func(ctx context.Context, sampleID, userID uuid.UUID,
-				input dtos.SampleUpdateDTO, language string) (
-				*models.SampleResponse, error) {
+				input dtos.SampleUpdateDTO) (*models.Sample, error) {
 				assert.False(t, *input.InNetwork)
-				return &mockResponse, nil
+				return &mockSample, nil
 			},
 		}
 		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
@@ -200,8 +198,8 @@ func TestUpdateSample(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			UpdateFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input dtos.SampleUpdateDTO,
-				language string) (*models.SampleResponse, error) {
+				userID uuid.UUID, input dtos.SampleUpdateDTO) (
+				*models.Sample, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -232,8 +230,8 @@ func TestUpdateSample(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			UpdateFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, input dtos.SampleUpdateDTO,
-				language string) (*models.SampleResponse, error) {
+				userID uuid.UUID, input dtos.SampleUpdateDTO) (
+				*models.Sample, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

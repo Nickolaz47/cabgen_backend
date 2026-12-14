@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -23,13 +24,13 @@ func TestGetSequencerByID(t *testing.T) {
 	mockSequencer := testmodels.NewSequencer(
 		uuid.NewString(), "Illumina", "MiSeq", true,
 	)
-	mockResponse := mockSequencer.ToAdminTableResponse()
+	mockResponse := presenters.ToSequencerAdminTableResponse(&mockSequencer)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.SequencerAdminTableResponse, error) {
-				return &mockResponse, nil
+				*models.Sequencer, error) {
+				return &mockSequencer, nil
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -74,7 +75,7 @@ func TestGetSequencerByID(t *testing.T) {
 	t.Run("Sequencer not found", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.SequencerAdminTableResponse, error) {
+				*models.Sequencer, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -100,7 +101,7 @@ func TestGetSequencerByID(t *testing.T) {
 	t.Run("DB error", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.SequencerAdminTableResponse, error) {
+				*models.Sequencer, error) {
 				return nil, errors.New("database error")
 			},
 		}

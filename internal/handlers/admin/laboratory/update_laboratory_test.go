@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -37,7 +38,7 @@ func TestUpdateLaboratory(t *testing.T) {
 		isActive,
 	)
 
-	adminResponse := lab.ToAdminTableResponse()
+	adminResponse := presenters.ToLaboratoryAdminTableResponse(&lab)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
@@ -45,8 +46,8 @@ func TestUpdateLaboratory(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.LaboratoryUpdateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
-				return &adminResponse, nil
+			) (*models.Laboratory, error) {
+				return &lab, nil
 			},
 		}
 		handler := laboratory.NewAdminLaboratoryHandler(svc)
@@ -118,7 +119,7 @@ func TestUpdateLaboratory(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.LaboratoryUpdateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -149,7 +150,7 @@ func TestUpdateLaboratory(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.LaboratoryUpdateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -180,7 +181,7 @@ func TestUpdateLaboratory(t *testing.T) {
 				ctx context.Context,
 				ID uuid.UUID,
 				input dtos.LaboratoryUpdateInput,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, errors.New("database error")
 			},
 		}

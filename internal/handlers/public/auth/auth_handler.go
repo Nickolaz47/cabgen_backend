@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -16,7 +17,7 @@ import (
 
 type AuthService interface {
 	Register(ctx context.Context, input dtos.UserRegisterInput,
-		language string) (*models.UserResponse, error)
+		language string) (*models.User, error)
 	Login(ctx context.Context, input dtos.LoginInput) (*models.Cookies, models.UserRole, error)
 	Refresh(ctx context.Context, tokenStr string) (*http.Cookie, models.UserRole, error)
 	ForgotPassword(ctx context.Context, input dtos.ForgotPasswordInput) error
@@ -49,7 +50,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	response, err := h.Service.Register(c.Request.Context(), newUser, language)
+	user, err := h.Service.Register(c.Request.Context(), newUser, language)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventRegisterFailed,
 			map[string]string{"auth_identity": newUser.Email})
@@ -64,7 +65,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 
 	c.JSON(http.StatusCreated,
 		responses.APIResponse{
-			Data:    response,
+			Data:    presenters.ToUserResponse(user, language),
 			Message: responses.GetResponse(localizer, responses.RegisterMessage),
 		},
 	)

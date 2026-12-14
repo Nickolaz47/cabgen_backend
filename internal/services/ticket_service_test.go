@@ -46,7 +46,7 @@ func TestTicketFindAll(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, ticket.ToResponse(), result[0])
+		assert.Equal(t, ticket, result[0])
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -95,7 +95,7 @@ func TestTicketFindByID(t *testing.T) {
 		result, err := service.FindByID(ctx, ticket.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, ticket.ToResponse(), *result)
+		assert.Equal(t, ticket, *result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -285,7 +285,8 @@ func TestTicketAssign(t *testing.T) {
 		assert.NotNil(t, result)
 		assert.Equal(t, models.TicketStatusInProgress, result.Status)
 		assert.Equal(t, &admin.ID, result.AdminID)
-		assert.Equal(t, admin.Username, result.Admin)
+		assert.NotNil(t, result.Admin)
+		assert.Equal(t, admin.Username, result.Admin.Username)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {

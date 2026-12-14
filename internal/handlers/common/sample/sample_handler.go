@@ -17,6 +17,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/logging"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -32,16 +33,15 @@ type SampleService interface {
 	GetSampleForUpload(ctx context.Context,
 		sampleID uuid.UUID) (*models.Sample, error)
 	FindAll(ctx context.Context, input string, userID uuid.UUID,
-		offset int, language string) ([]models.SampleResponse, int, error)
-	FindByID(ctx context.Context, sampleID, userID uuid.UUID,
-		language string) (*models.SampleResponse, error)
-	Create(ctx context.Context, input dtos.SampleCreateDTO,
-		language string) (*models.SampleResponse, error)
+		offset int) ([]models.Sample, int, error)
+	FindByID(ctx context.Context, sampleID,
+		userID uuid.UUID) (*models.Sample, error)
+	Create(ctx context.Context, input dtos.SampleCreateDTO) (*models.Sample, error)
 	CreateMany(ctx context.Context, inputs []dtos.SampleCreateDTO) (int, error)
 	AttachFiles(ctx context.Context, sampleID, userID uuid.UUID,
 		input dtos.SampleAttachmentInput) error
 	Update(ctx context.Context, sampleID, userID uuid.UUID,
-		input dtos.SampleUpdateDTO, language string) (*models.SampleResponse, error)
+		input dtos.SampleUpdateDTO) (*models.Sample, error)
 	Delete(ctx context.Context, sampleID, userID uuid.UUID) error
 }
 
@@ -186,7 +186,7 @@ func (h *SampleHandler) GetSamples(c *gin.Context) {
 	offset := (page - 1) * validations.ListPageLimit
 
 	samples, pages, err := h.Service.FindAll(c.Request.Context(), input,
-		h.getUserID(userToken), offset, language)
+		h.getUserID(userToken), offset)
 	if err != nil {
 		validations.SetAuditEvent(c, failedEvent, nil)
 		code, errMsg := handlererrors.HandleSampleError(err)
@@ -197,7 +197,7 @@ func (h *SampleHandler) GetSamples(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: samples, TotalPages: &pages})
+		Data: presenters.ToSampleResponses(samples, language), TotalPages: &pages})
 }
 
 func (h *SampleHandler) GetSampleByID(c *gin.Context) {
@@ -231,7 +231,7 @@ func (h *SampleHandler) GetSampleByID(c *gin.Context) {
 	}
 
 	sample, err := h.Service.FindByID(c.Request.Context(), id,
-		h.getUserID(userToken), language)
+		h.getUserID(userToken))
 	if err != nil {
 		validations.SetAuditEvent(c, failedEvent, nil)
 		code, errMsg := handlererrors.HandleSampleError(err)
@@ -244,7 +244,9 @@ func (h *SampleHandler) GetSampleByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sample})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSampleResponse(sample, language),
+	})
 }
 
 func (h *SampleHandler) CreateSample(c *gin.Context) {
@@ -308,7 +310,7 @@ func (h *SampleHandler) CreateSample(c *gin.Context) {
 		payload = dtos.SampleCreateInputToDTO(newSample, userToken.ID)
 	}
 
-	sample, err := h.Service.Create(c.Request.Context(), payload, language)
+	sample, err := h.Service.Create(c.Request.Context(), payload)
 
 	if err != nil {
 		validations.SetAuditEvent(c, failedEvent, nil)
@@ -322,7 +324,7 @@ func (h *SampleHandler) CreateSample(c *gin.Context) {
 
 	validations.SetAuditEvent(c, event, map[string]string{"sample_id": sample.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: sample,
+		Data: presenters.ToSampleResponse(sample, language),
 		Message: responses.GetResponse(localizer,
 			responses.SampleCreationSuccess),
 	})
@@ -858,7 +860,7 @@ func (h *SampleHandler) UpdateSample(c *gin.Context) {
 	}
 
 	sampleUpdated, err := h.Service.Update(c.Request.Context(), id,
-		h.getUserID(userToken), payload, language)
+		h.getUserID(userToken), payload)
 	if err != nil {
 		validations.SetAuditEvent(c, failedEvent, map[string]string{"sample_id": rawID})
 		code, errMsg := handlererrors.HandleSampleError(err)
@@ -869,7 +871,9 @@ func (h *SampleHandler) UpdateSample(c *gin.Context) {
 	}
 
 	validations.SetAuditEvent(c, event, map[string]string{"sample_id": rawID})
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sampleUpdated})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSampleResponse(sampleUpdated, language),
+	})
 }
 
 func (h *SampleHandler) DeleteSample(c *gin.Context) {

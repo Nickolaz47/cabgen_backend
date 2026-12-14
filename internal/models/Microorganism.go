@@ -52,71 +52,9 @@ func (t Taxon) ToTranslatedString(language string) string {
 }
 
 type Microorganism struct {
-	ID       uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Taxon    Taxon     `gorm:"not null"`
-	Species  string    `gorm:"type:varchar(255);not null"`
-	Variety  JSONMap   `gorm:"type:jsonb"`
-	IsActive bool      `gorm:"not null" json:"is_active"`
-}
-
-type MicroorganismAdminDetailResponse struct {
-	ID       uuid.UUID         `json:"id"`
-	Taxon    Taxon             `json:"taxon"`
-	Species  string            `json:"species"`
-	Variety  map[string]string `json:"variety"`
-	IsActive bool              `json:"is_active"`
-}
-
-type MicroorganismAdminTableResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Taxon    Taxon     `json:"taxon"`
-	Species  string    `json:"species"`
-	Variety  string    `json:"variety"`
-	IsActive bool      `json:"is_active"`
-}
-
-type MicroorganismFormResponse struct {
-	ID      uuid.UUID `json:"id"`
-	Species string    `json:"species"`
-}
-
-func (m *Microorganism) ToAdminDetailResponse() MicroorganismAdminDetailResponse {
-	return MicroorganismAdminDetailResponse{
-		ID:       m.ID,
-		Taxon:    m.Taxon,
-		Species:  m.Species,
-		Variety:  m.Variety,
-		IsActive: m.IsActive,
-	}
-}
-
-func (m *Microorganism) ToAdminTableResponse(
-	language string) MicroorganismAdminTableResponse {
-	if language == "" {
-		language = "en"
-	}
-
-	return MicroorganismAdminTableResponse{
-		ID:       m.ID,
-		Taxon:    m.Taxon,
-		Species:  m.Species,
-		Variety:  m.Variety[language],
-		IsActive: m.IsActive,
-	}
-}
-
-func (m *Microorganism) ToFormResponse(language string) MicroorganismFormResponse {
-	if language == "" {
-		language = "en"
-	}
-
-	species := m.Species
-	if m.Variety != nil {
-		species = species + " " + m.Variety[language]
-	}
-
-	return MicroorganismFormResponse{
-		ID:      m.ID,
-		Species: species,
-	}
+	ID       uuid.UUID
+	Taxon    Taxon
+	Species  string
+	Variety  JSONMap
+	IsActive bool `json:"is_active"`
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/laboratory"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -26,15 +27,15 @@ func TestGetLaboratoryByID(t *testing.T) {
 		true,
 	)
 
-	adminResponse := lab.ToAdminTableResponse()
+	adminResponse := presenters.ToLaboratoryAdminTableResponse(&lab)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockLaboratoryService{
 			FindByIDFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-			) (*models.LaboratoryAdminTableResponse, error) {
-				return &adminResponse, nil
+			) (*models.Laboratory, error) {
+				return &lab, nil
 			},
 		}
 		handler := laboratory.NewAdminLaboratoryHandler(svc)
@@ -49,7 +50,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 		handler.GetLaboratoryByID(c)
 
 		expected := testutils.ToJSON(
-			map[string]models.LaboratoryAdminTableResponse{
+			map[string]presenters.LaboratoryAdminTableResponse{
 				"data": adminResponse,
 			},
 		)
@@ -86,7 +87,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 			FindByIDFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -116,7 +117,7 @@ func TestGetLaboratoryByID(t *testing.T) {
 			FindByIDFunc: func(
 				ctx context.Context,
 				ID uuid.UUID,
-			) (*models.LaboratoryAdminTableResponse, error) {
+			) (*models.Laboratory, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

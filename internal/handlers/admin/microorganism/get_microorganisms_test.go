@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/microorganism"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -26,14 +27,14 @@ func TestGetMicroorganisms(t *testing.T) {
 		true,
 	)
 
-	mockResponse := mockMicro.ToAdminTableResponse("pt")
+	mockResponse := presenters.ToMicroorganismAdminTableResponse(&mockMicro, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindAllFunc: func(ctx context.Context, lang string) (
-				[]models.MicroorganismAdminTableResponse, error) {
-				return []models.MicroorganismAdminTableResponse{
-					mockResponse}, nil
+			FindAllFunc: func(ctx context.Context) (
+				[]models.Microorganism, error) {
+				return []models.Microorganism{
+					mockMicro}, nil
 			},
 		}
 
@@ -50,7 +51,7 @@ func TestGetMicroorganisms(t *testing.T) {
 		handler.GetMicroorganisms(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.MicroorganismAdminTableResponse{
+			map[string][]presenters.MicroorganismAdminTableResponse{
 				"data": {mockResponse},
 			},
 		)
@@ -61,8 +62,8 @@ func TestGetMicroorganisms(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockMicroorganismService{
-			FindAllFunc: func(ctx context.Context, lang string) (
-				[]models.MicroorganismAdminTableResponse, error) {
+			FindAllFunc: func(ctx context.Context) (
+				[]models.Microorganism, error) {
 				return nil, errors.New("database error")
 			},
 		}

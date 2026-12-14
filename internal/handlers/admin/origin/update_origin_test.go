@@ -10,6 +10,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -36,12 +37,12 @@ func TestUpdateOrigin(t *testing.T) {
 		isActive,
 	)
 
-	mockResponse := mockOrigin.ToAdminDetailResponse()
+	mockResponse := presenters.ToOriginAdminDetailResponse(&mockOrigin)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
-				return &mockResponse, nil
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error) {
+				return &mockOrigin, nil
 			},
 		}
 
@@ -113,7 +114,7 @@ func TestUpdateOrigin(t *testing.T) {
 
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -140,7 +141,7 @@ func TestUpdateOrigin(t *testing.T) {
 
 	t.Run("Error - Conflict", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -167,7 +168,7 @@ func TestUpdateOrigin(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+			UpdateFunc: func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error) {
 				return nil, errors.New("database error")
 			},
 		}

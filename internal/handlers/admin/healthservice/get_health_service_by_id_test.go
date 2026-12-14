@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -29,9 +30,8 @@ func TestGetHealthServiceByID(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.HealthServiceAdminTableResponse, error) {
-				response := mockHealthService.ToAdminTableResponse()
-				return &response, nil
+				*models.HealthService, error) {
+				return &mockHealthService, nil
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)
@@ -46,7 +46,7 @@ func TestGetHealthServiceByID(t *testing.T) {
 		handler.GetHealthServiceByID(c)
 
 		expected := testutils.ToJSON(map[string]any{
-			"data": mockHealthService.ToAdminTableResponse(),
+			"data": presenters.ToHealthServiceAdminTableResponse(&mockHealthService),
 		})
 
 		assert.Equal(t, http.StatusOK, w.Code)
@@ -77,7 +77,7 @@ func TestGetHealthServiceByID(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -103,7 +103,7 @@ func TestGetHealthServiceByID(t *testing.T) {
 	t.Run("Error - Internal", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -37,7 +37,7 @@ func NewMetricsService(
 }
 
 func (s *MetricsService) GetMetrics(ctx context.Context) (
-	*models.AdminMetricsResponse, error) {
+	*models.AdminMetrics, error) {
 	samples, _, err := s.SampleRepo.GetSamples(ctx, "", uuid.Nil, 0, 0)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -63,8 +63,8 @@ func (s *MetricsService) GetMetrics(ctx context.Context) (
 		return nil, apperrors.ErrInternal
 	}
 
-	metrics := &models.AdminMetricsResponse{
-		PublicMetricsResponse: models.PublicMetricsResponse{
+	metrics := &models.AdminMetrics{
+		PublicMetrics: models.PublicMetrics{
 			TotalSamples:   int64(len(samples)),
 			TotalCountries: int64(len(uniqueCountryCodes(samples))),
 		},
@@ -90,7 +90,7 @@ func (s *MetricsService) GetMetrics(ctx context.Context) (
 }
 
 func (s *MetricsService) GetUserMetrics(ctx context.Context,
-	userID uuid.UUID) (*models.UserMetricsResponse, error) {
+	userID uuid.UUID) (*models.UserMetrics, error) {
 	analyses, _, err := s.AnalysisRepo.GetAnalyses(ctx, userID,
 		dtos.AnalysisFilter{}, 0, 0)
 	if err != nil {
@@ -108,7 +108,7 @@ func (s *MetricsService) GetUserMetrics(ctx context.Context,
 		return nil, apperrors.ErrInternal
 	}
 
-	metrics := &models.UserMetricsResponse{
+	metrics := &models.UserMetrics{
 		AnalysesByStatus: statusCounts(analyses),
 		AnalysesByType:   analysisTypeMetrics(analyses),
 		TopSpecies:       speciesMetrics(analyses),

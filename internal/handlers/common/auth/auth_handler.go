@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -33,13 +34,7 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		return
 	}
 
-	meResponse := models.MeResponse{
-		ID:       userToken.ID,
-		Username: userToken.Username,
-		UserRole: userToken.UserRole,
-	}
-
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: meResponse,
+		Data: presenters.ToMeResponse(userToken),
 	})
 }

@@ -440,51 +440,13 @@ var AuditEvents = []string{
 	AuditEventAdminEmailsSendFailed,
 }
 
-func AuditEventSelectOptions() []SelectOption {
-	opts := make([]SelectOption, len(AuditEvents))
-	for i, event := range AuditEvents {
-		opts[i] = SelectOption{Label: event, Value: event}
-	}
-	return opts
-}
-
 type Audit struct {
-	ID        uuid.UUID  `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Event     string     `gorm:"not null;index:idx_audit_event_created,priority:1"`
-	Source    string     `gorm:"not null"`
-	Status    int        `gorm:"not null"`
-	Metadata  *string    `gorm:"type:jsonb"`
-	CreatedAt time.Time  `gorm:"index:idx_audit_event_created,priority:2"`
-	UserID    *uuid.UUID `gorm:"type:uuid;index"`
-	User      *User      `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:SET NULL"`
-}
-
-type AuditResponse struct {
-	ID        uuid.UUID `json:"id"`
-	Event     string    `json:"event"`
-	Source    string    `json:"source"`
-	Status    int       `json:"status"`
-	Metadata  string    `json:"metadata"`
-	CreatedAt string    `json:"created_at"`
-	Username  string    `json:"username"`
-}
-
-func (a *Audit) ToResponse() AuditResponse {
-	resp := AuditResponse{
-		ID:        a.ID,
-		Event:     a.Event,
-		Source:    a.Source,
-		Status:    a.Status,
-		CreatedAt: a.CreatedAt.Format(time.RFC3339),
-	}
-
-	if a.User != nil {
-		resp.Username = a.User.Username
-	}
-
-	if a.Metadata != nil {
-		resp.Metadata = *a.Metadata
-	}
-
-	return resp
+	ID        uuid.UUID
+	Event     string
+	Source    string
+	Status    int
+	Metadata  *string
+	CreatedAt time.Time
+	UserID    *uuid.UUID
+	User      *User
 }

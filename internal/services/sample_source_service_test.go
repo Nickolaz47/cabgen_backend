@@ -24,7 +24,6 @@ func TestSampleSourceFindAll(t *testing.T) {
 		map[string]string{"pt": "Sangue", "en": "Blood", "es": "Sangre"},
 		true,
 	)
-	language := "en"
 
 	t.Run("Success", func(t *testing.T) {
 		sampleSourceRepo := &mocks.MockSampleSourceRepository{
@@ -34,11 +33,9 @@ func TestSampleSourceFindAll(t *testing.T) {
 		}
 
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
-		expected := []models.SampleSourceAdminTableResponse{
-			sampleSource.ToAdminTableResponse(language),
-		}
+		expected := []models.SampleSource{sampleSource}
 
-		sampleSources, err := service.FindAll(context.Background(), language)
+		sampleSources, err := service.FindAll(context.Background())
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, sampleSources)
@@ -54,7 +51,7 @@ func TestSampleSourceFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewSampleSourceService(sampleSourceRepo, mockLogger)
-		sampleSources, err := service.FindAll(context.Background(), language)
+		sampleSources, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -78,7 +75,7 @@ func TestSampleSourceFindByID(t *testing.T) {
 			},
 		}
 
-		expected := sampleSource.ToAdminDetailResponse()
+		expected := sampleSource
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
 		sampleSourceFound, err := service.FindByID(context.Background(), sampleSource.ID)
 
@@ -139,9 +136,7 @@ func TestSampleSourceFindByNameOrGroup(t *testing.T) {
 			},
 		}
 
-		expected := []models.SampleSourceAdminTableResponse{
-			sampleSource.ToAdminTableResponse(language),
-		}
+		expected := []models.SampleSource{sampleSource}
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
 		sampleSources, err := service.FindByNameOrGroup(context.Background(), "plasma", language)
 
@@ -183,7 +178,7 @@ func TestSampleSourceCreate(t *testing.T) {
 			},
 		}
 
-		expected := sampleSource.ToAdminDetailResponse()
+		expected := sampleSource
 		service := services.NewSampleSourceService(sampleSourceRepo, nil)
 		result, err := service.Create(
 			context.Background(),

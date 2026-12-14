@@ -84,15 +84,15 @@ func (m *MockHealthServiceRepository) DeleteHealthService(ctx context.Context, h
 }
 
 type MockHealthServiceService struct {
-	FindAllFunc    func(ctx context.Context) ([]models.HealthServiceAdminTableResponse, error)
-	FindByIDFunc   func(ctx context.Context, ID uuid.UUID) (*models.HealthServiceAdminTableResponse, error)
-	FindByNameFunc func(ctx context.Context, name string) ([]models.HealthServiceAdminTableResponse, error)
-	CreateFunc     func(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error)
-	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error)
+	FindAllFunc    func(ctx context.Context) ([]models.HealthService, error)
+	FindByIDFunc   func(ctx context.Context, ID uuid.UUID) (*models.HealthService, error)
+	FindByNameFunc func(ctx context.Context, name string) ([]models.HealthService, error)
+	CreateFunc     func(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthService, error)
+	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthService, error)
 	DeleteFunc     func(ctx context.Context, ID uuid.UUID) error
 }
 
-func (m *MockHealthServiceService) FindAll(ctx context.Context) ([]models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) FindAll(ctx context.Context) ([]models.HealthService, error) {
 	if m.FindAllFunc != nil {
 		return m.FindAllFunc(ctx)
 	}
@@ -100,7 +100,7 @@ func (m *MockHealthServiceService) FindAll(ctx context.Context) ([]models.Health
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (*models.HealthService, error) {
 	if m.FindByIDFunc != nil {
 		return m.FindByIDFunc(ctx, ID)
 	}
@@ -108,7 +108,7 @@ func (m *MockHealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) FindByName(ctx context.Context, name string) ([]models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) FindByName(ctx context.Context, name string) ([]models.HealthService, error) {
 	if m.FindByNameFunc != nil {
 		return m.FindByNameFunc(ctx, name)
 	}
@@ -116,7 +116,7 @@ func (m *MockHealthServiceService) FindByName(ctx context.Context, name string) 
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) Create(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) Create(ctx context.Context, input dtos.HealthServiceCreateInput) (*models.HealthService, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
@@ -124,7 +124,7 @@ func (m *MockHealthServiceService) Create(ctx context.Context, input dtos.Health
 	return nil, nil
 }
 
-func (m *MockHealthServiceService) Update(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthServiceAdminTableResponse, error) {
+func (m *MockHealthServiceService) Update(ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (*models.HealthService, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

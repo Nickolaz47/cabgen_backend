@@ -109,15 +109,6 @@ var templateColumnDescriptions = map[string]map[string]string{
 	},
 }
 
-func toMap(options []models.SelectOption) map[string]string {
-	m := make(map[string]string)
-	for _, opt := range options {
-		m[opt.Label] = opt.Value
-	}
-
-	return m
-}
-
 // Empty label keeps the zero value; value outside the list = error with row/column
 func validateDropdown(raw string, row int, header string,
 	col utils.Column) (string, error) {
@@ -169,16 +160,15 @@ func parseTableDate(raw string) (models.Date, bool) {
 const maxExcelDateSerial = 2958465
 
 type TemplateCountryService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+	FindAll(ctx context.Context) ([]models.Country, error)
 }
 
 type TemplateCityService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+	FindAll(ctx context.Context) ([]string, error)
 }
 
 type TemplateSelectOptionsService interface {
-	FindAllFormSelects(ctx context.Context, language string) (
-		*models.FormSelectsResponse, error)
+	FindAllFormSelects(ctx context.Context) (*models.FormSelects, error)
 }
 
 type TemplateService struct {
@@ -202,7 +192,9 @@ func NewTemplateService(countryService TemplateCountryService,
 
 func (s *TemplateService) BuildColumns(ctx context.Context,
 	language string) ([]utils.Column, map[string]struct{}, error) {
-	cities, err := s.CityService.FindAll(ctx, language)
+	lang := translation.ParseLanguage(language)
+
+	cities, err := s.CityService.FindAll(ctx)
 	if err != nil {
 		s.Logger.Error(
 			"Service Error", logging.ServiceLogging(ctx,
@@ -212,7 +204,7 @@ func (s *TemplateService) BuildColumns(ctx context.Context,
 		return nil, nil, apperrors.ErrInternal
 	}
 
-	countries, err := s.CountryService.FindAll(ctx, language)
+	countries, err := s.CountryService.FindAll(ctx)
 	if err != nil {
 		s.Logger.Error(
 			"Service Error", logging.ServiceLogging(ctx,
@@ -222,8 +214,7 @@ func (s *TemplateService) BuildColumns(ctx context.Context,
 		return nil, nil, apperrors.ErrInternal
 	}
 
-	selectOptions, err := s.SelectOptionsService.FindAllFormSelects(ctx,
-		language)
+	selectOptions, err := s.SelectOptionsService.FindAllFormSelects(ctx)
 	if err != nil {
 		s.Logger.Error(
 			"Service Error", logging.ServiceLogging(ctx,
@@ -239,33 +230,84 @@ func (s *TemplateService) BuildColumns(ctx context.Context,
 		columns = append(columns, col)
 	}
 
-	cityColumn := utils.NewColumn("E", "city", toMap(cities))
-	genderColumn := utils.NewColumn("F", "gender", toMap(selectOptions.Genders))
-	inNetworkOpts := []models.SelectOption{
-		{Label: models.ToTranslatedInNetwork(true, language), Value: "true"},
-		{Label: models.ToTranslatedInNetwork(false, language), Value: "false"},
+	translateLabel := func(label string) string {
+		if !strings.HasPrefix(label, "option.") {
+			return label
+		}
+		if translated, ok := models.ToTranslatedOptionKey(label, lang); ok {
+			return translated
+		}
+		return label
 	}
-	inNetworkColumn := utils.NewColumn("H", "in_network",
-		toMap(inNetworkOpts))
-	countryColumn := utils.NewColumn("I", "country_code", toMap(countries))
-	originColumn := utils.NewColumn("J", "origin_id",
-		toMap(selectOptions.Origins))
+
+	cityMap := make(map[string]string, len(cities)+1)
+	for _, city := range cities {
+		cityMap[city] = city
+	}
+	if other, ok := models.ToTranslatedOptionKey("option.city.other", lang); ok {
+		cityMap[other] = "Other"
+	}
+	cityColumn := utils.NewColumn("E", "city", cityMap)
+
+	genderMap := make(map[string]string, len(models.Genders))
+	for _, g := range models.Genders {
+		genderMap[*g.ToTranslatedString(lang)] = string(g)
+	}
+	genderColumn := utils.NewColumn("F", "gender", genderMap)
+
+	inNetworkMap := map[string]string{
+		models.ToTranslatedInNetwork(true, lang):  "true",
+		models.ToTranslatedInNetwork(false, lang): "false",
+	}
+	inNetworkColumn := utils.NewColumn("H", "in_network", inNetworkMap)
+
+	countryMap := make(map[string]string, len(countries))
+	for _, c := range countries {
+		countryMap[c.Names[lang]] = c.Code
+	}
+	countryColumn := utils.NewColumn("I", "country_code", countryMap)
+
+	originMap := make(map[string]string, len(selectOptions.Origins))
+	for _, o := range selectOptions.Origins {
+		originMap[translateLabel(o.Names[lang])] = o.ID.String()
+	}
+	originColumn := utils.NewColumn("J", "origin_id", originMap)
+
+	sampleSourceMap := make(map[string]string, len(selectOptions.SampleSources))
+	for _, ss := range selectOptions.SampleSources {
+		sampleSourceMap[translateLabel(ss.Names[lang])] = ss.ID.String()
+	}
 	sampleSourceColumn := utils.NewColumn("K", "sample_source_id",
-		toMap(selectOptions.SampleSources))
-	microorganismColumn := utils.NewColumn("L", "microorganism_id",
-		toMap(selectOptions.Microorganisms))
-	sequencerColumn := utils.NewColumn("M", "sequencer_id",
-		toMap(selectOptions.Sequencers))
-	laboratoryColumn := utils.NewColumn("N", "laboratory_id",
-		toMap(selectOptions.Laboratories))
-	healthServiceColumn := utils.NewColumn("O", "health_service_id",
-		toMap(selectOptions.HealthServices))
+		sampleSourceMap)
+
+	microMap := make(map[string]string, len(selectOptions.Microorganisms))
+	for _, m := range selectOptions.Microorganisms {
+		microMap[translateLabel(m.Species+" "+m.Variety[lang])] = m.ID.String()
+	}
+	microorganismColumn := utils.NewColumn("L", "microorganism_id", microMap)
+
+	sequencerMap := make(map[string]string, len(selectOptions.Sequencers))
+	for _, seq := range selectOptions.Sequencers {
+		sequencerMap[translateLabel(seq.Brand)] = seq.ID.String()
+	}
+	sequencerColumn := utils.NewColumn("M", "sequencer_id", sequencerMap)
+
+	labMap := make(map[string]string, len(selectOptions.Laboratories))
+	for _, lab := range selectOptions.Laboratories {
+		labMap[translateLabel(lab.Name)] = lab.ID.String()
+	}
+	laboratoryColumn := utils.NewColumn("N", "laboratory_id", labMap)
+
+	hsMap := make(map[string]string, len(selectOptions.HealthServices))
+	for _, hs := range selectOptions.HealthServices {
+		hsMap[translateLabel(hs.Name)] = hs.ID.String()
+	}
+	healthServiceColumn := utils.NewColumn("O", "health_service_id", hsMap)
 
 	columns = append(columns, cityColumn, genderColumn, inNetworkColumn,
 		countryColumn, originColumn, sampleSourceColumn, microorganismColumn,
 		sequencerColumn, laboratoryColumn, healthServiceColumn)
 
-	lang := translation.ParseLanguage(language)
 	for i := range columns {
 		col := &columns[i]
 		if desc, ok := templateColumnDescriptions[col.Letter]; ok {

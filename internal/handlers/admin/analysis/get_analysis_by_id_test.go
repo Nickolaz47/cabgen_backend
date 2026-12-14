@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,14 +21,14 @@ func TestGetAnalysisByID(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (
-				*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				userID uuid.UUID) (
+				*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 
@@ -72,8 +73,8 @@ func TestGetAnalysisByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (
-				*models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				*models.Analysis, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -98,8 +99,8 @@ func TestGetAnalysisByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindByIDFunc: func(ctx context.Context, analysisID,
-				userID uuid.UUID, language string) (
-				*models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				*models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

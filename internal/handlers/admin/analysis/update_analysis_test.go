@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -24,7 +25,7 @@ func TestUpdateAnalysis(t *testing.T) {
 	const validUUID = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	validInput := map[string]any{
 		"status":           models.AnalysisStatusPending,
@@ -38,9 +39,9 @@ func TestUpdateAnalysis(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			UpdateFunc: func(ctx context.Context, analysisID uuid.UUID,
-				input dtos.AdminAnalysisUpdateInput, language string) (
-				*models.AnalysisResponse, error) {
-				return &mockResponse, nil
+				input dtos.AdminAnalysisUpdateInput) (
+				*models.Analysis, error) {
+				return &mockAnalysis, nil
 			},
 		}
 
@@ -113,8 +114,8 @@ func TestUpdateAnalysis(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			UpdateFunc: func(ctx context.Context, analysisID uuid.UUID,
-				input dtos.AdminAnalysisUpdateInput, language string) (
-				*models.AnalysisResponse, error) {
+				input dtos.AdminAnalysisUpdateInput) (
+				*models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

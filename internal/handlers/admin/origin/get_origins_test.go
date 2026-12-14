@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -24,12 +25,12 @@ func TestGetAllOrigins(t *testing.T) {
 		true,
 	)
 
-	mockResponse := mockOrigin.ToAdminTableResponse("pt")
+	mockResponse := presenters.ToOriginAdminTableResponse(&mockOrigin, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error) {
-				return []models.OriginAdminTableResponse{mockResponse}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Origin, error) {
+				return []models.Origin{mockOrigin}, nil
 			},
 		}
 
@@ -46,7 +47,7 @@ func TestGetAllOrigins(t *testing.T) {
 		handler.GetAllOrigins(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.OriginAdminTableResponse{
+			map[string][]presenters.OriginAdminTableResponse{
 				"data": {mockResponse},
 			},
 		)
@@ -57,7 +58,7 @@ func TestGetAllOrigins(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error) {
+			FindAllFunc: func(ctx context.Context) ([]models.Origin, error) {
 				return nil, errors.New("database error")
 			},
 		}

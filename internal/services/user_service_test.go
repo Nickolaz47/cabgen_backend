@@ -22,9 +22,6 @@ import (
 
 func TestUserFindByID(t *testing.T) {
 	user := testmodels.NewLoginUser()
-	lang := "en"
-
-	userResponse := user.ToResponse(lang)
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
@@ -35,10 +32,10 @@ func TestUserFindByID(t *testing.T) {
 		}
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, nil, "")
-		result, err := service.FindByID(context.Background(), user.ID, lang)
+		result, err := service.FindByID(context.Background(), user.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, &userResponse, result)
+		assert.Equal(t, &user, result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -52,7 +49,7 @@ func TestUserFindByID(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByID(context.Background(), uuid.New(), lang)
+		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -71,7 +68,7 @@ func TestUserFindByID(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByID(context.Background(), uuid.New(), lang)
+		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -276,7 +273,6 @@ func TestUserDelete(t *testing.T) {
 }
 
 func TestUserUpdate(t *testing.T) {
-	lang := "en"
 	userID := uuid.New()
 
 	existingUser := testmodels.NewLoginUser()
@@ -319,7 +315,7 @@ func TestUserUpdate(t *testing.T) {
 		}
 
 		service := services.NewUserService(userRepo, countryRepo, nil, nil, nil, nil, nil, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.NotEmpty(t, result)
@@ -336,7 +332,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -355,7 +351,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -382,7 +378,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrConflictUsername)
@@ -409,7 +405,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -443,7 +439,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, countryRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
@@ -477,7 +473,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, countryRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -514,7 +510,7 @@ func TestUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewUserService(userRepo, countryRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -538,7 +534,7 @@ func TestUserUpdate(t *testing.T) {
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, nil, "")
 		input := dtos.UserUpdateInput{Language: &language}
 
-		_, err := service.Update(context.Background(), userID, input, lang)
+		_, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.Equal(t, language, existingUser.Language)
@@ -560,7 +556,7 @@ func TestUserUpdate(t *testing.T) {
 		service := services.NewUserService(userRepo, nil, nil, nil, nil, nil, nil, "")
 		input := dtos.UserUpdateInput{Language: &unknownLanguage}
 
-		_, err := service.Update(context.Background(), userID, input, lang)
+		_, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.Equal(t, "en", existingUser.Language)

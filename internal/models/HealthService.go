@@ -44,52 +44,14 @@ func (h HealthServiceType) ToTranslatedString(language string) string {
 }
 
 type HealthService struct {
-	ID           uuid.UUID         `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Name         string            `gorm:"type:varchar(255);not null;uniqueIndex"`
-	Type         HealthServiceType `gorm:"type:varchar(20);not null"`
-	CountryID    uint              `gorm:"not null"`
-	Country      Country           `gorm:"foreignKey:CountryID;references:ID"`
-	City         *string           `gorm:"type:varchar(255);default:null"`
-	Contactant   *string           `gorm:"type:varchar(255);default:null"`
-	ContactEmail *string           `gorm:"type:varchar(255);default:null"`
-	ContactPhone *string           `gorm:"type:varchar(255);default:null"`
-	IsActive     bool              `gorm:"not null"`
-}
-
-type HealthServiceAdminTableResponse struct {
-	ID           uuid.UUID         `json:"id"`
-	Name         string            `json:"name"`
-	Type         HealthServiceType `json:"type"`
-	Country      string            `json:"country"`
-	City         *string           `json:"city,omitempty"`
-	Contactant   *string           `json:"contactant,omitempty"`
-	ContactEmail *string           `json:"contact_email,omitempty"`
-	ContactPhone *string           `json:"contact_phone,omitempty"`
-	IsActive     bool              `json:"is_active"`
-}
-
-type HealthServiceFormResponse struct {
-	ID   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
-}
-
-func (h *HealthService) ToAdminTableResponse() HealthServiceAdminTableResponse {
-	return HealthServiceAdminTableResponse{
-		ID:           h.ID,
-		Name:         h.Name,
-		Type:         h.Type,
-		Country:      h.Country.Code,
-		City:         h.City,
-		Contactant:   h.Contactant,
-		ContactEmail: h.ContactEmail,
-		ContactPhone: h.ContactPhone,
-		IsActive:     h.IsActive,
-	}
-}
-
-func (h *HealthService) ToFormResponse() HealthServiceFormResponse {
-	return HealthServiceFormResponse{
-		ID:   h.ID,
-		Name: h.Name,
-	}
+	ID           uuid.UUID
+	Name         string
+	Type         HealthServiceType
+	CountryID    uint
+	Country      Country
+	City         *string
+	Contactant   *string
+	ContactEmail *string
+	ContactPhone *string
+	IsActive     bool
 }

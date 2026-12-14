@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -31,13 +32,13 @@ func TestGetOriginsByName(t *testing.T) {
 	)
 
 	language := "en"
-	mockResponse1 := mockOrigin.ToAdminTableResponse(language)
-	mockResponse2 := mockOrigin2.ToAdminTableResponse(language)
+	mockResponse1 := presenters.ToOriginAdminTableResponse(&mockOrigin, language)
+	mockResponse2 := presenters.ToOriginAdminTableResponse(&mockOrigin2, language)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.OriginAdminTableResponse, error) {
-				return []models.OriginAdminTableResponse{mockResponse1}, nil
+			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.Origin, error) {
+				return []models.Origin{mockOrigin}, nil
 			},
 		}
 
@@ -56,7 +57,7 @@ func TestGetOriginsByName(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.OriginAdminTableResponse{mockResponse1},
+				"data": []presenters.OriginAdminTableResponse{mockResponse1},
 			},
 		)
 
@@ -66,8 +67,8 @@ func TestGetOriginsByName(t *testing.T) {
 
 	t.Run("Success - Input Empty", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error) {
-				return []models.OriginAdminTableResponse{mockResponse1, mockResponse2}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Origin, error) {
+				return []models.Origin{mockOrigin, mockOrigin2}, nil
 			},
 		}
 
@@ -85,7 +86,7 @@ func TestGetOriginsByName(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.OriginAdminTableResponse{mockResponse1, mockResponse2},
+				"data": []presenters.OriginAdminTableResponse{mockResponse1, mockResponse2},
 			},
 		)
 
@@ -95,7 +96,7 @@ func TestGetOriginsByName(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.OriginAdminTableResponse, error) {
+			FindByNameFunc: func(ctx context.Context, name, lang string) ([]models.Origin, error) {
 				return nil, errors.New("database error")
 			},
 		}

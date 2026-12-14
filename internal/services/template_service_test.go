@@ -30,49 +30,41 @@ func templateSuccessMocks() (
 	*mocks.MockCityService, *mocks.MockCountryService,
 	*mocks.MockSelectOptionsService) {
 	citySvc := &mocks.MockCityService{
-		FindAllFunc: func(ctx context.Context, language string) (
-			[]models.SelectOption, error) {
-			return []models.SelectOption{
-				{Label: "Rio de Janeiro", Value: "Rio de Janeiro"},
-				{Label: "Outro", Value: "Other"},
-			}, nil
+		FindAllFunc: func(ctx context.Context) ([]string, error) {
+			return []string{"Rio de Janeiro"}, nil
 		},
 	}
 	countrySvc := &mocks.MockCountryService{
-		FindAllFunc: func(ctx context.Context, lang string) (
-			[]models.SelectOption, error) {
-			return []models.SelectOption{
-				{Label: "Brasil", Value: "BRA"},
+		FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
+			return []models.Country{
+				{
+					Code:  "BRA",
+					Names: models.JSONMap{"pt": "Brasil", "en": "Brazil", "es": "Brasil"},
+				},
 			}, nil
 		},
 	}
 	originID := testOriginID
 	selectOpts := &mocks.MockSelectOptionsService{
-		FindAllFormSelectsFunc: func(ctx context.Context,
-			language string) (*models.FormSelectsResponse, error) {
-			return &models.FormSelectsResponse{
-				Laboratories: []models.SelectOption{
-					{Label: "LACEN/RJ", Value: testLaboratoryID.String()},
+		FindAllFormSelectsFunc: func(ctx context.Context) (*models.FormSelects, error) {
+			return &models.FormSelects{
+				Laboratories: []models.Laboratory{
+					{ID: testLaboratoryID, Name: "LACEN/RJ"},
 				},
-				Sequencers: []models.SelectOption{
-					{Label: "Illumina", Value: testSequencerID.String()},
+				Sequencers: []models.Sequencer{
+					{ID: testSequencerID, Brand: "Illumina"},
 				},
-				HealthServices: []models.SelectOption{
-					{Label: "Hospital Central", Value: testHealthServiceID.String()},
+				HealthServices: []models.HealthService{
+					{ID: testHealthServiceID, Name: "Hospital Central"},
 				},
-				Origins: []models.SelectOption{
-					{Label: "Humano", Value: originID.String()},
+				Origins: []models.Origin{
+					{ID: originID, Names: models.JSONMap{"pt": "Humano", "en": "Human", "es": "Humano"}},
 				},
-				Microorganisms: []models.SelectOption{
-					{Label: "Escherichia coli", Value: testMicroorganismID.String()},
+				Microorganisms: []models.Microorganism{
+					{ID: testMicroorganismID, Species: "Escherichia", Variety: models.JSONMap{"pt": "coli", "en": "coli", "es": "coli"}},
 				},
-				SampleSources: []models.SelectOption{
-					{Label: "Aspirado", Value: testSampleSourceID.String()},
-				},
-				Genders: []models.SelectOption{
-					{Label: "Feminino", Value: "Female"},
-					{Label: "Masculino", Value: "Male"},
-					{Label: "Não especificado", Value: "Unspecified"},
+				SampleSources: []models.SampleSource{
+					{ID: testSampleSourceID, Names: models.JSONMap{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"}},
 				},
 			}, nil
 		},
@@ -84,61 +76,7 @@ func templateSuccessMocks() (
 func templateSuccessMocksByLang() (
 	*mocks.MockCityService, *mocks.MockCountryService,
 	*mocks.MockSelectOptionsService) {
-	countryLabels := map[string]string{
-		"pt": "Brasil", "en": "Brazil", "es": "Brasil",
-	}
-	genderLabels := map[string]string{
-		"pt": "Masculino", "en": "Male", "es": "Masculino",
-	}
-	originLabels := map[string]string{
-		"pt": "Humano", "en": "Human", "es": "Humano",
-	}
-
-	citySvc := &mocks.MockCityService{
-		FindAllFunc: func(ctx context.Context, language string) (
-			[]models.SelectOption, error) {
-			return []models.SelectOption{
-				{Label: "Rio de Janeiro", Value: "Rio de Janeiro"},
-			}, nil
-		},
-	}
-	countrySvc := &mocks.MockCountryService{
-		FindAllFunc: func(ctx context.Context, lang string) (
-			[]models.SelectOption, error) {
-			return []models.SelectOption{
-				{Label: countryLabels[lang], Value: "BRA"},
-			}, nil
-		},
-	}
-	selectOpts := &mocks.MockSelectOptionsService{
-		FindAllFormSelectsFunc: func(ctx context.Context,
-			language string) (*models.FormSelectsResponse, error) {
-			return &models.FormSelectsResponse{
-				Laboratories: []models.SelectOption{
-					{Label: "LACEN/RJ", Value: testLaboratoryID.String()},
-				},
-				Sequencers: []models.SelectOption{
-					{Label: "Illumina", Value: testSequencerID.String()},
-				},
-				HealthServices: []models.SelectOption{
-					{Label: "Hospital Central", Value: testHealthServiceID.String()},
-				},
-				Origins: []models.SelectOption{
-					{Label: originLabels[language], Value: testOriginID.String()},
-				},
-				Microorganisms: []models.SelectOption{
-					{Label: "Escherichia coli", Value: testMicroorganismID.String()},
-				},
-				SampleSources: []models.SelectOption{
-					{Label: "Aspirado", Value: testSampleSourceID.String()},
-				},
-				Genders: []models.SelectOption{
-					{Label: genderLabels[language], Value: "Male"},
-				},
-			}, nil
-		},
-	}
-	return citySvc, countrySvc, selectOpts
+	return templateSuccessMocks()
 }
 
 func columnByLetter(t *testing.T, columns []utils.Column,
@@ -156,13 +94,6 @@ func columnByLetter(t *testing.T, columns []utils.Column,
 func TestTemplateServiceBuildColumns(t *testing.T) {
 	t.Run("Success - Full columns", func(t *testing.T) {
 		citySvc, countrySvc, selectOpts := templateSuccessMocks()
-		var gotLanguage string
-		baseFindAll := citySvc.FindAllFunc
-		citySvc.FindAllFunc = func(ctx context.Context, language string) (
-			[]models.SelectOption, error) {
-			gotLanguage = language
-			return baseFindAll(ctx, language)
-		}
 
 		svc := services.NewTemplateService(countrySvc, citySvc, selectOpts,
 			nil)
@@ -171,7 +102,6 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 			context.Background(), "pt")
 
 		assert.NoError(t, err)
-		assert.Equal(t, "pt", gotLanguage)
 		assert.Len(t, columnHeaders, 15)
 		assert.Contains(t, columnHeaders, "origin_code")
 		assert.Contains(t, columnHeaders, "health_service_id")
@@ -277,21 +207,19 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 
 	t.Run("Success - Empty lists", func(t *testing.T) {
 		citySvc := &mocks.MockCityService{
-			FindAllFunc: func(ctx context.Context, language string) (
-				[]models.SelectOption, error) {
-				return []models.SelectOption{}, nil
+			FindAllFunc: func(ctx context.Context) ([]string, error) {
+				return []string{}, nil
 			},
 		}
 		countrySvc := &mocks.MockCountryService{
-			FindAllFunc: func(ctx context.Context, lang string) (
-				[]models.SelectOption, error) {
-				return []models.SelectOption{}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
+				return []models.Country{}, nil
 			},
 		}
 		selectOpts := &mocks.MockSelectOptionsService{
-			FindAllFormSelectsFunc: func(ctx context.Context,
-				language string) (*models.FormSelectsResponse, error) {
-				return &models.FormSelectsResponse{}, nil
+			FindAllFormSelectsFunc: func(ctx context.Context) (
+				*models.FormSelects, error) {
+				return &models.FormSelects{}, nil
 			},
 		}
 
@@ -317,8 +245,7 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 
 	t.Run("Error - City fails", func(t *testing.T) {
 		citySvc := &mocks.MockCityService{
-			FindAllFunc: func(ctx context.Context, language string) (
-				[]models.SelectOption, error) {
+			FindAllFunc: func(ctx context.Context) ([]string, error) {
 				return nil, assert.AnError
 			},
 		}
@@ -339,8 +266,7 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 
 	t.Run("Error - Country fails", func(t *testing.T) {
 		countrySvc := &mocks.MockCountryService{
-			FindAllFunc: func(ctx context.Context, lang string) (
-				[]models.SelectOption, error) {
+			FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
 				return nil, assert.AnError
 			},
 		}
@@ -362,8 +288,8 @@ func TestTemplateServiceBuildColumns(t *testing.T) {
 
 	t.Run("Error - SelectOptions fails", func(t *testing.T) {
 		selectOpts := &mocks.MockSelectOptionsService{
-			FindAllFormSelectsFunc: func(ctx context.Context,
-				language string) (*models.FormSelectsResponse, error) {
+			FindAllFormSelectsFunc: func(ctx context.Context) (
+				*models.FormSelects, error) {
 				return nil, assert.AnError
 			},
 		}
@@ -414,8 +340,7 @@ func TestTemplateServiceCreateTemplateTable(t *testing.T) {
 
 	t.Run("Error - BuildColumns fails", func(t *testing.T) {
 		citySvc := &mocks.MockCityService{
-			FindAllFunc: func(ctx context.Context, language string) (
-				[]models.SelectOption, error) {
+			FindAllFunc: func(ctx context.Context) ([]string, error) {
 				return nil, assert.AnError
 			},
 		}

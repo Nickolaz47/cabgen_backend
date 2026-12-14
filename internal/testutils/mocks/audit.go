@@ -33,14 +33,14 @@ func (r *MockAuditRepository) CreateAudit(ctx context.Context,
 
 type MockAuditService struct {
 	FindAllFunc func(ctx context.Context, auditFilter dtos.AuditFilter) (
-		[]models.AuditResponse, error)
+		[]models.Audit, error)
 	FindAuditSelectOptionsFunc func(ctx context.Context) (
-		*models.AuditSelectOptionsResponse, error)
+		[]models.User, error)
 	CreateFunc func(ctx context.Context, input *dtos.AuditInput) error
 }
 
 func (s *MockAuditService) FindAuditSelectOptions(ctx context.Context) (
-	*models.AuditSelectOptionsResponse, error) {
+	[]models.User, error) {
 	if s.FindAuditSelectOptionsFunc != nil {
 		return s.FindAuditSelectOptionsFunc(ctx)
 	}
@@ -49,7 +49,7 @@ func (s *MockAuditService) FindAuditSelectOptions(ctx context.Context) (
 }
 
 func (s *MockAuditService) FindAll(ctx context.Context,
-	auditFilter dtos.AuditFilter) ([]models.AuditResponse, error) {
+	auditFilter dtos.AuditFilter) ([]models.Audit, error) {
 	if s.FindAllFunc != nil {
 		return s.FindAllFunc(ctx, auditFilter)
 	}

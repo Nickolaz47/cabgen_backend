@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/country"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,12 +21,12 @@ func TestGetCountries(t *testing.T) {
 	mockCountry := testmodels.NewCountry("", nil)
 	mockCountry.ID = 1
 
-	response := mockCountry.ToFormResponse("pt")
+	response := presenters.ToCountrySelectOptions([]models.Country{mockCountry}, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.SelectOption, error) {
-				return []models.SelectOption{response}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
+				return []models.Country{mockCountry}, nil
 			},
 		}
 		handler := country.NewPublicCountryHandler(svc)
@@ -36,8 +37,8 @@ func TestGetCountries(t *testing.T) {
 		handler.GetCountries(c)
 
 		expected := testutils.ToJSON(
-			map[string][]models.SelectOption{
-				"data": {response},
+			map[string][]presenters.SelectOption{
+				"data": response,
 			},
 		)
 
@@ -47,7 +48,7 @@ func TestGetCountries(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockCountryService{
-			FindAllFunc: func(ctx context.Context, lang string) ([]models.SelectOption, error) {
+			FindAllFunc: func(ctx context.Context) ([]models.Country, error) {
 				return nil, errors.New("database error")
 			},
 		}

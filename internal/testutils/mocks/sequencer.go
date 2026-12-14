@@ -76,43 +76,43 @@ func (s *MockSequencerRepository) DeleteSequencer(ctx context.Context, sequencer
 }
 
 type MockSequencerService struct {
-	FindAllFunc            func(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
-	FindByIDFunc           func(ctx context.Context, ID uuid.UUID) (*models.SequencerAdminTableResponse, error)
-	FindByBrandOrModelFunc func(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error)
-	CreateFunc             func(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error)
-	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error)
+	FindAllFunc            func(ctx context.Context) ([]models.Sequencer, error)
+	FindByIDFunc           func(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error)
+	FindByBrandOrModelFunc func(ctx context.Context, input string) ([]models.Sequencer, error)
+	CreateFunc             func(ctx context.Context, input dtos.SequencerCreateInput) (*models.Sequencer, error)
+	UpdateFunc             func(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error)
 	DeleteFunc             func(ctx context.Context, ID uuid.UUID) error
 }
 
-func (s *MockSequencerService) FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) FindAll(ctx context.Context) ([]models.Sequencer, error) {
 	if s.FindAllFunc != nil {
 		return s.FindAllFunc(ctx)
 	}
 	return nil, nil
 }
 
-func (s *MockSequencerService) FindByID(ctx context.Context, ID uuid.UUID) (*models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) FindByID(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error) {
 	if s.FindByIDFunc != nil {
 		return s.FindByIDFunc(ctx, ID)
 	}
 	return nil, nil
 }
 
-func (s *MockSequencerService) FindByBrandOrModel(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) FindByBrandOrModel(ctx context.Context, input string) ([]models.Sequencer, error) {
 	if s.FindByBrandOrModelFunc != nil {
 		return s.FindByBrandOrModelFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (s *MockSequencerService) Create(ctx context.Context, input dtos.SequencerCreateInput) (*models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) Create(ctx context.Context, input dtos.SequencerCreateInput) (*models.Sequencer, error) {
 	if s.CreateFunc != nil {
 		return s.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (s *MockSequencerService) Update(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.SequencerAdminTableResponse, error) {
+func (s *MockSequencerService) Update(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (*models.Sequencer, error) {
 	if s.UpdateFunc != nil {
 		return s.UpdateFunc(ctx, ID, input)
 	}

@@ -1,25 +1,25 @@
 package models
 
-type PublicMetricsResponse struct {
-	TotalSamples    int64 `json:"total_samples"`
-	TotalCountries  int64 `json:"total_countries"`
-	TotalSpecies    int64 `json:"total_species"`
-	TotalResistance int64 `json:"total_resistance_genes"`
+type PublicMetrics struct {
+	TotalSamples    int64
+	TotalCountries  int64
+	TotalSpecies    int64
+	TotalResistance int64
 }
 
-type AdminMetricsResponse struct {
-	PublicMetricsResponse
-	TotalUsers         int64                `json:"total_users"`
-	TotalAnalyses      int64                `json:"total_analyses"`
-	UsersByNetwork     NetworkMetric        `json:"users_by_network"`
-	SamplesByNetwork   NetworkMetric        `json:"samples_by_network"`
-	AnalysesByStatus   AnalysesByStatus     `json:"analyses_by_status"`
-	AnalysesByType     []AnalysisTypeMetric `json:"analyses_by_type"`
-	TopResistanceGenes []GeneMetric         `json:"top_resistance_genes"`
-	SamplesByMonth     []MonthMetric        `json:"samples_by_month"`
-	QueueWait          QueueWaitMetric      `json:"queue_wait"`
-	TopCountries       []CountryMetric      `json:"top_countries"`
-	SpeciesBreakdown   []SpeciesMetric      `json:"species_breakdown"`
+type AdminMetrics struct {
+	PublicMetrics
+	TotalUsers         int64
+	TotalAnalyses      int64
+	UsersByNetwork     NetworkMetric
+	SamplesByNetwork   NetworkMetric
+	AnalysesByStatus   AnalysesByStatus
+	AnalysesByType     []AnalysisTypeMetric
+	TopResistanceGenes []GeneMetric
+	SamplesByMonth     []MonthMetric
+	QueueWait          QueueWaitMetric
+	TopCountries       []CountryMetric
+	SpeciesBreakdown   []SpeciesMetric
 }
 
 type AnalysesByStatus struct {
@@ -66,19 +66,10 @@ type SpeciesMetric struct {
 	Count   int64  `json:"count"`
 }
 
-func (r *AdminMetricsResponse) ToPublicResponse() PublicMetricsResponse {
-	return PublicMetricsResponse{
-		TotalSamples:    r.TotalSamples,
-		TotalCountries:  r.TotalCountries,
-		TotalSpecies:    r.TotalSpecies,
-		TotalResistance: r.TotalResistance,
-	}
-}
-
-type UserMetricsResponse struct {
-	AnalysesByStatus   AnalysesByStatus     `json:"analyses_by_status"`
-	AnalysesByType     []AnalysisTypeMetric `json:"analyses_by_type"`
-	TopSpecies         []SpeciesMetric      `json:"top_species"`
-	TopResistanceGenes []GeneMetric         `json:"top_resistance_genes"`
-	SamplesByMonth     []MonthMetric        `json:"samples_by_month"`
+type UserMetrics struct {
+	AnalysesByStatus   AnalysesByStatus
+	AnalysesByType     []AnalysisTypeMetric
+	TopSpecies         []SpeciesMetric
+	TopResistanceGenes []GeneMetric
+	SamplesByMonth     []MonthMetric
 }

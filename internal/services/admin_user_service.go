@@ -53,8 +53,7 @@ func NewAdminUserService(
 func (s *AdminUserService) Find(
 	ctx context.Context,
 	filter dtos.AdminUserFilter,
-	offset int,
-	language string) ([]models.AdminUserResponse, int, error) {
+	offset int) ([]models.User, int, error) {
 	users, total, err := s.Repo.GetUsers(ctx, filter, ListPageLimit, offset)
 	if err != nil {
 		s.Logger.Error("Service Error",
@@ -64,12 +63,7 @@ func (s *AdminUserService) Find(
 		return nil, 0, apperrors.ErrInternal
 	}
 
-	responses := make([]models.AdminUserResponse, len(users))
-	for i, user := range users {
-		responses[i] = user.ToAdminResponse(language)
-	}
-
-	return responses, TotalPages(total), nil
+	return users, TotalPages(total), nil
 }
 
 func (s *AdminUserService) FindAllUsernames(ctx context.Context) ([]string, error) {
@@ -91,7 +85,7 @@ func (s *AdminUserService) FindAllUsernames(ctx context.Context) ([]string, erro
 	return usernames, nil
 }
 
-func (s *AdminUserService) FindByID(ctx context.Context, ID uuid.UUID, language string) (*models.AdminUserResponse, error) {
+func (s *AdminUserService) FindByID(ctx context.Context, ID uuid.UUID) (*models.User, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -109,12 +103,10 @@ func (s *AdminUserService) FindByID(ctx context.Context, ID uuid.UUID, language 
 		return nil, apperrors.ErrInternal
 	}
 
-	response := user.ToAdminResponse(language)
-	return &response, nil
+	return user, nil
 }
 
-func (s *AdminUserService) FindByUsername(ctx context.Context, username,
-	language string) (*models.AdminUserResponse, error) {
+func (s *AdminUserService) FindByUsername(ctx context.Context, username string) (*models.User, error) {
 	user, err := s.Repo.GetUserByUsername(ctx, username)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -132,12 +124,10 @@ func (s *AdminUserService) FindByUsername(ctx context.Context, username,
 		return nil, apperrors.ErrInternal
 	}
 
-	response := user.ToAdminResponse(language)
-	return &response, nil
+	return user, nil
 }
 
-func (s *AdminUserService) FindByEmail(ctx context.Context, email,
-	language string) (*models.AdminUserResponse, error) {
+func (s *AdminUserService) FindByEmail(ctx context.Context, email string) (*models.User, error) {
 	user, err := s.Repo.GetUserByEmail(ctx, email)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -155,14 +145,13 @@ func (s *AdminUserService) FindByEmail(ctx context.Context, email,
 		return nil, apperrors.ErrInternal
 	}
 
-	response := user.ToAdminResponse(language)
-	return &response, nil
+	return user, nil
 }
 
 func (s *AdminUserService) Create(
 	ctx context.Context,
 	input dtos.AdminUserCreateInput,
-	adminName, language string) (*models.AdminUserResponse, error) {
+	adminName, language string) (*models.User, error) {
 	existingUser, err := s.Repo.ExistsByEmail(ctx, &input.Email, uuid.Nil)
 	if err != nil && !errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error",
@@ -256,14 +245,12 @@ func (s *AdminUserService) Create(
 
 	user.Country = *country
 
-	response := user.ToAdminResponse(language)
-	return &response, nil
+	return &user, nil
 }
 
 func (s *AdminUserService) Update(
 	ctx context.Context, ID uuid.UUID,
-	input dtos.AdminUserUpdateInput,
-	language string) (*models.AdminUserResponse, error) {
+	input dtos.AdminUserUpdateInput) (*models.User, error) {
 	if input.Language != nil {
 		parsed := translation.ParseLanguage(*input.Language)
 		input.Language = &parsed
@@ -377,8 +364,7 @@ func (s *AdminUserService) Update(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := existingUser.ToAdminResponse(language)
-	return &response, nil
+	return existingUser, nil
 }
 
 func (s *AdminUserService) ActivateUser(ctx context.Context, ID uuid.UUID,

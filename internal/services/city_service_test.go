@@ -5,23 +5,17 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestCityFindAll(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := NewCityService()
-		result, err := svc.FindAll(context.Background(), "pt")
-
-		otherOption := models.SelectOption{
-			Label: "Outra",
-			Value: "Other",
-		}
+		result, err := svc.FindAll(context.Background())
 
 		assert.NoError(t, err)
 		assert.NotEmpty(t, result)
-		assert.Contains(t, result, otherOption)
+		assert.Contains(t, result, "Rio de Janeiro - RJ")
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -39,7 +33,7 @@ func TestCityFindAll(t *testing.T) {
 		brazilCities = nil
 
 		svc := NewCityService()
-		result, err := svc.FindAll(context.Background(), "pt")
+		result, err := svc.FindAll(context.Background())
 
 		assert.Error(t, err)
 		assert.Empty(t, result)

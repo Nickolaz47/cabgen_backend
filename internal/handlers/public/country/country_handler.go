@@ -6,13 +6,14 @@ import (
 
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
 type CountryService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+	FindAll(ctx context.Context) ([]models.Country, error)
 }
 
 type PublicCountryHandler struct {
@@ -27,7 +28,7 @@ func (h *PublicCountryHandler) GetCountries(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	language := translation.GetLanguageFromContext(c)
 
-	countries, err := h.Service.FindAll(c.Request.Context(), language)
+	countries, err := h.Service.FindAll(c.Request.Context())
 	if err != nil {
 		code, errMsg := handlererrors.HandleCountryError(err)
 		c.JSON(
@@ -38,5 +39,7 @@ func (h *PublicCountryHandler) GetCountries(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: countries})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToCountrySelectOptions(countries, language),
+	})
 }

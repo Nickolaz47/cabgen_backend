@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -24,9 +25,9 @@ func TestGetAllSequencers(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			FindAllFunc: func(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
-				return []models.SequencerAdminTableResponse{
-					mockSequencer.ToAdminTableResponse(),
+			FindAllFunc: func(ctx context.Context) ([]models.Sequencer, error) {
+				return []models.Sequencer{
+					mockSequencer,
 				}, nil
 			},
 		}
@@ -37,8 +38,8 @@ func TestGetAllSequencers(t *testing.T) {
 		handler.GetSequencers(c)
 
 		expected := testutils.ToJSON(map[string]any{
-			"data": []models.SequencerAdminTableResponse{
-				mockSequencer.ToAdminTableResponse(),
+			"data": []presenters.SequencerAdminTableResponse{
+				presenters.ToSequencerAdminTableResponse(&mockSequencer),
 			},
 		})
 
@@ -48,7 +49,7 @@ func TestGetAllSequencers(t *testing.T) {
 
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			FindAllFunc: func(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
+			FindAllFunc: func(ctx context.Context) ([]models.Sequencer, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

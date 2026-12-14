@@ -82,19 +82,18 @@ type MockSampleService struct {
 	GetSampleForUploadFunc func(ctx context.Context,
 		sampleID uuid.UUID) (*models.Sample, error)
 	FindAllFunc func(ctx context.Context, input string,
-		userID uuid.UUID, offset int, language string) (
-		[]models.SampleResponse, int, error)
-	FindByIDFunc func(ctx context.Context, sampleID, userID uuid.UUID,
-		language string) (*models.SampleResponse, error)
-	CreateFunc func(ctx context.Context, input dtos.SampleCreateDTO,
-		language string) (*models.SampleResponse, error)
+		userID uuid.UUID, offset int) (
+		[]models.Sample, int, error)
+	FindByIDFunc func(ctx context.Context, sampleID, userID uuid.UUID) (
+		*models.Sample, error)
+	CreateFunc func(ctx context.Context, input dtos.SampleCreateDTO) (
+		*models.Sample, error)
 	CreateManyFunc func(ctx context.Context,
 		inputs []dtos.SampleCreateDTO) (int, error)
 	AttachFilesFunc func(ctx context.Context, sampleID, userID uuid.UUID,
 		input dtos.SampleAttachmentInput) error
 	UpdateFunc func(ctx context.Context, sampleID, userID uuid.UUID,
-		input dtos.SampleUpdateDTO,
-		language string) (*models.SampleResponse, error)
+		input dtos.SampleUpdateDTO) (*models.Sample, error)
 	DeleteFunc func(ctx context.Context, sampleID, userID uuid.UUID) error
 }
 
@@ -116,28 +115,28 @@ func (r *MockSampleService) GetSampleForUpload(ctx context.Context,
 }
 
 func (r *MockSampleService) FindAll(ctx context.Context, input string,
-	userID uuid.UUID, offset int, language string) (
-	[]models.SampleResponse, int, error) {
+	userID uuid.UUID, offset int) (
+	[]models.Sample, int, error) {
 	if r.FindAllFunc != nil {
-		return r.FindAllFunc(ctx, input, userID, offset, language)
+		return r.FindAllFunc(ctx, input, userID, offset)
 	}
 
 	return nil, 0, nil
 }
 
 func (r *MockSampleService) FindByID(ctx context.Context, sampleID,
-	userID uuid.UUID, language string) (*models.SampleResponse, error) {
+	userID uuid.UUID) (*models.Sample, error) {
 	if r.FindByIDFunc != nil {
-		return r.FindByIDFunc(ctx, sampleID, userID, language)
+		return r.FindByIDFunc(ctx, sampleID, userID)
 	}
 	return nil, nil
 }
 
 func (r *MockSampleService) Create(ctx context.Context,
-	input dtos.SampleCreateDTO, language string,
-) (*models.SampleResponse, error) {
+	input dtos.SampleCreateDTO,
+) (*models.Sample, error) {
 	if r.CreateFunc != nil {
-		return r.CreateFunc(ctx, input, language)
+		return r.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
@@ -161,10 +160,10 @@ func (r *MockSampleService) AttachFiles(ctx context.Context,
 }
 
 func (r *MockSampleService) Update(ctx context.Context, sampleID,
-	userID uuid.UUID, input dtos.SampleUpdateDTO, language string,
-) (*models.SampleResponse, error) {
+	userID uuid.UUID, input dtos.SampleUpdateDTO,
+) (*models.Sample, error) {
 	if r.UpdateFunc != nil {
-		return r.UpdateFunc(ctx, sampleID, userID, input, language)
+		return r.UpdateFunc(ctx, sampleID, userID, input)
 	}
 
 	return nil, nil

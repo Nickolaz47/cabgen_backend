@@ -84,20 +84,19 @@ func (r *MockSampleSourceRepository) DeleteSampleSource(ctx context.Context, sam
 }
 
 type MockSampleSourceService struct {
-	FindAllFunc           func(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error)
-	FindByIDFunc          func(ctx context.Context, ID uuid.UUID) (*models.SampleSourceAdminDetailResponse, error)
-	FindByNameOrGroupFunc func(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error)
-	CreateFunc            func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSourceAdminDetailResponse, error)
-	UpdateFunc            func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSourceAdminDetailResponse, error)
+	FindAllFunc           func(ctx context.Context) ([]models.SampleSource, error)
+	FindByIDFunc          func(ctx context.Context, ID uuid.UUID) (*models.SampleSource, error)
+	FindByNameOrGroupFunc func(ctx context.Context, input, language string) ([]models.SampleSource, error)
+	CreateFunc            func(ctx context.Context, input dtos.SampleSourceCreateInput) (*models.SampleSource, error)
+	UpdateFunc            func(ctx context.Context, ID uuid.UUID, input dtos.SampleSourceUpdateInput) (*models.SampleSource, error)
 	DeleteFunc            func(ctx context.Context, ID uuid.UUID) error
 }
 
 func (m *MockSampleSourceService) FindAll(
 	ctx context.Context,
-	language string,
-) ([]models.SampleSourceAdminTableResponse, error) {
+) ([]models.SampleSource, error) {
 	if m.FindAllFunc != nil {
-		return m.FindAllFunc(ctx, language)
+		return m.FindAllFunc(ctx)
 	}
 	return nil, nil
 }
@@ -105,7 +104,7 @@ func (m *MockSampleSourceService) FindAll(
 func (m *MockSampleSourceService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID,
-) (*models.SampleSourceAdminDetailResponse, error) {
+) (*models.SampleSource, error) {
 	if m.FindByIDFunc != nil {
 		return m.FindByIDFunc(ctx, ID)
 	}
@@ -115,7 +114,7 @@ func (m *MockSampleSourceService) FindByID(
 func (m *MockSampleSourceService) FindByNameOrGroup(
 	ctx context.Context,
 	input, language string,
-) ([]models.SampleSourceAdminTableResponse, error) {
+) ([]models.SampleSource, error) {
 	if m.FindByNameOrGroupFunc != nil {
 		return m.FindByNameOrGroupFunc(ctx, input, language)
 	}
@@ -125,7 +124,7 @@ func (m *MockSampleSourceService) FindByNameOrGroup(
 func (m *MockSampleSourceService) Create(
 	ctx context.Context,
 	input dtos.SampleSourceCreateInput,
-) (*models.SampleSourceAdminDetailResponse, error) {
+) (*models.SampleSource, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
@@ -136,7 +135,7 @@ func (m *MockSampleSourceService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input dtos.SampleSourceUpdateInput,
-) (*models.SampleSourceAdminDetailResponse, error) {
+) (*models.SampleSource, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

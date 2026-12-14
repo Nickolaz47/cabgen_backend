@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -16,17 +17,15 @@ import (
 )
 
 type MicroorganismService interface {
-	FindAll(ctx context.Context, language string) (
-		[]models.MicroorganismAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.MicroorganismAdminDetailResponse, error)
+	FindAll(ctx context.Context) ([]models.Microorganism, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.Microorganism, error)
 	FindBySpecies(ctx context.Context, species, language string) (
-		[]models.MicroorganismAdminTableResponse, error)
+		[]models.Microorganism, error)
 	Create(ctx context.Context, input dtos.MicroorganismCreateInput) (
-		*models.MicroorganismAdminDetailResponse, error)
+		*models.Microorganism, error)
 	Update(ctx context.Context, ID uuid.UUID,
 		input dtos.MicroorganismUpdateInput) (
-		*models.MicroorganismAdminDetailResponse, error)
+		*models.Microorganism, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -45,7 +44,7 @@ func (h *AdminMicroorganismHandler) GetMicroorganisms(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminMicroorganismsGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	micros, err := h.Service.FindAll(c.Request.Context(), language)
+	micros, err := h.Service.FindAll(c.Request.Context())
 	if err != nil {
 		validations.SetAuditEvent(c,
 			models.AuditEventAdminMicroorganismsGetFailed,
@@ -60,7 +59,7 @@ func (h *AdminMicroorganismHandler) GetMicroorganisms(c *gin.Context) {
 
 	c.JSON(http.StatusOK,
 		responses.APIResponse{
-			Data: micros,
+			Data: presenters.ToMicroorganismAdminTableResponses(micros, language),
 		})
 }
 
@@ -95,7 +94,9 @@ func (h *AdminMicroorganismHandler) GetMicroorganismByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: micro})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToMicroorganismAdminDetailResponse(micro),
+	})
 }
 
 func (h *AdminMicroorganismHandler) GetMicroorganismBySpecies(c *gin.Context) {
@@ -106,12 +107,12 @@ func (h *AdminMicroorganismHandler) GetMicroorganismBySpecies(c *gin.Context) {
 	species := utils.SanitizeQuery(c.Query("species"))
 
 	var (
-		micros []models.MicroorganismAdminTableResponse
+		micros []models.Microorganism
 		err    error
 	)
 
 	if species == "" {
-		micros, err = h.Service.FindAll(c.Request.Context(), language)
+		micros, err = h.Service.FindAll(c.Request.Context())
 	} else {
 		micros, err = h.Service.FindBySpecies(
 			c.Request.Context(), species, language,
@@ -133,7 +134,7 @@ func (h *AdminMicroorganismHandler) GetMicroorganismBySpecies(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: micros,
+		Data: presenters.ToMicroorganismAdminTableResponses(micros, language),
 	})
 }
 
@@ -185,7 +186,7 @@ func (h *AdminMicroorganismHandler) CreateMicroorganism(c *gin.Context) {
 
 	validations.SetAuditEvent(c, models.AuditEventAdminMicroorganismsCreate, map[string]string{"microorganism_id": micro.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: micro,
+		Data: presenters.ToMicroorganismAdminDetailResponse(micro),
 		Message: responses.GetResponse(localizer,
 			responses.MicroorganismCreationSuccess),
 	})
@@ -264,7 +265,7 @@ func (h *AdminMicroorganismHandler) UpdateMicroorganism(c *gin.Context) {
 
 	c.JSON(http.StatusOK,
 		responses.APIResponse{
-			Data: microUpdated,
+			Data: presenters.ToMicroorganismAdminDetailResponse(microUpdated),
 		})
 }
 

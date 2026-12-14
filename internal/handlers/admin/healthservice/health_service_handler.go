@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -16,17 +17,14 @@ import (
 )
 
 type HealthServiceService interface {
-	FindAll(ctx context.Context) (
-		[]models.HealthServiceAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.HealthServiceAdminTableResponse, error)
-	FindByName(ctx context.Context, name string) (
-		[]models.HealthServiceAdminTableResponse, error)
+	FindAll(ctx context.Context) ([]models.HealthService, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.HealthService, error)
+	FindByName(ctx context.Context, name string) ([]models.HealthService, error)
 	Create(ctx context.Context, input dtos.HealthServiceCreateInput) (
-		*models.HealthServiceAdminTableResponse, error)
+		*models.HealthService, error)
 	Update(ctx context.Context, ID uuid.UUID,
 		input dtos.HealthServiceUpdateInput) (
-		*models.HealthServiceAdminTableResponse, error)
+		*models.HealthService, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -58,7 +56,7 @@ func (h *AdminHealthServiceHandler) GetAllHealthServices(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: healthServices,
+		Data: presenters.ToHealthServiceAdminTableResponses(healthServices),
 	})
 }
 
@@ -92,7 +90,9 @@ func (h *AdminHealthServiceHandler) GetHealthServiceByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: healthService})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToHealthServiceAdminTableResponse(healthService),
+	})
 }
 
 func (h *AdminHealthServiceHandler) GetHealthServicesByName(c *gin.Context) {
@@ -101,7 +101,7 @@ func (h *AdminHealthServiceHandler) GetHealthServicesByName(c *gin.Context) {
 	name := utils.SanitizeQuery(c.Query("name"))
 
 	var (
-		healthServices []models.HealthServiceAdminTableResponse
+		healthServices []models.HealthService
 		err            error
 	)
 
@@ -124,7 +124,9 @@ func (h *AdminHealthServiceHandler) GetHealthServicesByName(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: healthServices})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToHealthServiceAdminTableResponses(healthServices),
+	})
 }
 
 func (h *AdminHealthServiceHandler) CreateHealthService(c *gin.Context) {
@@ -168,7 +170,7 @@ func (h *AdminHealthServiceHandler) CreateHealthService(c *gin.Context) {
 
 	validations.SetAuditEvent(c, models.AuditEventAdminHealthServicesCreate, map[string]string{"health_service_id": healthService.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data: healthService,
+		Data: presenters.ToHealthServiceAdminTableResponse(healthService),
 		Message: responses.GetResponse(
 			localizer,
 			responses.HealthServiceCreationSuccess),
@@ -228,7 +230,7 @@ func (h *AdminHealthServiceHandler) UpdateHealthService(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminHealthServicesUpdate, map[string]string{"health_service_id": rawID})
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: healthServiceUpdated,
+		Data: presenters.ToHealthServiceAdminTableResponse(healthServiceUpdated),
 	})
 }
 

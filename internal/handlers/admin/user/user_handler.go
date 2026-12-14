@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -15,15 +16,14 @@ import (
 )
 
 type AdminUserService interface {
-	Find(ctx context.Context, filter dtos.AdminUserFilter, offset int,
-		language string) ([]models.AdminUserResponse, int, error)
+	Find(ctx context.Context, filter dtos.AdminUserFilter,
+		offset int) ([]models.User, int, error)
 	FindAllUsernames(ctx context.Context) ([]string, error)
-	FindByID(ctx context.Context, ID uuid.UUID,
-		language string) (*models.AdminUserResponse, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.User, error)
 	Create(ctx context.Context, input dtos.AdminUserCreateInput,
-		adminName, language string) (*models.AdminUserResponse, error)
-	Update(ctx context.Context, ID uuid.UUID, input dtos.AdminUserUpdateInput,
-		language string) (*models.AdminUserResponse, error)
+		adminName, language string) (*models.User, error)
+	Update(ctx context.Context, ID uuid.UUID,
+		input dtos.AdminUserUpdateInput) (*models.User, error)
 	ActivateUser(ctx context.Context, ID uuid.UUID, adminName string) error
 	DeactivateUser(ctx context.Context, ID uuid.UUID) error
 	Delete(ctx context.Context, ID uuid.UUID) error
@@ -64,8 +64,7 @@ func (h *AdminUserHandler) GetUsers(c *gin.Context) {
 
 	offset := (page - 1) * validations.ListPageLimit
 
-	users, pages, err := h.Service.Find(c.Request.Context(), filter, offset,
-		language)
+	users, pages, err := h.Service.Find(c.Request.Context(), filter, offset)
 	if err != nil {
 		code, errMsg := handlererrors.HandleUserError(err)
 		c.JSON(
@@ -77,7 +76,7 @@ func (h *AdminUserHandler) GetUsers(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: users, TotalPages: &pages})
+		Data: presenters.ToAdminUserResponses(users, language), TotalPages: &pages})
 }
 
 func (h *AdminUserHandler) GetUsernames(c *gin.Context) {
@@ -115,7 +114,7 @@ func (h *AdminUserHandler) GetUserByID(c *gin.Context) {
 		return
 	}
 
-	user, err := h.Service.FindByID(c.Request.Context(), id, language)
+	user, err := h.Service.FindByID(c.Request.Context(), id)
 	if err != nil {
 		code, errMsg := handlererrors.HandleUserError(err)
 		c.JSON(
@@ -126,7 +125,9 @@ func (h *AdminUserHandler) GetUserByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: user})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToAdminUserResponse(user, language),
+	})
 }
 
 func (h *AdminUserHandler) CreateUser(c *gin.Context) {
@@ -175,7 +176,7 @@ func (h *AdminUserHandler) CreateUser(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminUsersCreate, map[string]string{"user_id": createdUser.ID.String()})
 	c.JSON(http.StatusCreated,
 		responses.APIResponse{
-			Data:    createdUser,
+			Data:    presenters.ToAdminUserResponse(createdUser, language),
 			Message: responses.GetResponse(localizer, responses.AdminRegisterSuccess),
 		},
 	)
@@ -217,7 +218,7 @@ func (h *AdminUserHandler) UpdateUser(c *gin.Context) {
 		}
 	}
 
-	updateUser, err := h.Service.Update(c.Request.Context(), id, updateInput, language)
+	updateUser, err := h.Service.Update(c.Request.Context(), id, updateInput)
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminUsersUpdateFailed, map[string]string{"user_id": rawID})
 		code, errMsg := handlererrors.HandleUserError(err)
@@ -232,7 +233,7 @@ func (h *AdminUserHandler) UpdateUser(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminUsersUpdate, map[string]string{"user_id": rawID})
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: updateUser,
+		Data: presenters.ToAdminUserResponse(updateUser, language),
 	})
 }
 

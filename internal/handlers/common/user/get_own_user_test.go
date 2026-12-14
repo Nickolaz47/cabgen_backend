@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -24,12 +25,12 @@ func TestGetOwnUser(t *testing.T) {
 	mockLoginUser := testmodels.NewLoginUser()
 	mockToken := mockLoginUser.ToToken()
 
-	response := mockLoginUser.ToResponse(lang)
+	response := presenters.ToUserResponse(&mockLoginUser, lang)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error) {
-				return &response, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
+				return &mockLoginUser, nil
 			},
 		}
 		handler := user.NewUserHandler(svc, auth.Config{})
@@ -42,7 +43,7 @@ func TestGetOwnUser(t *testing.T) {
 		handler.GetOwnUser(c)
 
 		expected := testutils.ToJSON(
-			map[string]models.UserResponse{
+			map[string]presenters.UserResponse{
 				"data": response,
 			},
 		)
@@ -72,7 +73,7 @@ func TestGetOwnUser(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -95,7 +96,7 @@ func TestGetOwnUser(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockUserService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID, language string) (*models.UserResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

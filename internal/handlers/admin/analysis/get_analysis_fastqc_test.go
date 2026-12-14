@@ -27,11 +27,10 @@ func TestAdminGetAnalysisFastQCByID(t *testing.T) {
 
 	t.Run("Success - FastQC1", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
-			FindByIDFunc: func(ctx context.Context, analysisID, userID uuid.UUID,
-				language string) (*models.AnalysisResponse, error) {
-				return &models.AnalysisResponse{
+			FindByIDFunc: func(ctx context.Context, analysisID,
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &models.Analysis{
 					ID:      analysisID,
-					Sample:  "A01",
 					Type:    models.AnalysisTypeFastQC,
 					FastQC1: &reportFile,
 				}, nil
@@ -52,9 +51,9 @@ func TestAdminGetAnalysisFastQCByID(t *testing.T) {
 
 	t.Run("Success - FastQC2", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
-			FindByIDFunc: func(ctx context.Context, analysisID, userID uuid.UUID,
-				language string) (*models.AnalysisResponse, error) {
-				return &models.AnalysisResponse{
+			FindByIDFunc: func(ctx context.Context, analysisID,
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &models.Analysis{
 					ID:      analysisID,
 					FastQC2: &reportFile,
 				}, nil
@@ -75,9 +74,9 @@ func TestAdminGetAnalysisFastQCByID(t *testing.T) {
 
 	t.Run("Error - Invalid fastqcReport", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
-			FindByIDFunc: func(ctx context.Context, analysisID, userID uuid.UUID,
-				language string) (*models.AnalysisResponse, error) {
-				return &models.AnalysisResponse{ID: analysisID}, nil
+			FindByIDFunc: func(ctx context.Context, analysisID,
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &models.Analysis{ID: analysisID}, nil
 			},
 		}
 		handler := analysis.NewAdminAnalysisHandler(svc)
@@ -110,8 +109,8 @@ func TestAdminGetAnalysisFastQCByID(t *testing.T) {
 
 	t.Run("Error - Analysis Not Found", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
-			FindByIDFunc: func(ctx context.Context, analysisID, userID uuid.UUID,
-				language string) (*models.AnalysisResponse, error) {
+			FindByIDFunc: func(ctx context.Context, analysisID,
+				userID uuid.UUID) (*models.Analysis, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -130,9 +129,9 @@ func TestAdminGetAnalysisFastQCByID(t *testing.T) {
 
 	t.Run("Error - Report Not Available", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
-			FindByIDFunc: func(ctx context.Context, analysisID, userID uuid.UUID,
-				language string) (*models.AnalysisResponse, error) {
-				return &models.AnalysisResponse{ID: analysisID}, nil
+			FindByIDFunc: func(ctx context.Context, analysisID,
+				userID uuid.UUID) (*models.Analysis, error) {
+				return &models.Analysis{ID: analysisID}, nil
 			},
 		}
 		handler := analysis.NewAdminAnalysisHandler(svc)

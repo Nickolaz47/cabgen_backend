@@ -4,14 +4,14 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
 type CityService interface {
-	FindAll(ctx context.Context, language string) ([]models.SelectOption, error)
+	FindAll(ctx context.Context) ([]string, error)
 }
 
 type CityHandler struct {
@@ -26,7 +26,7 @@ func (h *CityHandler) GetCities(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
 	language := translation.GetLanguageFromContext(c)
 
-	cities, err := h.Service.FindAll(c.Request.Context(), language)
+	cities, err := h.Service.FindAll(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, responses.APIResponse{
 			Error: responses.GetResponse(
@@ -36,6 +36,6 @@ func (h *CityHandler) GetCities(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: cities,
+		Data: presenters.ToCitySelectOptions(cities, language),
 	})
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/metrics"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	"github.com/stretchr/testify/assert"
@@ -16,8 +17,8 @@ import (
 func TestAdminGetMetrics(t *testing.T) {
 	testutils.SetupTestContext()
 
-	mockResponse := &models.AdminMetricsResponse{
-		PublicMetricsResponse: models.PublicMetricsResponse{
+	mockMetrics := &models.AdminMetrics{
+		PublicMetrics: models.PublicMetrics{
 			TotalSamples:    1247,
 			TotalCountries:  23,
 			TotalSpecies:    156,
@@ -34,12 +35,13 @@ func TestAdminGetMetrics(t *testing.T) {
 			{Species: "Acinetobacter baumannii", Count: 312},
 		},
 	}
+	mockResponse := presenters.ToAdminMetricsResponse(mockMetrics)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockMetricsService{
 			GetMetricsFunc: func(ctx context.Context) (
-				*models.AdminMetricsResponse, error) {
-				return mockResponse, nil
+				*models.AdminMetrics, error) {
+				return mockMetrics, nil
 			},
 		}
 
@@ -59,7 +61,7 @@ func TestAdminGetMetrics(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockMetricsService{
 			GetMetricsFunc: func(ctx context.Context) (
-				*models.AdminMetricsResponse, error) {
+				*models.AdminMetrics, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

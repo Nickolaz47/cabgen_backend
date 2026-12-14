@@ -55,19 +55,24 @@ func TestRegister(t *testing.T) {
 
 		svc := services.NewAuthService(userRepo, countryRepo, nil, hasher, nil, auth.Config{AccessKey: []byte("access"), RefreshKey: []byte("refresh")}, enqueuer, mockLogger)
 
-		expected := models.UserResponse{
-			Name:        input.Name,
-			Username:    input.Username,
-			Email:       input.Email,
-			CountryCode: input.CountryCode,
-			Country:     validCountry.Names[lang],
-			Language:    "en",
-			UserRole:    models.Collaborator,
-			Interest:    input.Interest,
-			Role:        input.Role,
-			Institution: input.Institution,
-		}
 		result, err := svc.Register(ctx, input, lang)
+
+		expected := models.User{
+			ID:              result.ID,
+			Name:            input.Name,
+			Username:        input.Username,
+			Email:           input.Email,
+			Password:        result.Password,
+			CountryID:       validCountry.ID,
+			Country:         validCountry,
+			Language:        "en",
+			UserRole:        models.Collaborator,
+			IsPartOfNetwork: false,
+			Interest:        input.Interest,
+			Role:            input.Role,
+			Institution:     input.Institution,
+			CreatedBy:       input.Username,
+		}
 
 		assert.NoError(t, err)
 		assert.Equal(t, &expected, result)

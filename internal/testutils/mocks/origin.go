@@ -76,43 +76,43 @@ func (r *MockOriginRepository) DeleteOrigin(ctx context.Context, origin *models.
 }
 
 type MockOriginService struct {
-	FindAllFunc    func(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error)
-	FindByIDFunc   func(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error)
-	FindByNameFunc func(ctx context.Context, name, lang string) ([]models.OriginAdminTableResponse, error)
-	CreateFunc     func(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error)
-	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error)
+	FindAllFunc    func(ctx context.Context) ([]models.Origin, error)
+	FindByIDFunc   func(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
+	FindByNameFunc func(ctx context.Context, name, lang string) ([]models.Origin, error)
+	CreateFunc     func(ctx context.Context, input dtos.OriginCreateInput) (*models.Origin, error)
+	UpdateFunc     func(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error)
 	DeleteFunc     func(ctx context.Context, ID uuid.UUID) error
 }
 
-func (m *MockOriginService) FindAll(ctx context.Context, lang string) ([]models.OriginAdminTableResponse, error) {
+func (m *MockOriginService) FindAll(ctx context.Context) ([]models.Origin, error) {
 	if m.FindAllFunc != nil {
-		return m.FindAllFunc(ctx, lang)
+		return m.FindAllFunc(ctx)
 	}
 	return nil, nil
 }
 
-func (m *MockOriginService) FindByID(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
+func (m *MockOriginService) FindByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
 	if m.FindByIDFunc != nil {
 		return m.FindByIDFunc(ctx, ID)
 	}
 	return nil, nil
 }
 
-func (m *MockOriginService) FindByName(ctx context.Context, name, lang string) ([]models.OriginAdminTableResponse, error) {
+func (m *MockOriginService) FindByName(ctx context.Context, name, lang string) ([]models.Origin, error) {
 	if m.FindByNameFunc != nil {
 		return m.FindByNameFunc(ctx, name, lang)
 	}
 	return nil, nil
 }
 
-func (m *MockOriginService) Create(ctx context.Context, input dtos.OriginCreateInput) (*models.OriginAdminDetailResponse, error) {
+func (m *MockOriginService) Create(ctx context.Context, input dtos.OriginCreateInput) (*models.Origin, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
 	return nil, nil
 }
 
-func (m *MockOriginService) Update(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.OriginAdminDetailResponse, error) {
+func (m *MockOriginService) Update(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (*models.Origin, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

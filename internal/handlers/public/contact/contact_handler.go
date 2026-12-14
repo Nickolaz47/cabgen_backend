@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -15,7 +16,7 @@ import (
 
 type TicketService interface {
 	Create(ctx context.Context, input dtos.CreateTicketInput,
-		language string) (*models.TicketResponse, error)
+		language string) (*models.Ticket, error)
 }
 
 type TicketHandler struct {
@@ -56,6 +57,6 @@ func (h *TicketHandler) CreateTicket(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventContact, map[string]string{"ticket_id": ticket.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
 		Message: responses.GetResponse(localizer, responses.TicketCreationSuccess),
-		Data:    ticket,
+		Data:    presenters.ToTicketResponse(ticket),
 	})
 }

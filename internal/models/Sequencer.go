@@ -3,36 +3,8 @@ package models
 import "github.com/google/uuid"
 
 type Sequencer struct {
-	ID       uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Model    string    `gorm:"type:varchar(255);not null"`
-	Brand    string    `gorm:"type:varchar(255);not null"`
-	IsActive bool      `gorm:"not null" json:"is_active"`
-}
-
-type SequencerAdminTableResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Model    string    `json:"model"`
-	Brand    string    `json:"brand"`
-	IsActive bool      `json:"is_active"`
-}
-
-type SequencerFormResponse struct {
-	ID    uuid.UUID `json:"id"`
-	Brand string    `json:"brand"`
-}
-
-func (s *Sequencer) ToAdminTableResponse() SequencerAdminTableResponse {
-	return SequencerAdminTableResponse{
-		ID:       s.ID,
-		Model:    s.Model,
-		Brand:    s.Brand,
-		IsActive: s.IsActive,
-	}
-}
-
-func (s *Sequencer) ToFormResponse() SequencerFormResponse {
-	return SequencerFormResponse{
-		ID:    s.ID,
-		Brand: s.Brand,
-	}
+	ID       uuid.UUID
+	Model    string
+	Brand    string
+	IsActive bool `json:"is_active"`
 }

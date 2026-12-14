@@ -25,7 +25,6 @@ func TestMicroorganismFindAll(t *testing.T) {
 		map[string]string{"pt": "Sorogrupo B", "en": "Serogroup B", "es": "Serogrupo B"},
 		true,
 	)
-	language := "en"
 
 	t.Run("Success", func(t *testing.T) {
 		microRepo := &mocks.MockMicroorganismRepository{
@@ -35,11 +34,9 @@ func TestMicroorganismFindAll(t *testing.T) {
 		}
 
 		service := services.NewMicroorganismService(microRepo, nil)
-		expected := []models.MicroorganismAdminTableResponse{
-			micro.ToAdminTableResponse(language),
-		}
+		expected := []models.Microorganism{micro}
 
-		micros, err := service.FindAll(context.Background(), language)
+		micros, err := service.FindAll(context.Background())
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, micros)
@@ -55,7 +52,7 @@ func TestMicroorganismFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewMicroorganismService(microRepo, mockLogger)
-		micros, err := service.FindAll(context.Background(), language)
+		micros, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -80,7 +77,7 @@ func TestMicroorganismFindByID(t *testing.T) {
 			},
 		}
 
-		expected := micro.ToAdminDetailResponse()
+		expected := micro
 		service := services.NewMicroorganismService(microRepo, nil)
 		microFound, err := service.FindByID(context.Background(), micro.ID)
 
@@ -142,9 +139,7 @@ func TestMicroorganismFindBySpecies(t *testing.T) {
 			},
 		}
 
-		expected := []models.MicroorganismAdminTableResponse{
-			micro.ToAdminTableResponse(language),
-		}
+		expected := []models.Microorganism{micro}
 		service := services.NewMicroorganismService(microRepo, nil)
 		micros, err := service.FindBySpecies(context.Background(), "meningitidis", language)
 
@@ -190,7 +185,7 @@ func TestMicroorganismCreate(t *testing.T) {
 			},
 		}
 
-		expected := micro.ToAdminDetailResponse()
+		expected := micro
 		service := services.NewMicroorganismService(microRepo, nil)
 		result, err := service.Create(
 			context.Background(),

@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -16,16 +17,13 @@ import (
 )
 
 type OriginService interface {
-	FindAll(ctx context.Context, language string) (
-		[]models.OriginAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.OriginAdminDetailResponse, error)
-	FindByName(ctx context.Context, name, language string) (
-		[]models.OriginAdminTableResponse, error)
+	FindAll(ctx context.Context) ([]models.Origin, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.Origin, error)
+	FindByName(ctx context.Context, name, language string) ([]models.Origin, error)
 	Create(ctx context.Context, input dtos.OriginCreateInput) (
-		*models.OriginAdminDetailResponse, error)
+		*models.Origin, error)
 	Update(ctx context.Context, ID uuid.UUID, input dtos.OriginUpdateInput) (
-		*models.OriginAdminDetailResponse, error)
+		*models.Origin, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -42,7 +40,7 @@ func (h *AdminOriginHandler) GetAllOrigins(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminOriginsGet, nil)
 	language := translation.GetLanguageFromContext(c)
 
-	origins, err := h.Service.FindAll(c.Request.Context(), language)
+	origins, err := h.Service.FindAll(c.Request.Context())
 	if err != nil {
 		validations.SetAuditEvent(c, models.AuditEventAdminOriginsGetFailed, nil)
 		code, errMsg := handlererrors.HandleOriginError(err)
@@ -54,7 +52,9 @@ func (h *AdminOriginHandler) GetAllOrigins(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: origins})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToOriginAdminTableResponses(origins, language),
+	})
 }
 
 func (h *AdminOriginHandler) GetOriginByID(c *gin.Context) {
@@ -83,7 +83,9 @@ func (h *AdminOriginHandler) GetOriginByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: origin})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToOriginAdminDetailResponse(origin),
+	})
 }
 
 func (h *AdminOriginHandler) GetOriginsByName(c *gin.Context) {
@@ -93,12 +95,12 @@ func (h *AdminOriginHandler) GetOriginsByName(c *gin.Context) {
 	name := utils.SanitizeQuery(c.Query("name"))
 
 	var (
-		origins []models.OriginAdminTableResponse
+		origins []models.Origin
 		err     error
 	)
 
 	if name == "" {
-		origins, err = h.Service.FindAll(c.Request.Context(), language)
+		origins, err = h.Service.FindAll(c.Request.Context())
 	} else {
 		origins, err = h.Service.FindByName(c.Request.Context(), name, language)
 	}
@@ -115,7 +117,7 @@ func (h *AdminOriginHandler) GetOriginsByName(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: origins,
+		Data: presenters.ToOriginAdminTableResponses(origins, language),
 	})
 }
 
@@ -153,7 +155,7 @@ func (h *AdminOriginHandler) CreateOrigin(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, responses.APIResponse{
-		Data:    origin,
+		Data:    presenters.ToOriginAdminDetailResponse(origin),
 		Message: responses.GetResponse(localizer, responses.OriginCreationSuccess),
 	})
 }
@@ -215,7 +217,7 @@ func (h *AdminOriginHandler) UpdateOrigin(c *gin.Context) {
 
 	c.JSON(http.StatusOK,
 		responses.APIResponse{
-			Data: originUpdated,
+			Data: presenters.ToOriginAdminDetailResponse(originUpdated),
 		},
 	)
 }

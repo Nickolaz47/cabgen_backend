@@ -84,17 +84,17 @@ func (r *MockLaboratoryRepository) DeleteLaboratory(ctx context.Context, lab *mo
 }
 
 type MockLaboratoryService struct {
-	FindAllFunc                  func(ctx context.Context) ([]models.LaboratoryAdminTableResponse, error)
-	FindByIDFunc                 func(ctx context.Context, ID uuid.UUID) (*models.LaboratoryAdminTableResponse, error)
-	FindByNameOrAbbreviationFunc func(ctx context.Context, input string) ([]models.LaboratoryAdminTableResponse, error)
-	CreateFunc                   func(ctx context.Context, input dtos.LaboratoryCreateInput) (*models.LaboratoryAdminTableResponse, error)
-	UpdateFunc                   func(ctx context.Context, ID uuid.UUID, input dtos.LaboratoryUpdateInput) (*models.LaboratoryAdminTableResponse, error)
+	FindAllFunc                  func(ctx context.Context) ([]models.Laboratory, error)
+	FindByIDFunc                 func(ctx context.Context, ID uuid.UUID) (*models.Laboratory, error)
+	FindByNameOrAbbreviationFunc func(ctx context.Context, input string) ([]models.Laboratory, error)
+	CreateFunc                   func(ctx context.Context, input dtos.LaboratoryCreateInput) (*models.Laboratory, error)
+	UpdateFunc                   func(ctx context.Context, ID uuid.UUID, input dtos.LaboratoryUpdateInput) (*models.Laboratory, error)
 	DeleteFunc                   func(ctx context.Context, ID uuid.UUID) error
 }
 
 func (m *MockLaboratoryService) FindAll(
 	ctx context.Context,
-) ([]models.LaboratoryAdminTableResponse, error) {
+) ([]models.Laboratory, error) {
 	if m.FindAllFunc != nil {
 		return m.FindAllFunc(ctx)
 	}
@@ -104,7 +104,7 @@ func (m *MockLaboratoryService) FindAll(
 func (m *MockLaboratoryService) FindByID(
 	ctx context.Context,
 	ID uuid.UUID,
-) (*models.LaboratoryAdminTableResponse, error) {
+) (*models.Laboratory, error) {
 	if m.FindByIDFunc != nil {
 		return m.FindByIDFunc(ctx, ID)
 	}
@@ -114,7 +114,7 @@ func (m *MockLaboratoryService) FindByID(
 func (m *MockLaboratoryService) FindByNameOrAbbreviation(
 	ctx context.Context,
 	input string,
-) ([]models.LaboratoryAdminTableResponse, error) {
+) ([]models.Laboratory, error) {
 	if m.FindByNameOrAbbreviationFunc != nil {
 		return m.FindByNameOrAbbreviationFunc(ctx, input)
 	}
@@ -124,7 +124,7 @@ func (m *MockLaboratoryService) FindByNameOrAbbreviation(
 func (m *MockLaboratoryService) Create(
 	ctx context.Context,
 	input dtos.LaboratoryCreateInput,
-) (*models.LaboratoryAdminTableResponse, error) {
+) (*models.Laboratory, error) {
 	if m.CreateFunc != nil {
 		return m.CreateFunc(ctx, input)
 	}
@@ -135,7 +135,7 @@ func (m *MockLaboratoryService) Update(
 	ctx context.Context,
 	ID uuid.UUID,
 	input dtos.LaboratoryUpdateInput,
-) (*models.LaboratoryAdminTableResponse, error) {
+) (*models.Laboratory, error) {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, ID, input)
 	}

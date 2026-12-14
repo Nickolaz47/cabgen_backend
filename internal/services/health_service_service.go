@@ -41,7 +41,7 @@ func NewHealthServiceService(
 }
 
 func (s *HealthServiceService) FindAll(ctx context.Context) (
-	[]models.HealthServiceAdminTableResponse, error) {
+	[]models.HealthService, error) {
 	healthServices, err := s.Repo.GetHealthServices(ctx)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -50,17 +50,11 @@ func (s *HealthServiceService) FindAll(ctx context.Context) (
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponses := make([]models.HealthServiceAdminTableResponse,
-		len(healthServices))
-	for i, hs := range healthServices {
-		tableResponses[i] = hs.ToAdminTableResponse()
-	}
-
-	return tableResponses, nil
+	return healthServices, nil
 }
 
 func (s *HealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
-	*models.HealthServiceAdminTableResponse, error) {
+	*models.HealthService, error) {
 	healthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -76,12 +70,11 @@ func (s *HealthServiceService) FindByID(ctx context.Context, ID uuid.UUID) (
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponse := healthService.ToAdminTableResponse()
-	return &tableResponse, nil
+	return healthService, nil
 }
 
 func (s *HealthServiceService) FindByName(ctx context.Context, name string) (
-	[]models.HealthServiceAdminTableResponse, error) {
+	[]models.HealthService, error) {
 	healthServices, err := s.Repo.GetHealthServicesByName(ctx, name)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -90,17 +83,12 @@ func (s *HealthServiceService) FindByName(ctx context.Context, name string) (
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponses := make([]models.HealthServiceAdminTableResponse,
-		len(healthServices))
-	for i, hs := range healthServices {
-		tableResponses[i] = hs.ToAdminTableResponse()
-	}
-	return tableResponses, nil
+	return healthServices, nil
 }
 
 func (s *HealthServiceService) Create(
 	ctx context.Context, input dtos.HealthServiceCreateInput) (
-	*models.HealthServiceAdminTableResponse, error) {
+	*models.HealthService, error) {
 	country, err := s.CountryRepo.GetCountryByCode(ctx, input.CountryCode)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -156,13 +144,12 @@ func (s *HealthServiceService) Create(
 		return nil, apperrors.ErrInternal
 	}
 
-	tableResponse := healthService.ToAdminTableResponse()
-	return &tableResponse, nil
+	return &healthService, nil
 }
 
 func (s *HealthServiceService) Update(
 	ctx context.Context, ID uuid.UUID, input dtos.HealthServiceUpdateInput) (
-	*models.HealthServiceAdminTableResponse, error) {
+	*models.HealthService, error) {
 	existingHealthService, err := s.Repo.GetHealthServiceByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -232,8 +219,7 @@ func (s *HealthServiceService) Update(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := existingHealthService.ToAdminTableResponse()
-	return &response, nil
+	return existingHealthService, nil
 }
 
 func (s *HealthServiceService) Delete(ctx context.Context, ID uuid.UUID) error {

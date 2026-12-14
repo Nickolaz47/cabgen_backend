@@ -5,13 +5,14 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/gin-gonic/gin"
 )
 
 type MetricsService interface {
-	GetMetrics(ctx context.Context) (*models.AdminMetricsResponse, error)
+	GetMetrics(ctx context.Context) (*models.AdminMetrics, error)
 }
 
 type MetricsHandler struct {
@@ -37,6 +38,6 @@ func (h *MetricsHandler) GetMetrics(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: metrics.ToPublicResponse(),
+		Data: presenters.ToPublicMetricsResponse(metrics),
 	})
 }

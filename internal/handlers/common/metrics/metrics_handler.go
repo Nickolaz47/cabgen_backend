@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -14,7 +15,7 @@ import (
 
 type MetricsService interface {
 	GetUserMetrics(ctx context.Context, userID uuid.UUID) (
-		*models.UserMetricsResponse, error)
+		*models.UserMetrics, error)
 }
 
 type MetricsHandler struct {
@@ -47,6 +48,6 @@ func (h *MetricsHandler) GetUserMetrics(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: metrics,
+		Data: presenters.ToUserMetricsResponse(metrics),
 	})
 }

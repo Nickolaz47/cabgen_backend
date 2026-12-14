@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -21,15 +22,14 @@ func TestAdminGetSampleByID(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockSample := testmodels.CreateMockSample()
-	mockResponse := mockSample.ToResponse("")
+	mockResponse := presenters.ToSampleResponse(&mockSample, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindByIDFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, language string) (
-				*models.SampleResponse, error) {
+				userID uuid.UUID) (*models.Sample, error) {
 				assert.Equal(t, uuid.Nil, userID)
-				return &mockResponse, nil
+				return &mockSample, nil
 			},
 		}
 		handler := sample.NewAdminSampleHandler(svc, nil, sample.Config{})
@@ -82,8 +82,7 @@ func TestAdminGetSampleByID(t *testing.T) {
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindByIDFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, language string) (
-				*models.SampleResponse, error) {
+				userID uuid.UUID) (*models.Sample, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -114,8 +113,7 @@ func TestAdminGetSampleByID(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindByIDFunc: func(ctx context.Context, sampleID,
-				userID uuid.UUID, language string) (
-				*models.SampleResponse, error) {
+				userID uuid.UUID) (*models.Sample, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

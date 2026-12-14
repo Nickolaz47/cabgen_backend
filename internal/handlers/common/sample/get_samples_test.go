@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/common/sample"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,17 +21,17 @@ func TestGetSamples(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockSample := testmodels.CreateMockSample()
-	mockResponse := mockSample.ToResponse("")
+	mockResponse := presenters.ToSampleResponse(&mockSample, "en")
 
 	mockUserID := uuid.New()
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindAllFunc: func(ctx context.Context, input string,
-				userID uuid.UUID, offset int, language string) (
-				[]models.SampleResponse, int, error) {
+				userID uuid.UUID, offset int) (
+				[]models.Sample, int, error) {
 				assert.Equal(t, mockUserID, userID)
-				return []models.SampleResponse{mockResponse}, 1, nil
+				return []models.Sample{mockSample}, 1, nil
 			},
 		}
 
@@ -48,7 +49,7 @@ func TestGetSamples(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.SampleResponse{mockResponse},
+				"data":        []presenters.SampleResponse{mockResponse},
 				"total_pages": 1,
 			},
 		)
@@ -83,8 +84,8 @@ func TestGetSamples(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindAllFunc: func(ctx context.Context, input string,
-				userID uuid.UUID, offset int, language string) (
-				[]models.SampleResponse, int, error) {
+				userID uuid.UUID, offset int) (
+				[]models.Sample, int, error) {
 				return nil, 0, apperrors.ErrInternal
 			},
 		}
@@ -138,10 +139,10 @@ func TestGetSamples(t *testing.T) {
 	t.Run("Success - With page", func(t *testing.T) {
 		svc := &mocks.MockSampleService{
 			FindAllFunc: func(ctx context.Context, input string,
-				userID uuid.UUID, offset int, language string) (
-				[]models.SampleResponse, int, error) {
+				userID uuid.UUID, offset int) (
+				[]models.Sample, int, error) {
 				assert.Equal(t, 100, offset)
-				return []models.SampleResponse{mockResponse}, 5, nil
+				return []models.Sample{mockSample}, 5, nil
 			},
 		}
 
@@ -159,7 +160,7 @@ func TestGetSamples(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.SampleResponse{mockResponse},
+				"data":        []presenters.SampleResponse{mockResponse},
 				"total_pages": 5,
 			},
 		)

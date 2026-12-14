@@ -7,10 +7,10 @@ import (
 )
 
 type PasswordReset struct {
-	ID        uuid.UUID `gorm:"type:uuid;default:uuidv7();primaryKey"`
-	Email     string    `gorm:"not null;index"`
-	Token     string    `gorm:"not null;uniqueIndex"`
-	ExpiresAt time.Time `gorm:"not null"`
+	ID        uuid.UUID
+	Email     string
+	Token     string
+	ExpiresAt time.Time
 	CreatedAt time.Time
 }
 

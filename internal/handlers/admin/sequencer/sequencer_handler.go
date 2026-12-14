@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/utils"
@@ -16,15 +17,14 @@ import (
 )
 
 type SequencerService interface {
-	FindAll(ctx context.Context) ([]models.SequencerAdminTableResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (
-		*models.SequencerAdminTableResponse, error)
+	FindAll(ctx context.Context) ([]models.Sequencer, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.Sequencer, error)
 	FindByBrandOrModel(ctx context.Context, input string) (
-		[]models.SequencerAdminTableResponse, error)
+		[]models.Sequencer, error)
 	Create(ctx context.Context, input dtos.SequencerCreateInput) (
-		*models.SequencerAdminTableResponse, error)
+		*models.Sequencer, error)
 	Update(ctx context.Context, ID uuid.UUID, input dtos.SequencerUpdateInput) (
-		*models.SequencerAdminTableResponse, error)
+		*models.Sequencer, error)
 	Delete(ctx context.Context, ID uuid.UUID) error
 }
 
@@ -52,7 +52,9 @@ func (h *AdminSequencerHandler) GetSequencers(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sequencers})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSequencerAdminTableResponses(sequencers),
+	})
 }
 
 func (h *AdminSequencerHandler) GetSequencerByID(c *gin.Context) {
@@ -85,7 +87,9 @@ func (h *AdminSequencerHandler) GetSequencerByID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sequencer})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSequencerAdminTableResponse(sequencer),
+	})
 }
 
 func (h *AdminSequencerHandler) GetSequencersByBrandOrModel(c *gin.Context) {
@@ -94,7 +98,7 @@ func (h *AdminSequencerHandler) GetSequencersByBrandOrModel(c *gin.Context) {
 	brandOrModel := utils.SanitizeQuery(c.Query("brandOrModel"))
 
 	var (
-		sequencers []models.SequencerAdminTableResponse
+		sequencers []models.Sequencer
 		err        error
 	)
 
@@ -117,7 +121,9 @@ func (h *AdminSequencerHandler) GetSequencersByBrandOrModel(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sequencers})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSequencerAdminTableResponses(sequencers),
+	})
 }
 
 func (h *AdminSequencerHandler) CreateSequencer(c *gin.Context) {
@@ -149,7 +155,7 @@ func (h *AdminSequencerHandler) CreateSequencer(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminSequencersCreate, map[string]string{"sequencer_id": sequencer.ID.String()})
 	c.JSON(http.StatusCreated, responses.APIResponse{
 		Message: responses.GetResponse(localizer, responses.SequencerCreationSuccess),
-		Data:    sequencer,
+		Data:    presenters.ToSequencerAdminTableResponse(sequencer),
 	})
 }
 
@@ -196,7 +202,9 @@ func (h *AdminSequencerHandler) UpdateSequencer(c *gin.Context) {
 
 	validations.SetAuditEvent(c, models.AuditEventAdminSequencersUpdate, map[string]string{"sequencer_id": rawID})
 	validations.SetAuditEvent(c, models.AuditEventAdminSequencersUpdate, map[string]string{"sequencer_id": rawID})
-	c.JSON(http.StatusOK, responses.APIResponse{Data: sequencerUpdated})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToSequencerAdminTableResponse(sequencerUpdated),
+	})
 }
 
 func (h *AdminSequencerHandler) DeleteSequencer(c *gin.Context) {

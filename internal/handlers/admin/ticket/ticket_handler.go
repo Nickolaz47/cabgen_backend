@@ -7,6 +7,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/handlererrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/responses"
 	"github.com/CABGenOrg/cabgen_backend/internal/translation"
 	"github.com/CABGenOrg/cabgen_backend/internal/validations"
@@ -16,12 +17,12 @@ import (
 
 type TicketService interface {
 	FindAll(ctx context.Context, filter dtos.TicketFilter) (
-		[]models.TicketResponse, error)
-	FindByID(ctx context.Context, ID uuid.UUID) (*models.TicketResponse, error)
+		[]models.Ticket, error)
+	FindByID(ctx context.Context, ID uuid.UUID) (*models.Ticket, error)
 	Assign(ctx context.Context, ticketID, adminID uuid.UUID) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	Resolve(ctx context.Context, ticketID uuid.UUID) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	Delete(ctx context.Context, ticketID uuid.UUID) error
 }
 
@@ -59,7 +60,9 @@ func (h *AdminTicketHandler) GetTickets(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: tickets})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToTicketResponses(tickets),
+	})
 }
 
 func (h *AdminTicketHandler) GetTicketByID(c *gin.Context) {
@@ -89,7 +92,9 @@ func (h *AdminTicketHandler) GetTicketByID(c *gin.Context) {
 	validations.SetAuditEvent(c, models.AuditEventAdminTicketsAssign, map[string]string{"ticket_id": rawID})
 	validations.SetAuditEvent(c, models.AuditEventAdminTicketsResolve, map[string]string{"ticket_id": rawID})
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: ticket})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToTicketResponse(ticket),
+	})
 }
 
 func (h *AdminTicketHandler) Assign(c *gin.Context) {
@@ -131,7 +136,9 @@ func (h *AdminTicketHandler) Assign(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: ticket})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToTicketResponse(ticket),
+	})
 }
 
 func (h *AdminTicketHandler) Resolve(c *gin.Context) {
@@ -162,7 +169,9 @@ func (h *AdminTicketHandler) Resolve(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, responses.APIResponse{Data: ticket})
+	c.JSON(http.StatusOK, responses.APIResponse{
+		Data: presenters.ToTicketResponse(ticket),
+	})
 }
 
 func (h *AdminTicketHandler) DeleteTicket(c *gin.Context) {

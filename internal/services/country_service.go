@@ -33,8 +33,8 @@ func NewCountryService(repo CountryRepository,
 	return &CountryService{Repo: repo, Logger: logger}
 }
 
-func (s *CountryService) FindAll(ctx context.Context, language string) (
-	[]models.SelectOption, error) {
+func (s *CountryService) FindAll(ctx context.Context) (
+	[]models.Country, error) {
 	countries, err := s.Repo.GetCountries(ctx)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -43,15 +43,11 @@ func (s *CountryService) FindAll(ctx context.Context, language string) (
 		return nil, apperrors.ErrInternal
 	}
 
-	responses := make([]models.SelectOption, len(countries))
-	for i, country := range countries {
-		responses[i] = country.ToFormResponse(language)
-	}
-	return responses, nil
+	return countries, nil
 }
 
 func (s *CountryService) FindByCode(ctx context.Context, code string) (
-	*models.CountryAdminDetailResponse, error) {
+	*models.Country, error) {
 	country, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -67,12 +63,11 @@ func (s *CountryService) FindByCode(ctx context.Context, code string) (
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := country.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return country, nil
 }
 
 func (s *CountryService) FindByName(ctx context.Context, name,
-	language string) ([]models.SelectOption, error) {
+	language string) ([]models.Country, error) {
 	countries, err := s.Repo.GetCountriesByName(ctx, name, language)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -81,14 +76,10 @@ func (s *CountryService) FindByName(ctx context.Context, name,
 		return nil, apperrors.ErrInternal
 	}
 
-	responses := make([]models.SelectOption, len(countries))
-	for i, country := range countries {
-		responses[i] = country.ToFormResponse(language)
-	}
-	return responses, nil
+	return countries, nil
 }
 
-func (s *CountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.CountryAdminDetailResponse, error) {
+func (s *CountryService) Create(ctx context.Context, input dtos.CountryCreateInput) (*models.Country, error) {
 	country := models.Country{
 		Code:  input.Code,
 		Names: input.Names,
@@ -116,12 +107,11 @@ func (s *CountryService) Create(ctx context.Context, input dtos.CountryCreateInp
 		return nil, apperrors.ErrInternal
 	}
 
-	response := country.ToAdminDetailResponse()
-	return &response, nil
+	return &country, nil
 }
 
 func (s *CountryService) Update(ctx context.Context, code string,
-	input dtos.CountryUpdateInput) (*models.CountryAdminDetailResponse, error) {
+	input dtos.CountryUpdateInput) (*models.Country, error) {
 	existingCountry, err := s.Repo.GetCountryByCode(ctx, code)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -180,8 +170,7 @@ func (s *CountryService) Update(ctx context.Context, code string,
 		return nil, apperrors.ErrInternal
 	}
 
-	response := existingCountry.ToAdminDetailResponse()
-	return &response, nil
+	return existingCountry, nil
 }
 
 func (s *CountryService) Delete(ctx context.Context, code string) error {

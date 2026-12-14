@@ -68,8 +68,7 @@ func NewUserService(
 }
 
 func (s *UserService) FindByID(
-	ctx context.Context, ID uuid.UUID,
-	language string) (*models.UserResponse, error) {
+	ctx context.Context, ID uuid.UUID) (*models.User, error) {
 	user, err := s.Repo.GetUserByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -87,14 +86,12 @@ func (s *UserService) FindByID(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := user.ToResponse(language)
-	return &response, nil
+	return user, nil
 }
 
 func (s *UserService) Update(
 	ctx context.Context, ID uuid.UUID,
-	input dtos.UserUpdateInput,
-	language string) (*models.UserResponse, error) {
+	input dtos.UserUpdateInput) (*models.User, error) {
 	if input.Language != nil {
 		parsed := translation.ParseLanguage(*input.Language)
 		input.Language = &parsed
@@ -168,8 +165,7 @@ func (s *UserService) Update(
 		return nil, apperrors.ErrInternal
 	}
 
-	response := existingUser.ToResponse(language)
-	return &response, nil
+	return existingUser, nil
 }
 
 func (s *UserService) Delete(ctx context.Context, ID uuid.UUID) error {

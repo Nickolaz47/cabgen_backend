@@ -1,15 +1,15 @@
-package models_test
+package presenters_test
 
 import (
 	"testing"
 
-	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestSampleSourceToAdminDetailResponse(t *testing.T) {
+func TestToSampleSourceAdminDetailResponse(t *testing.T) {
 	mockSampleSource := testmodels.NewSampleSource(
 		uuid.NewString(),
 		map[string]string{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"},
@@ -17,18 +17,18 @@ func TestSampleSourceToAdminDetailResponse(t *testing.T) {
 		true,
 	)
 
-	expected := models.SampleSourceAdminDetailResponse{
+	expected := presenters.SampleSourceAdminDetailResponse{
 		ID:       mockSampleSource.ID,
 		Names:    mockSampleSource.Names,
 		Groups:   mockSampleSource.Groups,
 		IsActive: mockSampleSource.IsActive,
 	}
-	result := mockSampleSource.ToAdminDetailResponse()
+	result := presenters.ToSampleSourceAdminDetailResponse(&mockSampleSource)
 
 	assert.Equal(t, expected, result)
 }
 
-func TestSampleSourceToAdminTableResponse(t *testing.T) {
+func TestToSampleSourceAdminTableResponse(t *testing.T) {
 	mockSampleSource := testmodels.NewSampleSource(
 		uuid.NewString(),
 		map[string]string{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"},
@@ -37,30 +37,13 @@ func TestSampleSourceToAdminTableResponse(t *testing.T) {
 	)
 
 	language := "en"
-	expected := models.SampleSourceAdminTableResponse{
+	expected := presenters.SampleSourceAdminTableResponse{
 		ID:       mockSampleSource.ID,
 		Name:     mockSampleSource.Names[language],
 		Group:    mockSampleSource.Groups[language],
 		IsActive: mockSampleSource.IsActive,
 	}
-	result := mockSampleSource.ToAdminTableResponse(language)
-
-	assert.Equal(t, expected, result)
-}
-
-func SampleSourceToFormResponse(t *testing.T) {
-	mockSampleSource := testmodels.NewSampleSource(
-		uuid.NewString(),
-		map[string]string{"pt": "Aspirado", "en": "Aspirated", "es": "Aspirado"},
-		map[string]string{"pt": "Trato respiratório", "en": "Respiratory tract", "es": "Vías respiratorias"},
-		true,
-	)
-
-	expected := models.SampleSourceFormResponse{
-		ID:   mockSampleSource.ID,
-		Name: mockSampleSource.Names["en"],
-	}
-	result := mockSampleSource.ToFormResponse("en")
+	result := presenters.ToSampleSourceAdminTableResponse(&mockSampleSource, language)
 
 	assert.Equal(t, expected, result)
 }

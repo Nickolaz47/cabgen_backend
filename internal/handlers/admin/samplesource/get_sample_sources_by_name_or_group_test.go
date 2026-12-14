@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/samplesource"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -28,9 +29,9 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
-				return []models.SampleSourceAdminTableResponse{
-					mockSampleSource.ToAdminTableResponse(lang),
+			FindByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSource, error) {
+				return []models.SampleSource{
+					mockSampleSource,
 				}, nil
 			},
 		}
@@ -43,8 +44,8 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 		handler.GetSampleSourcesByNameOrGroup(c)
 
 		expected := testutils.ToJSON(map[string]any{
-			"data": []models.SampleSourceAdminTableResponse{
-				mockSampleSource.ToAdminTableResponse(lang),
+			"data": []presenters.SampleSourceAdminTableResponse{
+				presenters.ToSampleSourceAdminTableResponse(&mockSampleSource, lang),
 			},
 		})
 
@@ -54,9 +55,9 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 
 	t.Run("Input empty", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindAllFunc: func(ctx context.Context, language string) ([]models.SampleSourceAdminTableResponse, error) {
-				return []models.SampleSourceAdminTableResponse{
-					mockSampleSource.ToAdminTableResponse(lang),
+			FindAllFunc: func(ctx context.Context) ([]models.SampleSource, error) {
+				return []models.SampleSource{
+					mockSampleSource,
 				}, nil
 			},
 		}
@@ -68,9 +69,9 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 		)
 		handler.GetSampleSourcesByNameOrGroup(c)
 
-		expected := testutils.ToJSON(map[string][]models.SampleSourceAdminTableResponse{
-			"data": []models.SampleSourceAdminTableResponse{
-				mockSampleSource.ToAdminTableResponse(lang),
+		expected := testutils.ToJSON(map[string][]presenters.SampleSourceAdminTableResponse{
+			"data": {
+				presenters.ToSampleSourceAdminTableResponse(&mockSampleSource, lang),
 			},
 		})
 
@@ -80,7 +81,7 @@ func TestGetSampleSourceByNameOrGroup(t *testing.T) {
 
 	t.Run("Database error", func(t *testing.T) {
 		svc := &mocks.MockSampleSourceService{
-			FindByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSourceAdminTableResponse, error) {
+			FindByNameOrGroupFunc: func(ctx context.Context, input, language string) ([]models.SampleSource, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

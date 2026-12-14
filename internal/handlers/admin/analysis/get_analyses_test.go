@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/analysis"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -20,14 +21,14 @@ func TestGetAnalyses(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockResponse := mockAnalysis.ToResponse("en")
+	mockResponse := presenters.ToAnalysisResponse(&mockAnalysis, "en")
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context, userID uuid.UUID,
-				filter dtos.AnalysisFilter, offset int, language string) (
-				[]models.AnalysisResponse, int, error) {
-				return []models.AnalysisResponse{mockResponse}, 1, nil
+				filter dtos.AnalysisFilter, offset int) (
+				[]models.Analysis, int, error) {
+				return []models.Analysis{mockAnalysis}, 1, nil
 			},
 		}
 
@@ -40,7 +41,7 @@ func TestGetAnalyses(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.AnalysisResponse{mockResponse},
+				"data":        []presenters.AnalysisResponse{mockResponse},
 				"total_pages": 1,
 			},
 		)
@@ -52,8 +53,8 @@ func TestGetAnalyses(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context, userID uuid.UUID,
-				filter dtos.AnalysisFilter, offset int, language string) (
-				[]models.AnalysisResponse, int, error) {
+				filter dtos.AnalysisFilter, offset int) (
+				[]models.Analysis, int, error) {
 				return nil, 0, apperrors.ErrInternal
 			},
 		}
@@ -98,10 +99,10 @@ func TestGetAnalyses(t *testing.T) {
 	t.Run("Success - With page", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			FindAllFunc: func(ctx context.Context, userID uuid.UUID,
-				filter dtos.AnalysisFilter, offset int, language string) (
-				[]models.AnalysisResponse, int, error) {
+				filter dtos.AnalysisFilter, offset int) (
+				[]models.Analysis, int, error) {
 				assert.Equal(t, 100, offset)
-				return []models.AnalysisResponse{mockResponse}, 5, nil
+				return []models.Analysis{mockAnalysis}, 5, nil
 			},
 		}
 
@@ -114,7 +115,7 @@ func TestGetAnalyses(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.AnalysisResponse{mockResponse},
+				"data":        []presenters.AnalysisResponse{mockResponse},
 				"total_pages": 5,
 			},
 		)

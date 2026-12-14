@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/healthservice"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -35,23 +36,25 @@ func TestUpdateHealthService(t *testing.T) {
 		ContactEmail: &email,
 	}
 
+	mockUpdated := models.HealthService{
+		ID:           mockHealthService.ID,
+		Name:         *mockHealthServiceInput.Name,
+		Type:         mockHealthService.Type,
+		Country:      mockHealthService.Country,
+		City:         mockHealthService.City,
+		Contactant:   mockHealthServiceInput.Contactant,
+		ContactEmail: mockHealthServiceInput.ContactEmail,
+		ContactPhone: mockHealthService.ContactPhone,
+		IsActive:     mockHealthService.IsActive,
+	}
+
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(
 				ctx context.Context, ID uuid.UUID,
 				input dtos.HealthServiceUpdateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
-				return &models.HealthServiceAdminTableResponse{
-					ID:           mockHealthService.ID,
-					Name:         *mockHealthServiceInput.Name,
-					Type:         mockHealthService.Type,
-					Country:      mockHealthService.Country.Code,
-					City:         mockHealthService.City,
-					Contactant:   mockHealthServiceInput.Contactant,
-					ContactEmail: mockHealthServiceInput.ContactEmail,
-					ContactPhone: mockHealthService.ContactPhone,
-					IsActive:     mockHealthService.IsActive,
-				}, nil
+				*models.HealthService, error) {
+				return &mockUpdated, nil
 			},
 		}
 		handler := healthservice.NewAdminHealthServiceHandler(svc)
@@ -67,7 +70,7 @@ func TestUpdateHealthService(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": models.HealthServiceAdminTableResponse{
+				"data": presenters.HealthServiceAdminTableResponse{
 					ID:           mockHealthService.ID,
 					Name:         *mockHealthServiceInput.Name,
 					Type:         mockHealthService.Type,
@@ -153,7 +156,7 @@ func TestUpdateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input dtos.HealthServiceUpdateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -181,7 +184,7 @@ func TestUpdateHealthService(t *testing.T) {
 		svc := &mocks.MockHealthServiceService{
 			UpdateFunc: func(ctx context.Context, ID uuid.UUID,
 				input dtos.HealthServiceUpdateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrConflict
 			},
 		}
@@ -210,7 +213,7 @@ func TestUpdateHealthService(t *testing.T) {
 			UpdateFunc: func(
 				ctx context.Context, ID uuid.UUID,
 				input dtos.HealthServiceUpdateInput) (
-				*models.HealthServiceAdminTableResponse, error) {
+				*models.HealthService, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

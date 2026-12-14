@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/user"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -22,15 +23,14 @@ func TestGetUsers(t *testing.T) {
 	mockUser := testmodels.NewLoginUser()
 	mockUser2 := testmodels.NewAdminLoginUser()
 
-	userResponse := mockUser.ToAdminResponse(lang)
-	userResponse2 := mockUser2.ToAdminResponse(lang)
+	userResponse := presenters.ToAdminUserResponse(&mockUser, lang)
+	userResponse2 := presenters.ToAdminUserResponse(&mockUser2, lang)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter dtos.AdminUserFilter, offset int,
-				language string) ([]models.AdminUserResponse, int, error) {
-				return []models.AdminUserResponse{userResponse, userResponse2}, 1, nil
+				filter dtos.AdminUserFilter, offset int) ([]models.User, int, error) {
+				return []models.User{mockUser, mockUser2}, 1, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -43,7 +43,7 @@ func TestGetUsers(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.AdminUserResponse{userResponse, userResponse2},
+				"data":        []presenters.AdminUserResponse{userResponse, userResponse2},
 				"total_pages": 1,
 			},
 		)
@@ -55,10 +55,9 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Success - With filter", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter dtos.AdminUserFilter, offset int,
-				language string) ([]models.AdminUserResponse, int, error) {
+				filter dtos.AdminUserFilter, offset int) ([]models.User, int, error) {
 				assert.Equal(t, models.Admin, filter.UserRole)
-				return []models.AdminUserResponse{userResponse2}, 1, nil
+				return []models.User{mockUser2}, 1, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -71,7 +70,7 @@ func TestGetUsers(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.AdminUserResponse{userResponse2},
+				"data":        []presenters.AdminUserResponse{userResponse2},
 				"total_pages": 1,
 			},
 		)
@@ -103,8 +102,7 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter dtos.AdminUserFilter, offset int,
-				language string) ([]models.AdminUserResponse, int, error) {
+				filter dtos.AdminUserFilter, offset int) ([]models.User, int, error) {
 				return nil, 0, apperrors.ErrInternal
 			},
 		}
@@ -149,10 +147,9 @@ func TestGetUsers(t *testing.T) {
 	t.Run("Success - With page", func(t *testing.T) {
 		svc := &mocks.MockAdminUserService{
 			FindFunc: func(ctx context.Context,
-				filter dtos.AdminUserFilter, offset int,
-				language string) ([]models.AdminUserResponse, int, error) {
+				filter dtos.AdminUserFilter, offset int) ([]models.User, int, error) {
 				assert.Equal(t, 100, offset)
-				return []models.AdminUserResponse{userResponse2}, 5, nil
+				return []models.User{mockUser2}, 5, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -165,7 +162,7 @@ func TestGetUsers(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data":        []models.AdminUserResponse{userResponse2},
+				"data":        []presenters.AdminUserResponse{userResponse2},
 				"total_pages": 5,
 			},
 		)

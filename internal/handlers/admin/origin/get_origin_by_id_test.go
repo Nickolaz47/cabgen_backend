@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/origin"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -25,12 +26,12 @@ func TestGetOriginByID(t *testing.T) {
 		true,
 	)
 
-	mockResponse := mockOrigin.ToAdminDetailResponse()
+	mockResponse := presenters.ToOriginAdminDetailResponse(&mockOrigin)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
-				return &mockResponse, nil
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
+				return &mockOrigin, nil
 			},
 		}
 
@@ -82,7 +83,7 @@ func TestGetOriginByID(t *testing.T) {
 
 	t.Run("Error - Not found", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -111,7 +112,7 @@ func TestGetOriginByID(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockOriginService{
-			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.OriginAdminDetailResponse, error) {
+			FindByIDFunc: func(ctx context.Context, ID uuid.UUID) (*models.Origin, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

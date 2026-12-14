@@ -8,6 +8,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/sequencer"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
@@ -21,12 +22,12 @@ func TestGetSequencerByBrandOrModel(t *testing.T) {
 	mockSequencer := testmodels.NewSequencer(
 		uuid.NewString(), "Illumina", "MiSeq", true,
 	)
-	mockResponse := mockSequencer.ToAdminTableResponse()
+	mockResponse := presenters.ToSequencerAdminTableResponse(&mockSequencer)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			FindByBrandOrModelFunc: func(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error) {
-				return []models.SequencerAdminTableResponse{mockResponse}, nil
+			FindByBrandOrModelFunc: func(ctx context.Context, input string) ([]models.Sequencer, error) {
+				return []models.Sequencer{mockSequencer}, nil
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -39,7 +40,7 @@ func TestGetSequencerByBrandOrModel(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.SequencerAdminTableResponse{
+				"data": []presenters.SequencerAdminTableResponse{
 					mockResponse},
 			},
 		)
@@ -50,8 +51,8 @@ func TestGetSequencerByBrandOrModel(t *testing.T) {
 
 	t.Run("Success - Input empty", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			FindAllFunc: func(ctx context.Context) ([]models.SequencerAdminTableResponse, error) {
-				return []models.SequencerAdminTableResponse{mockResponse}, nil
+			FindAllFunc: func(ctx context.Context) ([]models.Sequencer, error) {
+				return []models.Sequencer{mockSequencer}, nil
 			},
 		}
 		handler := sequencer.NewAdminSequencerHandler(svc)
@@ -63,7 +64,7 @@ func TestGetSequencerByBrandOrModel(t *testing.T) {
 
 		expected := testutils.ToJSON(
 			map[string]any{
-				"data": []models.SequencerAdminTableResponse{mockResponse},
+				"data": []presenters.SequencerAdminTableResponse{mockResponse},
 			},
 		)
 
@@ -73,7 +74,7 @@ func TestGetSequencerByBrandOrModel(t *testing.T) {
 
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockSequencerService{
-			FindByBrandOrModelFunc: func(ctx context.Context, input string) ([]models.SequencerAdminTableResponse, error) {
+			FindByBrandOrModelFunc: func(ctx context.Context, input string) ([]models.Sequencer, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

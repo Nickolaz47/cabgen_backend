@@ -22,9 +22,6 @@ import (
 
 func TestAdminUserFind(t *testing.T) {
 	user := testmodels.NewAdminLoginUser()
-	lang := "en"
-
-	userResponse := user.ToAdminResponse(lang)
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
@@ -37,9 +34,9 @@ func TestAdminUserFind(t *testing.T) {
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
 		result, pages, err := service.Find(
-			context.Background(), dtos.AdminUserFilter{}, 50, lang)
+			context.Background(), dtos.AdminUserFilter{}, 50)
 
-		expected := []models.AdminUserResponse{userResponse}
+		expected := []models.User{user}
 
 		assert.NoError(t, err)
 		assert.Equal(t, expected, result)
@@ -56,7 +53,7 @@ func TestAdminUserFind(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, _, err := service.Find(context.Background(), dtos.AdminUserFilter{}, 0, lang)
+		result, _, err := service.Find(context.Background(), dtos.AdminUserFilter{}, 0)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -108,9 +105,6 @@ func TestAdminUserFindAllUsernames(t *testing.T) {
 
 func TestAdminUserFindByID(t *testing.T) {
 	user := testmodels.NewAdminLoginUser()
-	lang := "en"
-
-	userResponse := user.ToAdminResponse(lang)
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
@@ -120,10 +114,10 @@ func TestAdminUserFindByID(t *testing.T) {
 		}
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
-		result, err := service.FindByID(context.Background(), user.ID, lang)
+		result, err := service.FindByID(context.Background(), user.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, &userResponse, result)
+		assert.Equal(t, &user, result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -136,7 +130,7 @@ func TestAdminUserFindByID(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByID(context.Background(), uuid.New(), lang)
+		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -154,7 +148,7 @@ func TestAdminUserFindByID(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByID(context.Background(), uuid.New(), lang)
+		result, err := service.FindByID(context.Background(), uuid.New())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -165,9 +159,6 @@ func TestAdminUserFindByID(t *testing.T) {
 
 func TestAdminUserFindByUsername(t *testing.T) {
 	user := testmodels.NewAdminLoginUser()
-	lang := "en"
-
-	userResponse := user.ToAdminResponse(lang)
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
@@ -177,10 +168,10 @@ func TestAdminUserFindByUsername(t *testing.T) {
 		}
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
-		result, err := service.FindByUsername(context.Background(), user.Username, lang)
+		result, err := service.FindByUsername(context.Background(), user.Username)
 
 		assert.NoError(t, err)
-		assert.Equal(t, &userResponse, result)
+		assert.Equal(t, &user, result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -193,7 +184,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByUsername(context.Background(), "invalid", lang)
+		result, err := service.FindByUsername(context.Background(), "invalid")
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -211,7 +202,7 @@ func TestAdminUserFindByUsername(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByUsername(context.Background(), "invalid", lang)
+		result, err := service.FindByUsername(context.Background(), "invalid")
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -222,9 +213,6 @@ func TestAdminUserFindByUsername(t *testing.T) {
 
 func TestAdminUserFindByEmail(t *testing.T) {
 	user := testmodels.NewAdminLoginUser()
-	lang := "en"
-
-	userResponse := user.ToAdminResponse(lang)
 
 	t.Run("Success", func(t *testing.T) {
 		userRepo := &mocks.MockUserRepository{
@@ -234,10 +222,10 @@ func TestAdminUserFindByEmail(t *testing.T) {
 		}
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
-		result, err := service.FindByEmail(context.Background(), user.Email, lang)
+		result, err := service.FindByEmail(context.Background(), user.Email)
 
 		assert.NoError(t, err)
-		assert.Equal(t, &userResponse, result)
+		assert.Equal(t, &user, result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -250,7 +238,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByEmail(context.Background(), "invalid@mail.com", lang)
+		result, err := service.FindByEmail(context.Background(), "invalid@mail.com")
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -268,7 +256,7 @@ func TestAdminUserFindByEmail(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.FindByEmail(context.Background(), "invalid@mail.com", lang)
+		result, err := service.FindByEmail(context.Background(), "invalid@mail.com")
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -319,15 +307,17 @@ func TestAdminUserCreate(t *testing.T) {
 		result, err := service.Create(context.Background(), input, adminName, lang)
 		result.ActivatedOn = nil
 
-		expected := models.AdminUserResponse{
-			Name:        input.Name,
-			Username:    input.Username,
-			Email:       input.Email,
-			CountryCode: input.CountryCode,
-			Country:     country.Names[lang],
-			Language:    "en",
-			ActivatedBy: &adminName,
-			CreatedBy:   adminName,
+		expected := models.User{
+			Name:            input.Name,
+			Username:        input.Username,
+			Email:           input.Email,
+			Password:        result.Password,
+			CountryID:       country.ID,
+			Country:         country,
+			Language:        "en",
+			IsPartOfNetwork: false,
+			ActivatedBy:     &adminName,
+			CreatedBy:       adminName,
 		}
 
 		assert.NoError(t, err)
@@ -497,7 +487,6 @@ func TestAdminUserCreate(t *testing.T) {
 }
 
 func TestAdminUserUpdate(t *testing.T) {
-	lang := "en"
 	userID := uuid.New()
 
 	existingUser := testmodels.NewAdminLoginUser()
@@ -542,7 +531,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		hasher := &mocks.MockHasher{}
 
 		service := services.NewAdminUserService(userRepo, countryRepo, nil, hasher, nil, nil, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.NotNil(t, result)
@@ -558,7 +547,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
@@ -576,7 +565,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -600,7 +589,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrConflictUsername)
@@ -624,7 +613,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrConflictEmail)
@@ -648,7 +637,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -672,7 +661,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -703,7 +692,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, countryRepo, nil, hasher, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInvalidCountryCode)
@@ -734,7 +723,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, countryRepo, nil, hasher, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -769,7 +758,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, countryRepo, nil, hasher, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -803,7 +792,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewAdminUserService(userRepo, countryRepo, nil, hasher, nil, mockLogger, "")
-		result, err := service.Update(context.Background(), userID, input, lang)
+		result, err := service.Update(context.Background(), userID, input)
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -827,7 +816,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
 		input := dtos.AdminUserUpdateInput{Language: &language}
 
-		_, err := service.Update(context.Background(), userID, input, lang)
+		_, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.Equal(t, language, existingUser.Language)
@@ -849,7 +838,7 @@ func TestAdminUserUpdate(t *testing.T) {
 		service := services.NewAdminUserService(userRepo, nil, nil, nil, nil, nil, "")
 		input := dtos.AdminUserUpdateInput{Language: &unknownLanguage}
 
-		_, err := service.Update(context.Background(), userID, input, lang)
+		_, err := service.Update(context.Background(), userID, input)
 
 		assert.NoError(t, err)
 		assert.Equal(t, "en", existingUser.Language)

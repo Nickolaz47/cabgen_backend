@@ -43,8 +43,8 @@ func NewMicroorganismService(
 }
 
 func (s *MicroorganismService) FindAll(
-	ctx context.Context, language string) (
-	[]models.MicroorganismAdminTableResponse, error) {
+	ctx context.Context) (
+	[]models.Microorganism, error) {
 	micros, err := s.Repo.GetMicroorganisms(ctx)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -54,18 +54,12 @@ func (s *MicroorganismService) FindAll(
 		return nil, apperrors.ErrInternal
 	}
 
-	microResponses := make(
-		[]models.MicroorganismAdminTableResponse, len(micros))
-	for i, micro := range micros {
-		microResponses[i] = micro.ToAdminTableResponse(language)
-	}
-
-	return microResponses, nil
+	return micros, nil
 }
 
 func (s *MicroorganismService) FindByID(
 	ctx context.Context, ID uuid.UUID) (
-	*models.MicroorganismAdminDetailResponse, error) {
+	*models.Microorganism, error) {
 	micro, err := s.Repo.GetMicroorganismByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -83,13 +77,12 @@ func (s *MicroorganismService) FindByID(
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := micro.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return micro, nil
 }
 
 func (s *MicroorganismService) FindBySpecies(
 	ctx context.Context, species, language string) (
-	[]models.MicroorganismAdminTableResponse, error) {
+	[]models.Microorganism, error) {
 	micros, err := s.Repo.GetMicroorganismsBySpecies(ctx, species, language)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -99,18 +92,12 @@ func (s *MicroorganismService) FindBySpecies(
 		return nil, apperrors.ErrInternal
 	}
 
-	microResponses := make([]models.MicroorganismAdminTableResponse,
-		len(micros))
-	for i, micro := range micros {
-		microResponses[i] = micro.ToAdminTableResponse(language)
-	}
-
-	return microResponses, nil
+	return micros, nil
 }
 
 func (s *MicroorganismService) Create(
 	ctx context.Context, input dtos.MicroorganismCreateInput) (
-	*models.MicroorganismAdminDetailResponse, error) {
+	*models.Microorganism, error) {
 	micro := models.Microorganism{
 		Taxon:    input.Taxon,
 		Species:  input.Species,
@@ -144,13 +131,12 @@ func (s *MicroorganismService) Create(
 		return nil, apperrors.ErrInternal
 	}
 
-	detailedResponse := micro.ToAdminDetailResponse()
-	return &detailedResponse, nil
+	return &micro, nil
 }
 
 func (s *MicroorganismService) Update(
 	ctx context.Context, ID uuid.UUID, input dtos.MicroorganismUpdateInput) (
-	*models.MicroorganismAdminDetailResponse, error) {
+	*models.Microorganism, error) {
 	existingMicro, err := s.Repo.GetMicroorganismByID(ctx, ID)
 	if errors.Is(err, apperrors.ErrNotFound) {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
@@ -198,8 +184,7 @@ func (s *MicroorganismService) Update(
 		return nil, apperrors.ErrInternal
 	}
 
-	detailResponse := existingMicro.ToAdminDetailResponse()
-	return &detailResponse, nil
+	return existingMicro, nil
 }
 
 func (s *MicroorganismService) Delete(ctx context.Context,

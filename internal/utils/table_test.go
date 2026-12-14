@@ -13,7 +13,7 @@ import (
 
 func TestGenerateMetricsTSV(t *testing.T) {
 	t.Run("Success - Empty slice", func(t *testing.T) {
-		result, err := utils.GenerateMetricsTSV([]models.AnalysisResponse{})
+		result, err := utils.GenerateMetricsTSV([]models.Analysis{})
 
 		assert.NoError(t, err)
 		assert.Empty(t, result)
@@ -36,7 +36,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 		"vfdb": ["abaum_A"],
 		"plasmid": ["IncHI2"]
 		}`)
-		analyses := []models.AnalysisResponse{{Metrics: metrics}}
+		analyses := []models.Analysis{{Metrics: metrics}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)
 
@@ -48,7 +48,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	})
 
 	t.Run("Success - Single item with empty metrics", func(t *testing.T) {
-		analyses := []models.AnalysisResponse{{Metrics: nil}}
+		analyses := []models.Analysis{{Metrics: nil}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)
 
@@ -61,7 +61,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 	t.Run("Success - Multiple items", func(t *testing.T) {
 		m1 := json.RawMessage(`{"primary_species": "Species A", "mlst": "ST1"}`)
 		m2 := json.RawMessage(`{"primary_species": "Species B", "mlst": "ST2"}`)
-		analyses := []models.AnalysisResponse{
+		analyses := []models.Analysis{
 			{Metrics: m1},
 			{Metrics: m2},
 		}
@@ -81,7 +81,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 			"acquired_resistance": ["blaOXA-23", "armA", "blaNDM-1"],
 			"poli_mutations": ["mut1"]
 		}`)
-		analyses := []models.AnalysisResponse{{Metrics: metrics}}
+		analyses := []models.Analysis{{Metrics: metrics}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)
 
@@ -93,7 +93,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 
 	t.Run("Success - Coverage zero renders empty", func(t *testing.T) {
 		metrics := json.RawMessage(`{"coverage": 0, "primary_species": "Sp"}`)
-		analyses := []models.AnalysisResponse{{Metrics: metrics}}
+		analyses := []models.Analysis{{Metrics: metrics}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)
 

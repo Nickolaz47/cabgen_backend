@@ -70,20 +70,20 @@ func (r *MockTicketRepository) UnassignTicketsByAdminID(
 
 type MockTicketService struct {
 	FindAllFunc func(ctx context.Context, filter dtos.TicketFilter) (
-		[]models.TicketResponse, error)
+		[]models.Ticket, error)
 	FindByIDFunc func(ctx context.Context, ID uuid.UUID) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	CreateFunc func(ctx context.Context, input dtos.CreateTicketInput, language string) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	AssignFunc func(ctx context.Context, ticketID, adminID uuid.UUID) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	ResolveFunc func(ctx context.Context, ticketID uuid.UUID) (
-		*models.TicketResponse, error)
+		*models.Ticket, error)
 	DeleteFunc func(ctx context.Context, ticketID uuid.UUID) error
 }
 
 func (s *MockTicketService) FindAll(ctx context.Context, filter dtos.TicketFilter) (
-	[]models.TicketResponse, error) {
+	[]models.Ticket, error) {
 	if s.FindAllFunc != nil {
 		return s.FindAllFunc(ctx, filter)
 	}
@@ -91,7 +91,7 @@ func (s *MockTicketService) FindAll(ctx context.Context, filter dtos.TicketFilte
 }
 
 func (s *MockTicketService) FindByID(ctx context.Context, ID uuid.UUID) (
-	*models.TicketResponse, error) {
+	*models.Ticket, error) {
 	if s.FindByIDFunc != nil {
 		return s.FindByIDFunc(ctx, ID)
 	}
@@ -99,7 +99,7 @@ func (s *MockTicketService) FindByID(ctx context.Context, ID uuid.UUID) (
 }
 
 func (s *MockTicketService) Create(ctx context.Context,
-	input dtos.CreateTicketInput, language string) (*models.TicketResponse, error) {
+	input dtos.CreateTicketInput, language string) (*models.Ticket, error) {
 	if s.CreateFunc != nil {
 		return s.CreateFunc(ctx, input, language)
 	}
@@ -107,7 +107,7 @@ func (s *MockTicketService) Create(ctx context.Context,
 }
 
 func (s *MockTicketService) Assign(ctx context.Context, ticketID,
-	adminID uuid.UUID) (*models.TicketResponse, error) {
+	adminID uuid.UUID) (*models.Ticket, error) {
 	if s.AssignFunc != nil {
 		return s.AssignFunc(ctx, ticketID, adminID)
 	}
@@ -115,7 +115,7 @@ func (s *MockTicketService) Assign(ctx context.Context, ticketID,
 }
 
 func (s *MockTicketService) Resolve(ctx context.Context, ticketID uuid.UUID) (
-	*models.TicketResponse, error) {
+	*models.Ticket, error) {
 	if s.ResolveFunc != nil {
 		return s.ResolveFunc(ctx, ticketID)
 	}

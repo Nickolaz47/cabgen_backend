@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/public/contact"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -30,13 +31,13 @@ func TestCreateTicket(t *testing.T) {
 		"Cannot access my account.",
 		&admin,
 	)
-	mockResponse := mockTicket.ToResponse()
+	mockResponse := presenters.ToTicketResponse(&mockTicket)
 
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			CreateFunc: func(ctx context.Context, input dtos.CreateTicketInput, language string) (
-				*models.TicketResponse, error) {
-				return &mockResponse, nil
+				*models.Ticket, error) {
+				return &mockTicket, nil
 			},
 		}
 
@@ -83,7 +84,7 @@ func TestCreateTicket(t *testing.T) {
 	t.Run("Error - Internal Server Error", func(t *testing.T) {
 		svc := &mocks.MockTicketService{
 			CreateFunc: func(ctx context.Context, input dtos.CreateTicketInput, language string) (
-				*models.TicketResponse, error) {
+				*models.Ticket, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

@@ -32,13 +32,15 @@ func TestCreateUser(t *testing.T) {
 
 	createInput := testmodels.NewAdminCreateUserInput("", "")
 
-	createResponse := models.AdminUserResponse{
-		ID:          uuid.New(),
-		Name:        createInput.Name,
-		Username:    createInput.Username,
-		Email:       createInput.Email,
-		CountryCode: createInput.CountryCode,
-		Country:     "Brazil",
+	createdUser := models.User{
+		ID:       uuid.New(),
+		Name:     createInput.Name,
+		Username: createInput.Username,
+		Email:    createInput.Email,
+		Country: models.Country{
+			Code:  createInput.CountryCode,
+			Names: map[string]string{"en": "Brazil"},
+		},
 		Language:    "en",
 		UserRole:    models.Collaborator,
 		CreatedBy:   mockAdminUser.Username,
@@ -53,8 +55,8 @@ func TestCreateUser(t *testing.T) {
 				ctx context.Context,
 				input dtos.AdminUserCreateInput,
 				adminName, language string,
-			) (*models.AdminUserResponse, error) {
-				return &createResponse, nil
+			) (*models.User, error) {
+				return &createdUser, nil
 			},
 		}
 		handler := user.NewAdminUserHandler(svc)
@@ -149,7 +151,7 @@ func TestCreateUser(t *testing.T) {
 				ctx context.Context,
 				input dtos.AdminUserCreateInput,
 				adminName, language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrConflictEmail
 			},
 		}
@@ -183,7 +185,7 @@ func TestCreateUser(t *testing.T) {
 				ctx context.Context,
 				input dtos.AdminUserCreateInput,
 				adminName, language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrConflictUsername
 			},
 		}
@@ -220,7 +222,7 @@ func TestCreateUser(t *testing.T) {
 				ctx context.Context,
 				input dtos.AdminUserCreateInput,
 				adminName, language string,
-			) (*models.AdminUserResponse, error) {
+			) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

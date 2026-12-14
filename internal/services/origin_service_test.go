@@ -32,11 +32,11 @@ func TestOriginFindAll(t *testing.T) {
 		}
 
 		service := services.NewOriginService(originRepo, nil)
-		result, err := service.FindAll(context.Background(), "pt")
+		result, err := service.FindAll(context.Background())
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, origin.ToAdminTableResponse("pt"), result[0])
+		assert.Equal(t, origin, result[0])
 	})
 
 	t.Run("Error", func(t *testing.T) {
@@ -49,7 +49,7 @@ func TestOriginFindAll(t *testing.T) {
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
 		service := services.NewOriginService(originRepo, mockLogger)
-		result, err := service.FindAll(context.Background(), "pt")
+		result, err := service.FindAll(context.Background())
 
 		assert.Error(t, err)
 		assert.ErrorIs(t, err, apperrors.ErrInternal)
@@ -76,7 +76,7 @@ func TestOriginFindByID(t *testing.T) {
 		result, err := service.FindByID(context.Background(), origin.ID)
 
 		assert.NoError(t, err)
-		assert.Equal(t, origin.ToAdminDetailResponse(), *result)
+		assert.Equal(t, origin, *result)
 	})
 
 	t.Run("Error - Not Found", func(t *testing.T) {
@@ -135,7 +135,7 @@ func TestOriginFindByName(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Len(t, result, 1)
-		assert.Equal(t, origin.ToAdminTableResponse("en"), result[0])
+		assert.Equal(t, origin, result[0])
 	})
 
 	t.Run("Error", func(t *testing.T) {

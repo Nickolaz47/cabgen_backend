@@ -9,6 +9,7 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	handlerAuth "github.com/CABGenOrg/cabgen_backend/internal/handlers/public/auth"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/data"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -34,7 +35,7 @@ func TestRegister(t *testing.T) {
 		Institution: mockRegisterUser.Institution,
 	}
 	lang := "en"
-	mockResponse := mockUser.ToResponse(lang)
+	mockResponse := presenters.ToUserResponse(&mockUser, lang)
 
 	t.Run("Success", func(t *testing.T) {
 		body := testutils.ToJSON(mockRegisterUser)
@@ -45,8 +46,8 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
-				return &mockResponse, nil
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
+				return &mockUser, nil
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -71,9 +72,9 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				assert.True(t, *input.IsPartOfNetwork)
-				return &mockResponse, nil
+				return &mockUser, nil
 			},
 		}
 		handler := handlerAuth.NewAuthHandler(svc, handlerAuth.Config{})
@@ -106,7 +107,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrConflictEmail
 			},
 		}
@@ -132,7 +133,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrConflictUsername
 			},
 		}
@@ -158,7 +159,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrEmailMismatch
 			},
 		}
@@ -183,7 +184,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrPasswordMismatch
 			},
 		}
@@ -209,7 +210,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrInvalidCountryCode
 			},
 		}
@@ -234,7 +235,7 @@ func TestRegister(t *testing.T) {
 		)
 
 		svc := &mocks.MockAuthService{
-			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.UserResponse, error) {
+			RegisterFunc: func(ctx context.Context, input dtos.UserRegisterInput, language string) (*models.User, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

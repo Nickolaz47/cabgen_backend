@@ -124,84 +124,84 @@ func (r *MockAnalysisRepository) DeleteAnalysis(ctx context.Context,
 
 type MockAnalysisService struct {
 	FindAllFunc func(ctx context.Context, userID uuid.UUID,
-		filter dtos.AnalysisFilter, offset int, language string) (
-		[]models.AnalysisResponse, int, error)
-	FindByIDFunc func(ctx context.Context, analysisID, userID uuid.UUID,
-		language string) (*models.AnalysisResponse, error)
+		filter dtos.AnalysisFilter, offset int) (
+		[]models.Analysis, int, error)
+	FindByIDFunc func(ctx context.Context, analysisID, userID uuid.UUID) (
+		*models.Analysis, error)
 	FindManyByIDsFunc func(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
-	CreateFunc func(ctx context.Context, input dtos.AnalysisCreateDTO,
-		language string) (*models.AnalysisResponse, error)
+		userID uuid.UUID) ([]models.Analysis, error)
+	CreateFunc func(ctx context.Context, input dtos.AnalysisCreateDTO) (
+		*models.Analysis, error)
 	CreateBatchFunc func(ctx context.Context,
-		input dtos.AnalysisCreateBatchDTO, language string) (
-		[]models.AnalysisResponse, error)
+		input dtos.AnalysisCreateBatchDTO) (
+		[]models.Analysis, error)
 	UpdateFunc func(ctx context.Context, analysisID uuid.UUID,
-		input dtos.AdminAnalysisUpdateInput, language string) (
-		*models.AnalysisResponse, error)
+		input dtos.AdminAnalysisUpdateInput) (
+		*models.Analysis, error)
 	DeleteFunc      func(ctx context.Context, analysisID, userID uuid.UUID) error
 	DownloadZipFunc func(ctx context.Context, analysisID,
 		userID uuid.UUID) (string, error)
 	DownloadBatchTSVFunc func(ctx context.Context, analysisIDs []uuid.UUID,
-		userID uuid.UUID, language string) ([]models.AnalysisResponse, error)
+		userID uuid.UUID) ([]models.Analysis, error)
 	DownloadDashboardTSVFunc func(ctx context.Context) (
 		[]models.Analysis, error)
 }
 
 func (s *MockAnalysisService) FindAll(ctx context.Context, userID uuid.UUID,
-	filter dtos.AnalysisFilter, offset int, language string) (
-	[]models.AnalysisResponse, int, error) {
+	filter dtos.AnalysisFilter, offset int) (
+	[]models.Analysis, int, error) {
 	if s.FindAllFunc != nil {
-		return s.FindAllFunc(ctx, userID, filter, offset, language)
+		return s.FindAllFunc(ctx, userID, filter, offset)
 	}
 
 	return nil, 0, nil
 }
 
 func (s *MockAnalysisService) FindManyByIDs(ctx context.Context,
-	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
-	[]models.AnalysisResponse, error) {
+	analysisIDs []uuid.UUID, userID uuid.UUID) (
+	[]models.Analysis, error) {
 	if s.FindManyByIDsFunc != nil {
-		return s.FindManyByIDsFunc(ctx, analysisIDs, userID, language)
+		return s.FindManyByIDsFunc(ctx, analysisIDs, userID)
 	}
 
 	return nil, nil
 }
 
 func (s *MockAnalysisService) FindByID(ctx context.Context, analysisID,
-	userID uuid.UUID, language string) (
-	*models.AnalysisResponse, error) {
+	userID uuid.UUID) (
+	*models.Analysis, error) {
 	if s.FindByIDFunc != nil {
-		return s.FindByIDFunc(ctx, analysisID, userID, language)
+		return s.FindByIDFunc(ctx, analysisID, userID)
 	}
 
 	return nil, nil
 }
 
 func (s *MockAnalysisService) Create(ctx context.Context,
-	input dtos.AnalysisCreateDTO, language string) (
-	*models.AnalysisResponse, error) {
+	input dtos.AnalysisCreateDTO) (
+	*models.Analysis, error) {
 	if s.CreateFunc != nil {
-		return s.CreateFunc(ctx, input, language)
+		return s.CreateFunc(ctx, input)
 	}
 
 	return nil, nil
 }
 
 func (s *MockAnalysisService) CreateBatch(ctx context.Context,
-	input dtos.AnalysisCreateBatchDTO, language string) (
-	[]models.AnalysisResponse, error) {
+	input dtos.AnalysisCreateBatchDTO) (
+	[]models.Analysis, error) {
 	if s.CreateBatchFunc != nil {
-		return s.CreateBatchFunc(ctx, input, language)
+		return s.CreateBatchFunc(ctx, input)
 	}
 
 	return nil, nil
 }
 
 func (s *MockAnalysisService) Update(ctx context.Context, analysisID uuid.UUID,
-	input dtos.AdminAnalysisUpdateInput, language string) (
-	*models.AnalysisResponse, error) {
+	input dtos.AdminAnalysisUpdateInput) (
+	*models.Analysis, error) {
 	if s.UpdateFunc != nil {
-		return s.UpdateFunc(ctx, analysisID, input, language)
+		return s.UpdateFunc(ctx, analysisID, input)
 	}
 
 	return nil, nil
@@ -226,10 +226,10 @@ func (s *MockAnalysisService) DownloadZip(ctx context.Context, analysisID,
 }
 
 func (s *MockAnalysisService) DownloadBatchTSV(ctx context.Context,
-	analysisIDs []uuid.UUID, userID uuid.UUID, language string) (
-	[]models.AnalysisResponse, error) {
+	analysisIDs []uuid.UUID, userID uuid.UUID) (
+	[]models.Analysis, error) {
 	if s.DownloadBatchTSVFunc != nil {
-		return s.DownloadBatchTSVFunc(ctx, analysisIDs, userID, language)
+		return s.DownloadBatchTSVFunc(ctx, analysisIDs, userID)
 	}
 
 	return nil, nil

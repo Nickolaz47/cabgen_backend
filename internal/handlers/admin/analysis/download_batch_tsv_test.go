@@ -22,9 +22,9 @@ func TestDownloadBatchTSV(t *testing.T) {
 	testutils.SetupTestContext()
 
 	mockAnalysis := testmodels.CreateMockAnalysis()
-	mockAnalyses := []models.AnalysisResponse{
-		mockAnalysis.ToResponse("en"),
-		mockAnalysis.ToResponse("en"),
+	mockAnalyses := []models.Analysis{
+		mockAnalysis,
+		mockAnalysis,
 	}
 
 	const validUUID = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
@@ -35,8 +35,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadBatchTSVFunc: func(ctx context.Context, ids []uuid.UUID,
-				userID uuid.UUID, language string) (
-				[]models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				[]models.Analysis, error) {
 				return mockAnalyses, nil
 			},
 		}
@@ -103,8 +103,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 	t.Run("Error - FASTQC Included", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadBatchTSVFunc: func(ctx context.Context, ids []uuid.UUID,
-				userID uuid.UUID, language string) (
-				[]models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				[]models.Analysis, error) {
 				return nil, apperrors.ErrFastQCDownload
 			},
 		}
@@ -142,8 +142,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 	t.Run("Error - Not Found", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadBatchTSVFunc: func(ctx context.Context, ids []uuid.UUID,
-				userID uuid.UUID, language string) (
-				[]models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				[]models.Analysis, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -170,8 +170,8 @@ func TestDownloadBatchTSV(t *testing.T) {
 	t.Run("Error - Internal Server", func(t *testing.T) {
 		svc := &mocks.MockAnalysisService{
 			DownloadBatchTSVFunc: func(ctx context.Context, ids []uuid.UUID,
-				userID uuid.UUID, language string) (
-				[]models.AnalysisResponse, error) {
+				userID uuid.UUID) (
+				[]models.Analysis, error) {
 				return nil, apperrors.ErrInternal
 			},
 		}

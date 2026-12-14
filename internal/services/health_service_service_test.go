@@ -34,8 +34,8 @@ func TestHealthServiceFindAll(t *testing.T) {
 		}
 		service := services.NewHealthServiceService(repo, nil, nil)
 
-		expected := []models.HealthServiceAdminTableResponse{
-			healthService.ToAdminTableResponse(),
+		expected := []models.HealthService{
+			healthService,
 		}
 		healthServices, err := service.FindAll(context.Background())
 
@@ -80,7 +80,7 @@ func TestHealthServiceFindByID(t *testing.T) {
 		}
 		service := services.NewHealthServiceService(repo, nil, nil)
 
-		expected := healthService.ToAdminTableResponse()
+		expected := healthService
 		result, err := service.FindByID(context.Background(), healthService.ID)
 
 		assert.NoError(t, err)
@@ -143,8 +143,8 @@ func TestHealthServiceFindByName(t *testing.T) {
 		}
 		service := services.NewHealthServiceService(repo, nil, nil)
 
-		expected := []models.HealthServiceAdminTableResponse{
-			healthService.ToAdminTableResponse(),
+		expected := []models.HealthService{
+			healthService,
 		}
 		result, err := service.FindByName(context.Background(), "Hosp")
 
@@ -208,10 +208,11 @@ func TestHealthServiceCreate(t *testing.T) {
 		}
 		service := services.NewHealthServiceService(repo, countryRepo, nil)
 
-		expected := models.HealthServiceAdminTableResponse{
+		expected := models.HealthService{
 			Name:         input.Name,
-			Type:         input.Type,
-			Country:      country.Code,
+			Type:         models.HealthServiceType(input.Type),
+			CountryID:    country.ID,
+			Country:      country,
 			City:         input.City,
 			Contactant:   input.Contactant,
 			ContactEmail: input.ContactEmail,
