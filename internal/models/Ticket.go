@@ -16,17 +16,17 @@ const (
 )
 
 type Ticket struct {
-	ID              uuid.UUID
-	Name            string
-	Email           string
-	Institution     string
-	Subject         string
-	Message         string
-	Status          string
-	Language        string
-	AccessTokenHash string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	ID          uuid.UUID
+	Name        string
+	Email       string
+	Institution string
+	Subject     string
+	Message     string
+	Status      string
+	Language    string
+	AccessToken string
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 
 	AdminID  *uuid.UUID
 	Admin    *User

@@ -603,9 +603,8 @@ func TestEmailTaskHandlerProcessTask(t *testing.T) {
 		ticketID := uuid.New()
 		mockService := &mocks.MockEmailService{
 			SendTicketConfirmationEmailFunc: func(ctx context.Context,
-				receivedID uuid.UUID, token string) error {
+				receivedID uuid.UUID) error {
 				assert.Equal(t, ticketID, receivedID)
-				assert.Equal(t, "raw-token", token)
 				return nil
 			},
 		}
@@ -613,7 +612,6 @@ func TestEmailTaskHandlerProcessTask(t *testing.T) {
 
 		payloadBytes, _ := json.Marshal(tasks.TicketConfirmationEmailPayload{
 			TicketID: ticketID,
-			Token:    "raw-token",
 		})
 		task := asynq.NewTask(tasks.TaskTypeTicketConfirmationEmail,
 			payloadBytes)

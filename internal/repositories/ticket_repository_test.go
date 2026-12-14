@@ -43,22 +43,22 @@ func seedTicket(t *testing.T, database db.Database, ticket models.Ticket,
 		lang = "en"
 	}
 
-	tokenHash := ticket.AccessTokenHash
-	if tokenHash == "" {
-		tokenHash = "seed-hash-" + ticket.ID.String()
+	token := ticket.AccessToken
+	if token == "" {
+		token = "seed-token-" + ticket.ID.String()
 	}
 
 	_, err := database.DB().ExecContext(context.Background(),
 		`INSERT INTO tickets (
 			id, name, email, institution, subject, message, status,
-			language, admin_id, access_token_hash, created_at, updated_at
+			language, admin_id, access_token, created_at, updated_at
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7,
 			$8, $9, $10, $11, $11
 		)`,
 		ticket.ID, ticket.Name, ticket.Email, ticket.Institution,
 		ticket.Subject, ticket.Message, ticket.Status,
-		lang, adminID, tokenHash, createdAt)
+		lang, adminID, token, createdAt)
 	if err != nil {
 		t.Fatalf("failed to seed ticket: %v", err)
 	}
@@ -339,14 +339,14 @@ func TestCreateTicket(t *testing.T) {
 		ticketRepo := repositories.NewTicketRepo(database)
 
 		ticket := models.Ticket{
-			Name:            "Maria",
-			Email:           "maria@mail.com",
-			Institution:     "INCA",
-			Subject:         "New account",
-			Message:         "Please create my account.",
-			Status:          models.TicketStatusOpen,
-			Language:        "en",
-			AccessTokenHash: "auto-gen-hash-1",
+			Name:        "Maria",
+			Email:       "maria@mail.com",
+			Institution: "INCA",
+			Subject:     "New account",
+			Message:     "Please create my account.",
+			Status:      models.TicketStatusOpen,
+			Language:    "en",
+			AccessToken: "auto-gen-token-1",
 		}
 
 		err := ticketRepo.CreateTicket(ctx, &ticket)
@@ -602,7 +602,7 @@ func TestDeleteUserTicketAdminSetNull(t *testing.T) {
 	})
 }
 
-func TestGetTicketByTokenHash(t *testing.T) {
+func TestGetTicketByToken(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
@@ -615,15 +615,15 @@ func TestGetTicketByTokenHash(t *testing.T) {
 			"Jão", "jao@mail.com", "Fiocruz",
 			"Wrong password", "Cannot access my account.", &admin,
 		)
-		ticket.AccessTokenHash = "unique-token-hash-1"
+		ticket.AccessToken = "unique-token-1"
 		seedTicket(t, database, ticket, time.Now().UTC())
 
-		res, err := ticketRepo.GetTicketByTokenHash(ctx, "unique-token-hash-1")
+		res, err := ticketRepo.GetTicketByToken(ctx, "unique-token-1")
 
 		assert.NoError(t, err)
 		if assert.NotNil(t, res) {
 			assert.Equal(t, ticket.ID, res.ID)
-			assert.Equal(t, ticket.AccessTokenHash, res.AccessTokenHash)
+			assert.Equal(t, ticket.AccessToken, res.AccessToken)
 			if assert.NotNil(t, res.Admin) {
 				assert.Equal(t, admin.ID, res.Admin.ID)
 				assert.Equal(t, admin.Language, res.Admin.Language)
@@ -635,7 +635,7 @@ func TestGetTicketByTokenHash(t *testing.T) {
 		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
-		res, err := ticketRepo.GetTicketByTokenHash(ctx, "missing-hash")
+		res, err := ticketRepo.GetTicketByToken(ctx, "missing-token")
 
 		assert.ErrorIs(t, err, apperrors.ErrNotFound)
 		assert.Nil(t, res)
@@ -646,7 +646,7 @@ func TestGetTicketByTokenHash(t *testing.T) {
 		ticketRepo := repositories.NewTicketRepo(database)
 		dropTicketsTable(t, database)
 
-		res, err := ticketRepo.GetTicketByTokenHash(ctx, "any-hash")
+		res, err := ticketRepo.GetTicketByToken(ctx, "any-token")
 
 		assert.Error(t, err)
 		assert.Nil(t, res)

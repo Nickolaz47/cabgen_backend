@@ -24,7 +24,7 @@ FROM tickets t
 LEFT JOIN users u ON t.admin_id = u.id
 WHERE t.id = $1 LIMIT 1;
 
--- name: GetTicketByTokenHash :one
+-- name: GetTicketByToken :one
 SELECT sqlc.embed(t),
     u.id AS admin_user_id,
     u.username AS admin_username,
@@ -33,7 +33,7 @@ SELECT sqlc.embed(t),
     u.language AS admin_language
 FROM tickets t
 LEFT JOIN users u ON t.admin_id = u.id
-WHERE t.access_token_hash = $1 LIMIT 1;
+WHERE t.access_token = $1 LIMIT 1;
 
 -- name: CreateTicket :one
 INSERT INTO tickets (
@@ -46,7 +46,7 @@ INSERT INTO tickets (
     status,
     language,
     admin_id,
-    access_token_hash
+    access_token
 ) VALUES (
     COALESCE(sqlc.narg(id)::uuid, uuidv7()),
     $1, $2, $3, $4, $5, $6, $7, $8, $9

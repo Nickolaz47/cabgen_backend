@@ -10,9 +10,11 @@ import (
 
 type MockEmailSender struct {
 	ShouldFail bool
+	Sent       []*gomail.Message
 }
 
 func (m *MockEmailSender) Send(msg *gomail.Message) error {
+	m.Sent = append(m.Sent, msg)
 	if m.ShouldFail {
 		return errors.New("simulated send error")
 	}
@@ -25,7 +27,7 @@ type MockEmailService struct {
 	SendAnalysisDoneEmailFunc       func(ctx context.Context, analysisID uuid.UUID) error
 	SendAdminTicketEmailFunc        func(ctx context.Context, ticketID uuid.UUID) error
 	SendFinishedTicketEmailFunc     func(ctx context.Context, ticketID uuid.UUID) error
-	SendTicketConfirmationEmailFunc func(ctx context.Context, ticketID uuid.UUID, token string) error
+	SendTicketConfirmationEmailFunc func(ctx context.Context, ticketID uuid.UUID) error
 	SendTicketReplyUserEmailFunc    func(ctx context.Context, ticketID, messageID uuid.UUID) error
 	SendTicketReplyAdminEmailFunc   func(ctx context.Context, ticketID, messageID uuid.UUID) error
 	SendPasswordResetEmailFunc      func(ctx context.Context, userEmail, userName, token string) error
@@ -118,9 +120,9 @@ func (m *MockEmailService) SendDirectEmail(ctx context.Context,
 }
 
 func (m *MockEmailService) SendTicketConfirmationEmail(ctx context.Context,
-	ticketID uuid.UUID, token string) error {
+	ticketID uuid.UUID) error {
 	if m.SendTicketConfirmationEmailFunc != nil {
-		return m.SendTicketConfirmationEmailFunc(ctx, ticketID, token)
+		return m.SendTicketConfirmationEmailFunc(ctx, ticketID)
 	}
 	return nil
 }

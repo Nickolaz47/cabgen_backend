@@ -9,7 +9,6 @@ import (
 	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/queue/tasks"
-	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/CABGenOrg/cabgen_backend/internal/services"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
@@ -188,8 +187,8 @@ func TestTicketCreate(t *testing.T) {
 		assert.Equal(t, models.TicketStatusOpen, result.Status)
 		assert.NotZero(t, result.ID,
 			"ticket ID must be pre-generated, not from the DB write")
-		assert.NotEmpty(t, result.AccessTokenHash)
-		assert.Len(t, result.AccessTokenHash, 64)
+		assert.NotEmpty(t, result.AccessToken)
+		assert.Len(t, result.AccessToken, 64)
 		assert.Equal(t, 2, asynqClient.EnqueueCount)
 		assert.Less(t, enqueueOrder, createOrder,
 			"task must be enqueued before the ticket is created")
@@ -750,7 +749,6 @@ func TestTicketFindMessagesByTicketID(t *testing.T) {
 func TestTicketFindByToken(t *testing.T) {
 	ctx := context.Background()
 	rawToken := "secret-raw-token"
-	expectedHash := security.HashToken(rawToken)
 	ticket := testmodels.NewTicket(uuid.NewString(), "Jão", "jao@mail.com",
 		"Fiocruz", "Subject", "Message", nil)
 	msg := models.TicketMessage{
@@ -762,8 +760,8 @@ func TestTicketFindByToken(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
-				assert.Equal(t, expectedHash, tokenHash)
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
+				assert.Equal(t, rawToken, token)
 				tCopy := ticket
 				return &tCopy, nil
 			},
@@ -785,7 +783,7 @@ func TestTicketFindByToken(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -801,7 +799,7 @@ func TestTicketFindByToken(t *testing.T) {
 
 	t.Run("Error - Internal", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return nil, errors.New("db error")
 			},
 		}
@@ -1002,8 +1000,8 @@ func TestTicketReplyAsUser(t *testing.T) {
 		ticket := testmodels.NewTicket(uuid.NewString(), "Jão", "jao@mail.com",
 			"Fiocruz", "Subject", "Message", nil)
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
-				assert.Equal(t, security.HashToken(rawToken), tokenHash)
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
+				assert.Equal(t, rawToken, token)
 				return &ticket, nil
 			},
 			CreateTicketMessageFunc: func(ctx context.Context, msg *models.TicketMessage) error {
@@ -1030,7 +1028,7 @@ func TestTicketReplyAsUser(t *testing.T) {
 
 	t.Run("Error - Not Found", func(t *testing.T) {
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return nil, apperrors.ErrNotFound
 			},
 		}
@@ -1049,7 +1047,7 @@ func TestTicketReplyAsUser(t *testing.T) {
 			"Fiocruz", "Subject", "Message", nil)
 		ticket.Status = models.TicketStatusResolved
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return &ticket, nil
 			},
 		}
@@ -1068,7 +1066,7 @@ func TestTicketReplyAsUser(t *testing.T) {
 			"Fiocruz", "Subject", "Message", nil)
 		created := false
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return &ticket, nil
 			},
 			CreateTicketMessageFunc: func(ctx context.Context, msg *models.TicketMessage) error {
@@ -1095,7 +1093,7 @@ func TestTicketReplyAsUser(t *testing.T) {
 		ticket := testmodels.NewTicket(uuid.NewString(), "Jão", "jao@mail.com",
 			"Fiocruz", "Subject", "Message", nil)
 		ticketRepo := &mocks.MockTicketRepository{
-			GetTicketByTokenHashFunc: func(ctx context.Context, tokenHash string) (*models.Ticket, error) {
+			GetTicketByTokenFunc: func(ctx context.Context, token string) (*models.Ticket, error) {
 				return &ticket, nil
 			},
 			CreateTicketMessageFunc: func(ctx context.Context, msg *models.TicketMessage) error {

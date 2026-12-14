@@ -18,8 +18,7 @@ type EmailService interface {
 	SendAnalysisDoneEmail(ctx context.Context, analysisID uuid.UUID) error
 	SendAdminTicketEmail(ctx context.Context, ticketID uuid.UUID) error
 	SendFinishedTicketEmail(ctx context.Context, ticketID uuid.UUID) error
-	SendTicketConfirmationEmail(ctx context.Context, ticketID uuid.UUID,
-		token string) error
+	SendTicketConfirmationEmail(ctx context.Context, ticketID uuid.UUID) error
 	SendTicketReplyUserEmail(ctx context.Context,
 		ticketID, messageID uuid.UUID) error
 	SendTicketReplyAdminEmail(ctx context.Context,
@@ -107,7 +106,7 @@ func (h *EmailTaskHandler) ProcessTask(ctx context.Context,
 		}
 		h.logTaskStart(ctx, t, zap.String("ticket_id", p.TicketID.String()))
 		return h.execute(ctx, t, h.EmailService.SendTicketConfirmationEmail(
-			ctx, p.TicketID, p.Token))
+			ctx, p.TicketID))
 
 	case tasks.TaskTypeTicketReplyUserEmail:
 		var p tasks.TicketReplyUserEmailPayload

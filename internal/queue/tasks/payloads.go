@@ -54,7 +54,6 @@ type FinishedTicketEmailPayload struct {
 
 type TicketConfirmationEmailPayload struct {
 	TicketID uuid.UUID `json:"ticket_id"`
-	Token    string    `json:"token"`
 }
 
 type TicketReplyUserEmailPayload struct {
@@ -171,11 +170,10 @@ func NewFinishedTicketEmailTask(ticketID uuid.UUID) (*asynq.Task, error) {
 		asynq.MaxRetry(5)), nil
 }
 
-func NewTicketConfirmationEmailTask(ticketID uuid.UUID,
-	token string) (*asynq.Task, error) {
+func NewTicketConfirmationEmailTask(ticketID uuid.UUID) (
+	*asynq.Task, error) {
 	payload, err := json.Marshal(TicketConfirmationEmailPayload{
 		TicketID: ticketID,
-		Token:    token,
 	})
 	if err != nil {
 		return nil, err

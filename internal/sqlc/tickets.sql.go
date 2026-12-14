@@ -23,25 +23,25 @@ INSERT INTO tickets (
     status,
     language,
     admin_id,
-    access_token_hash
+    access_token
 ) VALUES (
     COALESCE($10::uuid, uuidv7()),
     $1, $2, $3, $4, $5, $6, $7, $8, $9
 )
-RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token_hash
+RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token
 `
 
 type CreateTicketParams struct {
-	Name            string
-	Email           string
-	Institution     string
-	Subject         string
-	Message         string
-	Status          string
-	Language        string
-	AdminID         uuid.NullUUID
-	AccessTokenHash string
-	ID              uuid.NullUUID
+	Name        string
+	Email       string
+	Institution string
+	Subject     string
+	Message     string
+	Status      string
+	Language    string
+	AdminID     uuid.NullUUID
+	AccessToken string
+	ID          uuid.NullUUID
 }
 
 func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Ticket, error) {
@@ -54,7 +54,7 @@ func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Tic
 		arg.Status,
 		arg.Language,
 		arg.AdminID,
-		arg.AccessTokenHash,
+		arg.AccessToken,
 		arg.ID,
 	)
 	var i Ticket
@@ -70,7 +70,7 @@ func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Tic
 		&i.AdminID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.AccessTokenHash,
+		&i.AccessToken,
 	)
 	return i, err
 }
@@ -131,7 +131,7 @@ func (q *Queries) DeleteTicket(ctx context.Context, id uuid.UUID) (int64, error)
 }
 
 const getTicketByID = `-- name: GetTicketByID :one
-SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token,
     u.id AS admin_user_id,
     u.username AS admin_username,
     u.name AS admin_name,
@@ -166,7 +166,7 @@ func (q *Queries) GetTicketByID(ctx context.Context, id uuid.UUID) (GetTicketByI
 		&i.Ticket.AdminID,
 		&i.Ticket.CreatedAt,
 		&i.Ticket.UpdatedAt,
-		&i.Ticket.AccessTokenHash,
+		&i.Ticket.AccessToken,
 		&i.AdminUserID,
 		&i.AdminUsername,
 		&i.AdminName,
@@ -176,8 +176,8 @@ func (q *Queries) GetTicketByID(ctx context.Context, id uuid.UUID) (GetTicketByI
 	return i, err
 }
 
-const getTicketByTokenHash = `-- name: GetTicketByTokenHash :one
-SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
+const getTicketByToken = `-- name: GetTicketByToken :one
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token,
     u.id AS admin_user_id,
     u.username AS admin_username,
     u.name AS admin_name,
@@ -185,10 +185,10 @@ SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.l
     u.language AS admin_language
 FROM tickets t
 LEFT JOIN users u ON t.admin_id = u.id
-WHERE t.access_token_hash = $1 LIMIT 1
+WHERE t.access_token = $1 LIMIT 1
 `
 
-type GetTicketByTokenHashRow struct {
+type GetTicketByTokenRow struct {
 	Ticket        Ticket
 	AdminUserID   uuid.NullUUID
 	AdminUsername pgtype.Text
@@ -197,9 +197,9 @@ type GetTicketByTokenHashRow struct {
 	AdminLanguage pgtype.Text
 }
 
-func (q *Queries) GetTicketByTokenHash(ctx context.Context, accessTokenHash string) (GetTicketByTokenHashRow, error) {
-	row := q.db.QueryRow(ctx, getTicketByTokenHash, accessTokenHash)
-	var i GetTicketByTokenHashRow
+func (q *Queries) GetTicketByToken(ctx context.Context, accessToken string) (GetTicketByTokenRow, error) {
+	row := q.db.QueryRow(ctx, getTicketByToken, accessToken)
+	var i GetTicketByTokenRow
 	err := row.Scan(
 		&i.Ticket.ID,
 		&i.Ticket.Name,
@@ -212,7 +212,7 @@ func (q *Queries) GetTicketByTokenHash(ctx context.Context, accessTokenHash stri
 		&i.Ticket.AdminID,
 		&i.Ticket.CreatedAt,
 		&i.Ticket.UpdatedAt,
-		&i.Ticket.AccessTokenHash,
+		&i.Ticket.AccessToken,
 		&i.AdminUserID,
 		&i.AdminUsername,
 		&i.AdminName,
@@ -305,7 +305,7 @@ func (q *Queries) GetTicketMessagesByTicketID(ctx context.Context, ticketID uuid
 }
 
 const getTickets = `-- name: GetTickets :many
-SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token,
     u.id AS admin_user_id,
     u.username AS admin_username,
     u.name AS admin_name,
@@ -355,7 +355,7 @@ func (q *Queries) GetTickets(ctx context.Context, arg GetTicketsParams) ([]GetTi
 			&i.Ticket.AdminID,
 			&i.Ticket.CreatedAt,
 			&i.Ticket.UpdatedAt,
-			&i.Ticket.AccessTokenHash,
+			&i.Ticket.AccessToken,
 			&i.AdminUserID,
 			&i.AdminUsername,
 			&i.AdminName,
@@ -399,7 +399,7 @@ SET
     admin_id = $9,
     updated_at = NOW()
 WHERE id = $1
-RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token_hash
+RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token
 `
 
 type UpdateTicketParams struct {
@@ -439,7 +439,7 @@ func (q *Queries) UpdateTicket(ctx context.Context, arg UpdateTicketParams) (Tic
 		&i.AdminID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.AccessTokenHash,
+		&i.AccessToken,
 	)
 	return i, err
 }

@@ -13,7 +13,7 @@ type MockTicketRepository struct {
 		[]models.Ticket, error)
 	GetTicketByIDFunc func(ctx context.Context, id uuid.UUID) (
 		*models.Ticket, error)
-	GetTicketByTokenHashFunc func(ctx context.Context, tokenHash string) (
+	GetTicketByTokenFunc func(ctx context.Context, token string) (
 		*models.Ticket, error)
 	CreateTicketFunc                func(ctx context.Context, ticket *models.Ticket) error
 	UpdateTicketFunc                func(ctx context.Context, ticket *models.Ticket) error
@@ -75,10 +75,10 @@ func (r *MockTicketRepository) UnassignTicketsByAdminID(
 	return nil
 }
 
-func (r *MockTicketRepository) GetTicketByTokenHash(ctx context.Context,
-	tokenHash string) (*models.Ticket, error) {
-	if r.GetTicketByTokenHashFunc != nil {
-		return r.GetTicketByTokenHashFunc(ctx, tokenHash)
+func (r *MockTicketRepository) GetTicketByToken(ctx context.Context,
+	token string) (*models.Ticket, error) {
+	if r.GetTicketByTokenFunc != nil {
+		return r.GetTicketByTokenFunc(ctx, token)
 	}
 	return nil, nil
 }

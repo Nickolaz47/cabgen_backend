@@ -905,9 +905,18 @@ other = """
 <hr>
 <p>{{.Message}}</p>
 <hr>
-<p><small>Para responder, acesse o link exclusivo enviado no e-mail original de confirmação do ticket.</small></p>
+<p>Use o link abaixo para consultar o histórico completo da conversa e enviar uma resposta:</p>
+<br>
+<a href="{{.TicketURL}}" style="background-color: #0056b3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Ver Conversa do Ticket</a>
+<br><br>
+<p><small>Ou copie e cole o link abaixo no seu navegador:</small><br>
+<small><a href="{{.TicketURL}}">{{.TicketURL}}</a></small></p>
+<hr>
 <p>Atenciosamente,<br><strong>Equipe CABGen</strong></p>
 </div>"""
+
+[email.noreply.footer]
+other = """<p style="font-size: 12px; color: #666; margin-top: 16px;"><small>Este é um e-mail automático, por favor não responda a esta mensagem. Caso precise entrar em contato, acesse o nosso <a href="{{.WebsiteURL}}">site</a>.</small></p>"""
 
 [email.ticket_reply_admin.subject]
 other = "CABGen - Nova Resposta do Usuário: {{.Subject}}"

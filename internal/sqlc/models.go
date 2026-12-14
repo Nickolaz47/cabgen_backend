@@ -151,18 +151,18 @@ type Sequencer struct {
 }
 
 type Ticket struct {
-	ID              uuid.UUID
-	Name            string
-	Email           string
-	Institution     string
-	Subject         string
-	Message         string
-	Status          string
-	Language        string
-	AdminID         uuid.NullUUID
-	CreatedAt       pgtype.Timestamptz
-	UpdatedAt       pgtype.Timestamptz
-	AccessTokenHash string
+	ID          uuid.UUID
+	Name        string
+	Email       string
+	Institution string
+	Subject     string
+	Message     string
+	Status      string
+	Language    string
+	AdminID     uuid.NullUUID
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	AccessToken string
 }
 
 type TicketMessage struct {

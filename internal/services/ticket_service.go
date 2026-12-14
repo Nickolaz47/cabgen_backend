@@ -20,8 +20,7 @@ type TicketRepository interface {
 	GetTickets(ctx context.Context, filter dtos.TicketFilter) (
 		[]models.Ticket, error)
 	GetTicketByID(ctx context.Context, id uuid.UUID) (*models.Ticket, error)
-	GetTicketByTokenHash(ctx context.Context,
-		tokenHash string) (*models.Ticket, error)
+	GetTicketByToken(ctx context.Context, token string) (*models.Ticket, error)
 	CreateTicket(ctx context.Context, ticket *models.Ticket) error
 	UpdateTicket(ctx context.Context, ticket *models.Ticket) error
 	DeleteTicket(ctx context.Context, ticket *models.Ticket) error
@@ -115,7 +114,7 @@ func (s *TicketService) Create(ctx context.Context,
 		)...)
 		return nil, apperrors.ErrInternal
 	}
-	ticket.AccessTokenHash = security.HashToken(rawToken)
+	ticket.AccessToken = rawToken
 
 	adminTask, err := tasks.NewAdminTicketEmailTask(ticket.ID)
 	if err != nil {
@@ -125,8 +124,7 @@ func (s *TicketService) Create(ctx context.Context,
 		return nil, apperrors.ErrInternal
 	}
 
-	confirmTask, err := tasks.NewTicketConfirmationEmailTask(ticket.ID,
-		rawToken)
+	confirmTask, err := tasks.NewTicketConfirmationEmailTask(ticket.ID)
 	if err != nil {
 		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
 			"TicketService", "Create", logging.AsynqTaskError, err,
@@ -350,9 +348,7 @@ func (s *TicketService) FindMessagesByTicketID(ctx context.Context,
 
 func (s *TicketService) FindByToken(ctx context.Context,
 	rawToken string) (*models.Ticket, error) {
-	tokenHash := security.HashToken(rawToken)
-
-	ticket, err := s.Repo.GetTicketByTokenHash(ctx, tokenHash)
+	ticket, err := s.Repo.GetTicketByToken(ctx, rawToken)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
@@ -478,9 +474,7 @@ func (s *TicketService) ReplyAsAdmin(ctx context.Context, ticketID,
 
 func (s *TicketService) ReplyAsUser(ctx context.Context, rawToken string,
 	input dtos.CreateTicketMessageInput) (*models.TicketMessage, string, error) {
-	tokenHash := security.HashToken(rawToken)
-
-	ticket, err := s.Repo.GetTicketByTokenHash(ctx, tokenHash)
+	ticket, err := s.Repo.GetTicketByToken(ctx, rawToken)
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
 			s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,

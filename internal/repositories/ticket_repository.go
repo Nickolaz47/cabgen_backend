@@ -22,18 +22,18 @@ func NewTicketRepo(db db.Database) *TicketRepository {
 func (r *TicketRepository) toDomain(t sqlc.Ticket, adminUserID uuid.NullUUID,
 	adminUsername, adminName, adminEmail, adminLanguage pgtype.Text) models.Ticket {
 	ticket := models.Ticket{
-		ID:              t.ID,
-		Name:            t.Name,
-		Email:           t.Email,
-		Institution:     t.Institution,
-		Subject:         t.Subject,
-		Message:         t.Message,
-		Status:          t.Status,
-		Language:        t.Language,
-		CreatedAt:       t.CreatedAt.Time,
-		UpdatedAt:       t.UpdatedAt.Time,
-		AdminID:         uuidToPtr(t.AdminID),
-		AccessTokenHash: t.AccessTokenHash,
+		ID:          t.ID,
+		Name:        t.Name,
+		Email:       t.Email,
+		Institution: t.Institution,
+		Subject:     t.Subject,
+		Message:     t.Message,
+		Status:      t.Status,
+		Language:    t.Language,
+		CreatedAt:   t.CreatedAt.Time,
+		UpdatedAt:   t.UpdatedAt.Time,
+		AdminID:     uuidToPtr(t.AdminID),
+		AccessToken: t.AccessToken,
 	}
 
 	if adminUserID.Valid {
@@ -105,11 +105,11 @@ func (r *TicketRepository) GetTicketByID(ctx context.Context,
 	return &ticket, nil
 }
 
-func (r *TicketRepository) GetTicketByTokenHash(ctx context.Context,
-	tokenHash string) (*models.Ticket, error) {
+func (r *TicketRepository) GetTicketByToken(ctx context.Context,
+	token string) (*models.Ticket, error) {
 	queries := r.DB.Queries()
 
-	row, err := queries.GetTicketByTokenHash(ctx, tokenHash)
+	row, err := queries.GetTicketByToken(ctx, token)
 	if err != nil {
 		return nil, mapErrNotFound(err)
 	}
@@ -125,16 +125,16 @@ func (r *TicketRepository) CreateTicket(ctx context.Context,
 	queries := r.DB.Queries()
 
 	created, err := queries.CreateTicket(ctx, sqlc.CreateTicketParams{
-		ID:              nullUUID(ticket.ID),
-		Name:            ticket.Name,
-		Email:           ticket.Email,
-		Institution:     ticket.Institution,
-		Subject:         ticket.Subject,
-		Message:         ticket.Message,
-		Status:          ticket.Status,
-		Language:        ticket.Language,
-		AdminID:         nullUUIDPtr(ticket.AdminID),
-		AccessTokenHash: ticket.AccessTokenHash,
+		ID:          nullUUID(ticket.ID),
+		Name:        ticket.Name,
+		Email:       ticket.Email,
+		Institution: ticket.Institution,
+		Subject:     ticket.Subject,
+		Message:     ticket.Message,
+		Status:      ticket.Status,
+		Language:    ticket.Language,
+		AdminID:     nullUUIDPtr(ticket.AdminID),
+		AccessToken: ticket.AccessToken,
 	})
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func (r *TicketRepository) CreateTicket(ctx context.Context,
 	ticket.ID = created.ID
 	ticket.CreatedAt = created.CreatedAt.Time
 	ticket.UpdatedAt = created.UpdatedAt.Time
-	ticket.AccessTokenHash = created.AccessTokenHash
+	ticket.AccessToken = created.AccessToken
 
 	return nil
 }

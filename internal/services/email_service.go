@@ -85,7 +85,16 @@ func (s *EmailService) localize(localizer *i18n.Localizer, messageID string,
 
 func (s *EmailService) localizeBody(localizer *i18n.Localizer,
 	messageID string, data map[string]any) string {
-	return s.localize(localizer, messageID, escapeData(data))
+	body := s.localize(localizer, messageID, escapeData(data))
+	websiteURL := strings.TrimRight(s.Config.FrontendURL, "/")
+	footer := s.localize(localizer, "email.noreply.footer", escapeData(map[string]any{
+		"WebsiteURL": websiteURL,
+	}))
+
+	if idx := strings.LastIndex(body, "</div>"); idx != -1 {
+		return body[:idx] + "\n" + footer + "\n" + body[idx:]
+	}
+	return body + "\n" + footer
 }
 
 func escapeData(data map[string]any) map[string]any {
@@ -415,7 +424,7 @@ func (s *EmailService) SendFinishedTicketEmail(ctx context.Context,
 }
 
 func (s *EmailService) SendTicketConfirmationEmail(ctx context.Context,
-	ticketID uuid.UUID, token string) error {
+	ticketID uuid.UUID) error {
 	ticket, err := s.getTicketForEmail(ctx, "SendTicketConfirmationEmail",
 		ticketID)
 	if err != nil {
@@ -426,7 +435,7 @@ func (s *EmailService) SendTicketConfirmationEmail(ctx context.Context,
 	}
 
 	ticketURL := fmt.Sprintf("%s/tickets/%s",
-		strings.TrimRight(s.Config.FrontendURL, "/"), token)
+		strings.TrimRight(s.Config.FrontendURL, "/"), ticket.AccessToken)
 	localizer := s.getLocalizer(ticket.Language)
 	subject := s.localize(localizer, "email.ticket_confirmation.subject",
 		map[string]any{"Subject": ticket.Subject})
@@ -473,14 +482,17 @@ func (s *EmailService) SendTicketReplyUserEmail(ctx context.Context,
 		return err
 	}
 
+	ticketURL := fmt.Sprintf("%s/tickets/%s",
+		strings.TrimRight(s.Config.FrontendURL, "/"), ticket.AccessToken)
 	localizer := s.getLocalizer(ticket.Language)
 	subject := s.localize(localizer, "email.ticket_reply_user.subject",
 		map[string]any{"Subject": ticket.Subject})
 	body := s.localizeBody(localizer, "email.ticket_reply_user.body",
 		map[string]any{
-			"Name":    ticket.Name,
-			"Subject": ticket.Subject,
-			"Message": msg.Message,
+			"Name":      ticket.Name,
+			"Subject":   ticket.Subject,
+			"Message":   msg.Message,
+			"TicketURL": ticketURL,
 		})
 
 	cfg := email.EmailConfig{

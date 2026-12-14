@@ -59,15 +59,3 @@ func TestGenerateSecureToken(t *testing.T) {
 		assert.NotEqual(t, token1, token2)
 	})
 }
-
-func TestHashToken(t *testing.T) {
-	t.Run("Deterministic SHA-256 hex", func(t *testing.T) {
-		h1 := security.HashToken("sample-token")
-		h2 := security.HashToken("sample-token")
-		h3 := security.HashToken("other-token")
-
-		assert.Len(t, h1, 64)
-		assert.Equal(t, h1, h2)
-		assert.NotEqual(t, h1, h3)
-	})
-}

@@ -1,8 +1,12 @@
 package services_test
 
 import (
+	"bytes"
 	"context"
+	"io"
+	"mime/quotedprintable"
 	"os"
+	"strings"
 	"testing"
 
 	"errors"
@@ -17,7 +21,25 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/zap"
+	gomail "gopkg.in/mail.v2"
 )
+
+func readSentEmailBody(t *testing.T, msg *gomail.Message) string {
+	t.Helper()
+
+	var buf bytes.Buffer
+	_, err := msg.WriteTo(&buf)
+	assert.NoError(t, err)
+
+	parts := strings.SplitN(buf.String(), "\r\n\r\n", 2)
+	if !assert.Len(t, parts, 2) {
+		return ""
+	}
+
+	decoded, err := io.ReadAll(quotedprintable.NewReader(strings.NewReader(parts[1])))
+	assert.NoError(t, err)
+	return string(decoded)
+}
 
 func TestMain(m *testing.M) {
 	translation.LoadTranslation()
@@ -646,11 +668,12 @@ func TestSendTicketConfirmationEmail(t *testing.T) {
 	ctx := context.Background()
 	ticketID := uuid.New()
 	mockTicket := models.Ticket{
-		ID:       ticketID,
-		Name:     "Maria",
-		Email:    "maria@mail.com",
-		Subject:  "Help needed",
-		Language: "pt",
+		ID:          ticketID,
+		Name:        "Maria",
+		Email:       "maria@mail.com",
+		Subject:     "Help needed",
+		Language:    "pt",
+		AccessToken: "secret-confirm-token",
 	}
 
 	t.Run("Success", func(t *testing.T) {
@@ -664,10 +687,16 @@ func TestSendTicketConfirmationEmail(t *testing.T) {
 
 		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
 			sender, mockLogger, testEmailServiceCfg)
-		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.Len())
+		if assert.Len(t, sender.Sent, 1) {
+			body := readSentEmailBody(t, sender.Sent[0])
+			assert.Contains(t, body, "http://localhost:3000/tickets/secret-confirm-token")
+			assert.Contains(t, body, "não responda")
+			assert.Contains(t, body, `href="http://localhost:3000"`)
+		}
 	})
 
 	t.Run("Skip - Ticket Not Found", func(t *testing.T) {
@@ -681,7 +710,7 @@ func TestSendTicketConfirmationEmail(t *testing.T) {
 
 		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
 			sender, mockLogger, testEmailServiceCfg)
-		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID)
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.Len())
@@ -698,7 +727,7 @@ func TestSendTicketConfirmationEmail(t *testing.T) {
 
 		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
 			sender, mockLogger, testEmailServiceCfg)
-		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID)
 
 		assert.Error(t, err)
 		assert.ErrorContains(t, err, "Failed to send ticket confirmation email")
@@ -711,11 +740,12 @@ func TestSendTicketReplyUserEmail(t *testing.T) {
 	ticketID := uuid.New()
 	messageID := uuid.New()
 	mockTicket := models.Ticket{
-		ID:       ticketID,
-		Name:     "Maria",
-		Email:    "maria@mail.com",
-		Subject:  "Help needed",
-		Language: "en",
+		ID:          ticketID,
+		Name:        "Maria",
+		Email:       "maria@mail.com",
+		Subject:     "Help needed",
+		Language:    "en",
+		AccessToken: "secret-reply-token",
 	}
 	mockMsg := models.TicketMessage{
 		ID:         messageID,
@@ -742,6 +772,12 @@ func TestSendTicketReplyUserEmail(t *testing.T) {
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.Len())
+		if assert.Len(t, sender.Sent, 1) {
+			body := readSentEmailBody(t, sender.Sent[0])
+			assert.Contains(t, body, "http://localhost:3000/tickets/secret-reply-token")
+			assert.Contains(t, body, "please do not reply")
+			assert.Contains(t, body, `href="http://localhost:3000"`)
+		}
 	})
 
 	t.Run("Skip - Message Not Found", func(t *testing.T) {
@@ -890,10 +926,15 @@ func TestSendDirectEmail(t *testing.T) {
 
 		svc := services.NewEmailService(nil, nil, nil, nil, nil,
 			sender, mockLogger, testEmailServiceCfg)
-		err := svc.SendDirectEmail(ctx, recipient, "en", "Hello", "Message.")
+		err := svc.SendDirectEmail(ctx, recipient, "es", "Hello", "Message.")
 
 		assert.NoError(t, err)
 		assert.Equal(t, 1, logs.Len())
+		if assert.Len(t, sender.Sent, 1) {
+			body := readSentEmailBody(t, sender.Sent[0])
+			assert.Contains(t, body, "no responda")
+			assert.Contains(t, body, `href="http://localhost:3000"`)
+		}
 	})
 
 	t.Run("Error - Send Failure", func(t *testing.T) {

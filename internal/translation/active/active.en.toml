@@ -905,9 +905,18 @@ other = """
 <hr>
 <p>{{.Message}}</p>
 <hr>
-<p><small>To respond, please access the unique ticket link sent in your original ticket confirmation email.</small></p>
+<p>Use the link below to view the full conversation and send a reply:</p>
+<br>
+<a href="{{.TicketURL}}" style="background-color: #0056b3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">View Ticket Conversation</a>
+<br><br>
+<p><small>Or copy and paste the following link into your browser:</small><br>
+<small><a href="{{.TicketURL}}">{{.TicketURL}}</a></small></p>
+<hr>
 <p>Best regards,<br><strong>CABGen Team</strong></p>
 </div>"""
+
+[email.noreply.footer]
+other = """<p style="font-size: 12px; color: #666; margin-top: 16px;"><small>This is an automated email, please do not reply to this message. If you need to contact us, please visit our <a href="{{.WebsiteURL}}">website</a>.</small></p>"""
 
 [email.ticket_reply_admin.subject]
 other = "CABGen - User Reply on Ticket: {{.Subject}}"
