@@ -19,6 +19,10 @@ const (
 	AuditEventResetPasswordFailed                  = "auth.resetPassword_failed"
 	AuditEventContact                              = "auth.contact"
 	AuditEventContactFailed                        = "auth.contact_failed"
+	AuditEventContactTicketGet                     = "contact.ticket.get"
+	AuditEventContactTicketGetFailed               = "contact.ticket.get_failed"
+	AuditEventContactTicketReply                   = "contact.ticket.reply"
+	AuditEventContactTicketReplyFailed             = "contact.ticket.reply_failed"
 	AuditEventAnalysesGet                          = "analyses.get"
 	AuditEventAnalysesGetFailed                    = "analyses.get_failed"
 	AuditEventAnalysesGetByID                      = "analyses.getById"
@@ -191,6 +195,10 @@ const (
 	AuditEventAdminTicketsGetFailed                = "admin.tickets.get_failed"
 	AuditEventAdminTicketsGetByID                  = "admin.tickets.getById"
 	AuditEventAdminTicketsGetByIDFailed            = "admin.tickets.getById_failed"
+	AuditEventAdminTicketsGetMessages              = "admin.tickets.getMessages"
+	AuditEventAdminTicketsGetMessagesFailed        = "admin.tickets.getMessages_failed"
+	AuditEventAdminTicketsReply                    = "admin.tickets.reply"
+	AuditEventAdminTicketsReplyFailed              = "admin.tickets.reply_failed"
 	AuditEventAdminTicketsAssign                   = "admin.tickets.assign"
 	AuditEventAdminTicketsAssignFailed             = "admin.tickets.assign_failed"
 	AuditEventAdminTicketsResolve                  = "admin.tickets.resolve"
@@ -236,6 +244,10 @@ var AuditEvents = []string{
 	AuditEventResetPasswordFailed,
 	AuditEventContact,
 	AuditEventContactFailed,
+	AuditEventContactTicketGet,
+	AuditEventContactTicketGetFailed,
+	AuditEventContactTicketReply,
+	AuditEventContactTicketReplyFailed,
 	AuditEventAnalysesGet,
 	AuditEventAnalysesGetFailed,
 	AuditEventAnalysesGetByID,
@@ -410,6 +422,10 @@ var AuditEvents = []string{
 	AuditEventAdminTicketsGetFailed,
 	AuditEventAdminTicketsGetByID,
 	AuditEventAdminTicketsGetByIDFailed,
+	AuditEventAdminTicketsGetMessages,
+	AuditEventAdminTicketsGetMessagesFailed,
+	AuditEventAdminTicketsReply,
+	AuditEventAdminTicketsReplyFailed,
 	AuditEventAdminTicketsAssign,
 	AuditEventAdminTicketsAssignFailed,
 	AuditEventAdminTicketsResolve,

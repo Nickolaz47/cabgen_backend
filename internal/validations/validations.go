@@ -31,10 +31,11 @@ type Model interface {
 		dtos.AnalysisCreateInput | dtos.AdminAnalysisCreateInput |
 		dtos.AdminAnalysisUpdateInput | dtos.AnalysisTSVDownloadInput |
 		dtos.AnalysisCreateBatchInput | dtos.AdminAnalysisCreateBatchInput |
-		dtos.CreateTicketInput | dtos.ForgotPasswordInput |
-		dtos.ResetPasswordInput | dtos.UpdatePasswordInput |
-		dtos.RequestEmailUpdateInput | dtos.ConfirmEmailUpdateInput |
-		dtos.AdminSendEmailInput | dtos.AdminDirectEmailInput
+		dtos.CreateTicketInput | dtos.CreateTicketMessageInput |
+		dtos.ForgotPasswordInput | dtos.ResetPasswordInput |
+		dtos.UpdatePasswordInput | dtos.RequestEmailUpdateInput |
+		dtos.ConfirmEmailUpdateInput | dtos.AdminSendEmailInput |
+		dtos.AdminDirectEmailInput
 }
 
 func Validate[T Model](
@@ -159,6 +160,8 @@ func SanitizeInput(model any) {
 		m.Email = sanitize.Email(m.Email, false)
 		m.Institution = strings.TrimSpace(m.Institution)
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))
+		m.Message = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Message)))
+	case *dtos.CreateTicketMessageInput:
 		m.Message = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Message)))
 	case *dtos.AdminSendEmailInput:
 		m.Subject = sanitize.HTML(sanitize.Scripts(strings.TrimSpace(m.Subject)))

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	rModels "github.com/CABGenOrg/cabgen_backend/internal/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/security"
 	"github.com/google/uuid"
 )
 
@@ -26,13 +27,14 @@ func NewTicket(
 	ID, name, email, institution, subject, message string,
 	admin *rModels.User) rModels.Ticket {
 	ticket := rModels.Ticket{
-		ID:          uuid.MustParse(ID),
-		Name:        name,
-		Email:       email,
-		Institution: institution,
-		Subject:     subject,
-		Message:     message,
-		Status:      rModels.TicketStatusOpen,
+		ID:              uuid.MustParse(ID),
+		Name:            name,
+		Email:           email,
+		Institution:     institution,
+		Subject:         subject,
+		Message:         message,
+		Status:          rModels.TicketStatusOpen,
+		AccessTokenHash: security.HashToken(ID),
 	}
 
 	if admin != nil {

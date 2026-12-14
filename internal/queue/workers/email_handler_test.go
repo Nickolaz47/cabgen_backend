@@ -598,4 +598,119 @@ func TestEmailTaskHandlerProcessTask(t *testing.T) {
 		assert.Error(t, err)
 		assert.EqualError(t, err, "smtp timeout")
 	})
+
+	t.Run("Success - Ticket Confirmation Email", func(t *testing.T) {
+		ticketID := uuid.New()
+		mockService := &mocks.MockEmailService{
+			SendTicketConfirmationEmailFunc: func(ctx context.Context,
+				receivedID uuid.UUID, token string) error {
+				assert.Equal(t, ticketID, receivedID)
+				assert.Equal(t, "raw-token", token)
+				return nil
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.TicketConfirmationEmailPayload{
+			TicketID: ticketID,
+			Token:    "raw-token",
+		})
+		task := asynq.NewTask(tasks.TaskTypeTicketConfirmationEmail,
+			payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Error - Ticket Confirmation JSON Unmarshal", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		task := asynq.NewTask(tasks.TaskTypeTicketConfirmationEmail,
+			[]byte(`{"ticket_id":`))
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.ErrorIs(t, err, asynq.SkipRetry)
+		assert.ErrorContains(t, err, "json unmarshal failed:")
+	})
+
+	t.Run("Success - Ticket Reply User Email", func(t *testing.T) {
+		ticketID := uuid.New()
+		msgID := uuid.New()
+		mockService := &mocks.MockEmailService{
+			SendTicketReplyUserEmailFunc: func(ctx context.Context,
+				receivedTicketID, receivedMsgID uuid.UUID) error {
+				assert.Equal(t, ticketID, receivedTicketID)
+				assert.Equal(t, msgID, receivedMsgID)
+				return nil
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.TicketReplyUserEmailPayload{
+			TicketID:  ticketID,
+			MessageID: msgID,
+		})
+		task := asynq.NewTask(tasks.TaskTypeTicketReplyUserEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Error - Ticket Reply User Service Failure", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{
+			SendTicketReplyUserEmailFunc: func(ctx context.Context,
+				ticketID, messageID uuid.UUID) error {
+				return errors.New("smtp error")
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.TicketReplyUserEmailPayload{
+			TicketID:  uuid.New(),
+			MessageID: uuid.New(),
+		})
+		task := asynq.NewTask(tasks.TaskTypeTicketReplyUserEmail, payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+		assert.EqualError(t, err, "smtp error")
+	})
+
+	t.Run("Success - Ticket Reply Admin Email", func(t *testing.T) {
+		ticketID := uuid.New()
+		msgID := uuid.New()
+		mockService := &mocks.MockEmailService{
+			SendTicketReplyAdminEmailFunc: func(ctx context.Context,
+				receivedTicketID, receivedMsgID uuid.UUID) error {
+				assert.Equal(t, ticketID, receivedTicketID)
+				assert.Equal(t, msgID, receivedMsgID)
+				return nil
+			},
+		}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		payloadBytes, _ := json.Marshal(tasks.TicketReplyAdminEmailPayload{
+			TicketID:  ticketID,
+			MessageID: msgID,
+		})
+		task := asynq.NewTask(tasks.TaskTypeTicketReplyAdminEmail,
+			payloadBytes)
+
+		err := handler.ProcessTask(ctx, task)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Error - Ticket Reply Admin JSON Unmarshal", func(t *testing.T) {
+		mockService := &mocks.MockEmailService{}
+		handler := workers.NewEmailTaskHandler(mockService, zap.NewNop())
+
+		task := asynq.NewTask(tasks.TaskTypeTicketReplyAdminEmail,
+			[]byte(`{"ticket_id":`))
+
+		err := handler.ProcessTask(ctx, task)
+
+		assert.ErrorIs(t, err, asynq.SkipRetry)
+		assert.ErrorContains(t, err, "json unmarshal failed:")
+	})
 }

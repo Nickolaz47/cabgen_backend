@@ -18,6 +18,9 @@ const (
 	TaskTypeAdminAlertEmail         = "email:admin_user_alert"
 	TaskTypeAdminTicketEmail        = "email:admin_ticket"
 	TaskTypeFinishedTicketEmail     = "email:finished_ticket"
+	TaskTypeTicketConfirmationEmail = "email:ticket_confirmation"
+	TaskTypeTicketReplyUserEmail    = "email:ticket_reply_user"
+	TaskTypeTicketReplyAdminEmail   = "email:ticket_reply_admin"
 	TaskTypePasswordResetEmail      = "email:password_reset"
 	TaskTypeUserDeletedEmail        = "email:user_deleted"
 	TaskTypeEmailUpdateConfirmation = "email:update_confirmation"
@@ -47,6 +50,21 @@ type AdminTicketEmailPayload struct {
 
 type FinishedTicketEmailPayload struct {
 	TicketID uuid.UUID `json:"ticket_id"`
+}
+
+type TicketConfirmationEmailPayload struct {
+	TicketID uuid.UUID `json:"ticket_id"`
+	Token    string    `json:"token"`
+}
+
+type TicketReplyUserEmailPayload struct {
+	TicketID  uuid.UUID `json:"ticket_id"`
+	MessageID uuid.UUID `json:"message_id"`
+}
+
+type TicketReplyAdminEmailPayload struct {
+	TicketID  uuid.UUID `json:"ticket_id"`
+	MessageID uuid.UUID `json:"message_id"`
 }
 
 type PasswordResetEmailPayload struct {
@@ -150,6 +168,48 @@ func NewFinishedTicketEmailTask(ticketID uuid.UUID) (*asynq.Task, error) {
 	}
 
 	return asynq.NewTask(TaskTypeFinishedTicketEmail, payload,
+		asynq.MaxRetry(5)), nil
+}
+
+func NewTicketConfirmationEmailTask(ticketID uuid.UUID,
+	token string) (*asynq.Task, error) {
+	payload, err := json.Marshal(TicketConfirmationEmailPayload{
+		TicketID: ticketID,
+		Token:    token,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(TaskTypeTicketConfirmationEmail, payload,
+		asynq.MaxRetry(5)), nil
+}
+
+func NewTicketReplyUserEmailTask(ticketID,
+	messageID uuid.UUID) (*asynq.Task, error) {
+	payload, err := json.Marshal(TicketReplyUserEmailPayload{
+		TicketID:  ticketID,
+		MessageID: messageID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(TaskTypeTicketReplyUserEmail, payload,
+		asynq.MaxRetry(5)), nil
+}
+
+func NewTicketReplyAdminEmailTask(ticketID,
+	messageID uuid.UUID) (*asynq.Task, error) {
+	payload, err := json.Marshal(TicketReplyAdminEmailPayload{
+		TicketID:  ticketID,
+		MessageID: messageID,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return asynq.NewTask(TaskTypeTicketReplyAdminEmail, payload,
 		asynq.MaxRetry(5)), nil
 }
 

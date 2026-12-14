@@ -642,6 +642,244 @@ func TestSendCustomEmail(t *testing.T) {
 	})
 }
 
+func TestSendTicketConfirmationEmail(t *testing.T) {
+	ctx := context.Background()
+	ticketID := uuid.New()
+	mockTicket := models.Ticket{
+		ID:       ticketID,
+		Name:     "Maria",
+		Email:    "maria@mail.com",
+		Subject:  "Help needed",
+		Language: "pt",
+	}
+
+	t.Run("Success", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &mockTicket, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Skip - Ticket Not Found", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return nil, apperrors.ErrNotFound
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Error - Send Failure", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &mockTicket, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{ShouldFail: true}
+		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketConfirmationEmail(ctx, ticketID, "raw-token")
+
+		assert.Error(t, err)
+		assert.ErrorContains(t, err, "Failed to send ticket confirmation email")
+		assert.Equal(t, 1, logs.Len())
+	})
+}
+
+func TestSendTicketReplyUserEmail(t *testing.T) {
+	ctx := context.Background()
+	ticketID := uuid.New()
+	messageID := uuid.New()
+	mockTicket := models.Ticket{
+		ID:       ticketID,
+		Name:     "Maria",
+		Email:    "maria@mail.com",
+		Subject:  "Help needed",
+		Language: "en",
+	}
+	mockMsg := models.TicketMessage{
+		ID:         messageID,
+		TicketID:   ticketID,
+		SenderType: models.TicketMessageSenderAdmin,
+		Message:    "Here is our response.",
+	}
+
+	t.Run("Success", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &mockTicket, nil
+			},
+			GetTicketMessageByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.TicketMessage, error) {
+				return &mockMsg, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyUserEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Skip - Message Not Found", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &mockTicket, nil
+			},
+			GetTicketMessageByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.TicketMessage, error) {
+				return nil, apperrors.ErrNotFound
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyUserEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Skip - Message Belongs To Other Ticket", func(t *testing.T) {
+		wrongMsg := mockMsg
+		wrongMsg.TicketID = uuid.New()
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &mockTicket, nil
+			},
+			GetTicketMessageByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.TicketMessage, error) {
+				return &wrongMsg, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyUserEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+}
+
+func TestSendTicketReplyAdminEmail(t *testing.T) {
+	ctx := context.Background()
+	ticketID := uuid.New()
+	messageID := uuid.New()
+	mockMsg := models.TicketMessage{
+		ID:         messageID,
+		TicketID:   ticketID,
+		SenderType: models.TicketMessageSenderCollaborator,
+		Message:    "User follow up.",
+	}
+
+	t.Run("Success - Assigned Admin", func(t *testing.T) {
+		admin := testmodels.NewAdminLoginUser()
+		ticket := models.Ticket{
+			ID:      ticketID,
+			Name:    "Maria",
+			Email:   "maria@mail.com",
+			Subject: "Help needed",
+			AdminID: &admin.ID,
+			Admin:   &admin,
+		}
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &ticket, nil
+			},
+			GetTicketMessageByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.TicketMessage, error) {
+				return &mockMsg, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyAdminEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+
+	t.Run("Success - Unassigned Broadcast To Active Admins", func(t *testing.T) {
+		ticket := models.Ticket{
+			ID:      ticketID,
+			Name:    "Maria",
+			Email:   "maria@mail.com",
+			Subject: "Help needed",
+		}
+		admin1 := testmodels.NewAdminLoginUser()
+		admin2 := testmodels.NewAdminLoginUser()
+		admin2.Email = "admin2@mail.com"
+
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return &ticket, nil
+			},
+			GetTicketMessageByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.TicketMessage, error) {
+				return &mockMsg, nil
+			},
+		}
+		userRepo := &mocks.MockUserRepository{
+			GetUsersFunc: func(ctx context.Context, filter dtos.AdminUserFilter, limit, offset int) ([]models.User, int64, error) {
+				return []models.User{admin1, admin2}, 2, nil
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
+
+		svc := services.NewEmailService(userRepo, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyAdminEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 2, logs.Len())
+	})
+
+	t.Run("Skip - Ticket Not Found", func(t *testing.T) {
+		ticketRepo := &mocks.MockTicketRepository{
+			GetTicketByIDFunc: func(ctx context.Context, id uuid.UUID) (*models.Ticket, error) {
+				return nil, apperrors.ErrNotFound
+			},
+		}
+		sender := &mocks.MockEmailSender{}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewEmailService(nil, nil, ticketRepo, nil, nil,
+			sender, mockLogger, testEmailServiceCfg)
+		err := svc.SendTicketReplyAdminEmail(ctx, ticketID, messageID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, 1, logs.Len())
+	})
+}
+
 func TestSendDirectEmail(t *testing.T) {
 	ctx := context.Background()
 	recipient := "someone@example.com"

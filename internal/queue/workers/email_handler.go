@@ -18,6 +18,12 @@ type EmailService interface {
 	SendAnalysisDoneEmail(ctx context.Context, analysisID uuid.UUID) error
 	SendAdminTicketEmail(ctx context.Context, ticketID uuid.UUID) error
 	SendFinishedTicketEmail(ctx context.Context, ticketID uuid.UUID) error
+	SendTicketConfirmationEmail(ctx context.Context, ticketID uuid.UUID,
+		token string) error
+	SendTicketReplyUserEmail(ctx context.Context,
+		ticketID, messageID uuid.UUID) error
+	SendTicketReplyAdminEmail(ctx context.Context,
+		ticketID, messageID uuid.UUID) error
 	SendPasswordResetEmail(ctx context.Context, userEmail, userName,
 		token string) error
 	SendUserDeletedEmail(ctx context.Context, userEmail, userName string) error
@@ -93,6 +99,35 @@ func (h *EmailTaskHandler) ProcessTask(ctx context.Context,
 		h.logTaskStart(ctx, t, zap.String("ticket_id", p.TicketID.String()))
 		return h.execute(ctx, t, h.EmailService.SendFinishedTicketEmail(ctx,
 			p.TicketID))
+
+	case tasks.TaskTypeTicketConfirmationEmail:
+		var p tasks.TicketConfirmationEmailPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("json unmarshal failed: %w", asynq.SkipRetry)
+		}
+		h.logTaskStart(ctx, t, zap.String("ticket_id", p.TicketID.String()))
+		return h.execute(ctx, t, h.EmailService.SendTicketConfirmationEmail(
+			ctx, p.TicketID, p.Token))
+
+	case tasks.TaskTypeTicketReplyUserEmail:
+		var p tasks.TicketReplyUserEmailPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("json unmarshal failed: %w", asynq.SkipRetry)
+		}
+		h.logTaskStart(ctx, t, zap.String("ticket_id", p.TicketID.String()),
+			zap.String("message_id", p.MessageID.String()))
+		return h.execute(ctx, t, h.EmailService.SendTicketReplyUserEmail(ctx,
+			p.TicketID, p.MessageID))
+
+	case tasks.TaskTypeTicketReplyAdminEmail:
+		var p tasks.TicketReplyAdminEmailPayload
+		if err := json.Unmarshal(t.Payload(), &p); err != nil {
+			return fmt.Errorf("json unmarshal failed: %w", asynq.SkipRetry)
+		}
+		h.logTaskStart(ctx, t, zap.String("ticket_id", p.TicketID.String()),
+			zap.String("message_id", p.MessageID.String()))
+		return h.execute(ctx, t, h.EmailService.SendTicketReplyAdminEmail(ctx,
+			p.TicketID, p.MessageID))
 
 	case tasks.TaskTypePasswordResetEmail:
 		var p tasks.PasswordResetEmailPayload

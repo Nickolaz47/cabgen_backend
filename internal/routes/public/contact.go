@@ -11,4 +11,8 @@ func SetupContactRoutes(r *gin.RouterGroup, handler *contact.TicketHandler) {
 
 	contactRouter.POST("", middlewares.RateLimitPerMinute(5),
 		handler.CreateTicket)
+	contactRouter.GET("/tickets/:token", middlewares.RateLimitPerMinute(30),
+		handler.GetTicketByToken)
+	contactRouter.POST("/tickets/:token/messages",
+		middlewares.RateLimitPerMinute(5), handler.ReplyTicket)
 }

@@ -414,6 +414,248 @@ func (s *EmailService) SendFinishedTicketEmail(ctx context.Context,
 	return nil
 }
 
+func (s *EmailService) SendTicketConfirmationEmail(ctx context.Context,
+	ticketID uuid.UUID, token string) error {
+	ticket, err := s.getTicketForEmail(ctx, "SendTicketConfirmationEmail",
+		ticketID)
+	if err != nil {
+		return err
+	}
+	if ticket == nil {
+		return nil
+	}
+
+	ticketURL := fmt.Sprintf("%s/tickets/%s",
+		strings.TrimRight(s.Config.FrontendURL, "/"), token)
+	localizer := s.getLocalizer(ticket.Language)
+	subject := s.localize(localizer, "email.ticket_confirmation.subject",
+		map[string]any{"Subject": ticket.Subject})
+	body := s.localizeBody(localizer, "email.ticket_confirmation.body",
+		map[string]any{
+			"Name":      ticket.Name,
+			"Subject":   ticket.Subject,
+			"TicketURL": ticketURL,
+		})
+
+	cfg := email.EmailConfig{
+		Sender:    s.Config.SenderEmail,
+		Recipient: ticket.Email,
+		Subject:   subject,
+		Body:      body,
+	}
+
+	if err := email.SendEmail(cfg, s.EmailSender); err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", "SendTicketConfirmationEmail",
+			logging.SendEmailError,
+			fmt.Errorf("Failed to send ticket confirmation email to %s: %v",
+				ticket.Email, err),
+		)...)
+		return fmt.Errorf(
+			"Failed to send ticket confirmation email to %s: %v",
+			ticket.Email, err)
+	}
+
+	s.Logger.Info("Email sent", logging.ServiceInfoLogging(ctx,
+		"EmailService", "SendTicketConfirmationEmail", logging.EmailSentSuccess,
+		zap.String("recipient", ticket.Email),
+		zap.String("ticket_id", ticketID.String()),
+	)...)
+
+	return nil
+}
+
+func (s *EmailService) SendTicketReplyUserEmail(ctx context.Context,
+	ticketID, messageID uuid.UUID) error {
+	ticket, msg, err := s.getTicketAndMessageForEmail(ctx,
+		"SendTicketReplyUserEmail", ticketID, messageID)
+	if err != nil || ticket == nil || msg == nil {
+		return err
+	}
+
+	localizer := s.getLocalizer(ticket.Language)
+	subject := s.localize(localizer, "email.ticket_reply_user.subject",
+		map[string]any{"Subject": ticket.Subject})
+	body := s.localizeBody(localizer, "email.ticket_reply_user.body",
+		map[string]any{
+			"Name":    ticket.Name,
+			"Subject": ticket.Subject,
+			"Message": msg.Message,
+		})
+
+	cfg := email.EmailConfig{
+		Sender:    s.Config.SenderEmail,
+		Recipient: ticket.Email,
+		Subject:   subject,
+		Body:      body,
+	}
+
+	if err := email.SendEmail(cfg, s.EmailSender); err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", "SendTicketReplyUserEmail", logging.SendEmailError,
+			fmt.Errorf("Failed to send ticket reply email to %s: %v",
+				ticket.Email, err),
+		)...)
+		return fmt.Errorf("Failed to send ticket reply email to %s: %v",
+			ticket.Email, err)
+	}
+
+	s.Logger.Info("Email sent", logging.ServiceInfoLogging(ctx,
+		"EmailService", "SendTicketReplyUserEmail", logging.EmailSentSuccess,
+		zap.String("recipient", ticket.Email),
+		zap.String("ticket_id", ticketID.String()),
+		zap.String("message_id", messageID.String()),
+	)...)
+
+	return nil
+}
+
+func (s *EmailService) SendTicketReplyAdminEmail(ctx context.Context,
+	ticketID, messageID uuid.UUID) error {
+	ticket, msg, err := s.getTicketAndMessageForEmail(ctx,
+		"SendTicketReplyAdminEmail", ticketID, messageID)
+	if err != nil || ticket == nil || msg == nil {
+		return err
+	}
+
+	ticketURL := fmt.Sprintf("%s/admin/tickets/%s",
+		strings.TrimRight(s.Config.FrontendURL, "/"), ticket.ID)
+
+	if ticket.Admin != nil && ticket.Admin.Email != "" {
+		return s.sendTicketReplyAdminSingle(ctx, ticket.Admin.Email,
+			ticket.Admin.Language, ticket, msg, ticketURL)
+	}
+
+	adminRole, isActive := models.Admin, true
+	admins, _, err := s.UserRepo.GetUsers(ctx, dtos.AdminUserFilter{
+		UserRole: adminRole,
+		Active:   &isActive,
+	}, 0, 0)
+	if err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", "SendTicketReplyAdminEmail",
+			logging.DatabaseError, err,
+		)...)
+		return fmt.Errorf("Failed to get admins: %v", err)
+	}
+
+	for _, a := range admins {
+		if a.Email == "" {
+			continue
+		}
+		_ = s.sendTicketReplyAdminSingle(ctx, a.Email, a.Language,
+			ticket, msg, ticketURL)
+	}
+
+	return nil
+}
+
+func (s *EmailService) sendTicketReplyAdminSingle(ctx context.Context,
+	recipientEmail, language string, ticket *models.Ticket,
+	msg *models.TicketMessage, ticketURL string) error {
+	localizer := s.getLocalizer(language)
+	subject := s.localize(localizer, "email.ticket_reply_admin.subject",
+		map[string]any{"Subject": ticket.Subject})
+	body := s.localizeBody(localizer, "email.ticket_reply_admin.body",
+		map[string]any{
+			"Name":      ticket.Name,
+			"Email":     ticket.Email,
+			"Subject":   ticket.Subject,
+			"Message":   msg.Message,
+			"TicketURL": ticketURL,
+		})
+
+	cfg := email.EmailConfig{
+		Sender:    s.Config.SenderEmail,
+		Recipient: recipientEmail,
+		Subject:   subject,
+		Body:      body,
+	}
+
+	if err := email.SendEmail(cfg, s.EmailSender); err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", "SendTicketReplyAdminEmail",
+			logging.SendEmailError,
+			fmt.Errorf("Failed to send ticket reply email to %s: %v",
+				recipientEmail, err),
+		)...)
+		return fmt.Errorf("Failed to send ticket reply email to %s: %v",
+			recipientEmail, err)
+	}
+
+	s.Logger.Info("Email sent", logging.ServiceInfoLogging(ctx,
+		"EmailService", "SendTicketReplyAdminEmail", logging.EmailSentSuccess,
+		zap.String("recipient", recipientEmail),
+		zap.String("ticket_id", ticket.ID.String()),
+		zap.String("message_id", msg.ID.String()),
+	)...)
+
+	return nil
+}
+
+func (s *EmailService) getTicketForEmail(ctx context.Context, funcName string,
+	ticketID uuid.UUID) (*models.Ticket, error) {
+	ticket, err := s.TicketRepo.GetTicketByID(ctx, ticketID)
+	if errors.Is(err, apperrors.ErrNotFound) {
+		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.OrphanTaskSkip,
+			fmt.Errorf("ticket %s no longer exists", ticketID),
+			zap.String("ticket_id", ticketID.String()),
+		)...)
+		return nil, nil
+	}
+	if err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.DatabaseError, err,
+			zap.String("ticket_id", ticketID.String()),
+		)...)
+		return nil, fmt.Errorf("Failed to fetch ticket: %v", err)
+	}
+
+	return ticket, nil
+}
+
+func (s *EmailService) getTicketAndMessageForEmail(ctx context.Context,
+	funcName string, ticketID, messageID uuid.UUID) (*models.Ticket,
+	*models.TicketMessage, error) {
+	ticket, err := s.getTicketForEmail(ctx, funcName, ticketID)
+	if err != nil || ticket == nil {
+		return nil, nil, err
+	}
+
+	msg, err := s.TicketRepo.GetTicketMessageByID(ctx, messageID)
+	if errors.Is(err, apperrors.ErrNotFound) {
+		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.OrphanTaskSkip,
+			fmt.Errorf("ticket message %s no longer exists", messageID),
+			zap.String("ticket_id", ticketID.String()),
+			zap.String("message_id", messageID.String()),
+		)...)
+		return nil, nil, nil
+	}
+	if err != nil {
+		s.Logger.Error("Service Error", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.DatabaseError, err,
+			zap.String("ticket_id", ticketID.String()),
+			zap.String("message_id", messageID.String()),
+		)...)
+		return nil, nil, fmt.Errorf("Failed to fetch ticket message: %v", err)
+	}
+
+	if msg.TicketID != ticketID {
+		s.Logger.Warn("Service Warning", logging.ServiceLogging(ctx,
+			"EmailService", funcName, logging.OrphanTaskSkip,
+			fmt.Errorf("ticket message %s does not belong to ticket %s",
+				messageID, ticketID),
+			zap.String("ticket_id", ticketID.String()),
+			zap.String("message_id", messageID.String()),
+		)...)
+		return nil, nil, nil
+	}
+
+	return ticket, msg, nil
+}
+
 func (s *EmailService) SendPasswordResetEmail(ctx context.Context, userEmail,
 	userName, token string) error {
 	if _, err := s.PasswordResetRepo.GetByToken(ctx, token); errors.Is(err,

@@ -11,6 +11,8 @@ func SetupAdminTicketRoutes(r *gin.RouterGroup,
 
 	ticketRouter.GET("", handler.GetTickets)
 	ticketRouter.GET("/:ticketId", handler.GetTicketByID)
+	ticketRouter.GET("/:ticketId/messages", handler.GetMessages)
+	ticketRouter.POST("/:ticketId/messages", handler.Reply)
 	ticketRouter.PUT("/:ticketId/assign", handler.Assign)
 	ticketRouter.PUT("/:ticketId/resolve", handler.Resolve)
 	ticketRouter.DELETE("/:ticketId", handler.DeleteTicket)

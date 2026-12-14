@@ -16,6 +16,8 @@ func HandleTicketError(err error) (int, string) {
 		return http.StatusBadRequest, responses.TicketDeleteInProgressError
 	case errors.Is(err, apperrors.ErrTicketAlreadyResolvedStatus):
 		return http.StatusBadRequest, responses.TicketAlreadyResolvedError
+	case errors.Is(err, apperrors.ErrTicketResolvedReply):
+		return http.StatusBadRequest, responses.TicketResolvedReplyError
 	case errors.Is(err, apperrors.ErrTicketIsNotOpen):
 		return http.StatusBadRequest, responses.TickedIsNotOpenError
 	default:

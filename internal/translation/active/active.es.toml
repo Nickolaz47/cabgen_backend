@@ -650,6 +650,9 @@ other = "Se requiere al menos un ID para descargar la tabla de resultados."
 [ticket.create.success]
 other = "El ticket de contacto se ha creado con éxito."
 
+[ticket.message.create.success]
+other = "Respuesta enviada con éxito."
+
 [ticket.delete.success]
 other = "El ticket se ha eliminado con éxito."
 
@@ -662,8 +665,14 @@ other = "No se puede eliminar un ticket en curso."
 [ticket.alreadyResolved.error]
 other = "No se puede resolver un ticket ya finalizado."
 
+[ticket.resolvedReply.error]
+other = "Este ticket ya ha sido resuelto y no acepta nuevos mensajes."
+
 [ticket.isNotOpen.error]
 other = "No se puede asignar a un administrador un ticket en curso o resuelto."
+
+[ticket.supportTeamName]
+other = "Equipo CABGen"
 
 [validation.Institution.required]
 other = "La institución es obligatoria."
@@ -861,6 +870,62 @@ other = """
 <p>{{.Message}}</p>
 <br>
 <p><small>Acceda al panel administrativo para asignarse este ticket y responderlo.</small></p>
+<hr>
+<p>Atentamente,<br><strong>Equipo CABGen</strong></p>
+</div>"""
+
+[email.ticket_confirmation.subject]
+other = "CABGen - Ticket Recibido: {{.Subject}}"
+
+[email.ticket_confirmation.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>Ticket de Soporte Recibido - CABGen</h2>
+<p>Hola, <strong>{{.Name}}</strong>,</p>
+<p>Recibimos su ticket referente al asunto "<strong>{{.Subject}}</strong>".</p>
+<p>Use el enlace de abajo para seguir la conversación y responder a nuestro equipo en cualquier momento (guarde este enlace):</p>
+<br>
+<a href="{{.TicketURL}}" style="background-color: #0056b3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Ver Conversación del Ticket</a>
+<br><br>
+<p><small>O copie y pegue el siguiente enlace en su navegador:</small><br>
+<small><a href="{{.TicketURL}}">{{.TicketURL}}</a></small></p>
+<hr>
+<p>Atentamente,<br><strong>Equipo CABGen</strong></p>
+</div>"""
+
+[email.ticket_reply_user.subject]
+other = "CABGen - Nueva Respuesta: {{.Subject}}"
+
+[email.ticket_reply_user.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>Nueva Respuesta a su Ticket - CABGen</h2>
+<p>Hola, <strong>{{.Name}}</strong>,</p>
+<p>Nuestro equipo respondió a su ticket referente al asunto "<strong>{{.Subject}}</strong>":</p>
+<hr>
+<p>{{.Message}}</p>
+<hr>
+<p><small>Para responder, acceda al enlace exclusivo enviado en el correo original de confirmación del ticket.</small></p>
+<p>Atentamente,<br><strong>Equipo CABGen</strong></p>
+</div>"""
+
+[email.ticket_reply_admin.subject]
+other = "CABGen - Respuesta del Usuario en el Ticket: {{.Subject}}"
+
+[email.ticket_reply_admin.body]
+other = """
+<div style="font-family: Arial, sans-serif; color: #333;">
+<h2>Nueva Respuesta del Usuario - CABGen</h2>
+<p><strong>Nombre:</strong> {{.Name}}</p>
+<p><strong>Correo electrónico:</strong> {{.Email}}</p>
+<p><strong>Asunto:</strong> {{.Subject}}</p>
+<hr>
+<p>{{.Message}}</p>
+<br>
+<a href="{{.TicketURL}}" style="background-color: #0056b3; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Abrir Ticket en el Panel Admin</a>
+<br><br>
+<p><small>O copie y pegue el siguiente enlace en su navegador:</small><br>
+<small><a href="{{.TicketURL}}">{{.TicketURL}}</a></small></p>
 <hr>
 <p>Atentamente,<br><strong>Equipo CABGen</strong></p>
 </div>"""

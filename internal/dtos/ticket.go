@@ -10,6 +10,10 @@ type CreateTicketInput struct {
 	Message     string `json:"message" binding:"required,min=10,max=2000"`
 }
 
+type CreateTicketMessageInput struct {
+	Message string `json:"message" binding:"required,min=2,max=5000"`
+}
+
 type TicketFilter struct {
 	Status  string     `form:"status"`
 	AdminID *uuid.UUID `form:"admin,parser=encoding.TextUnmarshaler"`

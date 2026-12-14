@@ -392,6 +392,8 @@ Endpoints are organized into three access levels:
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/api/contact` | Creates a contact ticket |
+| GET | `/api/contact/tickets/:token` | Returns a public ticket and its messages via token |
+| POST | `/api/contact/tickets/:token/messages` | Sends a public reply to a ticket via token |
 
 #### Metrics
 
@@ -585,6 +587,8 @@ Administrative endpoints follow the full CRUD pattern for **Users**, **Origins**
 | --- | --- | --- |
 | GET | `/api/admin/tickets` | Lists all tickets (filters: status — exact: OPEN, IN_PROGRESS, RESOLVED; admin — administrator ID, exact) |
 | GET | `/api/admin/tickets/:ticketId` | Returns a specific ticket |
+| GET | `/api/admin/tickets/:ticketId/messages` | Lists messages of a ticket |
+| POST | `/api/admin/tickets/:ticketId/messages` | Replies to a ticket as an administrator |
 | PUT | `/api/admin/tickets/:ticketId/assign` | Assigns a ticket to an administrator |
 | PUT | `/api/admin/tickets/:ticketId/resolve` | Resolves a ticket |
 | DELETE | `/api/admin/tickets/:ticketId` | Deletes a ticket |

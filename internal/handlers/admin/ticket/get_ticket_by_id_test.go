@@ -6,12 +6,14 @@ import (
 	"testing"
 
 	"github.com/CABGenOrg/cabgen_backend/internal/apperrors"
+	"github.com/CABGenOrg/cabgen_backend/internal/dtos"
 	"github.com/CABGenOrg/cabgen_backend/internal/handlers/admin/ticket"
 	"github.com/CABGenOrg/cabgen_backend/internal/models"
 	"github.com/CABGenOrg/cabgen_backend/internal/presenters"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils"
 	"github.com/CABGenOrg/cabgen_backend/internal/testutils/mocks"
 	testmodels "github.com/CABGenOrg/cabgen_backend/internal/testutils/models"
+	"github.com/CABGenOrg/cabgen_backend/internal/validations"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -44,6 +46,8 @@ func TestGetTicketByID(t *testing.T) {
 		c, w := testutils.SetupGinContext(http.MethodGet,
 			"/api/admin/ticket", "", nil,
 			gin.Params{{Key: "ticketId", Value: mockTicket.ID.String()}})
+		audit := &dtos.AuditInput{}
+		c.Set(validations.AuditKey, audit)
 		handler.GetTicketByID(c)
 
 		expected := testutils.ToJSON(map[string]presenters.TicketResponse{
@@ -52,6 +56,7 @@ func TestGetTicketByID(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.JSONEq(t, expected, w.Body.String())
+		assert.Equal(t, models.AuditEventAdminTicketsGetByID, audit.Event)
 	})
 
 	t.Run("Error - Invalid ID", func(t *testing.T) {

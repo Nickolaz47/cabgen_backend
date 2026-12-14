@@ -25,6 +25,9 @@ type MockEmailService struct {
 	SendAnalysisDoneEmailFunc       func(ctx context.Context, analysisID uuid.UUID) error
 	SendAdminTicketEmailFunc        func(ctx context.Context, ticketID uuid.UUID) error
 	SendFinishedTicketEmailFunc     func(ctx context.Context, ticketID uuid.UUID) error
+	SendTicketConfirmationEmailFunc func(ctx context.Context, ticketID uuid.UUID, token string) error
+	SendTicketReplyUserEmailFunc    func(ctx context.Context, ticketID, messageID uuid.UUID) error
+	SendTicketReplyAdminEmailFunc   func(ctx context.Context, ticketID, messageID uuid.UUID) error
 	SendPasswordResetEmailFunc      func(ctx context.Context, userEmail, userName, token string) error
 	SendUserDeletedEmailFunc        func(ctx context.Context, userEmail, userName string) error
 	SendEmailUpdateConfirmationFunc func(ctx context.Context, userEmail, userName, oldEmail, newEmail, token string) error
@@ -110,6 +113,30 @@ func (m *MockEmailService) SendDirectEmail(ctx context.Context,
 	if m.SendDirectEmailFunc != nil {
 		return m.SendDirectEmailFunc(ctx, recipientEmail, language, subject,
 			body)
+	}
+	return nil
+}
+
+func (m *MockEmailService) SendTicketConfirmationEmail(ctx context.Context,
+	ticketID uuid.UUID, token string) error {
+	if m.SendTicketConfirmationEmailFunc != nil {
+		return m.SendTicketConfirmationEmailFunc(ctx, ticketID, token)
+	}
+	return nil
+}
+
+func (m *MockEmailService) SendTicketReplyUserEmail(ctx context.Context,
+	ticketID, messageID uuid.UUID) error {
+	if m.SendTicketReplyUserEmailFunc != nil {
+		return m.SendTicketReplyUserEmailFunc(ctx, ticketID, messageID)
+	}
+	return nil
+}
+
+func (m *MockEmailService) SendTicketReplyAdminEmail(ctx context.Context,
+	ticketID, messageID uuid.UUID) error {
+	if m.SendTicketReplyAdminEmailFunc != nil {
+		return m.SendTicketReplyAdminEmailFunc(ctx, ticketID, messageID)
 	}
 	return nil
 }

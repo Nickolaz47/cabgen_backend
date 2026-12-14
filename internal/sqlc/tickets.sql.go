@@ -22,24 +22,26 @@ INSERT INTO tickets (
     message,
     status,
     language,
-    admin_id
+    admin_id,
+    access_token_hash
 ) VALUES (
-    COALESCE($9::uuid, uuidv7()),
-    $1, $2, $3, $4, $5, $6, $7, $8
+    COALESCE($10::uuid, uuidv7()),
+    $1, $2, $3, $4, $5, $6, $7, $8, $9
 )
-RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at
+RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token_hash
 `
 
 type CreateTicketParams struct {
-	Name        string
-	Email       string
-	Institution string
-	Subject     string
-	Message     string
-	Status      string
-	Language    string
-	AdminID     uuid.NullUUID
-	ID          uuid.NullUUID
+	Name            string
+	Email           string
+	Institution     string
+	Subject         string
+	Message         string
+	Status          string
+	Language        string
+	AdminID         uuid.NullUUID
+	AccessTokenHash string
+	ID              uuid.NullUUID
 }
 
 func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Ticket, error) {
@@ -52,6 +54,7 @@ func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Tic
 		arg.Status,
 		arg.Language,
 		arg.AdminID,
+		arg.AccessTokenHash,
 		arg.ID,
 	)
 	var i Ticket
@@ -67,6 +70,49 @@ func (q *Queries) CreateTicket(ctx context.Context, arg CreateTicketParams) (Tic
 		&i.AdminID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.AccessTokenHash,
+	)
+	return i, err
+}
+
+const createTicketMessage = `-- name: CreateTicketMessage :one
+INSERT INTO ticket_messages (
+    id,
+    ticket_id,
+    sender_type,
+    admin_id,
+    message
+) VALUES (
+    COALESCE($5::uuid, uuidv7()),
+    $1, $2, $3, $4
+)
+RETURNING id, ticket_id, sender_type, admin_id, message, created_at
+`
+
+type CreateTicketMessageParams struct {
+	TicketID   uuid.UUID
+	SenderType string
+	AdminID    uuid.NullUUID
+	Message    string
+	ID         uuid.NullUUID
+}
+
+func (q *Queries) CreateTicketMessage(ctx context.Context, arg CreateTicketMessageParams) (TicketMessage, error) {
+	row := q.db.QueryRow(ctx, createTicketMessage,
+		arg.TicketID,
+		arg.SenderType,
+		arg.AdminID,
+		arg.Message,
+		arg.ID,
+	)
+	var i TicketMessage
+	err := row.Scan(
+		&i.ID,
+		&i.TicketID,
+		&i.SenderType,
+		&i.AdminID,
+		&i.Message,
+		&i.CreatedAt,
 	)
 	return i, err
 }
@@ -85,11 +131,12 @@ func (q *Queries) DeleteTicket(ctx context.Context, id uuid.UUID) (int64, error)
 }
 
 const getTicketByID = `-- name: GetTicketByID :one
-SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at,
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
     u.id AS admin_user_id,
     u.username AS admin_username,
     u.name AS admin_name,
-    u.email AS admin_email
+    u.email AS admin_email,
+    u.language AS admin_language
 FROM tickets t
 LEFT JOIN users u ON t.admin_id = u.id
 WHERE t.id = $1 LIMIT 1
@@ -101,6 +148,7 @@ type GetTicketByIDRow struct {
 	AdminUsername pgtype.Text
 	AdminName     pgtype.Text
 	AdminEmail    pgtype.Text
+	AdminLanguage pgtype.Text
 }
 
 func (q *Queries) GetTicketByID(ctx context.Context, id uuid.UUID) (GetTicketByIDRow, error) {
@@ -118,20 +166,151 @@ func (q *Queries) GetTicketByID(ctx context.Context, id uuid.UUID) (GetTicketByI
 		&i.Ticket.AdminID,
 		&i.Ticket.CreatedAt,
 		&i.Ticket.UpdatedAt,
+		&i.Ticket.AccessTokenHash,
 		&i.AdminUserID,
 		&i.AdminUsername,
 		&i.AdminName,
 		&i.AdminEmail,
+		&i.AdminLanguage,
 	)
 	return i, err
 }
 
-const getTickets = `-- name: GetTickets :many
-SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at,
+const getTicketByTokenHash = `-- name: GetTicketByTokenHash :one
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
     u.id AS admin_user_id,
     u.username AS admin_username,
     u.name AS admin_name,
-    u.email AS admin_email
+    u.email AS admin_email,
+    u.language AS admin_language
+FROM tickets t
+LEFT JOIN users u ON t.admin_id = u.id
+WHERE t.access_token_hash = $1 LIMIT 1
+`
+
+type GetTicketByTokenHashRow struct {
+	Ticket        Ticket
+	AdminUserID   uuid.NullUUID
+	AdminUsername pgtype.Text
+	AdminName     pgtype.Text
+	AdminEmail    pgtype.Text
+	AdminLanguage pgtype.Text
+}
+
+func (q *Queries) GetTicketByTokenHash(ctx context.Context, accessTokenHash string) (GetTicketByTokenHashRow, error) {
+	row := q.db.QueryRow(ctx, getTicketByTokenHash, accessTokenHash)
+	var i GetTicketByTokenHashRow
+	err := row.Scan(
+		&i.Ticket.ID,
+		&i.Ticket.Name,
+		&i.Ticket.Email,
+		&i.Ticket.Institution,
+		&i.Ticket.Subject,
+		&i.Ticket.Message,
+		&i.Ticket.Status,
+		&i.Ticket.Language,
+		&i.Ticket.AdminID,
+		&i.Ticket.CreatedAt,
+		&i.Ticket.UpdatedAt,
+		&i.Ticket.AccessTokenHash,
+		&i.AdminUserID,
+		&i.AdminUsername,
+		&i.AdminName,
+		&i.AdminEmail,
+		&i.AdminLanguage,
+	)
+	return i, err
+}
+
+const getTicketMessageByID = `-- name: GetTicketMessageByID :one
+SELECT tm.id, tm.ticket_id, tm.sender_type, tm.admin_id, tm.message, tm.created_at,
+    u.id AS admin_user_id,
+    u.username AS admin_username,
+    u.name AS admin_name
+FROM ticket_messages tm
+LEFT JOIN users u ON tm.admin_id = u.id
+WHERE tm.id = $1 LIMIT 1
+`
+
+type GetTicketMessageByIDRow struct {
+	TicketMessage TicketMessage
+	AdminUserID   uuid.NullUUID
+	AdminUsername pgtype.Text
+	AdminName     pgtype.Text
+}
+
+func (q *Queries) GetTicketMessageByID(ctx context.Context, id uuid.UUID) (GetTicketMessageByIDRow, error) {
+	row := q.db.QueryRow(ctx, getTicketMessageByID, id)
+	var i GetTicketMessageByIDRow
+	err := row.Scan(
+		&i.TicketMessage.ID,
+		&i.TicketMessage.TicketID,
+		&i.TicketMessage.SenderType,
+		&i.TicketMessage.AdminID,
+		&i.TicketMessage.Message,
+		&i.TicketMessage.CreatedAt,
+		&i.AdminUserID,
+		&i.AdminUsername,
+		&i.AdminName,
+	)
+	return i, err
+}
+
+const getTicketMessagesByTicketID = `-- name: GetTicketMessagesByTicketID :many
+SELECT tm.id, tm.ticket_id, tm.sender_type, tm.admin_id, tm.message, tm.created_at,
+    u.id AS admin_user_id,
+    u.username AS admin_username,
+    u.name AS admin_name
+FROM ticket_messages tm
+LEFT JOIN users u ON tm.admin_id = u.id
+WHERE tm.ticket_id = $1
+ORDER BY tm.created_at ASC, tm.id ASC
+`
+
+type GetTicketMessagesByTicketIDRow struct {
+	TicketMessage TicketMessage
+	AdminUserID   uuid.NullUUID
+	AdminUsername pgtype.Text
+	AdminName     pgtype.Text
+}
+
+func (q *Queries) GetTicketMessagesByTicketID(ctx context.Context, ticketID uuid.UUID) ([]GetTicketMessagesByTicketIDRow, error) {
+	rows, err := q.db.Query(ctx, getTicketMessagesByTicketID, ticketID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetTicketMessagesByTicketIDRow
+	for rows.Next() {
+		var i GetTicketMessagesByTicketIDRow
+		if err := rows.Scan(
+			&i.TicketMessage.ID,
+			&i.TicketMessage.TicketID,
+			&i.TicketMessage.SenderType,
+			&i.TicketMessage.AdminID,
+			&i.TicketMessage.Message,
+			&i.TicketMessage.CreatedAt,
+			&i.AdminUserID,
+			&i.AdminUsername,
+			&i.AdminName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const getTickets = `-- name: GetTickets :many
+SELECT t.id, t.name, t.email, t.institution, t.subject, t.message, t.status, t.language, t.admin_id, t.created_at, t.updated_at, t.access_token_hash,
+    u.id AS admin_user_id,
+    u.username AS admin_username,
+    u.name AS admin_name,
+    u.email AS admin_email,
+    u.language AS admin_language
 FROM tickets t
 LEFT JOIN users u ON t.admin_id = u.id
 WHERE ($1::text IS NULL
@@ -152,6 +331,7 @@ type GetTicketsRow struct {
 	AdminUsername pgtype.Text
 	AdminName     pgtype.Text
 	AdminEmail    pgtype.Text
+	AdminLanguage pgtype.Text
 }
 
 func (q *Queries) GetTickets(ctx context.Context, arg GetTicketsParams) ([]GetTicketsRow, error) {
@@ -175,10 +355,12 @@ func (q *Queries) GetTickets(ctx context.Context, arg GetTicketsParams) ([]GetTi
 			&i.Ticket.AdminID,
 			&i.Ticket.CreatedAt,
 			&i.Ticket.UpdatedAt,
+			&i.Ticket.AccessTokenHash,
 			&i.AdminUserID,
 			&i.AdminUsername,
 			&i.AdminName,
 			&i.AdminEmail,
+			&i.AdminLanguage,
 		); err != nil {
 			return nil, err
 		}
@@ -217,7 +399,7 @@ SET
     admin_id = $9,
     updated_at = NOW()
 WHERE id = $1
-RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at
+RETURNING id, name, email, institution, subject, message, status, language, admin_id, created_at, updated_at, access_token_hash
 `
 
 type UpdateTicketParams struct {
@@ -257,6 +439,7 @@ func (q *Queries) UpdateTicket(ctx context.Context, arg UpdateTicketParams) (Tic
 		&i.AdminID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.AccessTokenHash,
 	)
 	return i, err
 }
