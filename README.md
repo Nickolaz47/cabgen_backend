@@ -44,17 +44,20 @@ Este projeto é uma reescrita do backend original do site [CABGen](https://cabge
 │   └── server/
 │       └── main.go          # Inicialização da API
 ├── internal/                # Código interno (não exportável)
+│   ├── apperrors/           # Sentinel errors e tipos de erro da aplicação
 │   ├── auth/                # Autenticação (JWT e Cookies)
 │   ├── config/              # Carregamento das variáveis de ambiente
 │   ├── container/           # Inicialização de repositórios, services e handlers
 │   ├── db/                  # Configuração e conexão com o banco
+│   ├── dtos/                # DTOs de entrada (inputs) e filtros
 │   ├── email/               # Envio e configuração de emails
-│   ├── handlers/            # Controllers (Gin)
+│   ├── handlers/            # Controllers (Gin) e mapeamento de erros HTTP
 │   ├── logging/             # Configuração e controle de logs
 │   ├── middlewares/         # Middlewares da aplicação
 │   ├── migrations/          # Migrations SQL (Goose)
-│   ├── models/              # Models e mapeamento do banco
+│   ├── models/              # Entidades de domínio
 │   ├── pipeline/            # Processamento das amostras
+│   ├── presenters/          # Structs *Response e conversores HTTP (To*Response)
 │   ├── queries/             # Queries SQL de entrada do sqlc
 │   ├── queue/               # Definição de tarefas e workers assíncronos (Redis/asynq)
 │   ├── repositories/        # Acesso e queries ao banco de dados
@@ -74,10 +77,18 @@ Este projeto é uma reescrita do backend original do site [CABGen](https://cabge
 
 ### Estrutura do Código
 
-O código segue a arquitetura em camadas, onde cada camada tem sua responsabilidade. A camada base é a camada de models, que é responsável por mapear os dados do banco de dados. A camada de repositories é responsável por acessar e consultar o banco de dados. A camada de services é responsável por implementar as regras de negócio. A camada de handlers é responsável por receber as requisições HTTP e retornar as respostas. Por sua vez, a camada de routes é responsável por definir as rotas/endpoints.
+O código segue uma arquitetura em camadas com inversão de dependências (interfaces definidas pelo consumidor):
 
-Logo para a construção de novos modelos, é necessário seguir essa ordem:
-model -> repository -> service -> handler -> route
+- **`models`**: entidades de domínio da aplicação.
+- **`dtos`**: structs de entrada (`*Input`) e filtros de consulta (`*Filter`).
+- **`repositories`**: acesso e queries ao banco de dados via `sqlc.Queries` (`pgx/v5`).
+- **`services`**: regras de negócio retornando entidades de `models` (definem as interfaces de repositório e nunca importam `presenters`).
+- **`presenters`**: structs `*Response`, `SelectOption` e funções `To*Response` para serialização HTTP.
+- **`handlers`**: recebimento de requisições HTTP, validação, definição das interfaces de serviço, conversão via `presenters` e mapeamento de erros via `handlererrors/`.
+- **`routes`**: registro das rotas/endpoints.
+
+Logo, para a construção de novos recursos, deve-se seguir esta ordem:
+model / dtos / presenters -> repository -> service -> handler -> route
 
 ## Instalação
 
@@ -669,14 +680,14 @@ O código segue arquitetura em camadas:
 model -> repository -> service -> handler -> route
 ```
 
-Cada camada tem uma responsabilidade única e depende apenas da camada imediatamente abaixo.
+Cada camada tem uma responsabilidade única e depende apenas da camada imediatamente abaixo (com interfaces definidas no consumidor: interfaces de repositório em `services/` e interfaces de serviço em cada pacote de `handlers/`).
 
 ### Tratamento de Erros
 
-- Services retornam **sentinel errors** (ex: `ErrNotFound`, `ErrConflict`) definidos em `services/errors.go`
-- Erros de pipeline ficam em `pipeline/errors.go` (ex: `ErrFastQC`, `ErrCorruptedInput`)
-- Handlers mapeiam erros via `errors.Is()` para códigos de status HTTP apropriados
-- Erros de análise são traduzidos por idioma via `errorMessageTranslations`
+- Services retornam **sentinel errors** (ex: `apperrors.ErrNotFound`, `apperrors.ErrConflict`) definidos em `internal/apperrors/`
+- Erros de pipeline ficam em `internal/pipeline/errors.go` (ex: `ErrFastQC`, `ErrCorruptedInput`)
+- Handlers mapeiam erros via `internal/handlers/handlererrors/` usando `errors.Is()` para códigos de status HTTP apropriados
+- Erros de análise são traduzidos por idioma via `errorMessageTranslations` em `internal/presenters/analysis.go`
 
 ### Validação
 

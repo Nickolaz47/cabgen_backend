@@ -44,17 +44,20 @@ This project is a rewrite of the original backend for the [CABGen](https://cabge
 │   └── server/
 │       └── main.go          # API initialization
 ├── internal/                # Internal code (non-exportable)
+│   ├── apperrors/           # Application sentinel errors and error types
 │   ├── auth/                # Authentication (JWT and Cookies)
 │   ├── config/              # Environment variable loading
 │   ├── container/           # Repository, service, and handler initialization
 │   ├── db/                  # Database configuration and connection
+│   ├── dtos/                # Input and filter DTOs
 │   ├── email/               # Email sending and configuration
-│   ├── handlers/            # Controllers (Gin)
+│   ├── handlers/            # Controllers (Gin) and HTTP error mapping
 │   ├── logging/             # Logging configuration and control
 │   ├── middlewares/         # Application middlewares
 │   ├── migrations/          # SQL migrations (Goose)
-│   ├── models/              # Models and database mapping
+│   ├── models/              # Domain entities
 │   ├── pipeline/            # Sample processing
+│   ├── presenters/          # HTTP *Response structs and To*Response converters
 │   ├── queries/             # SQL input queries for sqlc
 │   ├── queue/               # Task definitions and async workers (Redis/asynq)
 │   ├── repositories/        # Database access and queries
@@ -74,10 +77,18 @@ This project is a rewrite of the original backend for the [CABGen](https://cabge
 
 ### Code Structure
 
-The code follows a layered architecture where each layer has its own responsibility. The base layer is **Models**, responsible for mapping database data. The **Repositories** layer handles database access and queries. The **Services** layer implements business logic. The **Handlers** layer receives HTTP requests and returns responses. Finally, the **Routes** layer defines the endpoints.
+The code follows a layered architecture with dependency inversion (consumer-defined interfaces):
+
+- **`models`**: domain entities.
+- **`dtos`**: input (`*Input`) and query filter (`*Filter`) structs.
+- **`repositories`**: database access and queries via `sqlc.Queries` (`pgx/v5`).
+- **`services`**: business logic returning `models` entities (they define repository interfaces and never import `presenters`).
+- **`presenters`**: HTTP `*Response` structs, `SelectOption`, and `To*Response` converters.
+- **`handlers`**: HTTP request handling, input validation, service interface definitions, formatting via `presenters`, and error mapping via `handlererrors/`.
+- **`routes`**: route/endpoint registration.
 
 To build new features, the following order should be followed:
-model -> repository -> service -> handler -> route
+model / dtos / presenters -> repository -> service -> handler -> route
 
 ## Installation
 
@@ -668,14 +679,14 @@ The project follows a layered architecture:
 model -> repository -> service -> handler -> route
 ```
 
-Each layer has a single responsibility and depends only on the layer below it.
+Each layer has a single responsibility and depends only on the layer below it (with consumer-defined interfaces: repository interfaces live in `services/` and service interfaces live in each `handlers/` package).
 
 ### Error Handling
 
-- Services return **sentinel errors** (e.g., `ErrNotFound`, `ErrConflict`) defined in `services/errors.go`
-- Pipeline errors live in `pipeline/errors.go` (e.g., `ErrFastQC`, `ErrCorruptedInput`)
-- Handlers use `errors.Is()` to map sentinel errors to appropriate HTTP status codes
-- Analysis errors are translated by language via `errorMessageTranslations`
+- Services return **sentinel errors** (e.g., `apperrors.ErrNotFound`, `apperrors.ErrConflict`) defined in `internal/apperrors/`
+- Pipeline errors live in `internal/pipeline/errors.go` (e.g., `ErrFastQC`, `ErrCorruptedInput`)
+- Handlers map sentinel errors to appropriate HTTP status codes via `internal/handlers/handlererrors/` using `errors.Is()`
+- Analysis errors are translated by language via `errorMessageTranslations` in `internal/presenters/analysis.go`
 
 ### Validation
 
