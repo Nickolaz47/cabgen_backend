@@ -70,7 +70,7 @@ func TestDownloadBatchTSV(t *testing.T) {
 		}
 		body := w.Body.String()
 
-		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tacquired_resistance\tvfdb\tplasmid")
+		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other")
 		assert.Contains(t, body, "30.5")
 		assert.Contains(t, body, "95.89")
 		assert.Contains(t, body, "1.23")
