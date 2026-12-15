@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-15
+
+### Added
+
+- Added `just release <version>` recipe to `justfile` (validating SemVer, `main` branch, clean tree, and `CHANGELOG.md` entry before tagging and pushing).
+
 ### Changed
 
+- Refactored batch analysis TSV export (`GenerateMetricsTSV`) into a matrix layout matching the frontend grouping: fixed antibiotic class columns (`amr_*`) with allele confidence percentages, dynamic virulence category columns (`vfdb_*`), and plasmids formatted with identity/coverage percentages.
 - Added comparison table against the legacy Node.js/EJS and Python pipeline versions in `README.md` and `README.en.md`.
 - Removed the completed `TODO` checklist from `README.md`.
 
@@ -63,7 +70,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cookie-based JWT authentication with refresh tokens, `Origin` checks, per-route rate limiting, asynchronous audit logging, structured JSON logs (`zap`), and i18n (`pt-BR`, `en-US`, `es-ES`).
 - Admin direct, user-targeted, and broadcast email endpoints, platform status/metrics endpoints, and GPL v3 license.
 
-[Unreleased]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.0.0...v2.1.0
