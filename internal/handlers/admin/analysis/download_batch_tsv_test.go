@@ -70,7 +70,7 @@ func TestDownloadBatchTSV(t *testing.T) {
 		}
 		body := w.Body.String()
 
-		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other")
+		assert.Contains(t, body, "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other\tvfdb_adherence\tvfdb_antimicrobial_activity_competitive_advantage\tvfdb_biofilm\tvfdb_effector_delivery_system\tvfdb_exoenzyme\tvfdb_exotoxin\tvfdb_immune_modulation\tvfdb_invasion\tvfdb_motility\tvfdb_nutritional_metabolic_factor\tvfdb_post_translational_modification\tvfdb_regulation\tvfdb_stress_survival\tvfdb_other")
 		assert.Contains(t, body, "30.5")
 		assert.Contains(t, body, "95.89")
 		assert.Contains(t, body, "1.23")

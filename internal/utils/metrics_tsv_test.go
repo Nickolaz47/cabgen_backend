@@ -11,7 +11,7 @@ import (
 )
 
 func TestGenerateMetricsTSV(t *testing.T) {
-	expectedFixedHeader := "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other"
+	expectedFixedHeader := "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other\tvfdb_adherence\tvfdb_antimicrobial_activity_competitive_advantage\tvfdb_biofilm\tvfdb_effector_delivery_system\tvfdb_exoenzyme\tvfdb_exotoxin\tvfdb_immune_modulation\tvfdb_invasion\tvfdb_motility\tvfdb_nutritional_metabolic_factor\tvfdb_post_translational_modification\tvfdb_regulation\tvfdb_stress_survival\tvfdb_other"
 
 	t.Run("Success - Empty slice", func(t *testing.T) {
 		result, err := utils.GenerateMetricsTSV([]models.Analysis{})
@@ -57,7 +57,8 @@ func TestGenerateMetricsTSV(t *testing.T) {
 		if assert.Len(t, lines, 2) {
 			headers := splitTabs(lines[0])
 			cells := splitTabs(lines[1])
-			assert.Equal(t, splitTabs(expectedFixedHeader+"\tvfdb_adherence"), headers)
+			assert.Equal(t, splitTabs(expectedFixedHeader), headers)
+			assert.Len(t, cells, 38)
 			assert.Equal(t, "S001", cells[0])
 			assert.Equal(t, "30.5", cells[1])
 			assert.Equal(t, "pmrB:T235I; pmrA:M12I", cells[10])
@@ -69,7 +70,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 		}
 	})
 
-	t.Run("Success - Single item with empty metrics has all 24 fixed columns", func(t *testing.T) {
+	t.Run("Success - Single item with empty metrics has all 38 fixed columns", func(t *testing.T) {
 		analyses := []models.Analysis{{Metrics: nil}}
 
 		result, err := utils.GenerateMetricsTSV(analyses)
@@ -79,7 +80,7 @@ func TestGenerateMetricsTSV(t *testing.T) {
 		lines := splitLines(body)
 		if assert.Len(t, lines, 2) {
 			assert.Equal(t, expectedFixedHeader, lines[0])
-			assert.Len(t, splitTabs(lines[1]), 24)
+			assert.Len(t, splitTabs(lines[1]), 38)
 		}
 	})
 
@@ -122,13 +123,16 @@ func TestGenerateMetricsTSV(t *testing.T) {
 		}
 	})
 
-	t.Run("Success - Dynamic VFDB matrix columns across batch and formats", func(t *testing.T) {
+	t.Run("Success - Fixed and extra VFDB matrix columns across batch and formats", func(t *testing.T) {
 		m1 := json.RawMessage(`{
 			"primary_species": "Species A",
 			"vfdb": [
-				"bap Locus: L1 ((bap) Biofilm protein [Bap (VF0100) - Biofilm (VFC0100)] [Acinetobacter baumannii]",
+				"bap Locus: L1 ((bap) Biofilm protein [Bap (VF0100) - Biofilm (VFC0271)] [Acinetobacter baumannii]",
 				"ompA: ompA outer membrane [OmpA (VF0464) - Adherence (VFC0001)] [Acinetobacter baumannii]",
-				"ompA Locus: L2 outer membrane [OmpA (VF0464) - Adherence (VFC0001)] [Acinetobacter baumannii]"
+				"ompA Locus: L2 outer membrane [OmpA (VF0464) - Adherence (VFC0001)] [Acinetobacter baumannii]",
+				"bauA Locus: L3 siderophore [BauA (VF0470) - Nutritional/Metabolic factor (VFC0272)] [Acinetobacter baumannii]",
+				"pgtA Locus: L4 sugar [PgtA (VF0480) - Post-translational modification (VFC0315)] [Acinetobacter baumannii]",
+				"colB Locus: L5 colicin [ColB (VF0490) - Antimicrobial activity/Competitive advantage (VFC0325)] [Acinetobacter baumannii]"
 			],
 			"plasmid": ["rawPlasmid"]
 		}`)
@@ -136,6 +140,8 @@ func TestGenerateMetricsTSV(t *testing.T) {
 			"primary_species": "Species B",
 			"vfdb": [
 				"adeG: adeG efflux pump [AdeFGH (VF0500) - Effector delivery system (VFC0086)] [Acinetobacter baumannii]",
+				"xcpQ Locus: L6 other protein [XcpQ (VF0600) - Others (VFC0346)] [Pseudomonas aeruginosa]",
+				"novA Locus: L7 future category [NovA (VF0700) - Novel mechanism (VFC9999)] [Klebsiella pneumoniae]",
 				"unparsed_vf"
 			]
 		}`)
@@ -153,20 +159,23 @@ func TestGenerateMetricsTSV(t *testing.T) {
 			row1 := splitTabs(lines[1])
 			row2 := splitTabs(lines[2])
 
-			assert.Equal(t,
-				splitTabs(expectedFixedHeader+"\tvfdb_adherence\tvfdb_biofilm\tvfdb_effector_delivery_system\tvfdb_other"),
-				headers,
-			)
+			expectedWithExtra := "origin_code\tcoverage\tcompleteness\tcontamination\tgenome_size\tn50\tcontigs\tprimary_species\tsecondary_species\tmlst\tpoli_mutations\tother_mutations\tplasmid\tamr_beta_lactam\tamr_aminoglycoside\tamr_quinolone_phenicol\tamr_mls\tamr_folate_pathway\tamr_fosfomycin\tamr_tetracycline\tamr_polymyxin\tamr_glycopeptide\tamr_oxazolidinone\tamr_other\tvfdb_adherence\tvfdb_antimicrobial_activity_competitive_advantage\tvfdb_biofilm\tvfdb_effector_delivery_system\tvfdb_exoenzyme\tvfdb_exotoxin\tvfdb_immune_modulation\tvfdb_invasion\tvfdb_motility\tvfdb_nutritional_metabolic_factor\tvfdb_post_translational_modification\tvfdb_regulation\tvfdb_stress_survival\tvfdb_novel_mechanism\tvfdb_other"
+			assert.Equal(t, splitTabs(expectedWithExtra), headers)
 			assert.Equal(t, "rawPlasmid", row1[12])
 			assert.Equal(t, "ompA", row1[24])
-			assert.Equal(t, "bap", row1[25])
-			assert.Equal(t, "", row1[26])
+			assert.Equal(t, "colB", row1[25])
+			assert.Equal(t, "bap", row1[26])
 			assert.Equal(t, "", row1[27])
+			assert.Equal(t, "bauA", row1[33])
+			assert.Equal(t, "pgtA", row1[34])
+			assert.Equal(t, "", row1[37])
+			assert.Equal(t, "", row1[38])
 
 			assert.Equal(t, "", row2[24])
-			assert.Equal(t, "", row2[25])
-			assert.Equal(t, "adeG", row2[26])
-			assert.Equal(t, "unparsed_vf", row2[27])
+			assert.Equal(t, "", row2[26])
+			assert.Equal(t, "adeG", row2[27])
+			assert.Equal(t, "novA", row2[37])
+			assert.Equal(t, "unparsed_vf; xcpQ", row2[38])
 		}
 	})
 

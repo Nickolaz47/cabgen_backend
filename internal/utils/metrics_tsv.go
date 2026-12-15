@@ -33,6 +33,31 @@ var amrClassOrder = []string{
 	"other",
 }
 
+var vfdbCategoryOrder = []string{
+	"vfdb_adherence",
+	"vfdb_antimicrobial_activity_competitive_advantage",
+	"vfdb_biofilm",
+	"vfdb_effector_delivery_system",
+	"vfdb_exoenzyme",
+	"vfdb_exotoxin",
+	"vfdb_immune_modulation",
+	"vfdb_invasion",
+	"vfdb_motility",
+	"vfdb_nutritional_metabolic_factor",
+	"vfdb_post_translational_modification",
+	"vfdb_regulation",
+	"vfdb_stress_survival",
+}
+
+var knownVFDBColumns = func() map[string]struct{} {
+	set := make(map[string]struct{}, len(vfdbCategoryOrder)+1)
+	for _, col := range vfdbCategoryOrder {
+		set[col] = struct{}{}
+	}
+	set["vfdb_other"] = struct{}{}
+	return set
+}()
+
 var drugToClass = map[string]string{
 	"beta-lactam":     "beta_lactam",
 	"carbapenem":      "beta_lactam",
@@ -104,7 +129,8 @@ var (
 
 // GenerateMetricsTSV exports selected analyses in matrix TSV format with
 // resistance genes grouped into fixed antibiotic class columns and virulence
-// factors grouped into dynamic VFDB category columns across the batch.
+// factors grouped into fixed official VFDB category columns (plus any extra
+// categories present in the batch).
 func GenerateMetricsTSV(analyses []models.Analysis) ([]byte, error) {
 	if len(analyses) == 0 {
 		return []byte{}, nil
@@ -112,8 +138,7 @@ func GenerateMetricsTSV(analyses []models.Analysis) ([]byte, error) {
 
 	parsed := make([]models.AnalysisResults, len(analyses))
 	vfdbByAnalysis := make([]map[string][]string, len(analyses))
-	vfColSet := make(map[string]struct{})
-	hasVFOther := false
+	extraVFColSet := make(map[string]struct{})
 
 	for i, a := range analyses {
 		if len(a.Metrics) > 0 {
@@ -122,22 +147,23 @@ func GenerateMetricsTSV(analyses []models.Analysis) ([]byte, error) {
 		groupedVF := groupVFDBForTSV(parsed[i].VFDB)
 		vfdbByAnalysis[i] = groupedVF
 		for col := range groupedVF {
-			if col == "vfdb_other" {
-				hasVFOther = true
+			if _, ok := knownVFDBColumns[col]; ok {
 				continue
 			}
-			vfColSet[col] = struct{}{}
+			extraVFColSet[col] = struct{}{}
 		}
 	}
 
-	vfHeaders := make([]string, 0, len(vfColSet)+1)
-	for col := range vfColSet {
-		vfHeaders = append(vfHeaders, col)
+	extraVFCols := make([]string, 0, len(extraVFColSet))
+	for col := range extraVFColSet {
+		extraVFCols = append(extraVFCols, col)
 	}
-	sort.Strings(vfHeaders)
-	if hasVFOther {
-		vfHeaders = append(vfHeaders, "vfdb_other")
-	}
+	sort.Strings(extraVFCols)
+
+	vfHeaders := make([]string, 0, len(vfdbCategoryOrder)+len(extraVFCols)+1)
+	vfHeaders = append(vfHeaders, vfdbCategoryOrder...)
+	vfHeaders = append(vfHeaders, extraVFCols...)
+	vfHeaders = append(vfHeaders, "vfdb_other")
 
 	headers := make([]string, 0, len(metricsBaseHeaders)+len(amrClassOrder)+len(vfHeaders))
 	headers = append(headers, metricsBaseHeaders...)
@@ -350,7 +376,7 @@ func parseVFDBGeneAndCategory(raw string) (string, string) {
 func vfdbCategoryColumn(category string) string {
 	slug := nonAlnumRegex.ReplaceAllString(strings.ToLower(category), "_")
 	slug = strings.Trim(slug, "_")
-	if slug == "" {
+	if slug == "" || slug == "other" || slug == "others" {
 		return "vfdb_other"
 	}
 	return "vfdb_" + slug
