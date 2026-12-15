@@ -1,0 +1,70 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Added comparison table against the legacy Node.js/EJS and Python pipeline versions in `README.md` and `README.en.md`.
+- Removed the completed `TODO` checklist from `README.md`.
+
+## [2.2.0] - 2026-12-14
+
+### Added
+
+- Ticket conversation threads (`ticket_messages` table and `tickets.access_token`) with public (`GET /api/contact/tickets/:token`, `POST /api/contact/tickets/:token/messages`) and admin (`GET /api/admin/tickets/:ticketId/messages`, `POST /api/admin/tickets/:ticketId/messages`) endpoints, auto-assignment on open ticket reply, and blocking replies on resolved tickets.
+- Ticket confirmation and admin reply emails including the direct conversation link (`<FrontendURL>/tickets/<token>`), plus a centralized automated no-reply footer across all email templates (`en`, `pt`, `es`).
+
+### Changed
+
+- Replaced global environment variables with explicit configuration structs injected into auth, middlewares, analysis, and email services.
+- Refactored architecture to clean layered dependencies: consumer-defined interfaces moved into `services` and `handlers`, and separation of `internal/apperrors`, `internal/dtos`, and `internal/presenters`.
+- Improved bioinformatics pipeline error messages to identify the failing step and provide actionable guidance to users.
+- Added involved IDs to `downloadZip` and `downloadBatchTSV` audit events.
+
+### Fixed
+
+- Fixed `UploadFiles` to write to temporary files before replacing existing ones, avoiding file corruption/loss on re-uploads.
+- Fixed audit event overwrite in `GET /api/admin/tickets/:ticketId`.
+
+## [2.1.1] - 2026-12-09
+
+### Added
+
+- Mapped bioinformatics tool user errors and timeouts with i18n translations (`en`, `pt`, `es`).
+
+### Fixed
+
+- Prevented duplicate FASTQ file uploads and preserved reused files on re-upload.
+
+## [2.1.0] - 2026-12-09
+
+### Changed
+
+- Migrated all repositories from GORM to `pgx/v5`, type-safe `sqlc` queries, and versioned `Goose` migrations, and removed GORM.
+- Updated repository integration tests to run against real PostgreSQL 18 containers via Testcontainers.
+- Updated project directory organization and CI workflow (`ci.yaml`).
+
+### Fixed
+
+- Added migrations for missing timestamps, GORM timestamp defaults, and `ON DELETE` foreign key constraints.
+
+## [2.0.0] - 2026-11-23
+
+### Added
+
+- Complete rewrite of the CABGen backend in Go + Gin + PostgreSQL, replacing the legacy Node.js/EJS + MongoDB monolith (`aureus_backend`) and standalone Python polling pipeline (`cabgen_pipeline`).
+- Dedicated asynchronous workers (`worker-analysis`, `worker-email`) backed by Asynq + Redis with graceful shutdown and request timeouts.
+- Batch analysis creation, FASTA-only (`GENOME`) analysis support, assembly reuse/cleanup, tool version tracking, and batch TSV/dashboard downloads.
+- Cookie-based JWT authentication with refresh tokens, `Origin` checks, per-route rate limiting, asynchronous audit logging, structured JSON logs (`zap`), and i18n (`pt-BR`, `en-US`, `es-ES`).
+- Admin direct, user-targeted, and broadcast email endpoints, platform status/metrics endpoints, and GPL v3 license.
+
+[Unreleased]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.1...v2.2.0
+[2.1.1]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.0...v2.1.1
+[2.1.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/Nickolaz47/cabgen_backend/releases/tag/v2.0.0

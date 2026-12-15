@@ -99,3 +99,36 @@ restore-podman file:
     set -euo pipefail
     cat {{file}} | podman exec -i {{DB_CONTAINER}} psql -U $DB_USER -d postgres
     echo "Restored from {{file}}"
+
+# --- Release ---
+
+release version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    VERSION="{{version}}"
+    VERSION="${VERSION#v}"
+    if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "Error: invalid SemVer '$VERSION' (expected X.Y.Z, e.g., 2.3.0)"
+        exit 1
+    fi
+    BRANCH=$(git rev-parse --abbrev-ref HEAD)
+    if [[ "$BRANCH" != "main" ]]; then
+        echo "Error: releases must be created from 'main' (current: '$BRANCH')"
+        exit 1
+    fi
+    if [[ -n "$(git status --porcelain)" ]]; then
+        echo "Error: working tree is not clean. Commit your changes first."
+        exit 1
+    fi
+    TAG="v${VERSION}"
+    if git rev-parse "$TAG" >/dev/null 2>&1; then
+        echo "Error: tag '$TAG' already exists"
+        exit 1
+    fi
+    if ! grep -qF "## [${VERSION}]" CHANGELOG.md; then
+        echo "Error: section '## [${VERSION}]' not found in CHANGELOG.md"
+        exit 1
+    fi
+    git tag -a "$TAG" -m "Release $TAG"
+    git push origin main --follow-tags
+    echo "Released $TAG"

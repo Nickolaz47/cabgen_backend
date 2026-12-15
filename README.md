@@ -1,6 +1,6 @@
 # Cabgen Backend
 
-[English Version (Versão em Inglês)](./README.en.md)
+[English Version (Versão em Inglês)](./README.en.md) | [Changelog](./CHANGELOG.md)
 
 Backend da plataforma **CABGen**, desenvolvido em **Go** utilizando o framework **Gin**.
 Este projeto é uma reescrita do backend original do site [CABGen](https://cabgen.fiocruz.br/pt), com foco em desempenho, manutenibilidade e organização de código.
@@ -270,6 +270,7 @@ O projeto inclui um `justfile` para facilitar comandos comuns (requer [Just](htt
 | `just logs-worker-podman` | Logs dos workers (Podman) |
 | `just backup-podman` | Backup do banco de dados (Podman) |
 | `just restore-podman <arquivo>` | Restaura backup do banco (Podman) |
+| `just release <versão>` | Cria tag SemVer anotada e faz push (ex.: `just release 2.3.0`) |
 
 O `justfile` carrega automaticamente as variáveis do `.env`.
 
