@@ -7,22 +7,38 @@ This project is a rewrite of the original backend for the [CABGen](https://cabge
 
 ## Table of Contents
 
-1. [Technologies](#technologies)
-2. [Project Structure](#project-structure)
-3. [Installation](#installation)
-4. [Configuration](#configuration)
-5. [Running the API](#running-the-api)
-6. [Seeding](#seeding)
-7. [Internationalization (i18n)](#internationalization-i18n)
-8. [Response Format and HTTP Status Codes](#response-format-and-http-status-codes)
-9. [Endpoints](#endpoints)
-10. [Uploads Directory Organization](#uploads-directory-organization)
-11. [Tests](#tests)
-12. [Code Standards](#code-standards)
-13. [Middlewares](#middlewares)
-14. [Logs](#logs)
-15. [Database](#database)
-16. [Async Workers](#async-workers)
+1. [Main Changes from the Previous Version](#main-changes-from-the-previous-version)
+2. [Technologies](#technologies)
+3. [Project Structure](#project-structure)
+4. [Installation](#installation)
+5. [Configuration](#configuration)
+6. [Running the API](#running-the-api)
+7. [Seeding](#seeding)
+8. [Internationalization (i18n)](#internationalization-i18n)
+9. [Response Format and HTTP Status Codes](#response-format-and-http-status-codes)
+10. [Endpoints](#endpoints)
+11. [Uploads Directory Organization](#uploads-directory-organization)
+12. [Tests](#tests)
+13. [Code Standards](#code-standards)
+14. [Middlewares](#middlewares)
+15. [Logs](#logs)
+16. [Database](#database)
+17. [Async Workers](#async-workers)
+
+## Main Changes from the Previous Version
+
+Compared to the legacy **Node.js/EJS + MongoDB** backend (`aureus_backend`) and the standalone **Python** pipeline script (`cabgen_pipeline`):
+
+| Area | Previous Version (EJS / Python) | New Version (Go) |
+| --- | --- | --- |
+| **Architecture** | Node.js + Express + EJS monolith with routes grouped without layered separation | Decoupled **Go + Gin** REST API organized in layers (`model -> repository -> service -> handler -> route`) with DTOs, presenters, sentinel errors (`apperrors`), and manual DI |
+| **Database** | MongoDB (Mongoose, without referential integrity or migrations) | **PostgreSQL (`>= 18`)** using **pgx/v5**, type-safe queries via **sqlc**, and versioned migrations with **Goose** |
+| **Bioinformatics Pipeline** | Separate Python script polling MongoDB every 5 min (`schedule`), overwriting previous sample outputs and accepting FastQ pairs only | Unified in the same Go repository with **Asynq + Redis** queues (no polling), per-sample analysis history, FASTA-only (`GENOME`) support, batch creation, cancellation, tool version tracking, and user-facing error classification |
+| **Auth & Security** | In-memory `express-session`, without rate limiting or auditing | Cookie-based JWT auth (`HttpOnly`) with refresh tokens, `Origin` checks, per-route rate limiting, and asynchronous audit logging |
+| **Uploads** | Files stored in a shared directory | Isolated under `users/{user_id}/samples/{sample_id}/analyses/{analysis_id}/` using validated UUIDs |
+| **Emails & Support** | Synchronous email sending in contact and pipeline steps | Dedicated `worker-email` via Asynq/Redis, ticket system with conversation threads via unique link, and admin direct/broadcast emails |
+| **Observability & i18n** | Simple logs (`morgan` / per-sample logs) and translations inside EJS views | Structured JSON logs (`zap`) correlated by `request_id`/`task_id` and centralized i18n (`pt-BR`, `en-US`, `es-ES`) for API, pipeline errors, and emails |
+| **Testing & Export** | No automated test suite | Layered unit tests, integration tests with real PostgreSQL (Testcontainers), and batch result downloads (TSV/dashboard) |
 
 ## Technologies
 

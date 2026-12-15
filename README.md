@@ -7,22 +7,38 @@ Este projeto é uma reescrita do backend original do site [CABGen](https://cabge
 
 ## Índice
 
-1. [Tecnologias](#tecnologias)
-2. [Estrutura do Projeto](#estrutura-do-projeto)
-3. [Instalação](#instalação)
-4. [Configuração](#configuração)
-5. [Executando a API](#executando-a-api)
-6. [Seed](#seed)
-7. [Internacionalização (i18n)](#internacionalização-i18n)
-8. [Formato das Respostas e Códigos HTTP](#formato-das-respostas-e-códigos-http)
-9. [Endpoints](#endpoints)
-10. [Organização do Diretório de Uploads](#organização-do-diretório-de-uploads)
-11. [Testes](#testes)
-12. [Padrões de Código](#padrões-de-código)
-13. [Middlewares](#middlewares)
-14. [Logs](#logs)
-15. [Banco de Dados](#banco-de-dados)
-16. [Workers Assíncronos](#workers-assíncronos)
+1. [Principais Mudanças em Relação à Versão Anterior](#principais-mudanças-em-relação-à-versão-anterior)
+2. [Tecnologias](#tecnologias)
+3. [Estrutura do Projeto](#estrutura-do-projeto)
+4. [Instalação](#instalação)
+5. [Configuração](#configuração)
+6. [Executando a API](#executando-a-api)
+7. [Seed](#seed)
+8. [Internacionalização (i18n)](#internacionalização-i18n)
+9. [Formato das Respostas e Códigos HTTP](#formato-das-respostas-e-códigos-http)
+10. [Endpoints](#endpoints)
+11. [Organização do Diretório de Uploads](#organização-do-diretório-de-uploads)
+12. [Testes](#testes)
+13. [Padrões de Código](#padrões-de-código)
+14. [Middlewares](#middlewares)
+15. [Logs](#logs)
+16. [Banco de Dados](#banco-de-dados)
+17. [Workers Assíncronos](#workers-assíncronos)
+
+## Principais Mudanças em Relação à Versão Anterior
+
+Em comparação ao backend legado em **Node.js/EJS + MongoDB** (`aureus_backend`) e ao script isolado de pipeline em **Python** (`cabgen_pipeline`):
+
+| Aspecto | Versão Anterior (EJS / Python) | Nova Versão (Go) |
+| --- | --- | --- |
+| **Arquitetura** | Monolito Node.js + Express + EJS com rotas concentradas sem separação em camadas | API REST desacoplada em **Go + Gin**, organizada em camadas (`model -> repository -> service -> handler -> route`) com DTOs, presenters, `apperrors` e DI manual |
+| **Banco de Dados** | MongoDB (Mongoose, sem integridade referencial nem migrations) | **PostgreSQL (`>= 18`)** com **pgx/v5**, queries tipadas via **sqlc** e migrations versionadas com **Goose** |
+| **Pipeline Bioinformático** | Script Python separado fazendo *polling* no MongoDB a cada 5 min (`schedule`), sobrescrevendo análises anteriores e aceitando apenas pares FastQ | Unificado no mesmo repositório em Go com fila **Asynq + Redis** (sem *polling*), histórico de análises por amostra, suporte a FASTA-only (`GENOME`), criação em lote, cancelamento, registro de versões das ferramentas e classificação de erros com orientação ao usuário |
+| **Autenticação e Segurança** | `express-session` em memória, sem rate limit ou auditoria | JWT em cookies (`HttpOnly`) com refresh token, verificação de `Origin`, rate limiting por rota e trilha de auditoria assíncrona |
+| **Uploads** | Arquivos salvos em diretório compartilhado | Isolamento por `users/{user_id}/samples/{sample_id}/analyses/{analysis_id}/` usando UUIDs validados |
+| **E-mails e Suporte** | Envio síncrono no contato e dentro do pipeline | Worker dedicado (`worker-email` via Asynq/Redis), sistema de tickets com conversa interna via link único e envio individual/broadcast pelo painel admin |
+| **Observabilidade e i18n** | Logs simples (`morgan` / por amostra) e traduções em views EJS | Logs JSON estruturados (`zap`) correlacionados por `request_id`/`task_id` e i18n centralizado (`pt-BR`, `en-US`, `es-ES`) na API, erros de análise e e-mails |
+| **Qualidade e Exportação** | Sem suíte de testes automatizados | Testes unitários por camada, testes de integração com PostgreSQL real (Testcontainers) e exportação em lote (TSV/dashboard) |
 
 ## Tecnologias
 
@@ -836,22 +852,3 @@ A plataforma suporta três tipos de análise, cada um com requisitos de entrada 
 ### Docker Compose
 
 Os workers rodam em containers separados junto com a API. Veja `docker-compose.yaml` para a configuração completa.
-
-## TODO
-
-- [x] Implementar logger nos services;
-- [x] Adicionar request IDs e correlação de logs;
-- [x] Modelar Microorganism (Model + Repository + Service + Handler + Tests);
-- [x] Modelar HealthService (Model + Repository + Service + Handler + Tests);
-- [x] Modelar Sample (Model + Repository + Service + Handler + Tests);
-- [x] Modelar Analysis (Model + Repository + Service + Handler + Tests)
-- [x] Adicionar rota para recuperar a senha
-- [x] Adicionar rota para redefinir a senha
-- [x] Adicionar rotas para select
-- [x] API pública -> Postgres -> Redis -> Pipeline -> API privada -> Postgres
-- [x] Adicionar cidade como select no cadastro da amostra;
-- [x] Mostrar no resultado as versões de cada programa;
-- [x] Permitir o download de vários resultados;
-- [x] Migrar os dados do MongoDB para o Postgresql;
-- [x] Integrar com a pipeline;
-- [x] Integrar com o frontend;
