@@ -52,7 +52,7 @@ type ElapsedTime struct {
 	ID         uuid.UUID
 	Step       string
 	Duration   int64
-	AnalysisID uuid.UUID
+	AnalysisID uuid.NullUUID
 	CreatedAt  pgtype.Timestamptz
 	UpdatedAt  pgtype.Timestamptz
 }

@@ -17,15 +17,15 @@ SELECT * FROM elapsed_times
 WHERE id = $1 LIMIT 1;
 
 -- name: GetTotalElapsedTimeByAnalysisID :one
-SELECT analysis_id,
-       COALESCE(SUM(duration), 0)::bigint AS total_duration
-FROM elapsed_times
-GROUP BY analysis_id;
+SELECT COALESCE(SUM(e.duration), 0)::bigint AS total_duration
+FROM elapsed_times e
+WHERE e.analysis_id = $1;
 
 -- name: GetAverageElapsedTimeByStep :many
-SELECT step, AVG(duration)::float8 as avg_duration 
-FROM elapsed_times
-GROUP BY step
+SELECT e.step, AVG(e.duration)::float8 AS avg_duration
+FROM elapsed_times e
+WHERE (sqlc.narg(step)::text IS NULL OR e.step = sqlc.narg(step))
+GROUP BY e.step
 ORDER BY avg_duration ASC;
 
 -- name: CreateElapsedTime :one
@@ -38,7 +38,7 @@ INSERT INTO elapsed_times (
 )
 RETURNING *;
 
--- name: UpdateElapsedTimes :one
+-- name: UpdateElapsedTime :one
 UPDATE elapsed_times
 SET
     step = $2,
@@ -49,6 +49,6 @@ SET
 WHERE id = $1
 RETURNING *;
 
--- name: DeleteElapsedTimes :execrows
+-- name: DeleteElapsedTime :execrows
 DELETE FROM elapsed_times
 WHERE id = $1;

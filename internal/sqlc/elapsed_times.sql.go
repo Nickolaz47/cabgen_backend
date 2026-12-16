@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createElapsedTime = `-- name: CreateElapsedTime :one
@@ -25,7 +26,7 @@ RETURNING id, step, duration, analysis_id, created_at, updated_at
 type CreateElapsedTimeParams struct {
 	Step       string
 	Duration   int64
-	AnalysisID uuid.UUID
+	AnalysisID uuid.NullUUID
 }
 
 func (q *Queries) CreateElapsedTime(ctx context.Context, arg CreateElapsedTimeParams) (ElapsedTime, error) {
@@ -42,13 +43,13 @@ func (q *Queries) CreateElapsedTime(ctx context.Context, arg CreateElapsedTimePa
 	return i, err
 }
 
-const deleteElapsedTimes = `-- name: DeleteElapsedTimes :execrows
+const deleteElapsedTime = `-- name: DeleteElapsedTime :execrows
 DELETE FROM elapsed_times
 WHERE id = $1
 `
 
-func (q *Queries) DeleteElapsedTimes(ctx context.Context, id uuid.UUID) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteElapsedTimes, id)
+func (q *Queries) DeleteElapsedTime(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteElapsedTime, id)
 	if err != nil {
 		return 0, err
 	}
@@ -56,9 +57,10 @@ func (q *Queries) DeleteElapsedTimes(ctx context.Context, id uuid.UUID) (int64, 
 }
 
 const getAverageElapsedTimeByStep = `-- name: GetAverageElapsedTimeByStep :many
-SELECT step, AVG(duration)::float8 as avg_duration 
-FROM elapsed_times
-GROUP BY step
+SELECT e.step, AVG(e.duration)::float8 AS avg_duration
+FROM elapsed_times e
+WHERE ($1::text IS NULL OR e.step = $1)
+GROUP BY e.step
 ORDER BY avg_duration ASC
 `
 
@@ -67,8 +69,8 @@ type GetAverageElapsedTimeByStepRow struct {
 	AvgDuration float64
 }
 
-func (q *Queries) GetAverageElapsedTimeByStep(ctx context.Context) ([]GetAverageElapsedTimeByStepRow, error) {
-	rows, err := q.db.Query(ctx, getAverageElapsedTimeByStep)
+func (q *Queries) GetAverageElapsedTimeByStep(ctx context.Context, step pgtype.Text) ([]GetAverageElapsedTimeByStepRow, error) {
+	rows, err := q.db.Query(ctx, getAverageElapsedTimeByStep, step)
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +146,7 @@ WHERE analysis_id = $1
 ORDER BY created_at DESC
 `
 
-func (q *Queries) GetElapsedTimesByAnalysisID(ctx context.Context, analysisID uuid.UUID) ([]ElapsedTime, error) {
+func (q *Queries) GetElapsedTimesByAnalysisID(ctx context.Context, analysisID uuid.NullUUID) ([]ElapsedTime, error) {
 	rows, err := q.db.Query(ctx, getElapsedTimesByAnalysisID, analysisID)
 	if err != nil {
 		return nil, err
@@ -205,25 +207,19 @@ func (q *Queries) GetElapsedTimesByStep(ctx context.Context, step string) ([]Ela
 }
 
 const getTotalElapsedTimeByAnalysisID = `-- name: GetTotalElapsedTimeByAnalysisID :one
-SELECT analysis_id,
-       COALESCE(SUM(duration), 0)::bigint AS total_duration
-FROM elapsed_times
-GROUP BY analysis_id
+SELECT COALESCE(SUM(e.duration), 0)::bigint AS total_duration
+FROM elapsed_times e
+WHERE e.analysis_id = $1
 `
 
-type GetTotalElapsedTimeByAnalysisIDRow struct {
-	AnalysisID    uuid.UUID
-	TotalDuration int64
+func (q *Queries) GetTotalElapsedTimeByAnalysisID(ctx context.Context, analysisID uuid.NullUUID) (int64, error) {
+	row := q.db.QueryRow(ctx, getTotalElapsedTimeByAnalysisID, analysisID)
+	var total_duration int64
+	err := row.Scan(&total_duration)
+	return total_duration, err
 }
 
-func (q *Queries) GetTotalElapsedTimeByAnalysisID(ctx context.Context) (GetTotalElapsedTimeByAnalysisIDRow, error) {
-	row := q.db.QueryRow(ctx, getTotalElapsedTimeByAnalysisID)
-	var i GetTotalElapsedTimeByAnalysisIDRow
-	err := row.Scan(&i.AnalysisID, &i.TotalDuration)
-	return i, err
-}
-
-const updateElapsedTimes = `-- name: UpdateElapsedTimes :one
+const updateElapsedTime = `-- name: UpdateElapsedTime :one
 UPDATE elapsed_times
 SET
     step = $2,
@@ -235,15 +231,15 @@ WHERE id = $1
 RETURNING id, step, duration, analysis_id, created_at, updated_at
 `
 
-type UpdateElapsedTimesParams struct {
+type UpdateElapsedTimeParams struct {
 	ID         uuid.UUID
 	Step       string
 	Duration   int64
-	AnalysisID uuid.UUID
+	AnalysisID uuid.NullUUID
 }
 
-func (q *Queries) UpdateElapsedTimes(ctx context.Context, arg UpdateElapsedTimesParams) (ElapsedTime, error) {
-	row := q.db.QueryRow(ctx, updateElapsedTimes,
+func (q *Queries) UpdateElapsedTime(ctx context.Context, arg UpdateElapsedTimeParams) (ElapsedTime, error) {
+	row := q.db.QueryRow(ctx, updateElapsedTime,
 		arg.ID,
 		arg.Step,
 		arg.Duration,

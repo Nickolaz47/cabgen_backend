@@ -653,10 +653,38 @@ func TestGetTicketByToken(t *testing.T) {
 	})
 }
 
-func TestTicketMessagesRepository(t *testing.T) {
+func seedTicketMessage(t *testing.T, database db.Database,
+	msg models.TicketMessage, createdAt time.Time) {
+	t.Helper()
+
+	var adminID any
+	if msg.AdminID != nil {
+		adminID = *msg.AdminID
+	}
+
+	_, err := database.DB().ExecContext(context.Background(),
+		`INSERT INTO ticket_messages (id, ticket_id, sender_type, admin_id, message, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+		msg.ID, msg.TicketID, msg.SenderType, adminID, msg.Message, createdAt)
+	if err != nil {
+		t.Fatalf("failed to seed ticket message: %v", err)
+	}
+}
+
+func dropTicketMessagesTable(t *testing.T, database db.Database) {
+	t.Helper()
+
+	_, err := database.DB().ExecContext(context.Background(),
+		"DROP TABLE IF EXISTS ticket_messages CASCADE")
+	if err != nil {
+		t.Fatalf("failed to drop ticket_messages table: %v", err)
+	}
+}
+
+func TestCreateTicketMessage(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("Create, List Ordered, and GetByID", func(t *testing.T) {
+	t.Run("Success - Pre-Generated UUIDv7 With Admin", func(t *testing.T) {
 		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
@@ -668,30 +696,95 @@ func TestTicketMessagesRepository(t *testing.T) {
 		)
 		seedTicket(t, database, ticket, time.Now().UTC())
 
-		msg1ID := uuid.Must(uuid.NewV7())
-		msg1 := models.TicketMessage{
-			ID:         msg1ID,
+		msgID := uuid.Must(uuid.NewV7())
+		msg := models.TicketMessage{
+			ID:         msgID,
 			TicketID:   ticket.ID,
 			SenderType: models.TicketMessageSenderAdmin,
 			AdminID:    &admin.ID,
 			Message:    "Hello, please try resetting your password.",
 		}
-		err := ticketRepo.CreateTicketMessage(ctx, &msg1)
-		assert.NoError(t, err)
-		assert.Equal(t, msg1ID, msg1.ID)
-		assert.False(t, msg1.CreatedAt.IsZero())
 
-		msg2 := models.TicketMessage{
+		err := ticketRepo.CreateTicketMessage(ctx, &msg)
+
+		assert.NoError(t, err)
+		assert.Equal(t, msgID, msg.ID)
+		assert.False(t, msg.CreatedAt.IsZero())
+	})
+
+	t.Run("Success - Auto-Generated UUIDv7 Collaborator", func(t *testing.T) {
+		database := newTestDB(t)
+		ticketRepo := repositories.NewTicketRepo(database)
+
+		ticket := testmodels.NewTicket(
+			uuid.Must(uuid.NewV7()).String(),
+			"Maria", "maria@mail.com", "INCA",
+			"Login issue", "Cannot log in.", nil,
+		)
+		seedTicket(t, database, ticket, time.Now().UTC())
+
+		msg := models.TicketMessage{
 			TicketID:   ticket.ID,
 			SenderType: models.TicketMessageSenderCollaborator,
 			Message:    "I tried, still failing.",
 		}
-		err = ticketRepo.CreateTicketMessage(ctx, &msg2)
+
+		err := ticketRepo.CreateTicketMessage(ctx, &msg)
+
 		assert.NoError(t, err)
-		assert.NotEqual(t, uuid.Nil, msg2.ID)
-		assert.False(t, msg2.CreatedAt.IsZero())
+		assert.NotEqual(t, uuid.Nil, msg.ID)
+		assert.False(t, msg.CreatedAt.IsZero())
+	})
+
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		ticketRepo := repositories.NewTicketRepo(database)
+		dropTicketMessagesTable(t, database)
+
+		err := ticketRepo.CreateTicketMessage(ctx, &models.TicketMessage{
+			TicketID:   uuid.New(),
+			SenderType: models.TicketMessageSenderCollaborator,
+			Message:    "hi",
+		})
+
+		assert.Error(t, err)
+	})
+}
+
+func TestGetTicketMessagesByTicketID(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Success", func(t *testing.T) {
+		database := newTestDB(t)
+		ticketRepo := repositories.NewTicketRepo(database)
+
+		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
+		ticket := testmodels.NewTicket(
+			uuid.Must(uuid.NewV7()).String(),
+			"Jão", "jao@mail.com", "Fiocruz",
+			"Wrong password", "Cannot access my account.", &admin,
+		)
+		seedTicket(t, database, ticket, time.Now().UTC())
+
+		baseTime := time.Now().UTC().Add(-time.Hour).Truncate(time.Microsecond)
+		msg1 := models.TicketMessage{
+			ID:         uuid.Must(uuid.NewV7()),
+			TicketID:   ticket.ID,
+			SenderType: models.TicketMessageSenderAdmin,
+			AdminID:    &admin.ID,
+			Message:    "Hello, please try resetting your password.",
+		}
+		msg2 := models.TicketMessage{
+			ID:         uuid.Must(uuid.NewV7()),
+			TicketID:   ticket.ID,
+			SenderType: models.TicketMessageSenderCollaborator,
+			Message:    "I tried, still failing.",
+		}
+		seedTicketMessage(t, database, msg1, baseTime)
+		seedTicketMessage(t, database, msg2, baseTime.Add(time.Minute))
 
 		msgs, err := ticketRepo.GetTicketMessagesByTicketID(ctx, ticket.ID)
+
 		assert.NoError(t, err)
 		assert.Len(t, msgs, 2)
 		assert.Equal(t, msg1.ID, msgs[0].ID)
@@ -703,20 +796,58 @@ func TestTicketMessagesRepository(t *testing.T) {
 		assert.Equal(t, msg2.ID, msgs[1].ID)
 		assert.Equal(t, models.TicketMessageSenderCollaborator, msgs[1].SenderType)
 		assert.Nil(t, msgs[1].Admin)
+	})
 
-		fetched, err := ticketRepo.GetTicketMessageByID(ctx, msg1.ID)
+	t.Run("Error", func(t *testing.T) {
+		database := newTestDB(t)
+		ticketRepo := repositories.NewTicketRepo(database)
+		dropTicketMessagesTable(t, database)
+
+		msgs, err := ticketRepo.GetTicketMessagesByTicketID(ctx, uuid.New())
+
+		assert.Error(t, err)
+		assert.Nil(t, msgs)
+	})
+}
+
+func TestGetTicketMessageByID(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Success", func(t *testing.T) {
+		database := newTestDB(t)
+		ticketRepo := repositories.NewTicketRepo(database)
+
+		admin := seedTicketAdmin(t, database, testmodels.NewAdminLoginUser(), "BR")
+		ticket := testmodels.NewTicket(
+			uuid.Must(uuid.NewV7()).String(),
+			"Jão", "jao@mail.com", "Fiocruz",
+			"Wrong password", "Cannot access my account.", &admin,
+		)
+		seedTicket(t, database, ticket, time.Now().UTC())
+
+		msg := models.TicketMessage{
+			ID:         uuid.Must(uuid.NewV7()),
+			TicketID:   ticket.ID,
+			SenderType: models.TicketMessageSenderAdmin,
+			AdminID:    &admin.ID,
+			Message:    "Hello, please try resetting your password.",
+		}
+		seedTicketMessage(t, database, msg, time.Now().UTC())
+
+		fetched, err := ticketRepo.GetTicketMessageByID(ctx, msg.ID)
+
 		assert.NoError(t, err)
 		if assert.NotNil(t, fetched) {
-			assert.Equal(t, msg1.ID, fetched.ID)
+			assert.Equal(t, msg.ID, fetched.ID)
 			assert.Equal(t, ticket.ID, fetched.TicketID)
-			assert.Equal(t, msg1.Message, fetched.Message)
+			assert.Equal(t, msg.Message, fetched.Message)
 			if assert.NotNil(t, fetched.Admin) {
 				assert.Equal(t, admin.Username, fetched.Admin.Username)
 			}
 		}
 	})
 
-	t.Run("GetTicketMessageByID - Not Found", func(t *testing.T) {
+	t.Run("Error - Not Found", func(t *testing.T) {
 		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
 
@@ -726,24 +857,13 @@ func TestTicketMessagesRepository(t *testing.T) {
 		assert.Nil(t, fetched)
 	})
 
-	t.Run("Error - Table Dropped", func(t *testing.T) {
+	t.Run("Error", func(t *testing.T) {
 		database := newTestDB(t)
 		ticketRepo := repositories.NewTicketRepo(database)
-		_, err := database.DB().ExecContext(ctx, "DROP TABLE IF EXISTS ticket_messages CASCADE")
-		assert.NoError(t, err)
-
-		err = ticketRepo.CreateTicketMessage(ctx, &models.TicketMessage{
-			TicketID:   uuid.New(),
-			SenderType: models.TicketMessageSenderCollaborator,
-			Message:    "hi",
-		})
-		assert.Error(t, err)
-
-		msgs, err := ticketRepo.GetTicketMessagesByTicketID(ctx, uuid.New())
-		assert.Error(t, err)
-		assert.Nil(t, msgs)
+		dropTicketMessagesTable(t, database)
 
 		fetched, err := ticketRepo.GetTicketMessageByID(ctx, uuid.New())
+
 		assert.Error(t, err)
 		assert.Nil(t, fetched)
 	})
