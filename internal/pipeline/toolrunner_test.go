@@ -606,6 +606,20 @@ func TestClassifyToolErrorAndExtractUserError(t *testing.T) {
 			want:   ErrInvalidFasta,
 		},
 		{
+			name:   "Bakta empty genome file",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "20:47:42.241 - ERROR - CONFIG - empty genome file! path=/tmp/assembly.fasta",
+			want:   ErrInvalidFasta,
+		},
+		{
+			name:   "Bakta provided genome file not valid",
+			tool:   "bakta",
+			runErr: fmt.Errorf("exit status 1"),
+			stderr: "20:47:42.241 - ERROR - CONFIG - provided genome file not valid! path=/tmp/assembly.fasta",
+			want:   ErrInvalidFasta,
+		},
+		{
 			name:   "Bakta invalid nucleotide character",
 			tool:   "bakta",
 			runErr: fmt.Errorf("exit status 1"),

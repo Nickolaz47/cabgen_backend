@@ -91,6 +91,8 @@ func classifyToolError(stdout, stderr string) error {
 		"not valid dna",
 		"invalid character",
 		"unexpected character",
+		"empty genome file",
+		"provided genome file not valid",
 	}) || (strings.Contains(s, "duplicate") &&
 		containsAny(s, []string{"contig", "header", "sequence", "id"})):
 		return ErrInvalidFasta
