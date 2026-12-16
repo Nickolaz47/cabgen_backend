@@ -182,6 +182,8 @@ func main() {
 		logging.FileLogger)
 	adminEmailSvc := container.BuildAdminEmailService(mainDB, taskQueue,
 		logging.FileLogger)
+	elapsedTimeSvc := container.BuildElapsedTimeService(mainDB,
+		logging.FileLogger)
 
 	// Public handlers
 	healthHandler := container.BuildHealthHandler(healthHandlerPkg.Config{
@@ -242,6 +244,8 @@ func main() {
 	adminMetricsHandler := container.BuildAdminMetricsHandler(metricsSvc)
 	adminAuditHandler := container.BuildAdminAuditHandler(auditSvc)
 	adminEmailHandler := container.BuildAdminEmailHandler(adminEmailSvc)
+	adminElapsedTimeHandler := container.BuildAdminElapsedTimeHandler(
+		elapsedTimeSvc)
 
 	// Public routes
 	publicRouter := api.Group("",
@@ -281,6 +285,7 @@ func main() {
 	admin.SetupAdminMetricsRoutes(adminRouter, adminMetricsHandler)
 	admin.SetupAdminAuditRoutes(adminRouter, adminAuditHandler)
 	admin.SetupAdminEmailRoutes(adminRouter, adminEmailHandler)
+	admin.SetupAdminElapsedTimeRoutes(adminRouter, adminElapsedTimeHandler)
 
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.Port),
