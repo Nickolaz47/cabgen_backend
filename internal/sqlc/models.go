@@ -48,6 +48,15 @@ type Country struct {
 	UpdatedAt pgtype.Timestamptz
 }
 
+type ElapsedTime struct {
+	ID         uuid.UUID
+	Step       string
+	Duration   int64
+	AnalysisID uuid.UUID
+	CreatedAt  pgtype.Timestamptz
+	UpdatedAt  pgtype.Timestamptz
+}
+
 type EmailUpdateRequest struct {
 	ID        uuid.UUID
 	UserID    uuid.UUID
