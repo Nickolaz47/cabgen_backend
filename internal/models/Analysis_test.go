@@ -119,3 +119,28 @@ func TestAnalysisTypeToTranslatedString(t *testing.T) {
 		})
 	}
 }
+
+func TestAnalysisStepIsValid(t *testing.T) {
+	tests := []struct {
+		name   string
+		step   models.AnalysisStep
+		expect bool
+	}{
+		{"FastQC", models.StepFastQC, true},
+		{"Unicycler", models.StepUnicycler, true},
+		{"Bakta", models.StepBakta, true},
+		{"CheckM2", models.StepCheckM2, true},
+		{"Kraken2", models.StepKraken2, true},
+		{"Species", models.StepSpecies, true},
+		{"Abricate", models.StepAbricate, true},
+		{"Coverage", models.StepCoverage, true},
+		{"Empty", models.AnalysisStep(""), false},
+		{"Unknown", models.AnalysisStep("Unknown"), false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expect, tt.step.IsValid())
+		})
+	}
+}

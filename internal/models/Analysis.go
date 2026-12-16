@@ -58,6 +58,16 @@ const (
 	StepCoverage  AnalysisStep = "Coverage"
 )
 
+func (s AnalysisStep) IsValid() bool {
+	switch s {
+	case StepFastQC, StepUnicycler, StepBakta, StepCheckM2,
+		StepKraken2, StepSpecies, StepAbricate, StepCoverage:
+		return true
+	default:
+		return false
+	}
+}
+
 type AnalysisType string
 
 const (
