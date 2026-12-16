@@ -299,10 +299,10 @@ func TestGetTotalElapsedTimeByAnalysisID(t *testing.T) {
 	})
 }
 
-func TestGetAverageElapsedTimeByStep(t *testing.T) {
+func TestGetElapsedTimeStatsByStep(t *testing.T) {
 	ctx := context.Background()
 
-	setupAverages := func(t *testing.T) *repositories.ElapsedTimeRepository {
+	setupStats := func(t *testing.T) *repositories.ElapsedTimeRepository {
 		t.Helper()
 		database := newTestDB(t)
 		repo := repositories.NewElapsedTimeRepository(database)
@@ -326,28 +326,36 @@ func TestGetAverageElapsedTimeByStep(t *testing.T) {
 	}
 
 	t.Run("Success - By Step", func(t *testing.T) {
-		repo := setupAverages(t)
+		repo := setupStats(t)
 
-		avgs, err := repo.GetAverageElapsedTimeByStep(ctx, models.StepFastQC)
+		stats, err := repo.GetElapsedTimeStatsByStep(ctx, models.StepFastQC)
 
 		assert.NoError(t, err)
-		if assert.Len(t, avgs, 1) {
-			assert.Equal(t, models.StepFastQC, avgs[0].Step)
-			assert.Equal(t, 30.0, avgs[0].AverageDuration)
+		if assert.Len(t, stats, 1) {
+			assert.Equal(t, models.StepFastQC, stats[0].Step)
+			assert.Equal(t, int64(2), stats[0].TotalRuns)
+			assert.InDelta(t, 30.0, stats[0].AverageDuration, 0.001)
+			assert.Equal(t, int64(20), stats[0].MinDuration)
+			assert.Equal(t, int64(40), stats[0].MaxDuration)
+			assert.InDelta(t, 30.0, stats[0].P50Duration, 0.001)
+			assert.InDelta(t, 39.0, stats[0].P95Duration, 0.001)
+			assert.InDelta(t, 39.8, stats[0].P99Duration, 0.001)
 		}
 	})
 
-	t.Run("Success - All Steps", func(t *testing.T) {
-		repo := setupAverages(t)
+	t.Run("Success - All Steps Ordered by P95 Desc", func(t *testing.T) {
+		repo := setupStats(t)
 
-		avgs, err := repo.GetAverageElapsedTimeByStep(ctx, "")
+		stats, err := repo.GetElapsedTimeStatsByStep(ctx, "")
 
 		assert.NoError(t, err)
-		if assert.Len(t, avgs, 2) {
-			assert.Equal(t, models.StepFastQC, avgs[0].Step)
-			assert.Equal(t, 30.0, avgs[0].AverageDuration)
-			assert.Equal(t, models.StepUnicycler, avgs[1].Step)
-			assert.Equal(t, 100.0, avgs[1].AverageDuration)
+		if assert.Len(t, stats, 2) {
+			assert.Equal(t, models.StepUnicycler, stats[0].Step)
+			assert.Equal(t, int64(1), stats[0].TotalRuns)
+			assert.InDelta(t, 100.0, stats[0].P95Duration, 0.001)
+			assert.Equal(t, models.StepFastQC, stats[1].Step)
+			assert.Equal(t, int64(2), stats[1].TotalRuns)
+			assert.InDelta(t, 39.0, stats[1].P95Duration, 0.001)
 		}
 	})
 
@@ -356,9 +364,9 @@ func TestGetAverageElapsedTimeByStep(t *testing.T) {
 		repo := repositories.NewElapsedTimeRepository(database)
 		dropElapsedTimesTable(t, database)
 
-		avgs, err := repo.GetAverageElapsedTimeByStep(ctx, models.StepFastQC)
+		stats, err := repo.GetElapsedTimeStatsByStep(ctx, models.StepFastQC)
 
-		assert.Empty(t, avgs)
+		assert.Empty(t, stats)
 		assert.Error(t, err)
 	})
 }

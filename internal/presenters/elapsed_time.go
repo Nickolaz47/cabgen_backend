@@ -31,14 +31,26 @@ func ToElapsedTimeResponses(items []models.ElapsedTime) []ElapsedTimeResponse {
 
 type StepElapsedTimeResponse struct {
 	Step            models.AnalysisStep `json:"step"`
+	TotalRuns       int64               `json:"total_runs"`
 	AverageDuration float64             `json:"average_duration"`
+	MinDuration     int64               `json:"min_duration"`
+	MaxDuration     int64               `json:"max_duration"`
+	P50Duration     float64             `json:"p50_duration"`
+	P95Duration     float64             `json:"p95_duration"`
+	P99Duration     float64             `json:"p99_duration"`
 }
 
 func ToStepElapsedTimeResponse(
 	s *models.StepElapsedTime) StepElapsedTimeResponse {
 	return StepElapsedTimeResponse{
 		Step:            s.Step,
+		TotalRuns:       s.TotalRuns,
 		AverageDuration: s.AverageDuration,
+		MinDuration:     s.MinDuration,
+		MaxDuration:     s.MaxDuration,
+		P50Duration:     s.P50Duration,
+		P95Duration:     s.P95Duration,
+		P99Duration:     s.P99Duration,
 	}
 }
 

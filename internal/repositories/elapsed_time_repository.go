@@ -93,26 +93,32 @@ func (r *ElapsedTimeRepository) GetTotalElapsedTimeByAnalysisID(
 	return total, nil
 }
 
-func (r *ElapsedTimeRepository) GetAverageElapsedTimeByStep(
+func (r *ElapsedTimeRepository) GetElapsedTimeStatsByStep(
 	ctx context.Context, step models.AnalysisStep) ([]models.StepElapsedTime,
 	error) {
 	queries := r.DB.Queries()
 
-	rows, err := queries.GetAverageElapsedTimeByStep(ctx,
+	rows, err := queries.GetElapsedTimeStatsByStep(ctx,
 		nullText(string(step)))
 	if err != nil {
 		return nil, err
 	}
 
-	avgElapsedTimes := make([]models.StepElapsedTime, len(rows))
+	stats := make([]models.StepElapsedTime, len(rows))
 	for i, row := range rows {
-		avgElapsedTimes[i] = models.StepElapsedTime{
+		stats[i] = models.StepElapsedTime{
 			Step:            models.AnalysisStep(row.Step),
+			TotalRuns:       row.TotalRuns,
 			AverageDuration: row.AvgDuration,
+			MinDuration:     row.MinDuration,
+			MaxDuration:     row.MaxDuration,
+			P50Duration:     row.P50Duration,
+			P95Duration:     row.P95Duration,
+			P99Duration:     row.P99Duration,
 		}
 	}
 
-	return avgElapsedTimes, nil
+	return stats, nil
 }
 
 func (r *ElapsedTimeRepository) CreateElapsedTime(ctx context.Context,

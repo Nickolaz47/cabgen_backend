@@ -44,16 +44,41 @@ func TestToElapsedTimeResponse(t *testing.T) {
 
 func TestToStepElapsedTimeResponse(t *testing.T) {
 	items := []models.StepElapsedTime{
-		{Step: models.StepFastQC, AverageDuration: 12.5},
-		{Step: models.StepBakta, AverageDuration: 95.0},
+		{
+			Step:            models.StepFastQC,
+			TotalRuns:       10,
+			AverageDuration: 12.5,
+			MinDuration:     8,
+			MaxDuration:     20,
+			P50Duration:     12.0,
+			P95Duration:     19.0,
+			P99Duration:     19.8,
+		},
+		{
+			Step:            models.StepBakta,
+			TotalRuns:       5,
+			AverageDuration: 95.0,
+			MinDuration:     70,
+			MaxDuration:     120,
+			P50Duration:     92.0,
+			P95Duration:     118.0,
+			P99Duration:     119.6,
+		},
 	}
 
 	resp := presenters.ToStepElapsedTimeResponse(&items[0])
 	assert.Equal(t, models.StepFastQC, resp.Step)
+	assert.Equal(t, int64(10), resp.TotalRuns)
 	assert.Equal(t, 12.5, resp.AverageDuration)
+	assert.Equal(t, int64(8), resp.MinDuration)
+	assert.Equal(t, int64(20), resp.MaxDuration)
+	assert.Equal(t, 12.0, resp.P50Duration)
+	assert.Equal(t, 19.0, resp.P95Duration)
+	assert.Equal(t, 19.8, resp.P99Duration)
 
 	resps := presenters.ToStepElapsedTimeResponses(items)
 	assert.Len(t, resps, 2)
 	assert.Equal(t, models.StepBakta, resps[1].Step)
-	assert.Equal(t, 95.0, resps[1].AverageDuration)
+	assert.Equal(t, int64(5), resps[1].TotalRuns)
+	assert.Equal(t, 118.0, resps[1].P95Duration)
 }

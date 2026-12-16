@@ -56,39 +56,6 @@ func (q *Queries) DeleteElapsedTime(ctx context.Context, id uuid.UUID) (int64, e
 	return result.RowsAffected(), nil
 }
 
-const getAverageElapsedTimeByStep = `-- name: GetAverageElapsedTimeByStep :many
-SELECT e.step, AVG(e.duration)::float8 AS avg_duration
-FROM elapsed_times e
-WHERE ($1::text IS NULL OR e.step = $1)
-GROUP BY e.step
-ORDER BY avg_duration ASC
-`
-
-type GetAverageElapsedTimeByStepRow struct {
-	Step        string
-	AvgDuration float64
-}
-
-func (q *Queries) GetAverageElapsedTimeByStep(ctx context.Context, step pgtype.Text) ([]GetAverageElapsedTimeByStepRow, error) {
-	rows, err := q.db.Query(ctx, getAverageElapsedTimeByStep, step)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []GetAverageElapsedTimeByStepRow
-	for rows.Next() {
-		var i GetAverageElapsedTimeByStepRow
-		if err := rows.Scan(&i.Step, &i.AvgDuration); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getElapsedTimeByID = `-- name: GetElapsedTimeByID :one
 SELECT id, step, duration, analysis_id, created_at, updated_at FROM elapsed_times
 WHERE id = $1 LIMIT 1
@@ -106,6 +73,62 @@ func (q *Queries) GetElapsedTimeByID(ctx context.Context, id uuid.UUID) (Elapsed
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const getElapsedTimeStatsByStep = `-- name: GetElapsedTimeStatsByStep :many
+SELECT
+    e.step,
+    COUNT(*)::bigint AS total_runs,
+    AVG(e.duration)::float8 AS avg_duration,
+    MIN(e.duration)::bigint AS min_duration,
+    MAX(e.duration)::bigint AS max_duration,
+    PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY e.duration)::float8 AS p50_duration,
+    PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY e.duration)::float8 AS p95_duration,
+    PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY e.duration)::float8 AS p99_duration
+FROM elapsed_times e
+WHERE ($1::text IS NULL OR e.step = $1)
+GROUP BY e.step
+ORDER BY p95_duration DESC
+`
+
+type GetElapsedTimeStatsByStepRow struct {
+	Step        string
+	TotalRuns   int64
+	AvgDuration float64
+	MinDuration int64
+	MaxDuration int64
+	P50Duration float64
+	P95Duration float64
+	P99Duration float64
+}
+
+func (q *Queries) GetElapsedTimeStatsByStep(ctx context.Context, step pgtype.Text) ([]GetElapsedTimeStatsByStepRow, error) {
+	rows, err := q.db.Query(ctx, getElapsedTimeStatsByStep, step)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetElapsedTimeStatsByStepRow
+	for rows.Next() {
+		var i GetElapsedTimeStatsByStepRow
+		if err := rows.Scan(
+			&i.Step,
+			&i.TotalRuns,
+			&i.AvgDuration,
+			&i.MinDuration,
+			&i.MaxDuration,
+			&i.P50Duration,
+			&i.P95Duration,
+			&i.P99Duration,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getElapsedTimes = `-- name: GetElapsedTimes :many
