@@ -139,6 +139,9 @@ const (
 	DuplicateTaskError                        = "generic.duplicateTask.error"
 	AdminSendEmailSuccess                     = "admin.email.send.success"
 	AdminBroadcastEmailSuccess                = "admin.email.broadcast.success"
+	ElapsedTimeNotFoundError                  = "admin.elapsedTime.notFound.error"
+	ElapsedTimeInvalidStepError               = "admin.elapsedTime.invalidStep.error"
+	ElapsedTimeDeleted                        = "admin.elapsedTime.delete.success"
 )
 
 type APIResponse struct {

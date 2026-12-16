@@ -62,3 +62,17 @@ func ToStepElapsedTimeResponses(
 	}
 	return responses
 }
+
+type TotalElapsedTimeResponse struct {
+	AnalysisID    uuid.UUID `json:"analysis_id"`
+	TotalDuration int64     `json:"total_duration"`
+}
+
+func ToTotalElapsedTimeResponse(
+	analysisID uuid.UUID, totalDuration int64,
+) TotalElapsedTimeResponse {
+	return TotalElapsedTimeResponse{
+		AnalysisID:    analysisID,
+		TotalDuration: totalDuration,
+	}
+}

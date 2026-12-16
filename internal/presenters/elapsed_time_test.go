@@ -82,3 +82,11 @@ func TestToStepElapsedTimeResponse(t *testing.T) {
 	assert.Equal(t, int64(5), resps[1].TotalRuns)
 	assert.Equal(t, 118.0, resps[1].P95Duration)
 }
+
+func TestToTotalElapsedTimeResponse(t *testing.T) {
+	analysisID := uuid.New()
+
+	resp := presenters.ToTotalElapsedTimeResponse(analysisID, 420)
+	assert.Equal(t, analysisID, resp.AnalysisID)
+	assert.Equal(t, int64(420), resp.TotalDuration)
+}

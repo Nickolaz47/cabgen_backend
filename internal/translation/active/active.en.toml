@@ -940,3 +940,12 @@ other = """
 </div>"""
 [platform.adminOnly.message]
 other = "Currently, only administrators have access to this resource."
+
+[admin.elapsedTime.notFound.error]
+other = "Elapsed time record not found."
+
+[admin.elapsedTime.invalidStep.error]
+other = "Invalid analysis step."
+
+[admin.elapsedTime.delete.success]
+other = "Elapsed time record deleted successfully."

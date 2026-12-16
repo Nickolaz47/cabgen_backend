@@ -940,3 +940,12 @@ other = """
 </div>"""
 [platform.adminOnly.message]
 other = "Actualmente, solo los administradores tienen acceso a este recurso."
+
+[admin.elapsedTime.notFound.error]
+other = "Registro de tiempo transcurrido no encontrado."
+
+[admin.elapsedTime.invalidStep.error]
+other = "Etapa de análisis inválida."
+
+[admin.elapsedTime.delete.success]
+other = "Registro de tiempo transcurrido eliminado con éxito."
