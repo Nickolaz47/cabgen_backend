@@ -627,6 +627,19 @@ Os endpoints administrativos seguem o padrão CRUD completo para **Usuários**, 
 | --- | --- | --- |
 | GET | `/api/admin/metrics` | Retorna métricas gerais da plataforma (amostras, países, espécies, genes de resistência, usuários e amostras dentro e fora da rede, análises por status, análises por tipo com duração média/p95, genes de resistência mais frequentes, amostras por mês (janela deslizante de 12 meses) e tempo de fila média/p95, países mais frequentes e espécies) |
 
+#### Tempo Decorrido
+
+| Método | Endpoint | Descrição |
+| --- | --- | --- |
+| GET | `/api/admin/elapsed-times` | Lista os registros de tempo decorrido das etapas do pipeline (filtro opcional `?step=FastQC\|Unicycler\|Bakta\|CheckM2\|Kraken2\|Species\|Abricate\|Coverage`) |
+| GET | `/api/admin/elapsed-times/stats` | Retorna estatísticas agregadas por etapa (`total_runs`, `average_duration`, `min_duration`, `max_duration`, `p50_duration`, `p95_duration`, `p99_duration`; filtro opcional `?step=`) |
+| GET | `/api/admin/elapsed-times/analyses/:analysisId` | Lista os tempos decorridos de uma análise específica |
+| GET | `/api/admin/elapsed-times/analyses/:analysisId/total` | Retorna a duração total acumulada de uma análise (`analysis_id`, `total_duration`) |
+| GET | `/api/admin/elapsed-times/:elapsedTimeId` | Retorna um registro de tempo decorrido por ID |
+| DELETE | `/api/admin/elapsed-times/:elapsedTimeId` | Remove um registro de tempo decorrido por ID |
+
+> Os tempos de execução (em milissegundos) são registrados automaticamente pelo `worker-analysis` ao concluir com sucesso cada etapa do pipeline (`FastQC`, `Unicycler`, `Bakta`, `CheckM2`, `Kraken2`, `Species`, `Abricate` e `Coverage`).
+
 #### Auditoria
 
 | Método | Endpoint | Descrição |

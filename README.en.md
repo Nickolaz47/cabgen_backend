@@ -626,6 +626,19 @@ Administrative endpoints follow the full CRUD pattern for **Users**, **Origins**
 | --- | --- | --- |
 | GET | `/api/admin/metrics` | Returns general platform metrics (samples, countries, species, resistance genes, users and samples inside/outside the network, analyses by status, analyses by type with average/p95 duration, top resistance genes, samples per month (12-month sliding window), and queue wait average/p95, top countries, and species breakdown) |
 
+#### Elapsed Times
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/admin/elapsed-times` | Lists elapsed time records for pipeline steps (optional `?step=FastQC\|Unicycler\|Bakta\|CheckM2\|Kraken2\|Species\|Abricate\|Coverage` filter) |
+| GET | `/api/admin/elapsed-times/stats` | Returns aggregated step statistics (`total_runs`, `average_duration`, `min_duration`, `max_duration`, `p50_duration`, `p95_duration`, `p99_duration`; optional `?step=` filter) |
+| GET | `/api/admin/elapsed-times/analyses/:analysisId` | Lists elapsed times for a specific analysis |
+| GET | `/api/admin/elapsed-times/analyses/:analysisId/total` | Returns the accumulated total duration for an analysis (`analysis_id`, `total_duration`) |
+| GET | `/api/admin/elapsed-times/:elapsedTimeId` | Returns an elapsed time record by ID |
+| DELETE | `/api/admin/elapsed-times/:elapsedTimeId` | Deletes an elapsed time record by ID |
+
+> Execution durations (in milliseconds) are recorded automatically by `worker-analysis` whenever each pipeline step (`FastQC`, `Unicycler`, `Bakta`, `CheckM2`, `Kraken2`, `Species`, `Abricate`, and `Coverage`) completes successfully.
+
 #### Audit
 
 | Method | Endpoint | Description |

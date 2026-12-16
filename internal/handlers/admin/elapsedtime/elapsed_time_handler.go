@@ -43,38 +43,28 @@ func NewAdminElapsedTimeHandler(
 
 func (h *AdminElapsedTimeHandler) GetElapsedTimes(c *gin.Context) {
 	localizer := translation.GetLocalizerFromContext(c)
-	validations.SetAuditEvent(c, models.AuditEventAdminElapsedTimesGet, nil)
-
-	elapsedTimes, err := h.Service.FindAll(c.Request.Context())
-	if err != nil {
-		validations.SetAuditEvent(c, models.AuditEventAdminElapsedTimesGetFailed, nil)
-		code, errMsg := handlererrors.HandleElapsedTimeError(err)
-		c.JSON(code, responses.APIResponse{
-			Error: responses.GetResponse(localizer, errMsg),
-		})
-		return
-	}
-
-	c.JSON(http.StatusOK, responses.APIResponse{
-		Data: presenters.ToElapsedTimeResponses(elapsedTimes),
-	})
-}
-
-func (h *AdminElapsedTimeHandler) GetElapsedTimesByStep(c *gin.Context) {
-	localizer := translation.GetLocalizerFromContext(c)
 	step := utils.SanitizeQuery(c.Query("step"))
 
 	var metadata map[string]string
 	if step != "" {
 		metadata = map[string]string{"step": step}
 	}
-	validations.SetAuditEvent(c, models.AuditEventAdminElapsedTimesGetByStep, metadata)
+	validations.SetAuditEvent(c, models.AuditEventAdminElapsedTimesGet, metadata)
 
-	elapsedTimes, err := h.Service.FindByStep(
-		c.Request.Context(), models.AnalysisStep(step))
+	var (
+		elapsedTimes []models.ElapsedTime
+		err          error
+	)
+	if step != "" {
+		elapsedTimes, err = h.Service.FindByStep(
+			c.Request.Context(), models.AnalysisStep(step))
+	} else {
+		elapsedTimes, err = h.Service.FindAll(c.Request.Context())
+	}
+
 	if err != nil {
 		validations.SetAuditEvent(c,
-			models.AuditEventAdminElapsedTimesGetByStepFailed, metadata)
+			models.AuditEventAdminElapsedTimesGetFailed, metadata)
 		code, errMsg := handlererrors.HandleElapsedTimeError(err)
 		c.JSON(code, responses.APIResponse{
 			Error: responses.GetResponse(localizer, errMsg),

@@ -26,8 +26,14 @@ func TestGetElapsedTimes(t *testing.T) {
 		Duration:   24,
 		AnalysisID: &analysisID,
 	}
+	etStep := models.ElapsedTime{
+		ID:         uuid.New(),
+		Step:       models.StepUnicycler,
+		Duration:   150,
+		AnalysisID: &analysisID,
+	}
 
-	t.Run("Success", func(t *testing.T) {
+	t.Run("Success - All", func(t *testing.T) {
 		svc := &mocks.MockElapsedTimeService{
 			FindAllFunc: func(ctx context.Context) ([]models.ElapsedTime, error) {
 				return []models.ElapsedTime{et}, nil
@@ -49,57 +55,25 @@ func TestGetElapsedTimes(t *testing.T) {
 		assert.JSONEq(t, expected, w.Body.String())
 	})
 
-	t.Run("Error", func(t *testing.T) {
-		svc := &mocks.MockElapsedTimeService{
-			FindAllFunc: func(ctx context.Context) ([]models.ElapsedTime, error) {
-				return nil, apperrors.ErrInternal
-			},
-		}
-		handler := elapsedtime.NewAdminElapsedTimeHandler(svc)
-
-		c, w := testutils.SetupGinContext(
-			http.MethodGet, "/api/admin/elapsed-times", "", nil, nil)
-		handler.GetElapsedTimes(c)
-
-		expected := testutils.ToJSON(map[string]any{
-			"error": "There was a server error. Please try again.",
-		})
-
-		assert.Equal(t, http.StatusInternalServerError, w.Code)
-		assert.JSONEq(t, expected, w.Body.String())
-	})
-}
-
-func TestGetElapsedTimesByStep(t *testing.T) {
-	testutils.SetupTestContext()
-
-	analysisID := uuid.New()
-	et := models.ElapsedTime{
-		ID:         uuid.New(),
-		Step:       models.StepUnicycler,
-		Duration:   150,
-		AnalysisID: &analysisID,
-	}
-
-	t.Run("Success", func(t *testing.T) {
+	t.Run("Success - Filtered by step", func(t *testing.T) {
 		svc := &mocks.MockElapsedTimeService{
 			FindByStepFunc: func(
 				ctx context.Context, step models.AnalysisStep,
 			) ([]models.ElapsedTime, error) {
 				assert.Equal(t, models.StepUnicycler, step)
-				return []models.ElapsedTime{et}, nil
+				return []models.ElapsedTime{etStep}, nil
 			},
 		}
 		handler := elapsedtime.NewAdminElapsedTimeHandler(svc)
 
 		c, w := testutils.SetupGinContext(
-			http.MethodGet, "/api/admin/elapsed-times/step?step=Unicycler",
+			http.MethodGet, "/api/admin/elapsed-times?step=Unicycler",
 			"", nil, nil)
-		handler.GetElapsedTimesByStep(c)
+		handler.GetElapsedTimes(c)
 
 		expected := testutils.ToJSON(map[string]any{
 			"data": []presenters.ElapsedTimeResponse{
-				presenters.ToElapsedTimeResponse(&et),
+				presenters.ToElapsedTimeResponse(&etStep),
 			},
 		})
 
@@ -118,9 +92,9 @@ func TestGetElapsedTimesByStep(t *testing.T) {
 		handler := elapsedtime.NewAdminElapsedTimeHandler(svc)
 
 		c, w := testutils.SetupGinContext(
-			http.MethodGet, "/api/admin/elapsed-times/step?step=Invalid",
+			http.MethodGet, "/api/admin/elapsed-times?step=Invalid",
 			"", nil, nil)
-		handler.GetElapsedTimesByStep(c)
+		handler.GetElapsedTimes(c)
 
 		expected := testutils.ToJSON(map[string]any{
 			"error": "Invalid analysis step.",
@@ -130,7 +104,27 @@ func TestGetElapsedTimesByStep(t *testing.T) {
 		assert.JSONEq(t, expected, w.Body.String())
 	})
 
-	t.Run("DB Error", func(t *testing.T) {
+	t.Run("DB Error - FindAll", func(t *testing.T) {
+		svc := &mocks.MockElapsedTimeService{
+			FindAllFunc: func(ctx context.Context) ([]models.ElapsedTime, error) {
+				return nil, apperrors.ErrInternal
+			},
+		}
+		handler := elapsedtime.NewAdminElapsedTimeHandler(svc)
+
+		c, w := testutils.SetupGinContext(
+			http.MethodGet, "/api/admin/elapsed-times", "", nil, nil)
+		handler.GetElapsedTimes(c)
+
+		expected := testutils.ToJSON(map[string]any{
+			"error": "There was a server error. Please try again.",
+		})
+
+		assert.Equal(t, http.StatusInternalServerError, w.Code)
+		assert.JSONEq(t, expected, w.Body.String())
+	})
+
+	t.Run("DB Error - FindByStep", func(t *testing.T) {
 		svc := &mocks.MockElapsedTimeService{
 			FindByStepFunc: func(
 				ctx context.Context, step models.AnalysisStep,
@@ -141,9 +135,9 @@ func TestGetElapsedTimesByStep(t *testing.T) {
 		handler := elapsedtime.NewAdminElapsedTimeHandler(svc)
 
 		c, w := testutils.SetupGinContext(
-			http.MethodGet, "/api/admin/elapsed-times/step?step=Unicycler",
+			http.MethodGet, "/api/admin/elapsed-times?step=Unicycler",
 			"", nil, nil)
-		handler.GetElapsedTimesByStep(c)
+		handler.GetElapsedTimes(c)
 
 		expected := testutils.ToJSON(map[string]any{
 			"error": "There was a server error. Please try again.",

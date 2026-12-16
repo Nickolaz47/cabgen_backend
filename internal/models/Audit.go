@@ -231,8 +231,6 @@ const (
 	AuditEventAdminAnalysesDownloadDashboardFailed   = "admin.analyses.downloadDashboard_failed"
 	AuditEventAdminElapsedTimesGet                   = "admin.elapsedTimes.get"
 	AuditEventAdminElapsedTimesGetFailed             = "admin.elapsedTimes.get_failed"
-	AuditEventAdminElapsedTimesGetByStep             = "admin.elapsedTimes.getByStep"
-	AuditEventAdminElapsedTimesGetByStepFailed       = "admin.elapsedTimes.getByStep_failed"
 	AuditEventAdminElapsedTimesGetByAnalysisID       = "admin.elapsedTimes.getByAnalysisId"
 	AuditEventAdminElapsedTimesGetByAnalysisIDFailed = "admin.elapsedTimes.getByAnalysisId_failed"
 	AuditEventAdminElapsedTimesGetByID               = "admin.elapsedTimes.getById"
@@ -470,8 +468,6 @@ var AuditEvents = []string{
 	AuditEventAdminEmailsSendFailed,
 	AuditEventAdminElapsedTimesGet,
 	AuditEventAdminElapsedTimesGetFailed,
-	AuditEventAdminElapsedTimesGetByStep,
-	AuditEventAdminElapsedTimesGetByStepFailed,
 	AuditEventAdminElapsedTimesGetByAnalysisID,
 	AuditEventAdminElapsedTimesGetByAnalysisIDFailed,
 	AuditEventAdminElapsedTimesGetByID,

@@ -10,7 +10,6 @@ func SetupAdminElapsedTimeRoutes(r *gin.RouterGroup,
 	elapsedTimeRouter := r.Group("/elapsed-times")
 
 	elapsedTimeRouter.GET("", handler.GetElapsedTimes)
-	elapsedTimeRouter.GET("/step", handler.GetElapsedTimesByStep)
 	elapsedTimeRouter.GET("/stats", handler.GetElapsedTimeStatsByStep)
 	elapsedTimeRouter.GET("/analyses/:analysisId", handler.GetElapsedTimesByAnalysisID)
 	elapsedTimeRouter.GET("/analyses/:analysisId/total", handler.GetTotalElapsedTimeByAnalysisID)
