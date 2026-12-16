@@ -45,7 +45,7 @@ func TestNewPasswordResetRepo(t *testing.T) {
 	assert.NotEmpty(t, repo)
 }
 
-func TestPasswordResetRepositoryCreateToken(t *testing.T) {
+func TestCreatePasswordResetToken(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success - Pre-set ID", func(t *testing.T) {
@@ -105,7 +105,7 @@ func TestPasswordResetRepositoryCreateToken(t *testing.T) {
 	})
 }
 
-func TestPasswordResetRepositoryGetByToken(t *testing.T) {
+func TestGetPasswordResetByToken(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("Success", func(t *testing.T) {
@@ -147,7 +147,7 @@ func TestPasswordResetRepositoryGetByToken(t *testing.T) {
 	})
 }
 
-func TestPasswordResetRepositoryDeleteTokensByEmail(t *testing.T) {
+func TestDeletePasswordResetTokensByEmail(t *testing.T) {
 	ctx := context.Background()
 	email := "delete-me@example.com"
 

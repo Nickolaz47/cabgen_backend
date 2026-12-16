@@ -8,7 +8,26 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestMetricsPresenters(t *testing.T) {
+func TestToPublicMetricsResponse(t *testing.T) {
+	admin := &models.AdminMetrics{
+		PublicMetrics: models.PublicMetrics{
+			TotalSamples:    10,
+			TotalCountries:  3,
+			TotalSpecies:    4,
+			TotalResistance: 5,
+		},
+	}
+
+	pub := presenters.ToPublicMetricsResponse(admin)
+	assert.Equal(t, presenters.PublicMetricsResponse{
+		TotalSamples:    10,
+		TotalCountries:  3,
+		TotalSpecies:    4,
+		TotalResistance: 5,
+	}, pub)
+}
+
+func TestToAdminMetricsResponse(t *testing.T) {
 	admin := &models.AdminMetrics{
 		PublicMetrics: models.PublicMetrics{
 			TotalSamples:    10,
@@ -23,19 +42,13 @@ func TestMetricsPresenters(t *testing.T) {
 		AnalysesByStatus: models.AnalysesByStatus{Done: 5, Running: 1, Pending: 1, Failed: 0},
 	}
 
-	pub := presenters.ToPublicMetricsResponse(admin)
-	assert.Equal(t, presenters.PublicMetricsResponse{
-		TotalSamples:    10,
-		TotalCountries:  3,
-		TotalSpecies:    4,
-		TotalResistance: 5,
-	}, pub)
-
 	admResp := presenters.ToAdminMetricsResponse(admin)
-	assert.Equal(t, pub, admResp.PublicMetricsResponse)
+	assert.Equal(t, presenters.ToPublicMetricsResponse(admin), admResp.PublicMetricsResponse)
 	assert.Equal(t, int64(2), admResp.TotalUsers)
 	assert.Equal(t, int64(7), admResp.TotalAnalyses)
+}
 
+func TestToUserMetricsResponse(t *testing.T) {
 	user := &models.UserMetrics{
 		AnalysesByStatus: models.AnalysesByStatus{Done: 3},
 	}

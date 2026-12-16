@@ -5,7 +5,7 @@ import (
 )
 
 type Origin struct {
-	ID       uuid.UUID `json:"id"`
-	Names    JSONMap   `json:"names"`
-	IsActive bool      `json:"is_active"`
+	ID       uuid.UUID
+	Names    JSONMap
+	IsActive bool `json:"is_active"`
 }

@@ -46,7 +46,7 @@ func TestNewEmailUpdateRepo(t *testing.T) {
 	assert.NotEmpty(t, repo)
 }
 
-func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
+func TestCreateEmailUpdateRequest(t *testing.T) {
 	ctx := context.Background()
 	userID := uuid.Must(uuid.NewV7())
 
@@ -112,7 +112,7 @@ func TestEmailUpdateRepositoryCreateRequest(t *testing.T) {
 	})
 }
 
-func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
+func TestGetEmailUpdateByToken(t *testing.T) {
 	ctx := context.Background()
 	userID := uuid.Must(uuid.NewV7())
 
@@ -159,7 +159,7 @@ func TestEmailUpdateRepositoryGetByToken(t *testing.T) {
 	})
 }
 
-func TestEmailUpdateRepositoryDeleteRequestsByUserID(t *testing.T) {
+func TestDeleteEmailUpdateRequestsByUserID(t *testing.T) {
 	ctx := context.Background()
 	userID := uuid.Must(uuid.NewV7())
 	otherUserID := uuid.Must(uuid.NewV7())
