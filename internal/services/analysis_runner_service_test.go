@@ -64,7 +64,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{}, enqueuer,
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{}, enqueuer,
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -88,7 +88,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, nil, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, uuid.New())
 
@@ -108,7 +108,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.InfoLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, &mocks.MockCabgenPipeline{},
+		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCabgenPipeline{},
 			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, analysis.ID)
 
@@ -125,7 +125,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, nil, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, uuid.New())
 
@@ -154,7 +154,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, nil, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -196,7 +196,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, _ := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -242,7 +242,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -289,7 +289,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -334,7 +334,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -379,7 +379,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -431,7 +431,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -478,7 +478,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo,
+		svc := services.NewAnalysisRunnerService(repo, nil,
 			&mocks.MockCabgenPipeline{}, &mocks.MockCommander{}, enqueuer,
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
@@ -515,7 +515,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo,
+		svc := services.NewAnalysisRunnerService(repo, nil,
 			&mocks.MockCabgenPipeline{}, &mocks.MockCommander{}, &mocks.MockTaskQueue{},
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: "/nonexistent_root_no_perms/x", AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
@@ -563,7 +563,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -610,7 +610,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAnalysisRunnerService(repo,
+		svc := services.NewAnalysisRunnerService(repo, nil,
 			&mocks.MockCabgenPipeline{}, &mocks.MockCommander{}, enqueuer, mockLogger,
 			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
@@ -667,7 +667,7 @@ func TestAnalysisRunnerRun(t *testing.T) {
 				},
 			}
 
-			svc := services.NewAnalysisRunnerService(repo, pl,
+			svc := services.NewAnalysisRunnerService(repo, nil, pl,
 				&mocks.MockCommander{}, enqueuer, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 			err := svc.Run(ctx, mock.ID)
 
@@ -764,7 +764,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -807,7 +807,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -871,7 +871,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl,
+		svc := services.NewAnalysisRunnerService(repo, nil, pl,
 			&mocks.MockCommander{}, &mocks.MockTaskQueue{},
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
@@ -936,7 +936,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -996,7 +996,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1038,7 +1038,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo,
+		svc := services.NewAnalysisRunnerService(repo, nil,
 			&mocks.MockCabgenPipeline{}, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
@@ -1082,7 +1082,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1132,7 +1132,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1182,7 +1182,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1236,7 +1236,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.ErrorLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1289,7 +1289,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 				},
 			}
 
-			svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+			svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 				&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 			err := svc.Run(ctx, mock.ID)
 
@@ -1347,7 +1347,7 @@ func TestAnalysisRunnerGenome(t *testing.T) {
 				},
 			}
 
-			svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+			svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 				&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 			err := svc.Run(ctx, mock.ID)
 
@@ -1401,7 +1401,7 @@ func TestAnalysisRunnerComplete(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1440,7 +1440,7 @@ func TestAnalysisRunnerComplete(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1475,7 +1475,7 @@ func TestAnalysisRunnerPrepareFolders(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo,
+		svc := services.NewAnalysisRunnerService(repo, nil,
 			&mocks.MockCabgenPipeline{}, &mocks.MockCommander{}, &mocks.MockTaskQueue{},
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: root, AnalysisConcurrency: 4})
 		err := svc.Run(context.Background(), mock.ID)
@@ -1546,7 +1546,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 		}
 		rootDir := t.TempDir()
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{}, enqueuer,
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{}, enqueuer,
 			zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1602,7 +1602,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 		}
 		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, mockLogger, services.AnalysisRunnerConfig{RootDir: t.TempDir(), AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1775,7 +1775,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 				updated := (*models.Analysis)(nil)
 				repo := newRepo(&updated, mock)
 
-				svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+				svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 					&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 				err := svc.Run(runCtx, mock.ID)
 
@@ -1822,7 +1822,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 			},
 		}
 
-		svc := services.NewAnalysisRunnerService(repo, pl, &mocks.MockCommander{},
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
 			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1851,7 +1851,7 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 		updated := (*models.Analysis)(nil)
 		repo := newRepo(&updated, mock)
 
-		svc := services.NewAnalysisRunnerService(repo, &mocks.MockCabgenPipeline{},
+		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCabgenPipeline{},
 			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
 		err := svc.Run(ctx, mock.ID)
 
@@ -1862,5 +1862,177 @@ func TestAnalysisRunnerZipResults(t *testing.T) {
 				assert.Equal(t, pipeline.ErrPrepareFolders.Error(), *updated.ErrorMessage)
 			}
 		}
+	})
+}
+
+func TestAnalysisRunnerElapsedTimeRecording(t *testing.T) {
+	ctx := context.Background()
+	newRepo := func(updated **models.Analysis, mock models.Analysis) *mocks.MockAnalysisRepository {
+		return &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(_ context.Context, a *models.Analysis) error {
+				cp := *a
+				*updated = &cp
+				return nil
+			},
+		}
+	}
+
+	t.Run("FastQC records StepFastQC", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeFastQC
+		mock.Status = models.AnalysisStatusPending
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1, mock.Sample.Fastq2 = &fq1, &fq2
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		updated := (*models.Analysis)(nil)
+		repo := newRepo(&updated, mock)
+
+		var recorded []models.ElapsedTime
+		etRepo := &mocks.MockElapsedTimeRepository{
+			CreateElapsedTimeFunc: func(_ context.Context, et *models.ElapsedTime) error {
+				recorded = append(recorded, *et)
+				return nil
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, etRepo, &mocks.MockCabgenPipeline{},
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(),
+			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		assert.Len(t, recorded, 1)
+		assert.Equal(t, models.StepFastQC, recorded[0].Step)
+		assert.GreaterOrEqual(t, recorded[0].Duration, int64(0))
+		if assert.NotNil(t, recorded[0].AnalysisID) {
+			assert.Equal(t, mock.ID, *recorded[0].AnalysisID)
+		}
+	})
+
+	t.Run("Complete from reads records all 8 steps in order", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeComplete
+		mock.Status = models.AnalysisStatusPending
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1, mock.Sample.Fastq2, mock.Sample.Fasta = &fq1, &fq2, nil
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		updated := (*models.Analysis)(nil)
+		repo := newRepo(&updated, mock)
+
+		var steps []models.AnalysisStep
+		etRepo := &mocks.MockElapsedTimeRepository{
+			CreateElapsedTimeFunc: func(_ context.Context, et *models.ElapsedTime) error {
+				steps = append(steps, et.Step)
+				assert.GreaterOrEqual(t, et.Duration, int64(0))
+				if assert.NotNil(t, et.AnalysisID) {
+					assert.Equal(t, mock.ID, *et.AnalysisID)
+				}
+				return nil
+			},
+		}
+
+		pl := &mocks.MockCabgenPipeline{
+			Config: pipeline.ToolsConfig{
+				ResfinderDBPath: newResfinderRef(t),
+			},
+			RunAbricateFunc: func(_ context.Context, _ int,
+				_, _, outputFile string) error {
+				return writeAbricateOutput(outputFile)
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, etRepo, pl,
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(),
+			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, []models.AnalysisStep{
+			models.StepFastQC,
+			models.StepUnicycler,
+			models.StepBakta,
+			models.StepCheckM2,
+			models.StepKraken2,
+			models.StepSpecies,
+			models.StepAbricate,
+			models.StepCoverage,
+		}, steps)
+	})
+
+	t.Run("CreateElapsedTime error logs warning without failing analysis", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeFastQC
+		mock.Status = models.AnalysisStatusPending
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1, mock.Sample.Fastq2 = &fq1, &fq2
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		updated := (*models.Analysis)(nil)
+		repo := newRepo(&updated, mock)
+
+		etRepo := &mocks.MockElapsedTimeRepository{
+			CreateElapsedTimeFunc: func(_ context.Context, _ *models.ElapsedTime) error {
+				return errors.New("database error")
+			},
+		}
+		mockLogger, logs := testutils.NewMockLogger(zap.WarnLevel)
+
+		svc := services.NewAnalysisRunnerService(repo, etRepo, &mocks.MockCabgenPipeline{},
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, mockLogger,
+			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		if assert.NotNil(t, updated) {
+			assert.Equal(t, models.AnalysisStatusDone, updated.Status)
+		}
+		assert.GreaterOrEqual(t, logs.Len(), 1)
+	})
+
+	t.Run("Failed step does not record elapsed time for failed step", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeFastQC
+		mock.Status = models.AnalysisStatusPending
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1, mock.Sample.Fastq2 = &fq1, &fq2
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		updated := (*models.Analysis)(nil)
+		repo := newRepo(&updated, mock)
+
+		var recorded []models.ElapsedTime
+		etRepo := &mocks.MockElapsedTimeRepository{
+			CreateElapsedTimeFunc: func(_ context.Context, et *models.ElapsedTime) error {
+				recorded = append(recorded, *et)
+				return nil
+			},
+		}
+		pl := &mocks.MockCabgenPipeline{
+			RunFastQCFunc: func(context.Context, string, string, string) (string, string, error) {
+				return "", "", errors.New("fastqc failed")
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, etRepo, pl,
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(),
+			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.ErrorIs(t, err, pipeline.ErrAnalysisRun)
+		assert.Empty(t, recorded)
 	})
 }

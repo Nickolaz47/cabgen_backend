@@ -43,16 +43,18 @@ type AnalysisRunnerConfig struct {
 }
 
 type AnalysisRunnerService struct {
-	Repo        AnalysisRepository
-	Pipeline    pipeline.CabgenPipeline
-	Commander   pipeline.Commander
-	AsynqClient TaskQueue
-	Logger      *zap.Logger
-	Config      AnalysisRunnerConfig
+	Repo            AnalysisRepository
+	ElapsedTimeRepo ElapsedTimeRepository
+	Pipeline        pipeline.CabgenPipeline
+	Commander       pipeline.Commander
+	AsynqClient     TaskQueue
+	Logger          *zap.Logger
+	Config          AnalysisRunnerConfig
 }
 
 func NewAnalysisRunnerService(
 	repo AnalysisRepository,
+	elapsedTimeRepo ElapsedTimeRepository,
 	pipeline pipeline.CabgenPipeline,
 	commander pipeline.Commander,
 	asynqClient TaskQueue,
@@ -62,12 +64,13 @@ func NewAnalysisRunnerService(
 		cfg.AnalysisConcurrency = 1
 	}
 	return &AnalysisRunnerService{
-		Repo:        repo,
-		Pipeline:    pipeline,
-		Commander:   commander,
-		AsynqClient: asynqClient,
-		Logger:      logger,
-		Config:      cfg,
+		Repo:            repo,
+		ElapsedTimeRepo: elapsedTimeRepo,
+		Pipeline:        pipeline,
+		Commander:       commander,
+		AsynqClient:     asynqClient,
+		Logger:          logger,
+		Config:          cfg,
 	}
 }
 
@@ -147,6 +150,7 @@ func (s *AnalysisRunnerService) runFastQC(ctx context.Context,
 		return pipeline.ErrFileNotFound
 	}
 
+	stepStart := time.Now()
 	fastqc1, fastqc2, err := s.Pipeline.RunFastQC(
 		ctx, fastq1Path, fastq2Path, outputDir)
 	if err != nil {
@@ -161,6 +165,7 @@ func (s *AnalysisRunnerService) runFastQC(ctx context.Context,
 		}
 		return pipeline.ErrFastQC
 	}
+	s.recordElapsedTime(ctx, analysis.ID, models.StepFastQC, stepStart)
 
 	analysis.FastQC1 = &fastqc1
 	analysis.FastQC2 = &fastqc2
@@ -269,6 +274,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 
 		assemblyOutPath := fmt.Sprintf("%s_assembly.fasta",
 			analysis.Sample.OriginCode)
+		unicyclerStart := time.Now()
 		assembly, err := s.Pipeline.RunUnicycler(ctx, threads,
 			fastq1Path, fastq2Path,
 			s.Pipeline.GetConfig().SpadesPath, folders.AssemblyDir,
@@ -285,6 +291,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 			}
 			return pipeline.ErrUnicycler
 		}
+		s.recordElapsedTime(ctx, analysis.ID, models.StepUnicycler, unicyclerStart)
 		assemblyPath = &assembly
 		assemblyFileName := filepath.Base(assembly)
 		analysis.Sample.Fasta = &assemblyFileName
@@ -312,6 +319,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 
 	baktaOutDir := filepath.Join(folders.AssemblyDir, "bakta")
 	s.updateStep(ctx, analysis, models.StepBakta)
+	baktaStart := time.Now()
 	if err := s.Pipeline.RunBakta(ctx, threads, *assemblyPath,
 		baktaOutDir); err != nil {
 		s.Logger.Error("Failed Genome step - Bakta",
@@ -325,9 +333,11 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 		}
 		return pipeline.ErrBakta
 	}
+	s.recordElapsedTime(ctx, analysis.ID, models.StepBakta, baktaStart)
 
 	checkm2Output := filepath.Join(folders.AssemblyDir, "checkm2_output")
 	s.updateStep(ctx, analysis, models.StepCheckM2)
+	checkm2Start := time.Now()
 	checkm2Result, err := s.Pipeline.RunCheckM2(ctx, threads,
 		folders.AssemblyDir, checkm2Output)
 	if err != nil {
@@ -342,6 +352,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 		}
 		return pipeline.ErrCheckM2
 	}
+	s.recordElapsedTime(ctx, analysis.ID, models.StepCheckM2, checkm2Start)
 
 	if checkm2Result != nil {
 		results.CheckM2Completeness = checkm2Result.Completeness
@@ -352,6 +363,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 	}
 
 	s.updateStep(ctx, analysis, models.StepKraken2)
+	kraken2Start := time.Now()
 	krakenResult1, krakenResult2, err := s.Pipeline.RunKraken2(ctx, threads,
 		*assemblyPath, folders.AssemblyDir)
 	if err != nil {
@@ -366,9 +378,11 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 		}
 		return pipeline.ErrKraken2
 	}
+	s.recordElapsedTime(ctx, analysis.ID, models.StepKraken2, kraken2Start)
 
 	if krakenResult1 != nil {
 		s.updateStep(ctx, analysis, models.StepSpecies)
+		speciesStart := time.Now()
 		speciesResult, err := s.Pipeline.ProcessSpecies(ctx, threads,
 			analysis.SampleID.String(), krakenResult1.Name, *assemblyPath,
 			folders.AssemblyDir)
@@ -381,6 +395,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 				)...)
 			return pipeline.ErrSpecies
 		}
+		s.recordElapsedTime(ctx, analysis.ID, models.StepSpecies, speciesStart)
 
 		if speciesResult != nil {
 			results.PrimarySpeciesName = speciesResult.DisplayName
@@ -417,6 +432,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 			"%s_outAbricatePlasmid", analysis.SampleID.String())),
 	}
 	s.updateStep(ctx, analysis, models.StepAbricate)
+	abricateStart := time.Now()
 	for db, outputFile := range abricateDBs {
 		if err := s.Pipeline.RunAbricate(ctx, threads, db, abricateInput,
 			outputFile); err != nil {
@@ -465,6 +481,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 			results.PlasmidFinder = pipeline.ProcessPlasmidFinder(rawResult)
 		}
 	}
+	s.recordElapsedTime(ctx, analysis.ID, models.StepAbricate, abricateStart)
 
 	genomeSize, _ := strconv.Atoi(results.CheckM2GenomeSize)
 	if analysis.Sample.Fastq1 != nil && analysis.Sample.Fastq2 != nil &&
@@ -504,6 +521,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 				)...)
 			return pipeline.ErrFileNotFound
 		}
+		coverageStart := time.Now()
 		coverage, err := pipeline.CalculateCoverage(
 			fastq1Path, fastq2Path, int64(genomeSize))
 		if err != nil {
@@ -514,6 +532,7 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 					zap.String("analysis_id", analysis.ID.String()),
 				)...)
 		} else {
+			s.recordElapsedTime(ctx, analysis.ID, models.StepCoverage, coverageStart)
 			results.Coverage = coverage
 		}
 	}
@@ -544,6 +563,27 @@ func (s *AnalysisRunnerService) updateStep(ctx context.Context,
 			"AnalysisRunnerService", "updateStep",
 			logging.DatabaseError, err,
 		)...)
+	}
+}
+
+func (s *AnalysisRunnerService) recordElapsedTime(ctx context.Context,
+	analysisID uuid.UUID, step models.AnalysisStep, start time.Time) {
+	if s.ElapsedTimeRepo == nil {
+		return
+	}
+	et := models.ElapsedTime{
+		Step:       step,
+		Duration:   time.Since(start).Milliseconds(),
+		AnalysisID: &analysisID,
+	}
+	if err := s.ElapsedTimeRepo.CreateElapsedTime(ctx, &et); err != nil {
+		s.Logger.Warn("Failed to record step elapsed time",
+			logging.ServiceLogging(ctx,
+				"AnalysisRunnerService", "recordElapsedTime",
+				logging.DatabaseError, err,
+				zap.String("analysis_id", analysisID.String()),
+				zap.String("step", string(step)),
+			)...)
 	}
 }
 
