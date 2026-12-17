@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-16
+
+### Added
+
+- Pipeline step elapsed time tracking (`elapsed_times` table with `ON DELETE SET NULL`, `sqlc` queries, models, presenters, repository, service, admin handler, audit events, i18n messages, and `/api/admin/elapsed-times` endpoints including per-step aggregated stats: `total_runs`, average, min, max, p50, p95, p99).
+- Automatic best-effort duration recording (in milliseconds) in `AnalysisRunnerService` upon successful completion of each pipeline step (`FastQC`, `Unicycler`, `Bakta`, `CheckM2`, `Kraken2`, `Species`, `Abricate`, `Coverage`).
+- Route registration test suites for `public`, `common`, and `admin` route packages (`internal/routes/...`) with shared `testutils.AssertRoutes` helper.
+
+### Changed
+
+- Updated batch analysis TSV export (`GenerateMetricsTSV`) to include all 13 fixed VFDB category columns plus `vfdb_other`.
+- Improved error handling for empty or invalid FASTA inputs in the Bakta pipeline step with user-facing messages (`en`, `pt`, `es`).
+- Removed unused `json` struct tags from domain models (`Laboratory`, `Origin`), standardized test naming across repositories/presenters/handlers, and documented `/api/admin/elapsed-times` in `README.md` and `README.en.md`.
+
 ## [2.2.1] - 2026-12-15
 
 ### Added
@@ -70,7 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cookie-based JWT authentication with refresh tokens, `Origin` checks, per-route rate limiting, asynchronous audit logging, structured JSON logs (`zap`), and i18n (`pt-BR`, `en-US`, `es-ES`).
 - Admin direct, user-targeted, and broadcast email endpoints, platform status/metrics endpoints, and GPL v3 license.
 
-[Unreleased]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.1...v2.3.0
 [2.2.1]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/Nickolaz47/cabgen_backend/compare/v2.1.0...v2.1.1
