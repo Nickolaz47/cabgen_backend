@@ -2036,3 +2036,176 @@ func TestAnalysisRunnerElapsedTimeRecording(t *testing.T) {
 		assert.Empty(t, recorded)
 	})
 }
+
+func TestAnalysisRunnerFilenameSanitization(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Unicycler output sanitizes OriginCode with spaces and parentheses", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeGenome
+		mock.Status = models.AnalysisStatusPending
+		mock.Sample.OriginCode = "B380.16 (CBAS1071)"
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1 = &fq1
+		mock.Sample.Fastq2 = &fq2
+		mock.Sample.Fasta = nil
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		var capturedOutputFile string
+		repo := &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(context.Context, *models.Analysis) error { return nil },
+			UpdateSampleFunc:   func(context.Context, *models.Sample) error { return nil },
+		}
+		pl := &mocks.MockCabgenPipeline{
+			Config: pipeline.ToolsConfig{
+				ResfinderDBPath: newResfinderRef(t),
+			},
+			RunUnicyclerFunc: func(_ context.Context, _ int,
+				_, _, _, _, outputFile string) (string, error) {
+				capturedOutputFile = outputFile
+				return outputFile, nil
+			},
+			RunAbricateFunc: func(_ context.Context, _ int,
+				_, _, outputFile string) error {
+				return writeAbricateOutput(outputFile)
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
+			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, "B380.16_CBAS1071_assembly.fasta", capturedOutputFile)
+	})
+
+	t.Run("Pre-existing FASTA with spaces and parentheses is sanitized on copy to AssemblyDir", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeGenome
+		mock.Status = models.AnalysisStatusPending
+		relFasta := createTestFasta(t, rootDir, mock.UserID,
+			mock.SampleID, "B380.16 (CBAS1071)_assembly.fasta", ">seq1\nATCG\n")
+		mock.Sample.Fastq1 = nil
+		mock.Sample.Fastq2 = nil
+		mock.Sample.Fasta = &relFasta
+
+		var baktaInputPath string
+		repo := &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(context.Context, *models.Analysis) error { return nil },
+		}
+		pl := &mocks.MockCabgenPipeline{
+			Config: pipeline.ToolsConfig{
+				ResfinderDBPath: newResfinderRef(t),
+			},
+			RunBaktaFunc: func(_ context.Context, _ int, assembly, _ string) error {
+				baktaInputPath = assembly
+				assert.FileExists(t, assembly)
+				return nil
+			},
+			RunAbricateFunc: func(_ context.Context, _ int,
+				_, _, outputFile string) error {
+				return writeAbricateOutput(outputFile)
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
+			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, "B380.16_CBAS1071_assembly.fasta", filepath.Base(baktaInputPath))
+	})
+
+	t.Run("Unicycler falls back to SampleID when sanitized OriginCode is empty", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeGenome
+		mock.Status = models.AnalysisStatusPending
+		mock.Sample.OriginCode = "() "
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1 = &fq1
+		mock.Sample.Fastq2 = &fq2
+		mock.Sample.Fasta = nil
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		var capturedOutputFile string
+		repo := &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(context.Context, *models.Analysis) error { return nil },
+			UpdateSampleFunc:   func(context.Context, *models.Sample) error { return nil },
+		}
+		pl := &mocks.MockCabgenPipeline{
+			Config: pipeline.ToolsConfig{
+				ResfinderDBPath: newResfinderRef(t),
+			},
+			RunUnicyclerFunc: func(_ context.Context, _ int,
+				_, _, _, _, outputFile string) (string, error) {
+				capturedOutputFile = outputFile
+				return outputFile, nil
+			},
+			RunAbricateFunc: func(_ context.Context, _ int,
+				_, _, outputFile string) error {
+				return writeAbricateOutput(outputFile)
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, nil, pl, &mocks.MockCommander{},
+			&mocks.MockTaskQueue{}, zap.NewNop(), services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		assert.Equal(t, mock.SampleID.String()+"_assembly.fasta", capturedOutputFile)
+	})
+
+	t.Run("ZIP filename sanitizes OriginCode with spaces and parentheses", func(t *testing.T) {
+		rootDir := t.TempDir()
+		mock := testmodels.CreateMockAnalysis()
+		mock.Type = models.AnalysisTypeFastQC
+		mock.Status = models.AnalysisStatusPending
+		mock.Sample.OriginCode = "B380.16 (CBAS1071)"
+		fq1, fq2 := "r1.fq", "r2.fq"
+		mock.Sample.Fastq1 = &fq1
+		mock.Sample.Fastq2 = &fq2
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq1)
+		createTestFastq(t, rootDir, mock.UserID, mock.SampleID, fq2)
+
+		var updated *models.Analysis
+		repo := &mocks.MockAnalysisRepository{
+			GetAnalysisByIDFunc: func(context.Context, uuid.UUID) (*models.Analysis, error) {
+				m := mock
+				return &m, nil
+			},
+			UpdateAnalysisFunc: func(_ context.Context, a *models.Analysis) error {
+				cp := *a
+				updated = &cp
+				return nil
+			},
+		}
+
+		svc := services.NewAnalysisRunnerService(repo, nil, &mocks.MockCabgenPipeline{},
+			&mocks.MockCommander{}, &mocks.MockTaskQueue{}, zap.NewNop(),
+			services.AnalysisRunnerConfig{RootDir: rootDir, AnalysisConcurrency: 4})
+		err := svc.Run(ctx, mock.ID)
+
+		assert.NoError(t, err)
+		if assert.NotNil(t, updated) && assert.NotNil(t, updated.ResultsZipPath) {
+			assert.Equal(t, "B380.16_CBAS1071_FASTQC_results.zip",
+				filepath.Base(*updated.ResultsZipPath))
+		}
+	})
+}

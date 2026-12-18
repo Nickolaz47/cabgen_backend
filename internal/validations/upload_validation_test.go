@@ -48,6 +48,10 @@ func TestIsAllowedUploadFile(t *testing.T) {
 		{"unknown field", "evil", "virus.exe", false},
 		{"empty field", "", "reads.fastq", false},
 		{"empty filename", "fastq1", "", false},
+		{"bare fastq ext rejected", "fastq1", ".fastq", false},
+		{"bare fastq.gz ext rejected", "fastq1", ".fastq.gz", false},
+		{"bare fasta ext rejected", "fasta", ".fasta", false},
+		{"dot-only base rejected", "fasta", "..fasta", false},
 	}
 
 	for _, tt := range tests {

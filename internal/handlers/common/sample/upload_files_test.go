@@ -2,6 +2,7 @@ package sample_test
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"fmt"
 	"io"
@@ -886,6 +887,142 @@ func TestUploadFilesValidations(t *testing.T) {
 		entries, err := os.ReadDir(dir)
 		assert.NoError(t, err)
 		assert.Len(t, entries, 1)
+	})
+
+	t.Run("Success - Sanitizes Spaces and Parentheses in Uploaded Filenames", func(t *testing.T) {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+
+		writeGzip := func(field, file, content string) {
+			fw, _ := mw.CreateFormFile(field, file)
+			gz := gzip.NewWriter(fw)
+			_, _ = io.WriteString(gz, content)
+			_ = gz.Close()
+		}
+		writeGzip("fastq1", "B380.16 (CBAS1071)_R1.fastq.gz", "r1-content")
+		writeGzip("fastq2", "B380.16 (CBAS1071)_R2.fastq.gz", "r2-content")
+		mw.Close()
+
+		dir := t.TempDir()
+		var attached dtos.SampleAttachmentInput
+		svc := &mocks.MockSampleService{
+			GetSampleForUploadFunc: func(_ context.Context,
+				_ uuid.UUID) (*models.Sample, error) {
+				s := testmodels.CreateMockSample()
+				s.UserID = mockUserID
+				return &s, nil
+			},
+			PrepareSampleFolderFunc: func(_ context.Context, _,
+				_ uuid.UUID) (string, error) {
+				return dir, nil
+			},
+			AttachFilesFunc: func(_ context.Context, _,
+				_ uuid.UUID, input dtos.SampleAttachmentInput) error {
+				attached = input
+				return nil
+			},
+		}
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		if assert.NotNil(t, attached.Fastq1) {
+			assert.Equal(t, "B380.16_CBAS1071_R1.fastq.gz", *attached.Fastq1)
+		}
+		if assert.NotNil(t, attached.Fastq2) {
+			assert.Equal(t, "B380.16_CBAS1071_R2.fastq.gz", *attached.Fastq2)
+		}
+		assert.FileExists(t, filepath.Join(dir, "B380.16_CBAS1071_R1.fastq.gz"))
+		assert.FileExists(t, filepath.Join(dir, "B380.16_CBAS1071_R2.fastq.gz"))
+	})
+
+	t.Run("Success - Sanitizes FASTA Upload with Spaces and Parentheses", func(t *testing.T) {
+		buf, mw := createFormFile("fasta", "B380.16 (CBAS1071).fasta")
+		dir := t.TempDir()
+
+		var attached dtos.SampleAttachmentInput
+		svc := &mocks.MockSampleService{
+			GetSampleForUploadFunc: func(_ context.Context,
+				_ uuid.UUID) (*models.Sample, error) {
+				s := testmodels.CreateMockSample()
+				s.UserID = mockUserID
+				return &s, nil
+			},
+			PrepareSampleFolderFunc: func(_ context.Context, _,
+				_ uuid.UUID) (string, error) {
+				return dir, nil
+			},
+			AttachFilesFunc: func(_ context.Context, _,
+				_ uuid.UUID, input dtos.SampleAttachmentInput) error {
+				attached = input
+				return nil
+			},
+		}
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusOK, w.Code)
+		if assert.NotNil(t, attached.Fasta) {
+			assert.Equal(t, "B380.16_CBAS1071.fasta", *attached.Fasta)
+		}
+		assert.FileExists(t, filepath.Join(dir, "B380.16_CBAS1071.fasta"))
+	})
+
+	t.Run("Error - Collision After Sanitization", func(t *testing.T) {
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+
+		fw, _ := mw.CreateFormFile("fastq1", "sample (1).fastq")
+		_, _ = io.WriteString(fw, "r1")
+		fw, _ = mw.CreateFormFile("fastq2", "sample_1.fastq")
+		_, _ = io.WriteString(fw, "r2")
+		mw.Close()
+
+		dir := t.TempDir()
+		svc := uploadMock(mockUserID, dir, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", &buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), "Fastq1 and Fastq2 cannot be the same file.")
+		assert.NoFileExists(t, filepath.Join(dir, "sample_1.fastq"))
+	})
+
+	t.Run("Error - Bare Extension After Sanitization Rejected", func(t *testing.T) {
+		buf, mw := createFormFile("fastq1", "().fastq")
+		dir := t.TempDir()
+
+		svc := uploadMock(mockUserID, dir, nil)
+		handler := sample.NewSampleHandler(svc, nil, sample.Config{})
+
+		c, w := testutils.SetupGinMultipartContext(
+			http.MethodPut, "/api/sample", buf, mw.FormDataContentType(),
+			nil, gin.Params{{Key: "sampleId", Value: uuid.NewString()}},
+		)
+		c.Set(validations.UserTokenKey, &models.UserToken{ID: mockUserID})
+		handler.UploadFiles(c)
+
+		assert.Equal(t, http.StatusBadRequest, w.Code)
+		assert.Contains(t, w.Body.String(), "File type not supported.")
+		assert.NoFileExists(t, filepath.Join(dir, ".fastq"))
 	})
 }
 

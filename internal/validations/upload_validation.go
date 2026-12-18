@@ -21,6 +21,11 @@ func IsAllowedUploadFile(field, fileName string) bool {
 		return false
 	}
 	name := strings.ToLower(fileName)
-	return slices.ContainsFunc(uploadFieldExts[field],
-		func(ext string) bool { return strings.HasSuffix(name, ext) })
+	return slices.ContainsFunc(uploadFieldExts[field], func(ext string) bool {
+		if !strings.HasSuffix(name, ext) {
+			return false
+		}
+		base := strings.TrimSuffix(name, ext)
+		return strings.Trim(base, ".") != ""
+	})
 }

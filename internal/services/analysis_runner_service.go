@@ -216,8 +216,12 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 				)...)
 			analysis.Sample.Fasta = nil
 		} else {
-			dst := filepath.Join(folders.AssemblyDir,
+			safeName := utils.SanitizeFilename(
 				filepath.Base(*analysis.Sample.Fasta))
+			if safeName == "" {
+				safeName = analysis.SampleID.String() + "_assembly.fasta"
+			}
+			dst := filepath.Join(folders.AssemblyDir, safeName)
 			if resolved != dst {
 				if err := utils.CopyFile(resolved, dst); err != nil {
 					s.Logger.Error("Failed to copy assembly for genome step",
@@ -272,8 +276,11 @@ func (s *AnalysisRunnerService) runGenome(ctx context.Context,
 			return pipeline.ErrFileNotFound
 		}
 
-		assemblyOutPath := fmt.Sprintf("%s_assembly.fasta",
-			analysis.Sample.OriginCode)
+		safeOrigin := utils.SanitizeFilename(analysis.Sample.OriginCode)
+		if safeOrigin == "" {
+			safeOrigin = analysis.SampleID.String()
+		}
+		assemblyOutPath := fmt.Sprintf("%s_assembly.fasta", safeOrigin)
 		unicyclerStart := time.Now()
 		assembly, err := s.Pipeline.RunUnicycler(ctx, threads,
 			fastq1Path, fastq2Path,

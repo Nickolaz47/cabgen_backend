@@ -612,7 +612,7 @@ func (h *SampleHandler) UploadFiles(c *gin.Context) {
 		}
 
 		formName := part.FormName()
-		fileName := filepath.Base(part.FileName())
+		fileName := utils.SanitizeFilename(filepath.Base(part.FileName()))
 
 		if fileName == "" || fileName == "." {
 			continue
